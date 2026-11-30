@@ -550,7 +550,8 @@ document.addEventListener('mouseleave', function(){ rOn = false; });
 var RADIUS = 165;
 function frame(){
   if(fieldReady && document.getElementById('fieldView').classList.contains('on')){
-    tickDust(performance.now());
+    frame._dn = (frame._dn || 0) + 1;
+    if(frame._dn % 2 === 0) tickDust(performance.now());
     var nowF = performance.now();
     var tS = nowF * 0.001;
     for(var di=0; di<instances.length; di++){
@@ -603,6 +604,7 @@ function frame(){
       if(bestD > RADIUS) best = null;
     }
     winner = best;
+    var dtF = Math.min(50, nowF - (frame._pt || (nowF - 16.7))); frame._pt = nowF;
     for(var k=0;k<instances.length;k++){
       var o = instances[k], target = 0;
       if(o.hidden) continue;
@@ -617,7 +619,8 @@ function frame(){
         if(twByP[o.p]) tvv = Math.max(tvv, twByP[o.p] * 0.3);
         target = Math.max(target, tvv * ((pointerOn && winner) ? 0.7 : 1));
       }
-      var rate = (o === winner) ? 0.34 : (o.tw ? 0.30 : 0.16);
+      var tau = (o === winner) ? (target > o.f ? 30 : 90) : (o.tw ? 60 : 110);
+      var rate = 1 - Math.exp(-dtF / tau);
       o.f += (target - o.f) * rate;
       if(o.f < 0.004 && target === 0) o.f = 0;
       var f = o.f;
@@ -630,9 +633,13 @@ function frame(){
         if(o.y - hhF < topF) shY = topF - (o.y - hhF);
         else if(o.y + hhF > H - 18) shY = (H - 18) - (o.y + hhF);
       }
-      o.el.style.transform = 'translate(-50%,-50%) translate(' + shX.toFixed(1) + 'px,' + shY.toFixed(1) + 'px) scale(' + scF.toFixed(3) + ')';
-      o.el.style.opacity = (restO + f*(1 - restO)).toFixed(3);
-      o.el.style.zIndex = String(2 + Math.round(f*40));
+      var txF = (o.x - o.hx) + shX, tyF = (o.y - o.hy) + shY;
+      var trS = 'translate(-50%,-50%) translate(' + txF.toFixed(0) + 'px,' + tyF.toFixed(0) + 'px) scale(' + scF.toFixed(2) + ')';
+      if(trS !== o.lastTr){ o.el.style.transform = trS; o.lastTr = trS; }
+      var opS = (restO + f*(1 - restO)).toFixed(3);
+      if(opS !== o.lastOp){ o.el.style.opacity = opS; o.lastOp = opS; }
+      var ziS = 2 + Math.round(f*40);
+      if(ziS !== o.lastZi){ o.el.style.zIndex = String(ziS); o.lastZi = ziS; }
       if(Math.abs(f - o.lastB) > 0.06 || (f === 0 && o.lastB !== 0) || (f > 0.97 && o.lastB <= 0.97)){
         o.el.style.filter = f <= 0.01 ? 'blur(' + blurMax + 'px)' : (f > 0.97 ? 'none' : 'blur(' + (blurMax*(1-f)).toFixed(2) + 'px)');
         o.lastB = f;
