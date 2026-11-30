@@ -46,7 +46,7 @@
   #field{position:absolute;inset:0;z-index:2;cursor:crosshair;}
   .phrase{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:#aab4c8;background:none;border:none;
     font-family:inherit;cursor:pointer;padding:2px 4px;will-change:transform,opacity;user-select:none;-webkit-user-select:none;}
-  .anchorWord{position:absolute;transform:translate(-50%,-50%);z-index:1;color:rgba(216,222,235,.17);letter-spacing:.3em;
+  .anchorWord{position:absolute;transform:translate(-50%,-50%);z-index:1;color:rgba(216,222,235,.32);letter-spacing:.3em;
     text-transform:uppercase;white-space:nowrap;pointer-events:none;user-select:none;}
   #fieldHead{position:absolute;top:78px;left:0;right:0;z-index:5;text-align:center;pointer-events:none;}
   #fieldHead h2{font-size:clamp(20px,3vw,30px);font-weight:normal;letter-spacing:.22em;text-transform:uppercase;color:#ece7d9;animation:fieldPhase 6.5s ease-in-out infinite alternate;
@@ -151,7 +151,7 @@
   .vidWrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px;box-shadow:0 10px 30px rgba(90,55,15,.22);}
   .vidWrap video{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px;object-fit:cover;background:#000;box-shadow:0 10px 30px rgba(90,55,15,.22);}
   #fieldView{touch-action:none;}
-  @media (max-width:640px){ .anchorWord{color:rgba(216,222,235,.26);} }
+  @media (max-width:640px){ .anchorWord{color:rgba(216,222,235,.41);} }
   /* PORTAL */
   #portalView{position:relative;overflow:hidden;background:#060809 url('assets/lake-poster.jpg') center/cover no-repeat;}
   #portalView .pVid{position:absolute;inset:0;}
@@ -527,7 +527,7 @@ var rx = -9999, ry = -9999, rOn = false, lastAct = performance.now();
 var surgeK = 1.75, blurMax = 1.1, restO = 0.13;
 var autoMode = false, nextTw = 0, lastTw = null, twByP = {};
 var sticky = null, suppressTapUntil = 0;
-window.addEventListener('pointermove', function(e){ rx = e.clientX; ry = e.clientY; rOn = true; lastAct = performance.now(); });
+window.addEventListener('pointermove', function(e){ rx = e.clientX; ry = e.clientY; rOn = true; lastAct = performance.now(); window._ptouch = (e.pointerType === 'touch'); });
 window.addEventListener('pointerdown', function(e){
   if(e.pointerType !== 'mouse' && sticky && performance.now() < sticky.until){
     var sdx = e.clientX - sticky.it.x, sdy = e.clientY - sticky.it.y;
@@ -554,7 +554,7 @@ function frame(){
     var nowF = performance.now();
     var tS = nowF * 0.001;
     for(var di=0; di<instances.length; di++){
-      var dv = instances[di], damp = 1 - dv.f*0.92;
+      var dv = instances[di], damp = 1 - dv.f*0.97;
       dv.x = dv.hx + (Math.sin(tS*dv.sp + dv.ph) + 0.6*Math.sin(tS*dv.sp*1.7 + dv.ph*1.3)) * dv.ax * damp;
       dv.y = dv.hy + (Math.cos(tS*dv.sp*0.83 + dv.ph*0.7) + 0.6*Math.sin(tS*dv.sp*1.31 + dv.ph*2.1)) * dv.ay * damp;
     }
@@ -593,14 +593,18 @@ function frame(){
         }
       }
     }
-    var best = null, bestD = Infinity, i, it, dx, dy, d;
+    var best = null, bestD = Infinity, i, it;
     if(pointerOn){
+      var hitM = window._ptouch ? 22 : 12;
       for(i=0;i<instances.length;i++){
-        it = instances[i]; if(it.hidden) continue; dx = it.x - px; dy = it.y - py; d = Math.sqrt(dx*dx + dy*dy);
-        if(it === winner) d *= 0.92;
-        if(d < bestD){ bestD = d; best = it; }
+        it = instances[i]; if(it.hidden || !it.w) continue;
+        var scI = 1 + it.f*surgeK, hwI = it.w*scI/2, hhI = baseFS*scI*0.62;
+        var dxr = Math.max(Math.abs(px - it.x) - hwI, 0), dyr = Math.max(Math.abs(py - it.y) - hhI, 0);
+        var rd = Math.sqrt(dxr*dxr + dyr*dyr);
+        if(rd > hitM) continue;
+        var score = (it === winner) ? rd - 2 : rd;
+        if(score < bestD){ bestD = score; best = it; }
       }
-      if(bestD > RADIUS) best = null;
     }
     winner = best;
     var dtF = Math.min(50, nowF - (frame._pt || (nowF - 16.7))); frame._pt = nowF;
