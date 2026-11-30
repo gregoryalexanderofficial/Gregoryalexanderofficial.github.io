@@ -502,12 +502,12 @@ function drawDust(){
     stars.push({ x: drnd()*W, y: drnd()*H,
       r: layer === 0 ? (drnd()*0.45 + 0.15) : (layer === 1 ? (drnd()*0.7 + 0.4) : (drnd()*1.0 + 0.9)),
       a: layer === 0 ? (drnd()*0.26 + 0.08) : (layer === 1 ? (drnd()*0.36 + 0.18) : (drnd()*0.28 + 0.37)),
-      ph: drnd()*6.28, sp: drnd()*1.4 + 0.3, amp: layer === 2 ? (drnd()*0.30 + 0.14) : (drnd()*0.26 + 0.07) });
+      ph: drnd()*6.28, sp: drnd()*1.7 + 0.4, amp: layer === 2 ? (drnd()*0.37 + 0.18) : (drnd()*0.32 + 0.10) });
   }
   for(var mi=0; mi<380; mi++){
     var mt = drnd(), mg = (drnd() + drnd() + drnd() - 1.5)/1.5;
     stars.push({ x: W*(0.10 + 0.72*mt) + mg*W*0.055, y: H*(0.04 + 0.88*mt) + mg*H*0.055,
-      r: drnd()*0.4 + 0.12, a: drnd()*0.13 + 0.04, ph: drnd()*6.28, sp: drnd()*1.2 + 0.3, amp: drnd()*0.10 + 0.03 });
+      r: drnd()*0.4 + 0.12, a: drnd()*0.13 + 0.04, ph: drnd()*6.28, sp: drnd()*1.2 + 0.3, amp: drnd()*0.16 + 0.05 });
   }
 }
 function tickDust(t){
@@ -521,6 +521,27 @@ function tickDust(t){
     dctx.beginPath(); dctx.arc(s.x, s.y, s.r, 0, 7); dctx.fill();
   }
   dctx.globalAlpha = 1;
+  if(!window._met) window._met = { next: t + 7000, cur: null };
+  var M = window._met;
+  if(!M.cur && t >= M.next){
+    var ang = Math.random()*Math.PI*2;
+    M.cur = { x: W*(0.15 + Math.random()*0.7), y: H*(0.08 + Math.random()*0.45), dx: Math.cos(ang), dy: Math.sin(ang), spd: W*(0.38 + Math.random()*0.3), start: t, dur: 900 + Math.random()*500 };
+  }
+  if(M.cur){
+    var mp = (t - M.cur.start)/M.cur.dur;
+    if(mp >= 1){ M.cur = null; M.next = t + 15000 + Math.random()*5000; }
+    else {
+      var trav = M.cur.spd*(mp*M.cur.dur/1000);
+      var hx2 = M.cur.x + M.cur.dx*trav, hy2 = M.cur.y + M.cur.dy*trav;
+      var txp = hx2 - M.cur.dx*M.cur.spd*0.16, typ = hy2 - M.cur.dy*M.cur.spd*0.16;
+      var fade = Math.sin(Math.PI*Math.min(1, mp*1.12));
+      var grd = dctx.createLinearGradient(txp, typ, hx2, hy2);
+      grd.addColorStop(0, 'rgba(255,255,255,0)');
+      grd.addColorStop(1, 'rgba(255,255,255,' + (0.85*fade).toFixed(3) + ')');
+      dctx.strokeStyle = grd; dctx.lineWidth = 1.6; dctx.lineCap = 'round';
+      dctx.beginPath(); dctx.moveTo(txp, typ); dctx.lineTo(hx2, hy2); dctx.stroke();
+    }
+  }
 }
 var px = -9999, py = -9999, pointerOn = false, winner = null;
 var rx = -9999, ry = -9999, rOn = false, lastAct = performance.now();
