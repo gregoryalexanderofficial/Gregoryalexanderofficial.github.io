@@ -603,11 +603,11 @@ function frame(){
       if(nowF >= nextTw && instances.length){
         var actN = 0, qi;
         for(qi=0; qi<instances.length; qi++){ if(instances[qi].tw) actN++; }
-        if(actN < 7){
+        if(actN < 2){
           var cand2 = instances[Math.floor(Math.random() * instances.length)];
-          if(cand2 && !cand2.tw && !cand2.hidden && cand2 !== lastTw){ cand2.tw = { start: nowF, dur: 900 + Math.random()*1100, peak: 0.55 + Math.random()*0.45 }; lastTw = cand2; }
+          if(cand2 && !cand2.tw && !cand2.hidden && cand2 !== lastTw){ cand2.tw = { start: nowF, dur: 900 + Math.random()*1100, peak: 0.28 + Math.random()*0.12 }; lastTw = cand2; }
         }
-        nextTw = nowF + 150 + Math.random()*380;
+        nextTw = nowF + 900 + Math.random()*1400;
       }
       twByP = {};
       for(var tj=0; tj<instances.length; tj++){
