@@ -437,7 +437,7 @@ function layout(){
   W = fv.clientWidth; H = fv.clientHeight;
   baseFS = Math.max(10.5, Math.min(13.5, W/95));
   if(W < 640){ surgeK = 2.2; blurMax = 0.8; restO = 0.22; baseFS = Math.max(13, Math.min(14.5, W/27)); }
-  else { surgeK = 1.75; blurMax = 1.1; restO = 0.13; }
+  else { surgeK = 1.75; blurMax = 1.1; restO = 0.115; }
   var anchorPos = {};
   ANCHORS.forEach(function(a){ anchorPos[a.t.toLowerCase()] = { x: a.x/100*W, y: a.y/100*H }; });
   var homeOf = { study:'study', ceremony:'ceremony', stage:'stage', create:'create', coach:'coaching', listen:'listen', studio:'studio' };
@@ -451,8 +451,8 @@ function layout(){
     it.el.style.display = it.hidden ? 'none' : '';
     var home = anchorPos[homeOf[it.p.c]];
     if(home && rnd() < 0.72){
-      it.hx = home.x + gauss()*W*0.16;
-      it.hy = home.y + gauss()*H*0.13;
+      it.hx = home.x + gauss()*W*0.185;
+      it.hy = home.y + gauss()*H*0.155;
     } else {
       it.hx = 30 + rnd()*(W - 60);
       it.hy = 58 + rnd()*(H - 88);
@@ -549,7 +549,7 @@ function tickDust(t){
 }
 var px = -9999, py = -9999, pointerOn = false, winner = null;
 var rx = -9999, ry = -9999, rOn = false, lastAct = performance.now();
-var surgeK = 1.75, blurMax = 1.1, restO = 0.13;
+var surgeK = 1.75, blurMax = 1.1, restO = 0.115;
 var autoMode = false, nextTw = 0, lastTw = null, twByP = {};
 var sticky = null, suppressTapUntil = 0;
 window.addEventListener('pointermove', function(e){ rx = e.clientX; ry = e.clientY; rOn = true; lastAct = performance.now(); window._ptouch = (e.pointerType === 'touch'); });
@@ -602,11 +602,11 @@ function frame(){
       if(nowF >= nextTw && instances.length){
         var actN = 0, qi;
         for(qi=0; qi<instances.length; qi++){ if(instances[qi].tw) actN++; }
-        if(actN < 7){
+        if(actN < 2){
           var cand2 = instances[Math.floor(Math.random() * instances.length)];
-          if(cand2 && !cand2.tw && !cand2.hidden && cand2 !== lastTw){ cand2.tw = { start: nowF, dur: 900 + Math.random()*1100, peak: 0.55 + Math.random()*0.45 }; lastTw = cand2; }
+          if(cand2 && !cand2.tw && !cand2.hidden && cand2 !== lastTw){ cand2.tw = { start: nowF, dur: 900 + Math.random()*1100, peak: 0.16 + Math.random()*0.10 }; lastTw = cand2; }
         }
-        nextTw = nowF + 150 + Math.random()*380;
+        nextTw = nowF + 900 + Math.random()*1400;
       }
       twByP = {};
       for(var tj=0; tj<instances.length; tj++){
@@ -644,7 +644,7 @@ function frame(){
       }
       if(autoMode){
         var tvv = o.tw ? (o.twV || 0) : 0;
-        if(twByP[o.p]) tvv = Math.max(tvv, twByP[o.p] * 0.3);
+        if(twByP[o.p]) tvv = Math.max(tvv, twByP[o.p] * 0.1);
         target = Math.max(target, tvv * ((pointerOn && winner) ? 0.7 : 1));
       }
       var tau = (o === winner) ? (target > o.f ? 30 : 90) : (o.tw ? 60 : 110);
