@@ -242,7 +242,7 @@
   <img class="hero" src="assets/rockwood.jpg" alt="Gregory Alexander live at Rockwood Music Hall">
   <div class="hireCards">
     <a class="hireCard" href="#room/study"><img src="assets/piano.jpg" alt=""><div class="hc"><h4>Lessons &amp; coaching</h4><p>Piano, voice, guitar, songwriting. Starting at $60/hour, times arranged individually.</p><span class="go">Ask about lessons →</span></div></a>
-    <a class="hireCard" href="#room/ceremony"><img src="assets/melodica.jpg" alt=""><div class="hc"><h4>Weddings &amp; ceremonies</h4><p>From the aisle song to music-directing the whole day, shaped with couples and planners.</p><span class="go">Plan the music →</span></div></a>
+    <a class="hireCard" href="#room/ceremony"><img src="assets/melodica.jpg" alt=""><div class="hc"><h4>Weddings &amp; ceremonies</h4><p>From improvising something beautiful while the bride walks down the aisle, to music-directing the whole day.</p><span class="go">Plan the music →</span></div></a>
     <a class="hireCard" href="#room/stage"><img src="assets/barika.jpg" alt=""><div class="hc"><h4>Stages &amp; sessions</h4><p>Performance, accompaniment, music direction, and session playing on your record.</p><span class="go">Check availability →</span></div></a>
   </div>
   <h3 class="basicsSec">Hear him: Any Day</h3>
@@ -304,21 +304,20 @@ var P = [
   {t:'a music director for our show', c:'stage', e:1},{t:'audition coaching', c:'stage', e:1},{t:'music for film', c:'stage'},{t:'play for somebody to sing', c:'stage'},{t:'music for my theater piece', c:'stage'},{t:'live music for our production', c:'stage'},
   {t:'commission something', c:'create'},{t:'devising together', c:'create'},
   {t:'my band needs ears', c:'create'},{t:'an installation', c:'create'},{t:'a piece for our ensemble', c:'create'},{t:'write something for us', c:'create'},{t:'build a piece together', c:'create'},{t:'score our project', c:'create'},
-  {t:'creativity coaching', c:'coach', e:1},{t:'sit with my creative process', c:'coach'},
-  {t:'unblock the work', c:'coach'},{t:'grow as an artist', c:'coach'},{t:'support my practice', c:'coach'},{t:'sit with my creative identity', c:'coach'},{t:'help my work come alive', c:'coach'},{t:'a witness for my process', c:'coach'},
+  {t:'creativity coaching', c:'study', e:1},{t:'sit with my creative process', c:'study'},
+  {t:'unblock the work', c:'study'},{t:'grow as an artist', c:'study'},{t:'support my practice', c:'study'},{t:'sit with my creative identity', c:'study'},{t:'help my work come alive', c:'study'},{t:'a witness for my process', c:'study'},
   {t:'hear him play', c:'listen'},{t:'watch him perform', c:'listen'},
   {t:'recordings', c:'listen'},{t:'live sets', c:'listen'},{t:'I used to play', c:'listen'},{t:'watch him play', c:'listen'},{t:'hear him sing', c:'listen'},{t:'see him live', c:'listen'},
   {t:'in the studio', c:'studio'},{t:'sing on your record', c:'studio'},{t:'play on your album', c:'studio'},{t:'play keys on your album', c:'studio'},{t:'vocals for your track', c:'studio'},{t:'guitar for your session', c:'studio'},{t:'synth on your record', c:'studio'},{t:'a singer for your session', c:'studio'}
 ];
-var ROOMNAMES = { study:'Study — lessons, sessions & coaching', ceremony:'Ceremonies & weddings', stage:'Stage & screen', create:'Make something together', coach:'Coaching', listen:'Listen & watch', studio:'In the studio' };
+var ROOMNAMES = { study:'Study — lessons, sessions & coaching', ceremony:'Ceremonies & weddings', stage:'Stage & screen', create:'Make something together', listen:'Listen & watch', studio:'In the studio' };
 var FALLBACK = {
-  study:'Part of the study room: lessons, coaching, and music deepening, shaped around the music you actually want to make.',
-  ceremony:'Part of the ceremonial room: music shaped to the day, from the first guest to the last dance.',
-  stage:'Part of the stage and screen room: accompaniment, music direction, and coaching for performers.',
-  create:'Part of the making room: commissions, devising, and collaboration, beginning with a conversation.',
-  coach:'Part of the coaching room: a creativity practice, witnessed and supported over time.',
-  listen:'Part of the listening room: recordings, videos, and live sets, gathered in one place.',
-  studio:'Part of the studio room: session work, his singing and playing recorded on your album.'
+  study:'Lessons and coaching shaped around the music you actually want to make: piano, voice, guitar, songwriting, improvisation, and ear training, any or all of them.',
+  ceremony:'Music shaped to the day, and the space held with you: ceremonies, gatherings, and other meaningful moments.',
+  stage:'Accompaniment, music direction, and performance: live improvised music for dancers and storytellers, and the sound of the whole production, held together.',
+  create:'Co-creation, not submissions: commissions, devising, and collaboration, and it begins with a conversation.',
+  listen:'Recordings, videos, and live sets: hear him sing, watch him play.',
+  studio:'Session work: his singing and playing on your record: vocals, guitar, piano, and synth.'
 };
 var BLURBS = {
   'piano lessons':'Piano and keyboards, from first notes to fluent improvisation, shaped around the music you actually want to make. In person in Windsor Park, near Mueller, or at your home.',
@@ -346,33 +345,34 @@ var REACH = '<div class="reach"><p class="big">Reach out, and we will find a tim
 var ROOMS = {
 study:{ kick:'Study', title:'Lessons, sessions & coaching', sub:'shaped around the music you actually want to make', img:'assets/keys.jpg',
   body:'<p>Gregory Alexander is a musician, performing artist, coach, and facilitator in Austin with a BFA in Musical Theatre. Private lessons and coaching in piano and keyboards, voice, guitar, songwriting and composition, improvisation, and ear training, shaped around the music you actually want to make. The intention is to cultivate play, joy, and curiosity.</p>'
-  + '<p>There is no split here between lessons for kids and lessons for adults; the work is the same work. What differs is the aim: learning an instrument, deepening a practice, or being coached and supported in the learning itself. Coaching reaches past any single instrument, too: practice, goals, dynamics, and passion can be coached whether or not it is an instrument he plays.</p>'
+  + '<p>There is no split here between lessons for kids and lessons for adults. The work is individualized: we explore confidence, creativity, and collaboration, through what you actually want to play. What differs is the aim: learning an instrument, deepening a practice, or being coached and supported in the learning itself. And coaching reaches past any single instrument: practice, goals, dynamics, and passion can be coached whether or not it is an instrument he plays.</p>'
   + '<h4>The pocket</h4><p>The pocket is a mysterious place. As part of ensemble studies, working together, playing, exploring, listening, we will explore what the heck it is, and what to do with it.</p>'
   + '<h4>Help my kid love music</h4><p>Love of music cannot be made to happen. It can be encouraged: hanging out with a kid, following their lead, holding space for learning, growth, and exploration. If a parent hires him for that, that is the shape the work honestly takes.</p>'
+  + '<h4>Coaching</h4><p>Someone who sits with another person\u2019s creative process or creative identity and helps make it more alive and supports them: that is the coaching, whatever the medium. It allows for life coaching and spiritual coaching in there as well; his own ground is the arts: theater and dance and direction, composition and philosophy and poetry, piano and singing and harmony, with music and sound at the center.</p>'
+  + '<p>Much of what gets called lessons is, in his practice, individualized coaching that begins with what the student is genuinely excited by, curious about, or moving toward. The premise is not bringing life to something lifeless; it is helping what is already alive become more audible, embodied, and shareable.</p>'
   + '<p>Starting at $60/hour. Lesson times are arranged individually.</p>',
-  ways:['piano lessons','voice lessons','guitar lessons','songwriting','music theory',"what's a pocket?",'I want to learn how to groove','help my kid love music'], img2:'assets/piano.jpg' },
+  ways:['piano lessons','voice lessons','guitar lessons','songwriting','music theory',"what's a pocket?",'I want to learn how to groove','help my kid love music','creativity coaching','sit with my creative process'], img2:'assets/piano.jpg' },
 ceremony:{ kick:'Ceremonies', title:'Ceremonies & weddings', sub:'music shaped to the day', img:'assets/melodica.jpg',
-  body:'<p>I work with couples and wedding planners to create the perfect sonic layer for their special day.</p>'
+  body:'<p>He works with couples and wedding planners to create the perfect sonic layer for their special day.</p>'
   + '<p>It is a range, not a list. At one end, improvising something beautiful while the bride walks down the aisle. At the other, being the musical director of the whole wedding: choosing the music, finding the right players, deciding the processional, acting as the organizational musical voice with the couple and the planner.</p>'
+  + '<p>He holds the sacred space of the ceremony with you, even if he\u2019s singing a Tina Turner song or whatever, even if it\u2019s the cocktail hour as well. The work begins by discovering what the moment is meant to do, then finding what music can serve it.</p>'
   + '<h4>Ways it can look</h4><ul><li>Help curating and music-directing the wedding</li><li>Playing for somebody to sing</li><li>Singing during cocktail hour, or singing the aisle song</li><li>Sound healing at the front, singing bowls during the processional</li></ul>'
+  + '<p>Some of these rooms are closed containers by nature, which is why so little footage of them exists.</p>'
   + '<p>He also co-creates Austin\u2019s quarterly Community Singing Rituals, and plays music for memorials and gatherings where the room itself is the occasion.</p>'
   + '<p>His work includes the co-design and facilitation of ceremonies, gatherings, and other meaningful moments.</p>',
   ways:['music for our wedding','shape the whole sonic layer of the day','our first dance','walk down the aisle','a singing ritual','music for a memorial','a sound bath','help curating the music'], img2:'assets/island.jpg' },
 stage:{ kick:'Stage & screen', title:'Stage & screen work', sub:'accompaniment, music direction, coaching', img:'assets/gregory.jpg',
   body:'<p>He accompanies dancers and storytellers with live improvised music, and is currently music-directing Sarah Bentley\u2019s Impermanence album project. His play spans theater, dance, ceremony, and performance art.</p>'
+  + '<p>The theater people who find him come in three shapes: an actor who wants audition coaching; a director who needs a music director; a production that needs an accompanist, for the run or for audition preparation.</p>'
   + '<h4>Audition coaching</h4><p>He also coaches acting and audition preparation, including musical theater: the song, the cut, the room, and how to walk into it as yourself.</p>',
   ways:['accompanist needed','music for my dance piece','a music director for our show','audition coaching','music for film','play for somebody to sing','music for my theater piece','live music for our production'], img2:'assets/rockwood.jpg' },
 create:{ kick:'Create', title:'Make something together', sub:'commissions, devising, collaboration', img:'assets/well.jpg',
   body:'<p>Gregory Alexander is a creative facilitator, interdisciplinary artist, and devotee of the improvised moment. Commissions are an engine of his work: a theme, an occasion, a deadline, and something new exists that did not before.</p>'
-  + '<p>Work spans music and theater, ensemble leadership, improvisation, recording, and community arts, with an emphasis on helping people explore confidence, creativity, collaboration, and authentic artistic expression.</p>'
+  + '<p>His own work has a bunch of different hands in a bunch of different little pots: music and theater, ensemble leadership, improvisation, recording, and community arts. Collaborators usually arrive by research and by word of mouth, and then connect; he is not collecting submissions.</p>'
   + '<p>If you are making something and it needs ears, a deviser, or a composer in the room, the way in is a conversation.</p>',
   ways:['commission something','devising together','my band needs ears','an installation','a piece for our ensemble','write something for us','build a piece together','score our project'], img2:'assets/barika.jpg' },
-coach:{ kick:'Coaching', title:'Coaching', sub:'a creativity practice, witnessed and supported', img:'assets/piano.jpg',
-  body:'<p>Someone who sits with another person\u2019s creative process or creative identity and helps make it more alive and supports them. That sentence covers the lessons, the ceremonial work, and this: coaching for artists and makers in any medium, with music and sound at the center.</p>'
-  + '<p>It is the work of a creativity professional: art, writing, general creative practice, and the life around the work, including the presence-based and spiritual edges of it, as they arise.</p>',
-  ways:['creativity coaching','sit with my creative process','unblock the work','grow as an artist','support my practice','sit with my creative identity','help my work come alive','a witness for my process'], img2:'assets/contact.jpg' },
 listen:{ kick:'Witness', title:'Listen & watch', sub:'the work, as it exists so far', img:'assets/album.jpg',
-  body:'<p>A singer and multi-instrumentalist described as a "deeply gifted vocalist" and "magician." Recordings, videos, and live sets live here, and the shelf grows.</p>'
+  body:'<p>A singer and multi-instrumentalist described as a "deeply gifted vocalist" and "magician." An easy way to find the recordings: hear him sing, watch him play, watch him perform.</p>'
   + '<p>He recorded an album, "Any Day: Greg Alexander sings the songs of Ryan Fauber." He performs "The Absent-Minded Pirate," written by Billy Lucas. He plays with Sparrowji, Mystic Revival, and Awakened Hearts, and co-leads the song circles of Home Street Music.</p>'
   + '<h4>Any Day: three tracks, press play</h4><div class="albumBox"><img src="assets/album.jpg" alt="Any Day album cover"><div class="tracks">'
   + '<div class="trk"><div class="tt">Are You With Me</div><audio controls preload="none" src="assets/anyday-are-you-with-me.mp3"></audio></div>'
@@ -382,7 +382,7 @@ listen:{ kick:'Witness', title:'Listen & watch', sub:'the work, as it exists so 
   + '<p><a href="https://www.reverbnation.com/gregoryalexanderofficial" target="_blank" rel="noopener">Listen on ReverbNation</a></p>'
   + '<p>And a living-room one: Dante Cimadamore (Give Me Motion) and Greg jamming \u201cDon\u2019t Need a Map\u201d on one of Dante\u2019s Austin passes, Greg on mandolin. He sang on the original studio recording.</p>'
   + '<div class="vidWrap"><iframe src="https://www.youtube-nocookie.com/embed/JGOfJaFoMdM" title="Don\u2019t Need a Map, Dante and Greg jamming" loading="lazy" allowfullscreen></iframe></div>'
-  + '<h4>Session work, to hear</h4><p>His studio proofs, gathered here because this is the room for hearing him; they live in the studio room too.</p>'
+  + '<h4>Session work, to hear</h4><p>His session work, to hear: some of the marks he has left on other people\u2019s records.</p>'
   + '<p><strong>Space Zombie</strong> (2012), the animated short by Mary Doodles; the score is his improvised piano.</p>'
   + '<div class="vidWrap"><iframe src="https://www.youtube-nocookie.com/embed/qwD5r6xCxiM" title="Space Zombie, animated short by Mary Doodles" loading="lazy" allowfullscreen></iframe></div>'
   + '<p><strong>Awkward White Guys in Shorts</strong> (2012), Nice Peter. Piano on the studio recording; he sings in the choruses.</p>'
@@ -394,6 +394,7 @@ listen:{ kick:'Witness', title:'Listen & watch', sub:'the work, as it exists so 
 studio:{ kick:'Studio work', title:'In the studio', sub:'session work: his playing and singing, on your record', img:'assets/piano.jpg',
   body:'<p>Studio work, here, means session work: Gregory is hireable to come in and record on your album: vocals, guitar, piano, and synth.</p>'
   + '<p>He performs on guitar, piano, harmonica, flute and melodica, and writes songs about life, love and the natural world. If your track needs a voice or an instrument played by someone listening as much as playing, that is the offer.</p>'
+  + '<p>In the studio his value is not only executing a part: listening, arranging, texture, harmony, and helping a track discover what it wants to be can all be part of the contribution.</p>'
   + '<h4>Selected session work</h4>'
   + '<p><strong>Space Zombie</strong>, Mary Doodles\u2019 animated short (2012). The score is his improvised piano, recorded in a professional studio; Dante added theremin and drums.</p>'
   + '<div class="vidWrap"><iframe src="https://www.youtube-nocookie.com/embed/qwD5r6xCxiM" title="Space Zombie, animated short by Mary Doodles" loading="lazy" allowfullscreen></iframe></div>'
@@ -426,7 +427,7 @@ P.forEach(function(p){
 });
 var ANCHORS = [
   {t:'Study', x:20, y:30},{t:'Ceremony', x:78, y:26},{t:'Stage', x:22, y:74},
-  {t:'Create', x:76, y:72},{t:'Coaching', x:50, y:90},{t:'Listen', x:50, y:50},{t:'Studio', x:90, y:50}
+  {t:'Create', x:76, y:72},{t:'Listen', x:50, y:50},{t:'Studio', x:90, y:50}
 ];
 var anchorEls = ANCHORS.map(function(a){
   var el = document.createElement('div'); el.className = 'anchorWord'; el.textContent = a.t;
@@ -441,7 +442,7 @@ function layout(){
   else { surgeK = 1.75; blurMax = 1.1; restO = 0.115; }
   var anchorPos = {};
   ANCHORS.forEach(function(a){ anchorPos[a.t.toLowerCase()] = { x: a.x/100*W, y: a.y/100*H }; });
-  var homeOf = { study:'study', ceremony:'ceremony', stage:'stage', create:'create', coach:'coaching', listen:'listen', studio:'studio' };
+  var homeOf = { study:'study', ceremony:'ceremony', stage:'stage', create:'create', listen:'listen', studio:'studio' };
   function gauss(){ return (rnd() + rnd() + rnd() - 1.5) / 1.5; }
   var totals = {}, seenN = {};
   instances.forEach(function(q){ totals[q.p] = (totals[q.p] || 0) + 1; });
@@ -705,7 +706,7 @@ document.getElementById('cardMore').addEventListener('click', function(){ closeC
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeCard(); });
 
 /* ================= ROOMS / EVERYTHING / ABOUT ================= */
-var SIDEWAYS = [['study','Study'],['ceremony','Ceremonies'],['stage','Stage & screen'],['create','Create'],['coach','Coaching'],['listen','Listen & watch'],['studio','Studio']];
+var SIDEWAYS = [['study','Study'],['ceremony','Ceremonies'],['stage','Stage & screen'],['create','Create'],['listen','Listen & watch'],['studio','Studio']];
 function renderRoom(id){
   var r = ROOMS[id]; if(!r){ location.hash = '#field'; return; }
   var ways = r.ways.map(function(t){
@@ -727,7 +728,7 @@ function renderRoom(id){
   window.scrollTo(0,0);
 }
 function renderEverything(){
-  var groups = [['study','Study — lessons, sessions & coaching'],['ceremony','Ceremonies & weddings'],['stage','Stage & screen'],['create','Make something together'],['coach','Coaching'],['listen','Listen & watch'],['studio','In the studio']];
+  var groups = [['study','Study — lessons, sessions & coaching'],['ceremony','Ceremonies & weddings'],['stage','Stage & screen'],['create','Make something together'],['listen','Listen & watch'],['studio','In the studio']];
   var html = '<h2>Everything</h2><p class="lede">Every way in, plainly. The field, without the weather.</p>';
   groups.forEach(function(g){
     html += '<h3><a href="#room/' + g[0] + '">' + g[1] + '</a></h3>';
