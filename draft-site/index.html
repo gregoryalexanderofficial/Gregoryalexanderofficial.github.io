@@ -105,6 +105,15 @@
 
   /* ---------- light rooms: possibility, crystallized ---------- */
   #roomView,#everythingView,#aboutView,#basicsView{background:linear-gradient(180deg,#faf2df,#f5e7cb 55%,#efdcba);color:#2e2119;}
+  #aboutView .pageWrap img.hero{width:min(300px,100%);height:auto;max-height:470px;object-fit:contain;display:block;margin:12px auto 22px;}
+  @media(min-width:760px){ #aboutView .pageWrap img.hero{float:right;margin:6px 0 18px 26px;} #aboutView .pageWrap .reach{clear:both;} }
+  #roomView img,#basicsView img,#aboutView img,#everythingView img{cursor:zoom-in;}
+  #lightbox{position:fixed;inset:0;z-index:200;background:rgba(4,5,10,.93);display:flex;align-items:center;justify-content:center;}
+  #lightbox[hidden]{display:none;}
+  #lbImg{max-width:92vw;max-height:86vh;border-radius:8px;box-shadow:0 24px 80px rgba(0,0,0,.6);cursor:pointer;}
+  .lbBtn{position:absolute;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#f3e9d2;width:46px;height:46px;border-radius:50%;font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .lbBtn:hover{background:rgba(255,255,255,.2);}
+  #lbClose{top:18px;right:18px;} #lbPrev{left:14px;top:50%;transform:translateY(-50%);} #lbNext{right:14px;top:50%;transform:translateY(-50%);}
   #roomView .roomWrap h2,#everythingView .pageWrap h2,#aboutView .pageWrap h2,#basicsView .pageWrap h2{color:#33231a;}
   .roomWrap .kick{color:#a05a2c;}
   #roomView .roomWrap .sub,#everythingView .pageWrap .lede,#aboutView .pageWrap .lede,#basicsView .pageWrap .lede{color:#71563c;}
@@ -282,6 +291,7 @@
   <button class="more" id="cardMore" type="button"></button>
 </div>
 
+<div id="lightbox" hidden><img id="lbImg" alt=""><button class="lbBtn" id="lbClose" aria-label="Close">×</button><button class="lbBtn" id="lbPrev" aria-label="Previous photo">‹</button><button class="lbBtn" id="lbNext" aria-label="Next photo">›</button></div>
 <div id="draftTag">DRAFT — FOR GREG &amp; AVRIL</div>
 
 <script>
@@ -766,6 +776,27 @@ function route(){
   if(name !== 'field') window.scrollTo(0,0);
 }
 window.addEventListener('hashchange', route);
+(function(){
+  var lb = document.getElementById('lightbox'), im = document.getElementById('lbImg'), list = [], idx = 0;
+  function show(){ if(list.length){ im.src = list[idx]; } }
+  function open(img){
+    var view = img.closest('section'); if(!view) return;
+    list = Array.prototype.map.call(view.querySelectorAll('img'), function(x){ return x.getAttribute('src'); }).filter(Boolean);
+    idx = Math.max(0, list.indexOf(img.getAttribute('src'))); lb.hidden = false; show();
+  }
+  function close(){ lb.hidden = true; im.removeAttribute('src'); }
+  function step(d){ if(list.length){ idx = (idx + d + list.length) % list.length; show(); } }
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(t.tagName === 'IMG' && !lb.contains(t) && !t.closest('a') && t.closest('#roomView,#basicsView,#aboutView,#everythingView')){ open(t); }
+  });
+  im.addEventListener('click', function(){ step(1); });
+  document.getElementById('lbClose').addEventListener('click', close);
+  document.getElementById('lbPrev').addEventListener('click', function(){ step(-1); });
+  document.getElementById('lbNext').addEventListener('click', function(){ step(1); });
+  lb.addEventListener('click', function(e){ if(e.target === lb) close(); });
+  document.addEventListener('keydown', function(e){ if(lb.hidden) return; if(e.key === 'Escape') close(); if(e.key === 'ArrowRight') step(1); if(e.key === 'ArrowLeft') step(-1); });
+})();
 /* Direct click routing: some preview viewers swallow hash changes, so internal
    links also drive the router themselves. route() is idempotent. */
 document.addEventListener('click', function(e){
