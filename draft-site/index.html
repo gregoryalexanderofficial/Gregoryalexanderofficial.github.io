@@ -40,9 +40,11 @@
   .btn.plain{border-color:rgba(185,192,208,.4);color:#b9c0d0;}
   #cover .where{margin-top:36px;font-size:15px;letter-spacing:.18em;color:#8b94a9;text-transform:uppercase;}
   .basicsBtn{box-shadow:0 0 26px rgba(242,214,140,.16),inset 0 0 12px rgba(242,214,140,.06);}
-  .flarePortal{position:absolute;left:11%;top:24%;z-index:4;text-decoration:none;opacity:0;pointer-events:none;animation:fpCycle 4.5s ease-in-out infinite;-webkit-tap-highlight-color:transparent;}
+  .flarePortal{position:absolute;left:11%;top:24%;z-index:4;text-decoration:none;opacity:0;pointer-events:none;transition:opacity .6s ease;-webkit-tap-highlight-color:transparent;}
   @keyframes fpCycle{0%{opacity:0;pointer-events:none;}13%{opacity:1;pointer-events:auto;}64%{opacity:1;pointer-events:auto;}80%{opacity:0;pointer-events:none;}100%{opacity:0;pointer-events:none;}}
-  .fpMove{position:relative;display:block;width:150px;height:118px;animation:fpDrift 8s ease-in-out infinite alternate;}
+  .fpMove{position:relative;display:block;width:150px;height:118px;transform:scale(.15);transform-origin:73px 53px;}
+  .bgWarp{position:absolute;z-index:2;width:30px;height:30px;border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%);-webkit-mask-image:radial-gradient(circle,#000 58%,transparent 70%);mask-image:radial-gradient(circle,#000 58%,transparent 70%);}
+  .bgWarpIn{position:absolute;inset:-34px;background:url('assets/fence.jpg') no-repeat;filter:url(#ripF);}
   @keyframes fpDrift{from{transform:translate(0,-48px);}to{transform:translate(10px,52px);}}
   .fpSlat{position:absolute;left:67px;top:-26px;width:12px;height:172px;background:linear-gradient(180deg,transparent,rgba(255,240,190,.34) 30%,rgba(210,255,180,.27) 60%,transparent);filter:blur(5px);}
   .fpCore{position:absolute;left:46px;top:14px;width:54px;height:78px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,252,235,.88),rgba(255,226,150,.48) 34%,rgba(190,240,160,.16) 62%,transparent 72%);filter:blur(2px);animation:fpPulse 2.8s ease-in-out infinite alternate;transition:filter .3s ease;}
@@ -295,6 +297,8 @@
 <!-- COVER -->
 <section class="view" id="cover">
   <div class="bg"></div><canvas id="coverStars"></canvas><div class="veil"></div>
+  <div class="bgWarp" id="bgWarp"><div class="bgWarpIn" id="bgWarpIn"></div></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="ripF" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.013 0.017" numOctaves="2" seed="7" result="n"/><feDisplacementMap id="ripDisp" in="SourceGraphic" in2="n" scale="0"/></filter></defs></svg>
   <a class="flarePortal" href="#field" aria-label="Enter the field"><span class="fpMove"><span class="fpSlat"></span><span class="fpStreak"></span><span class="fpHalo"></span><span class="fpCore"></span><span class="fpOrb fpOrb1"></span><span class="fpOrb fpOrb2"></span><span class="fpTxt">Enter the field</span></span></a>
   <div class="inner">
     <h1>Gregory Alexander</h1>
@@ -958,6 +962,72 @@ renderEverything();
 renderAbout();
 route();
 requestAnimationFrame(frame);
+(function(){
+  var cover = document.getElementById('cover'), portal = document.querySelector('.flarePortal');
+  if(!cover || !portal) return;
+  var move = portal.querySelector('.fpMove'), warp = document.getElementById('bgWarp'),
+      warpIn = document.getElementById('bgWarpIn'), disp = document.getElementById('ripDisp');
+  var IW = 1600, IH = 2134, MAG = 1.14, visits = 0;
+  function easeIO(x){ return x < .5 ? 2*x*x : 1 - Math.pow(-2*x + 2, 2)/2; }
+  function alignWarp(cx, cy, S){
+    var W = cover.clientWidth, H = cover.clientHeight;
+    var sc = Math.max(W/IW, H/IH), bw = IW*sc, bh = IH*sc;
+    var bx = (W - bw)/2, by = (H - bh)*0.05;
+    warpIn.style.backgroundSize = (bw*MAG) + 'px ' + (bh*MAG) + 'px';
+    warpIn.style.backgroundPosition = ((S/2 + 34) - (cx - bx)*MAG) + 'px ' + ((S/2 + 34) - (cy - by)*MAG) + 'px';
+  }
+  function bloom(cx, cy){
+    var t0 = null, DUR = 4600;
+    function step(ts){
+      if(!t0) t0 = ts;
+      var t = (ts - t0)/DUR;
+      if(t >= 1){ disp.setAttribute('scale', 0); warp.style.opacity = 0; return; }
+      var ph = t < 0.72 ? easeIO(t/0.72) : (t < 0.84 ? 1 : 1 - easeIO((t - 0.84)/0.16));
+      var S = 30 + 300*ph;
+      disp.setAttribute('scale', (30*ph).toFixed(1));
+      warp.style.left = cx + 'px'; warp.style.top = cy + 'px';
+      warp.style.width = S + 'px'; warp.style.height = S + 'px';
+      warp.style.opacity = Math.min(1, t*7);
+      alignWarp(cx, cy, S);
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function cycle(){
+    if(!cover.classList.contains('on')){ setTimeout(cycle, 1500); return; }
+    var W = cover.clientWidth, H = cover.clientHeight;
+    var leftSide = Math.random() < 0.5;
+    var cx = W * (leftSide ? 0.09 + Math.random()*0.05 : 0.83 + Math.random()*0.06);
+    var cy = H * (0.16 + Math.random()*0.26);
+    var drift = (Math.random() < 0.5 ? -1 : 1) * (26 + Math.random()*30);
+    portal.style.transition = 'none';
+    portal.style.left = (cx - 75) + 'px'; portal.style.top = (cy - 59) + 'px';
+    portal.style.opacity = 0;
+    move.style.transition = 'none'; move.style.transform = 'scale(.15)';
+    void portal.offsetWidth;
+    portal.style.transition = 'opacity .6s ease, top 5.5s ease-in-out';
+    portal.style.opacity = 1; portal.style.top = (cy - 59 + drift) + 'px';
+    move.style.transition = 'transform 1.1s ease-out'; move.style.transform = 'scale(.55)';
+    visits++;
+    if(visits % 2 === 0){
+      setTimeout(function(){
+        move.style.transition = 'transform 3.3s ease-in-out'; move.style.transform = 'scale(2.4)';
+        bloom(cx, cy + drift*0.8);
+        setTimeout(function(){
+          move.style.transition = 'transform .8s ease-in'; move.style.transform = 'scale(.15)';
+          portal.style.opacity = 0;
+          setTimeout(cycle, 900 + Math.random()*900);
+        }, 4750);
+      }, 2300);
+    } else {
+      setTimeout(function(){
+        portal.style.opacity = 0;
+        setTimeout(cycle, 800 + Math.random()*1000);
+      }, 3600);
+    }
+  }
+  setTimeout(cycle, 1200);
+})();
 </script>
 </body>
 </html>
