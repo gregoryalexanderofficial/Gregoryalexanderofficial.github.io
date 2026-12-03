@@ -37,9 +37,9 @@
     <p>No 3D transforms on the edge at all. A script works out, sixty times a second, exactly where the card's front and back outlines fall on screen, and paints the bronze band between them as flat vector shapes synced to the sway. Because the sway only turns around the vertical axis, the flat drawing is geometrically honest. Known weakness: the shading is painted, not lit, so the band cannot catch light the way real faces do, and if the script stalls, the edge stalls with it.</p>
     <a href="card-thick-svg.html#card">Open this card</a><p style="font-size:13.5px;color:#9aa3b5;margin:8px 0 0;">Greg, Dec 3: the edge itself seemed fine, but the whole animation, rotation and shine alike, felt less fluid than the others. That is the technique, not his machine: this page drives the sway from a script redrawing every frame, where the others let the browser&rsquo;s own animation engine run it. Out; the other methods match or beat it.</p></div>
 
-  <div class="opt"><h2>6 — WebGL solid</h2>
+  <div class="opt"><h2>6 — WebGL solid &nbsp;<span style="color:#e6a1a1;font-size:13px;">RULED OUT — FACE DID NOT LOAD</span></h2>
     <p>The swing for the fences: the card rebuilt as an actual solid in WebGL, a rounded box mesh with real corners, real depth, and light shaded across its gold sides as it turns. The card face is repainted onto the mesh as a texture, same photo and same words, so small differences in the type are expected on this one. Known weakness: it is the heaviest and most fragile build here, the doorway link is paused on this page, and if a browser refuses WebGL it quietly shows the ordinary flat card instead.</p>
-    <a href="card-thick-webgl.html#card">Open this card</a></div>
+    <a href="card-thick-webgl.html#card">Open this card</a><p style="font-size:13.5px;color:#9aa3b5;margin:8px 0 0;">Greg, Dec 3: on his machine the box rendered but the card&rsquo;s face, photo and words repainted as a texture, never appeared. The heaviest and most fragile build, and the one that failed to show up. Out.</p></div>
 
 </div>
 <p class="foot">Back to the <a href="index.html#card">main card</a> · the <a href="card-edge.html#card">earlier edge lab</a> · the <a href="gallery.html">photo gallery</a></p>
