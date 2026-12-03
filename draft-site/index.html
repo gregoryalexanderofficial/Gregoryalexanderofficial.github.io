@@ -179,7 +179,7 @@
   #card{cursor:auto;}
   #cardView{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 36%, #111a22 0%, #060809 60%, #030409 100%);min-height:100vh;min-height:100svh;align-items:center;justify-content:center;}
   #cardView.on{display:flex;}
-  .bizCard{position:relative;width:min(580px,92vw);background:linear-gradient(135deg,#141c24,#0a0e13 60%,#0d1219);border:1px solid rgba(240,220,170,.30);border-radius:14px;overflow:hidden;display:flex;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 46px rgba(190,160,90,.10);cursor:pointer;}
+  .bizCard{position:relative;width:min(580px,92vw);background:linear-gradient(135deg,#141c24,#0a0e13 60%,#0d1219);border:1px solid rgba(240,220,170,.30);border-radius:14px;overflow:hidden;display:flex;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 46px rgba(190,160,90,.10);}
   .bcPhotoWrap{width:42%;min-height:330px;overflow:hidden;flex:none;}
   .bcPhoto{width:100%;height:100%;object-fit:cover;object-position:center 16%;display:block;animation:bcBreathe 14s ease-in-out infinite alternate;}
   @keyframes bcBreathe{from{transform:scale(1);}to{transform:scale(1.055);}}
@@ -189,7 +189,11 @@
   .bcLoc{margin-top:13px;font-size:14px;color:rgba(238,240,244,.72);letter-spacing:.06em;}
   .bcMail{margin-top:20px;font-size:14.5px;color:#f0d9a0;text-decoration:none;border-bottom:1px solid rgba(240,217,160,.4);align-self:flex-start;padding-bottom:2px;}
   .bcMail:hover{color:#ffe9b8;border-bottom-color:rgba(255,233,184,.8);}
-  .bcEnter{margin-top:30px;font-size:13px;letter-spacing:.30em;text-transform:uppercase;color:rgba(247,239,219,.85);}
+  .bcDoor{--prox:0;margin-top:28px;display:flex;flex-direction:column;align-items:flex-start;gap:9px;text-decoration:none;align-self:flex-start;}
+  .bcDoorFrame{display:block;width:36px;height:54px;border:1px solid rgba(240,220,170,calc(.35 + var(--prox)*.6));outline:1px solid rgba(240,220,170,calc(.14 + var(--prox)*.3));outline-offset:3px;border-radius:17px 17px 3px 3px;background:linear-gradient(180deg,rgba(255,214,140,calc(.20 + var(--prox)*.45)),rgba(140,90,30,calc(.10 + var(--prox)*.2)));box-shadow:0 0 calc(10px + var(--prox)*30px) rgba(240,205,130,calc(.16 + var(--prox)*.5)),inset 0 0 12px rgba(255,220,150,calc(.12 + var(--prox)*.3));transition:box-shadow .25s ease;}
+  .bcDoorLabel{font-size:12.5px;letter-spacing:.30em;text-transform:uppercase;color:rgba(247,239,219,calc(.55 + var(--prox)*.45));transition:color .25s ease;}
+  .bcDoorGlow{display:block;width:100%;height:100%;border-radius:inherit;background:radial-gradient(ellipse at 50% 78%,rgba(255,226,160,.5),transparent 65%);animation:bcDoorBreathe 3.8s ease-in-out infinite alternate;}
+  @keyframes bcDoorBreathe{from{opacity:.45;}to{opacity:.85;}}
   .bcShine{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(115deg,transparent 32%,rgba(255,240,200,.13) 48%,rgba(255,255,255,.05) 52%,transparent 68%);background-size:260% 100%;animation:bcShine 6.5s ease-in-out infinite;}
   @keyframes bcShine{0%{background-position:125% 0;}55%,100%{background-position:-45% 0;}}
   @media(max-width:560px){ .bizCard{flex-direction:column;} .bcPhotoWrap{width:100%;height:235px;min-height:0;} .bcBody{padding:24px 22px 22px;} .bcName{font-size:27px;} }
@@ -231,7 +235,7 @@
       <div class="bcTitles">Musician · Interdisciplinary Artist · Teaching Artist · Coach · Facilitator</div>
       <div class="bcLoc">Austin, Texas</div>
       <a class="bcMail" href="mailto:gregalexanderheartsyou@gmail.com">gregalexanderheartsyou@gmail.com</a>
-      <span class="bcEnter">Enter &#8594;</span>
+      <a class="bcDoor" id="bcDoor" href="#portal" aria-label="Step through to the site"><span class="bcDoorFrame"><span class="bcDoorGlow"></span></span><span class="bcDoorLabel">Step through</span></a>
     </div>
     <div class="bcShine"></div>
   </div>
@@ -818,7 +822,17 @@ function route(){
   if(name !== 'field') window.scrollTo(0,0);
 }
 window.addEventListener('hashchange', route);
-document.getElementById('bizCard').addEventListener('click', function(e){ if(!e.target.closest('a')) location.hash = '#portal'; });
+(function(){
+  var cv = document.getElementById('cardView'), door = document.getElementById('bcDoor');
+  if(!cv || !door) return;
+  cv.addEventListener('pointermove', function(e){
+    var r = door.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+    var d = Math.sqrt(Math.pow(e.clientX - cx, 2) + Math.pow(e.clientY - cy, 2));
+    var p = Math.max(0, Math.min(1, 1 - d / 340));
+    door.style.setProperty('--prox', (p*p).toFixed(3));
+  });
+  cv.addEventListener('pointerleave', function(){ door.style.setProperty('--prox', 0); });
+})();
 (function(){
   var fv = document.getElementById('fieldView'), bf = document.getElementById('bfly');
   if(!fv || !bf) return;
