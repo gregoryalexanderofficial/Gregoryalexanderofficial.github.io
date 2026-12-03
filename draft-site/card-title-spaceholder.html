@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gregory Alexander — musician · interdisciplinary artist · teaching artist · coach · facilitator</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{min-height:100%;}
+  body{background:#070b16;color:#e8e4d8;font-family:Georgia,'Times New Roman',serif;-webkit-font-smoothing:antialiased;}
+  a{color:#f2d68c;}
+  button{font-family:inherit;}
+
+  /* ---------- persistent quiet nav ---------- */
+  #nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;
+    padding:13px 20px;background:linear-gradient(rgba(7,11,22,.88),rgba(7,11,22,0));}
+  .cragSvg{display:none;}
+  body.fieldOn #nav{background:#04060c;}
+  body.fieldOn .cragSvg{display:block;position:absolute;left:0;top:100%;width:100%;height:40px;pointer-events:none;}
+  #nav .name{letter-spacing:.22em;text-transform:uppercase;font-size:14.7px;color:#ece7d9;text-decoration:none;}
+  #nav .links a{margin-left:18px;font-size:15.3px;font-style:italic;color:#b9c0d0;text-decoration:none;}
+  #nav .links a:hover{color:#f2d68c;}
+
+  .view{display:none;min-height:100vh;}
+  .view.on{display:block;}
+
+  /* ---------- cover ---------- */
+  #cover{position:relative;overflow:hidden;}
+  #cover .bg{position:absolute;inset:0;background:url('assets/fence.jpg') center 5%/cover no-repeat;opacity:.95;}
+  #cover .bgMain{position:absolute;inset:0;background:url('assets/fence.jpg') center 8%/cover no-repeat;}
+  @media(min-width:700px){
+    #cover .bg{filter:blur(22px) brightness(.5);transform:scale(1.06);}
+    #cover .bgMain{background-size:85% auto;background-position:center 8%;}
+  }
+  #cover .veil{position:absolute;inset:0;background:linear-gradient(to bottom, rgba(7,11,22,.20), rgba(7,11,22,0) 30%, rgba(7,11,22,.52) 76%, rgba(7,11,22,.80));}
+  #coverStars{position:absolute;inset:0;}
+  #cover .inner{position:relative;z-index:3;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:90px 22px 8.5vh;}
+  #cover h1{font-size:clamp(34px,6.2vw,60px);font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#f7f2e4;text-shadow:0 2px 6px rgba(0,0,0,.85),0 4px 34px rgba(0,0,0,.9);}
+  #cover .titles{margin-top:12px;font-size:clamp(13.5px,1.9vw,17.5px);letter-spacing:.12em;color:#d6dce9;text-shadow:0 1px 4px rgba(0,0,0,.9),0 2px 18px rgba(0,0,0,.85);}
+  #cover .knownfor{margin-top:24px;max-width:640px;font-style:italic;font-size:clamp(18px,2.5vw,22.5px);line-height:1.55;color:#efe9d8;text-shadow:0 1px 4px rgba(0,0,0,.9),0 2px 18px rgba(0,0,0,.9);}
+  #cover .enter{margin-top:32px;display:flex;flex-direction:column;gap:14px;align-items:center;}
+  .btn{display:inline-block;padding:12px 26px;border:1px solid rgba(242,214,140,.65);border-radius:999px;color:#f2d68c;
+    text-decoration:none;font-size:15.5px;letter-spacing:.04em;background:rgba(10,14,26,.55);cursor:pointer;}
+  .btn:hover{background:rgba(242,214,140,.14);}
+  .btn.plain{border-color:rgba(185,192,208,.4);color:#b9c0d0;}
+  #cover .where{margin-top:calc(30px + 1vh);font-size:13.5px;letter-spacing:.18em;color:#8b94a9;text-transform:uppercase;}
+  .basicsBtn{padding:15px 33px;font-size:19px;background:rgba(12,11,16,.47);box-shadow:0 0 26px rgba(242,214,140,.16),inset 0 0 12px rgba(242,214,140,.06);}
+  .fieldBtn{position:relative;display:inline-block;padding:12px 27px;border-radius:999px;overflow:hidden;text-decoration:none;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:15.5px;letter-spacing:.03em;color:#e9edf8;border:1px solid rgba(150,170,220,.5);background:radial-gradient(130% 170% at 30% 15%,#1e2c54 0%,#0b1226 58%,#05070f 100%);box-shadow:0 0 26px rgba(90,110,200,.20);-webkit-tap-highlight-color:transparent;}
+  .fbStars{position:absolute;inset:0;}
+  .fbS1{background-image:radial-gradient(.8px .8px at 14px 10px,#fff,transparent),radial-gradient(.7px .7px at 30px 22px,#dfe8ff,transparent),radial-gradient(.9px .9px at 47px 8px,#ffeec9,transparent),radial-gradient(.7px .7px at 63px 26px,#fff,transparent),radial-gradient(.8px .8px at 79px 14px,#fff,transparent),radial-gradient(.7px .7px at 95px 28px,#dfe8ff,transparent),radial-gradient(.9px .9px at 112px 9px,#fff,transparent),radial-gradient(.7px .7px at 128px 20px,#ffeec9,transparent),radial-gradient(.8px .8px at 145px 12px,#fff,transparent),radial-gradient(.7px .7px at 160px 26px,#fff,transparent),radial-gradient(.8px .8px at 176px 16px,#dfe8ff,transparent),radial-gradient(.7px .7px at 190px 24px,#fff,transparent);animation:mpTwk 2.6s ease-in-out infinite alternate;}
+  .fbS2{background-image:radial-gradient(.7px .7px at 22px 28px,#ffeec9,transparent),radial-gradient(.8px .8px at 39px 12px,#fff,transparent),radial-gradient(.7px .7px at 55px 30px,#fff,transparent),radial-gradient(.9px .9px at 71px 18px,#dfe8ff,transparent),radial-gradient(.7px .7px at 88px 8px,#fff,transparent),radial-gradient(.8px .8px at 104px 24px,#ffeec9,transparent),radial-gradient(.7px .7px at 120px 30px,#fff,transparent),radial-gradient(.8px .8px at 137px 10px,#fff,transparent),radial-gradient(.7px .7px at 152px 22px,#dfe8ff,transparent),radial-gradient(.9px .9px at 168px 28px,#fff,transparent),radial-gradient(.7px .7px at 183px 8px,#ffeec9,transparent),radial-gradient(.8px .8px at 197px 18px,#fff,transparent);animation:mpTwk 3.9s ease-in-out infinite alternate-reverse;}
+  .fbGlow{position:absolute;inset:0;background:radial-gradient(60% 90% at 50% 55%,rgba(150,180,255,.34),rgba(124,92,246,.12) 55%,transparent 75%);animation:fbEbb 3s ease-in-out infinite alternate;}
+  @keyframes fbEbb{from{opacity:.35;}to{opacity:.85;}}
+  @keyframes mpTwk{from{opacity:.2;}to{opacity:1;}}
+  .fbTxt{position:relative;z-index:2;text-shadow:0 0 12px rgba(160,190,255,.45);}
+  .fieldBtn:hover{filter:brightness(1.15);}
+
+  /* ---------- field ---------- */
+  #fieldView{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(2,4,12,.62) 0%,rgba(2,4,12,0) 24%),linear-gradient(180deg,#0a1329 0%,#070e20 30%,#050a16 62%,#04060f 100%);}
+  #dust{position:absolute;inset:0;z-index:0;}
+  #field{position:absolute;inset:0;z-index:2;cursor:crosshair;}
+  .phrase{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:#aab4c8;background:none;border:none;
+    font-family:inherit;cursor:pointer;padding:2px 4px;will-change:transform,opacity;user-select:none;-webkit-user-select:none;}
+  .anchorWord{position:absolute;transform:translate(-50%,-50%);z-index:1;color:rgba(216,222,235,.32);letter-spacing:.3em;
+    text-transform:uppercase;white-space:nowrap;pointer-events:none;user-select:none;}
+  #fieldHead{position:absolute;top:78px;left:0;right:0;z-index:5;text-align:center;pointer-events:none;}
+  #fieldHead h2{font-size:clamp(20px,3vw,30px);font-weight:normal;letter-spacing:.22em;text-transform:uppercase;color:#ece7d9;animation:fieldPhase 6.5s ease-in-out infinite alternate;
+    text-shadow:0 0 22px rgba(7,11,22,.95);}
+  #fieldHead p{margin-top:5px;font-style:italic;font-size:clamp(12px,1.5vw,14.5px);color:#98a2b8;text-shadow:0 0 14px rgba(7,11,22,.95);}
+  #fieldHint{position:absolute;left:0;right:0;bottom:16px;z-index:5;text-align:center;font-style:italic;
+    font-size:clamp(11.5px,1.4vw,13.5px);color:#79839a;pointer-events:none;text-shadow:0 0 12px rgba(7,11,22,.95);}
+
+  @keyframes fieldPhase{from{opacity:.66;text-shadow:0 0 22px rgba(7,11,22,.95),0 0 10px rgba(236,231,217,.08);}to{opacity:1;text-shadow:0 0 22px rgba(7,11,22,.95),0 0 30px rgba(236,231,217,.30);}}
+
+  /* ---------- micro card ---------- */
+  #card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.86);width:min(480px,calc(100vw - 32px));
+    background:rgba(13,18,34,.97);border:1px solid rgba(242,214,140,.45);border-radius:14px;padding:20px 22px 16px;z-index:80;
+    opacity:0;pointer-events:none;transition:opacity .38s ease,transform .38s cubic-bezier(.22,1.36,.36,1),box-shadow .38s ease;
+    box-shadow:0 0 0 0 rgba(242,214,140,0),0 18px 50px rgba(0,0,0,.55);}
+  #card.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1);
+    box-shadow:0 0 90px 14px rgba(242,214,140,.20),0 18px 50px rgba(0,0,0,.55);}
+  #card{cursor:pointer;}
+  #card h3{font-size:19px;font-weight:normal;color:#f2d68c;margin-bottom:8px;padding-right:26px;text-decoration:underline dotted rgba(242,214,140,.65);text-underline-offset:4px;}
+  #card p{font-size:14.5px;line-height:1.55;color:#ddd8ca;}
+  #card .more{display:inline-block;margin-top:13px;font-size:13.5px;font-style:italic;color:#f2d68c;text-decoration:none;border-bottom:1px dotted rgba(242,214,140,.6);cursor:pointer;background:none;border-top:none;border-left:none;border-right:none;padding:0;}
+  #cardClose{position:absolute;top:9px;right:13px;background:none;border:none;color:#98a2b8;font-size:19px;cursor:pointer;}
+
+  /* ---------- rooms ---------- */
+  .roomWrap{max-width:760px;margin:0 auto;padding:110px 22px 70px;}
+  .roomWrap .kick{font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:#98a2b8;}
+  .roomWrap h2{font-size:clamp(26px,4vw,36px);font-weight:normal;color:#f4efe2;margin:10px 0 6px;}
+  .roomWrap .sub{font-style:italic;color:#c8cfdd;font-size:16.5px;margin-bottom:22px;}
+  .roomWrap img.hero{width:100%;max-height:340px;object-fit:cover;border-radius:10px;margin:8px 0 26px;opacity:.92;}
+  .roomWrap p{font-size:16.5px;line-height:1.68;color:#ddd8ca;margin-bottom:16px;}
+  .roomWrap h4{font-weight:normal;font-style:italic;color:#f2d68c;font-size:17.5px;margin:26px 0 8px;}
+  .roomWrap ul{margin:0 0 16px 20px;}
+  .roomWrap li{font-size:16px;line-height:1.6;color:#ddd8ca;margin-bottom:5px;}
+  .waysIn{display:flex;flex-wrap:wrap;gap:9px;margin:6px 0 20px;}
+  .waysIn button{background:rgba(16,22,40,.85);border:1px solid rgba(217,210,192,.3);border-radius:999px;color:#d9d2c0;
+    font-size:13.5px;padding:6px 14px;cursor:pointer;}
+  .waysIn button:hover{border-color:rgba(242,214,140,.8);color:#f2d68c;}
+  .reach{margin-top:34px;border-top:1px solid rgba(217,210,192,.22);padding-top:20px;}
+  .reach p{font-size:15.5px;}
+  .reach .big{font-size:17.5px;color:#f4efe2;}
+  .sideways{margin-top:26px;font-style:italic;font-size:14.5px;color:#98a2b8;}
+  .sideways a{color:#b9c0d0;}
+
+  /* ---------- everything / about ---------- */
+  .pageWrap{max-width:820px;margin:0 auto;padding:110px 22px 70px;}
+  .pageWrap h2{font-size:clamp(24px,3.6vw,32px);font-weight:normal;color:#f4efe2;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px;}
+  .pageWrap .lede{font-style:italic;color:#c8cfdd;margin-bottom:10px;font-size:16px;}
+  .pageWrap h3{font-weight:normal;font-size:25px;letter-spacing:.03em;color:#f2d68c;margin:38px 0 12px;}
+  .pageWrap h3 a{color:#f2d68c;text-decoration:none;border-bottom:1px dotted rgba(242,214,140,.5);}
+  .pageWrap .phr{display:inline-block;margin:0 14px 9px 0;font-size:15.5px;color:#d9d2c0;text-decoration:none;border-bottom:1px dotted rgba(217,210,192,.35);cursor:pointer;background:none;border-top:none;border-left:none;border-right:none;padding:0;}
+  .pageWrap .phr:hover{color:#f2d68c;}
+  .pageWrap p{font-size:16.5px;line-height:1.68;color:#ddd8ca;margin-bottom:16px;}
+  .pageWrap img.hero{width:100%;max-height:360px;object-fit:cover;border-radius:10px;margin:10px 0 24px;}
+  #draftTag{position:fixed;bottom:14px;right:16px;z-index:90;font-size:10.5px;letter-spacing:.16em;color:#79839a;
+    border:1px solid rgba(121,131,154,.4);border-radius:999px;padding:5px 10px;background:rgba(16,22,40,.7);}
+
+  /* ---------- light rooms: possibility, crystallized ---------- */
+  #roomView,#everythingView,#aboutView,#basicsView{background:linear-gradient(180deg,#faf2df,#f5e7cb 55%,#efdcba);color:#2e2119;}
+  #aboutView .pageWrap img.hero{width:min(300px,100%);height:auto;max-height:470px;object-fit:contain;display:block;margin:12px auto 22px;}
+  @media(min-width:760px){ #aboutView .pageWrap img.hero{float:right;margin:6px 0 18px 26px;} #aboutView .pageWrap .reach{clear:both;} }
+  #roomView img,#basicsView img,#aboutView img,#everythingView img{cursor:zoom-in;}
+  #lightbox{position:fixed;inset:0;z-index:200;background:rgba(4,5,10,.93);display:flex;align-items:center;justify-content:center;}
+  #lightbox[hidden]{display:none;}
+  #lbImg{max-width:92vw;max-height:86vh;border-radius:8px;box-shadow:0 24px 80px rgba(0,0,0,.6);cursor:pointer;}
+  .lbBtn{position:absolute;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#f3e9d2;width:46px;height:46px;border-radius:50%;font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .lbBtn:hover{background:rgba(255,255,255,.2);}
+  #lbClose{top:18px;right:18px;} #lbPrev{left:14px;top:50%;transform:translateY(-50%);} #lbNext{right:14px;top:50%;transform:translateY(-50%);}
+  #roomView .roomWrap h2,#everythingView .pageWrap h2,#aboutView .pageWrap h2,#basicsView .pageWrap h2{color:#33231a;}
+  .roomWrap .kick{color:#a05a2c;}
+  #roomView .roomWrap .sub,#everythingView .pageWrap .lede,#aboutView .pageWrap .lede,#basicsView .pageWrap .lede{color:#71563c;}
+  #roomView .roomWrap p,#roomView .roomWrap li,#everythingView .pageWrap p,#aboutView .pageWrap p,#basicsView .pageWrap p{color:#41321f;}
+  #roomView .roomWrap h4{color:#b3541e;}
+  #roomView .roomWrap img.hero{opacity:1;box-shadow:0 10px 34px rgba(90,55,15,.25);}
+  #everythingView .pageWrap img.hero,#aboutView .pageWrap img.hero,#basicsView .pageWrap img.hero{box-shadow:0 10px 34px rgba(90,55,15,.22);}
+  #roomView .waysIn button{background:rgba(255,252,244,.85);border-color:rgba(122,84,40,.45);color:#5a4028;}
+  #roomView .waysIn button:hover{border-color:#b3541e;color:#b3541e;}
+  #roomView .reach,#everythingView .reach,#aboutView .reach,#basicsView .reach{border-top-color:rgba(122,84,40,.35);}
+  #roomView .reach .big,#everythingView .reach .big,#aboutView .reach .big,#basicsView .reach .big{color:#33231a;}
+  #roomView a,#everythingView a,#aboutView a,#basicsView a{color:#9a4a12;}
+  #roomView .sideways{color:#8a6c4c;} #roomView .sideways a{color:#9a4a12;}
+  #everythingView .pageWrap h3{color:#8a3c0c;} #everythingView .pageWrap h3 a{color:#8a3c0c;border-bottom-color:rgba(154,74,18,.5);}
+  #everythingView .pageWrap .phr{color:#5a4632;border-bottom-color:rgba(122,84,40,.4);}
+  #everythingView .pageWrap .phr:hover{color:#b3541e;}
+  body.lightnav #nav{background:linear-gradient(rgba(250,242,223,.94),rgba(250,242,223,0));}
+  body.lightnav #nav .name{color:#4a3220;}
+  body.lightnav #nav .links a{color:#7a5a38;}
+  body.lightnav #nav .links a:hover{color:#b3541e;}
+  /* ---------- basics ---------- */
+  .hireCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;margin:22px 0 8px;}
+  .hireCard{display:block;background:rgba(255,252,244,.9);border:1px solid rgba(122,84,40,.35);border-radius:12px;overflow:hidden;text-decoration:none;box-shadow:0 6px 22px rgba(90,55,15,.13);}
+  .hireCard img{width:100%;height:130px;object-fit:cover;display:block;}
+  .hireCard .hc{padding:13px 16px 15px;}
+  .hireCard h4{font-weight:normal;font-size:19px;color:#8a3c0c;margin-bottom:4px;}
+  .hireCard p{font-size:14.5px;line-height:1.5;color:#5a4632;margin:0;}
+  .hireCard .go{display:inline-block;margin-top:9px;font-style:italic;font-size:13.5px;color:#b3541e;}
+  .albumBox{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;background:rgba(255,252,244,.9);border:1px solid rgba(122,84,40,.35);border-radius:12px;padding:18px;margin:14px 0 6px;box-shadow:0 6px 22px rgba(90,55,15,.13);}
+  .albumBox img{width:150px;height:150px;object-fit:cover;border-radius:8px;}
+  .albumBox .tracks{flex:1;min-width:240px;}
+  .albumBox .trk{margin-bottom:12px;}
+  .albumBox .trk .tt{font-size:15.5px;color:#41321f;margin-bottom:4px;}
+  .albumBox audio{width:100%;height:34px;}
+  .companyRow{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 14px;margin:8px 0 4px;}
+  .companyCard{flex:0 0 168px;background:rgba(255,252,244,.9);border:1px solid rgba(122,84,40,.3);border-radius:10px;overflow:hidden;}
+  .companyCard img{width:100%;height:110px;object-fit:cover;display:block;}
+  .companyCard .cn{padding:9px 12px;font-size:14.5px;color:#41321f;}
+  .companyNote{font-style:italic;color:#7a5a38;font-size:14.5px;margin:-4px 0 12px;}
+  .photoStrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 6px;}
+  .photoStrip img{width:100%;height:150px;object-fit:cover;border-radius:8px;display:block;}
+  .basicsSec{font-weight:normal;font-size:23px;color:#8a3c0c;margin:36px 0 6px;}
+  .vidWrap{position:relative;padding-top:56.25%;margin:8px 0 20px;}
+  .vidWrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px;box-shadow:0 10px 30px rgba(90,55,15,.22);}
+  .vidWrap video{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px;object-fit:cover;background:#000;box-shadow:0 10px 30px rgba(90,55,15,.22);}
+  #fieldView{touch-action:none;}
+  @media (max-width:640px){ .anchorWord{color:rgba(216,222,235,.41);} }
+  /* PORTAL */
+  #portalView{position:relative;overflow:hidden;background:#060809 url('assets/lake-poster.jpg') center/cover no-repeat;}
+  #portalView .pVid{position:absolute;inset:0;}
+  #portalView .pVid video{width:100%;height:100%;object-fit:cover;display:block;}
+  #portalView .pVeil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%, rgba(4,8,10,0) 30%, rgba(4,8,10,.38) 78%, rgba(3,6,8,.72) 100%),linear-gradient(rgba(4,8,10,.20), rgba(4,8,10,0) 30%, rgba(4,8,10,0) 62%, rgba(4,8,10,.45));}
+  #portalView .pFrame{position:absolute;inset:16px;border:1px solid rgba(240,246,250,.34);outline:1px solid rgba(240,246,250,.12);outline-offset:5px;pointer-events:none;}
+  #portalView .pInner{position:relative;z-index:3;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:0 20px 11vh;}
+  #portalView .pKick{font-size:11.5px;letter-spacing:.42em;text-transform:uppercase;color:rgba(233,240,246,.85);text-shadow:0 1px 8px rgba(0,0,0,.8);margin-bottom:14px;text-indent:.42em;}
+  #portalView h1{font-weight:600;font-size:clamp(34px,6vw,58px);color:#fbfdff;text-shadow:0 2px 6px rgba(0,0,0,.75),0 4px 34px rgba(0,0,0,.8);letter-spacing:.01em;}
+  #portalView .pTitles{margin-top:10px;font-size:clamp(12.5px,1.8vw,16.5px);letter-spacing:.12em;color:#e3ebf2;text-shadow:0 1px 4px rgba(0,0,0,.9),0 2px 18px rgba(0,0,0,.85);}
+  #portalView .pEnter{margin-top:34px;display:inline-block;font-size:17px;letter-spacing:.30em;text-indent:.30em;text-transform:uppercase;color:#fdfefe;text-decoration:none;padding:15px 40px;border:1px solid rgba(244,249,252,.75);background:rgba(10,16,20,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 0 0 1px rgba(255,255,255,.10) inset,0 0 26px rgba(190,220,240,.18);transition:all .35s ease;}
+  #portalView .pEnter:hover{background:rgba(240,248,252,.16);box-shadow:0 0 0 1px rgba(255,255,255,.22) inset,0 0 40px rgba(190,220,240,.35);}
+  body.portalOn #nav{display:none;}
+  body.cardOn #nav{display:none;}
+  #fieldView{cursor:none;}
+  #card{cursor:auto;}
+  #cardView{position:relative;overflow:hidden;perspective:1200px;background:radial-gradient(ellipse at 50% 36%, #111a22 0%, #060809 60%, #030409 100%);min-height:100vh;min-height:100svh;align-items:center;justify-content:center;}
+  #cardView.on{display:flex;}
+  .bizCard{position:relative;width:min(580px,92vw);background:linear-gradient(135deg,#141c24,#0a0e13 60%,#0d1219);border:none;border-radius:14px;overflow:hidden;display:flex;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 46px rgba(190,160,90,.10),0 0 110px rgba(139,92,246,.30),0 0 230px rgba(109,40,217,.17);z-index:2;transform-origin:center center;will-change:transform;}
+  @keyframes cardSway{0%{transform:rotateY(-15deg);}50%{transform:rotateY(15deg);}100%{transform:rotateY(-15deg);}}
+  .cardHaze{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;}
+  .cardHaze i{position:absolute;display:block;border-radius:50%;}
+  .hz1{width:min(660px,130vw);height:min(660px,130vw);left:50%;top:47%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(124,58,237,.36),rgba(109,40,217,.15) 55%,transparent 72%);filter:blur(46px);animation:hazeA 9s ease-in-out infinite alternate;}
+  .hz2{width:min(430px,90vw);height:min(430px,90vw);left:57%;top:39%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(192,38,211,.21),transparent 70%);filter:blur(52px);animation:hazeB 13s ease-in-out infinite alternate;}
+  .hz3{width:min(540px,110vw);height:min(540px,110vw);left:43%;top:59%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(79,70,229,.22),transparent 70%);filter:blur(56px);animation:hazeC 11s ease-in-out infinite alternate;}
+  @keyframes hazeA{from{transform:translate(-50%,-50%) scale(1);opacity:.85;}to{transform:translate(-50%,-50%) scale(1.09);opacity:1;}}
+  @keyframes hazeB{from{transform:translate(-54%,-47%);}to{transform:translate(-46%,-53%);}}
+  @keyframes hazeC{from{transform:translate(-47%,-53%);}to{transform:translate(-53%,-46%);}}
+  .cardHaze b{position:absolute;width:2.5px;height:2.5px;border-radius:50%;background:#e9d5ff;opacity:.25;animation:speckT 3.4s ease-in-out infinite alternate;}
+  @keyframes speckT{from{opacity:.08;}to{opacity:.55;}}
+  .bcPhotoWrap{width:42%;min-height:330px;overflow:hidden;flex:none;}
+  .bcPhoto{width:100%;height:100%;object-fit:cover;object-position:center 16%;display:block;animation:bcBreathe 14s ease-in-out infinite alternate;}
+  @keyframes bcBreathe{from{transform:scale(1);}to{transform:scale(1.055);}}
+  .bcBody{flex:1;padding:30px 28px 26px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2;}
+  .bcName{font-size:31px;font-weight:600;color:#f7efdb;letter-spacing:.01em;line-height:1.12;}
+  .bcTitles{margin-top:11px;font-size:12.5px;letter-spacing:.13em;line-height:1.75;color:#d8c491;text-transform:uppercase;}
+  .bcLoc{margin-top:13px;font-size:14px;color:rgba(238,240,244,.72);letter-spacing:.06em;}
+  .bcMail{margin-top:20px;font-size:14.5px;color:#f0d9a0;text-decoration:none;align-self:flex-start;}
+  .bcMail:hover{color:#ffe9b8;}
+  .card3d{position:relative;width:min(580px,92vw);transform-style:preserve-3d;animation:cardSway 10.35s ease-in-out infinite;z-index:2;}.bizCard{width:100%;}.bcBack{position:absolute;inset:0;border-radius:14px;background:linear-gradient(135deg,#10151d,#090c11 60%,#0b0f16);transform:translateZ(-18px);}.bcEdgeR{position:absolute;top:1px;bottom:1px;left:100%;width:18px;transform-origin:left center;transform:rotateY(90deg);background:linear-gradient(180deg,#7d6234,#b9975c 30%,#d9bc7a 52%,#b9975c 70%,#7d6234);}.bcEdgeL{position:absolute;top:1px;bottom:1px;right:100%;width:18px;transform-origin:right center;transform:rotateY(-90deg);background:linear-gradient(180deg,#7d6234,#b9975c 30%,#d9bc7a 52%,#b9975c 70%,#7d6234);}.bcDoor{--prox:0;margin-top:28px;display:flex;flex-direction:column;align-items:center;gap:9px;text-decoration:none;align-self:flex-start;}
+  .bcDoorFrame{position:relative;display:block;width:150px;height:58px;border:1px solid rgba(255,220,150,.38);border-radius:29px 29px 4px 4px;animation:doorHalo 4.6s ease-in-out infinite alternate;}border:1px solid rgba(240,220,170,calc(.35 + var(--prox)*.6));outline:1px solid rgba(240,220,170,calc(.14 + var(--prox)*.3));outline-offset:3px;border-radius:17px 17px 3px 3px;background:linear-gradient(180deg,rgba(255,214,140,calc(.20 + var(--prox)*.45)),rgba(140,90,30,calc(.10 + var(--prox)*.2)));box-shadow:0 0 calc(10px + var(--prox)*30px) rgba(240,205,130,calc(.16 + var(--prox)*.5)),inset 0 0 12px rgba(255,220,150,calc(.12 + var(--prox)*.3));transition:box-shadow .25s ease;}
+  .bcDoorLabel{font-size:12.5px;letter-spacing:.44em;text-transform:none;width:auto;display:block;text-align:center;margin-right:-.44em;box-sizing:border-box;color:rgba(247,239,219,calc(.55 + var(--prox)*.45));transition:color .25s ease;}
+  .bcDoorGlow{display:block;width:100%;height:100%;border-radius:inherit;background:radial-gradient(ellipse at 50% 78%,rgba(255,226,160,.55),transparent 65%),linear-gradient(150deg,rgba(255,120,200,.20),rgba(120,200,255,.20) 55%,rgba(170,255,190,.16));animation:bcDoorBreathe 4.6s ease-in-out infinite alternate,doorHolo 10.35s ease-in-out infinite,doorShift 10.35s ease-in-out infinite;}
+  @keyframes doorHolo{0%{filter:hue-rotate(-38deg) saturate(1.15);}50%{filter:hue-rotate(38deg) saturate(1.3);}100%{filter:hue-rotate(-38deg) saturate(1.15);}}
+  @keyframes doorShift{0%{transform:translateX(-1.2px);}50%{transform:translateX(1.2px);}100%{transform:translateX(-1.2px);}}
+  .bcDoorDepth{position:absolute;inset:6px 9px;border:1px solid rgba(235,245,255,.55);border-radius:23px 23px 3px 3px;background:radial-gradient(ellipse at 50% 82%,rgba(160,220,255,.22),transparent 70%);animation:doorDepth 10.35s ease-in-out infinite;pointer-events:none;}
+  @keyframes doorDepth{0%{transform:translateX(-2.6px);}50%{transform:translateX(2.6px);}100%{transform:translateX(-2.6px);}}
+  .bcDoorFoil{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 22%,rgba(140,220,255,.30) 38%,rgba(255,150,220,.30) 52%,rgba(190,255,170,.26) 66%,transparent 84%);background-size:250% 100%;mix-blend-mode:screen;animation:doorFoil 10.35s ease-in-out infinite;pointer-events:none;}
+  @keyframes doorFoil{0%{background-position:92% 0;}50%{background-position:8% 0;}100%{background-position:92% 0;}}
+  @keyframes bcDoorBreathe{from{opacity:.28;}to{opacity:.95;}}
+  @keyframes doorHalo{from{filter:drop-shadow(0 0 3px rgba(240,205,130,.22));}to{filter:drop-shadow(0 0 13px rgba(240,205,130,.55));}}
+  .bcDoorFrame::before{content:"";position:absolute;inset:-1px;border:1px solid rgba(255,220,150,.45);border-radius:inherit;opacity:0;animation:doorRing 7.5s ease-out infinite;}
+  @keyframes doorRing{0%{transform:scale(1);opacity:.5;}32%{transform:scale(1.38);opacity:0;}100%{transform:scale(1.38);opacity:0;}}
+  .bcDoorFrame::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);width:66px;height:15px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,214,140,.42),transparent 70%);filter:blur(3px);animation:bcDoorBreathe 4.6s ease-in-out infinite alternate;}
+  .bcShine{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(115deg,transparent 32%,rgba(255,240,200,.13) 48%,rgba(255,255,255,.05) 52%,transparent 68%);background-size:260% 100%;animation:bcShine 10.35s ease-in-out infinite;}
+  @keyframes bcShine{0%{background-position:125% 0;}50%{background-position:-45% 0;}100%{background-position:125% 0;}}
+  .bcSpec{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(100deg,transparent 28%,rgba(255,246,220,.16) 50%,transparent 72%);background-size:230% 100%;mix-blend-mode:screen;animation:bcSpec 10.35s ease-in-out infinite;}
+  @keyframes bcSpec{0%,50%,100%{opacity:.12;background-position:64% 0;}25%,75%{opacity:.85;background-position:36% 0;}}
+  @media(max-width:560px){ .bizCard{flex-direction:column;} .bcPhotoWrap{width:100%;height:235px;min-height:0;} .bcBody{padding:24px 22px 22px;} .bcName{font-size:27px;} }
+  #bfly{position:absolute;left:0;top:0;width:58px;height:48px;margin:-21px 0 0 -29px;pointer-events:none;z-index:60;opacity:0;transition:opacity .45s ease;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35));}
+  #bfly.on{opacity:.96;}
+  #bfly svg{display:block;width:100%;height:100%;overflow:visible;}
+  #bfly .wL{transform-box:view-box;transform-origin:50px 42px;animation:flapL .55s ease-in-out infinite alternate;}
+  #bfly .wR{transform-box:view-box;transform-origin:50px 42px;animation:flapR .55s ease-in-out infinite alternate;}
+  @keyframes flapL{from{transform:perspective(95px) rotateY(11deg);}to{transform:perspective(95px) rotateY(54deg);}}
+  @keyframes flapR{from{transform:perspective(95px) rotateY(-11deg);}to{transform:perspective(95px) rotateY(-54deg);}}
+  @media (max-width:640px){ #portalView .pFrame{inset:10px;} #portalView .pInner{padding-bottom:9vh;} }
+  /* BASICS — lamplit cottage warmth (subtle pass, Nov 25) */
+  #basicsView{background:radial-gradient(1100px 480px at 50% -60px, rgba(255,193,105,.38), rgba(255,193,105,0) 62%),linear-gradient(180deg,#faeed4,#f4e1ba 55%,#eccd9f);}
+  #basicsView .pageWrap h2{color:#4a2c12;}
+  #basicsView .pageWrap h3{color:#7a4416;}
+  #basicsView .hireCard{border:1px solid rgba(166,98,32,.38);box-shadow:0 8px 26px rgba(150,84,18,.14);}
+  #basicsView .companyCard{border-color:rgba(166,98,32,.30);}
+  #basicsView .photoStrip img{box-shadow:0 4px 16px rgba(120,64,14,.20);}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a class="name" href="#cover">Gregory Alexander</a>
+  <div class="links">
+    <a href="#field">The field</a><a href="#basics">The basics</a><a href="#everything">Everything</a><a href="#about">About</a><a href="mailto:gregalexanderheartsyou@gmail.com">Contact</a>
+  </div>
+
+  <svg class="cragSvg" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L1440,0 L1440,4.6 L1434,4.3 L1428,4.1 L1422,4 L1416,3.9 L1410,3.8 L1404,3.9 L1398,4.3 L1392,4.4 L1386,4.4 L1380,4.8 L1374,5.1 L1368,5.4 L1362,5.5 L1356,5.7 L1350,5.8 L1344,5.6 L1338,5.5 L1332,5.2 L1326,5.5 L1320,5.8 L1314,5.6 L1308,5.6 L1302,5.8 L1296,6 L1290,6.3 L1284,6.3 L1278,5.9 L1272,6 L1266,6.3 L1260,6.2 L1254,6.1 L1248,6 L1242,6 L1236,6.2 L1230,6.4 L1224,6.8 L1218,7 L1212,6.9 L1206,7 L1200,7.3 L1194,7.1 L1188,6.9 L1182,6.9 L1176,6.8 L1170,6.7 L1164,6.7 L1158,7 L1152,6.9 L1146,6.4 L1140,6.2 L1134,6 L1128,6 L1122,5.9 L1116,5.6 L1110,5.4 L1104,5.3 L1098,5.4 L1092,6 L1086,6.2 L1080,6 L1074,6.1 L1068,6.5 L1062,6.4 L1056,6.3 L1050,6.3 L1044,6.4 L1038,6.4 L1032,6.5 L1026,6.8 L1020,7 L1014,7.3 L1008,7.3 L1002,7 L996,7 L990,7.1 L984,7.4 L978,7.7 L972,7.4 L966,7.4 L960,7.6 L954,7.9 L948,8.7 L942,8.9 L936,9 L930,9 L924,9 L918,9.7 L912,10.2 L906,10.4 L900,10.5 L894,10.7 L888,10.7 L882,10.4 L876,10.4 L870,10.5 L864,10.4 L858,10.3 L852,9.9 L846,9.5 L840,9.2 L834,9 L828,8.8 L822,8.7 L816,8.3 L810,8.3 L804,8.3 L798,8 L792,7.7 L786,8.1 L780,8.4 L774,8 L768,7.9 L762,8.3 L756,8.3 L750,8.2 L744,8.1 L738,8.1 L732,7.8 L726,7.5 L720,7.5 L714,7.6 L708,7.2 L702,7.2 L696,7.4 L690,7.5 L684,7.8 L678,7.9 L672,8 L666,7.9 L660,7.8 L654,7.9 L648,8 L642,7.8 L636,7.6 L630,7.3 L624,7.2 L618,7.3 L612,7.1 L606,6.9 L600,7.1 L594,7.3 L588,7.4 L582,7.4 L576,7.4 L570,7.3 L564,7.4 L558,7.6 L552,8 L546,7.9 L540,7.5 L534,7.5 L528,7.4 L522,7.5 L516,7.4 L510,6.9 L504,6.6 L498,7 L492,6.8 L486,6 L480,5.6 L474,5.1 L468,4.8 L462,4.5 L456,4.4 L450,4.4 L444,4.7 L438,5 L432,5 L426,5.3 L420,5.7 L414,6 L408,6.5 L402,6.4 L396,6.3 L390,6.1 L384,6 L378,6.4 L372,6.6 L366,6.6 L360,6.5 L354,6.1 L348,6 L342,6 L336,5.8 L330,5.5 L324,5.6 L318,5.6 L312,5.6 L306,5.7 L300,6.1 L294,6.3 L288,6.5 L282,6.6 L276,6.6 L270,6.7 L264,6.7 L258,7 L252,7.3 L246,7.1 L240,7.1 L234,7.1 L228,7.2 L222,7.4 L216,7.2 L210,7 L204,6.6 L198,6.1 L192,5.8 L186,5.6 L180,5.4 L174,5.3 L168,5.7 L162,5.6 L156,4.8 L150,4.5 L144,4.3 L138,4.2 L132,4.2 L126,4.1 L120,4 L114,3.7 L108,3.6 L102,3.8 L96,3.9 L90,3.7 L84,3.7 L78,3.6 L72,4.1 L66,4.9 L60,5.1 L54,5.4 L48,6 L42,6.3 L36,6.2 L30,6.1 L24,5.8 L18,5.8 L12,6.1 L6,6 L0,5.9 Z" fill="#0a1428"/><path d="M0,0 L1440,0 L1440,28.5 L1434,28 L1428,27.9 L1422,28.6 L1416,28.6 L1410,28.2 L1404,28.3 L1398,29.1 L1392,28.6 L1386,28.1 L1380,26.3 L1374,24.8 L1368,25.2 L1362,25.1 L1356,24.9 L1350,24.8 L1344,25.3 L1338,25.2 L1332,24.8 L1326,24.6 L1320,24.2 L1314,23.8 L1308,23.3 L1302,21.8 L1296,21.2 L1290,22.1 L1284,23.1 L1278,24.5 L1272,25.4 L1266,25.8 L1260,26.5 L1254,26.7 L1248,26.2 L1242,25.7 L1236,27.1 L1230,27.3 L1224,25.9 L1218,25.2 L1212,25 L1206,23.7 L1200,21.7 L1194,20.9 L1188,20.2 L1182,17.6 L1176,15.7 L1170,16.6 L1164,17.1 L1158,17.2 L1152,17.1 L1146,16.3 L1140,16 L1134,15.7 L1128,16.4 L1122,17.6 L1116,16.3 L1110,15.5 L1104,16 L1098,16.8 L1092,18.3 L1086,19.5 L1080,20.6 L1074,21.4 L1068,22.6 L1062,22.7 L1056,22.2 L1050,21.6 L1044,20.7 L1038,19.7 L1032,18.8 L1026,17.5 L1020,17.3 L1014,18.1 L1008,18.2 L1002,18 L996,17.8 L990,17.4 L984,16.6 L978,15.8 L972,14.9 L966,14.1 L960,14 L954,13.4 L948,12.7 L942,12.1 L936,11.6 L930,10.9 L924,10.2 L918,9.7 L912,9.7 L906,9.4 L900,9.2 L894,9.3 L888,9.1 L882,8.7 L876,8.6 L870,8.8 L864,8.7 L858,8.6 L852,8.7 L846,8.9 L840,8.9 L834,8.9 L828,8.9 L822,9.2 L816,9.9 L810,10.3 L804,10.4 L798,10.5 L792,10.5 L786,10.9 L780,11.2 L774,11.1 L768,11 L762,10.5 L756,10.3 L750,9.9 L744,9.5 L738,9.1 L732,9 L726,9 L720,8.8 L714,8.6 L708,8.4 L702,8.2 L696,8.3 L690,8.1 L684,7.7 L678,7.6 L672,7.6 L666,7.8 L660,7.9 L654,7.9 L648,7.9 L642,7.7 L636,7.4 L630,7.2 L624,7 L618,7 L612,6.9 L606,7 L600,6.9 L594,6.8 L588,6.6 L582,6.5 L576,6.4 L570,6.4 L564,6.5 L558,6.5 L552,6.5 L546,6.9 L540,7.6 L534,7.7 L528,7.7 L522,7.3 L516,7.3 L510,8.2 L504,8.9 L498,8.8 L492,9.1 L486,9.4 L480,9.8 L474,10.3 L468,10.4 L462,10.5 L456,10.4 L450,10.6 L444,10.8 L438,11.4 L432,13.3 L426,14.1 L420,13.9 L414,14.5 L408,15.5 L402,16.6 L396,17.6 L390,19.4 L384,20.7 L378,20.4 L372,20 L366,18.9 L360,18.5 L354,18.4 L348,17.9 L342,17.9 L336,17.4 L330,17.1 L324,18.6 L318,20.2 L312,19.8 L306,20.5 L300,22.9 L294,23.9 L288,23 L282,24.5 L276,27.2 L270,28.3 L264,29.3 L258,29.5 L252,29.8 L246,29.6 L240,29.8 L234,30.8 L228,30.9 L222,30.1 L216,29.9 L210,30.4 L204,30.2 L198,30.2 L192,29 L186,28 L180,26.8 L174,25.8 L168,25.8 L162,25.3 L156,25 L150,24.9 L144,25.3 L138,24.4 L132,23.2 L126,22.9 L120,22.6 L114,21.9 L108,21.5 L102,21.3 L96,21.4 L90,21.6 L84,22.1 L78,23.2 L72,22.1 L66,20.4 L60,17.5 L54,14.8 L48,13.8 L42,12.7 L36,12.1 L30,11.5 L24,10.9 L18,10.7 L12,10.4 L6,11 L0,11.7 Z" fill="#010204"/></svg>
+</nav>
+
+<!-- PORTAL -->
+<section class="view" id="cardView">
+    <div class="cardHaze"><i class="hz1"></i><i class="hz2"></i><i class="hz3"></i><b style="left:38%;top:30%;animation-delay:.2s"></b><b style="left:61%;top:24%;animation-delay:1.1s"></b><b style="left:66%;top:58%;animation-delay:.6s"></b><b style="left:33%;top:64%;animation-delay:1.7s"></b><b style="left:52%;top:18%;animation-delay:2.3s"></b><b style="left:47%;top:74%;animation-delay:.9s"></b></div>
+  <div class="card3d"><div class="bcBack"></div><div class="bcEdgeL"></div><div class="bcEdgeR"></div><div class="bizCard" id="bizCard" role="link" aria-label="Enter Gregory Alexander's site">
+    <div class="bcPhotoWrap"><img class="bcPhoto" src="assets/fence.jpg" alt="Gregory Alexander"></div>
+    <div class="bcBody">
+      <div class="bcName">Gregory Alexander</div>
+      <div class="bcTitles">Musician<br>Interdisciplinary Artist<br>Teaching Artist · Coach<br>Facilitator · Space Holder</div>
+      <div class="bcLoc">Austin, Texas</div>
+      <a class="bcMail" href="mailto:gregalexanderheartsyou@gmail.com">gregalexanderheartsyou@gmail.com</a>
+      <a class="bcDoor" id="bcDoor" href="#portal" aria-label="Step through to the site"><span class="bcDoorFrame"><span class="bcDoorDepth"></span><span class="bcDoorGlow"></span><span class="bcDoorFoil"></span></span><span class="bcDoorLabel">Step through</span></a>
+    </div>
+    <div class="bcShine"></div>
+    <div class="bcSpec"></div>
+  </div>
+  </div>
+</section>
+<section class="view" id="portalView">
+  <div class="pVid"><video autoplay muted loop playsinline preload="auto" poster="assets/lake-poster.jpg"><source src="assets/portal-loop.mp4" type="video/mp4"></video></div>
+  <div class="pVeil"></div><div class="pFrame"></div>
+  <div class="pInner">
+    <div class="pKick">A threshold</div>
+    <h1>Gregory Alexander</h1>
+    <div class="pTitles">Musician · Interdisciplinary Artist · Teaching Artist · Coach · Facilitator</div>
+    <a class="pEnter" href="#cover">Enter</a>
+  </div>
+</section>
+
+<!-- COVER -->
+<section class="view" id="cover">
+  <div class="bg"></div><div class="bgMain"></div><canvas id="coverStars"></canvas><div class="veil"></div>
+  <div class="inner">
+    <h1>Gregory Alexander</h1>
+    <div class="titles">Musician · Interdisciplinary Artist · Teaching Artist · Coach · Facilitator</div>
+    <p class="knownfor">Someone who sits with another person's creative process or creative identity, and helps make it more alive.</p>
+    <div class="enter">
+      <a class="btn basicsBtn" href="#basics">The Basics</a>
+      <a class="fieldBtn" href="#field"><span class="fbStars fbS1"></span><span class="fbStars fbS2"></span><span class="fbGlow"></span><span class="fbTxt">Enter the field</span></a>
+    </div>
+    <div class="where">Austin, Texas</div>
+  </div>
+</section>
+
+<!-- FIELD -->
+<section class="view" id="fieldView">
+<div id="bfly"><svg viewBox="0 0 100 84" aria-hidden="true"><defs>
+<linearGradient id="monG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7a832"/><stop offset=".55" stop-color="#ef8420"/><stop offset="1" stop-color="#dd6a0e"/></linearGradient>
+<g id="wingsL">
+<path d="M50,38 C38,15 15,5 6,12 C-1,18 3,31 14,37 C25,43 41,45 50,44 Z" fill="#1c130b"/>
+<path d="M50,46 C39,46 23,48 17,57 C11,65 18,75 28,75 C39,75 47,62 50,54 Z" fill="#1c130b"/>
+<path d="M49,39 C40,21 21,12 13,16 C7,20 10,29 18,34 C27,39 40,41 49,42 Z" fill="url(#monG)"/>
+<path d="M48,47 C40,48 29,50 24,56 C19,62 23,69 30,69 C38,69 45,60 48,53 Z" fill="url(#monG)"/>
+<path d="M47,40 C37,29 25,21 15,17 M47,41 C35,36 23,31 14,29 M47,50 C39,54 31,60 26,66" stroke="#2a1a0c" stroke-width="1.1" fill="none" opacity=".55"/>
+<circle cx="10" cy="19" r="1.7" fill="#fdf6e3"/><circle cx="7.5" cy="26" r="1.7" fill="#fdf6e3"/><circle cx="12" cy="33" r="1.6" fill="#fdf6e3"/><circle cx="20" cy="38.5" r="1.5" fill="#fdf6e3"/>
+<circle cx="19" cy="61" r="1.6" fill="#fdf6e3"/><circle cx="24" cy="68" r="1.6" fill="#fdf6e3"/><circle cx="32" cy="71.5" r="1.5" fill="#fdf6e3"/>
+</g></defs>
+<g class="wL"><use href="#wingsL"/></g>
+<g class="wR"><use href="#wingsL" transform="translate(100,0) scale(-1,1)"/></g>
+<path d="M48.5,27 C45,18 39,13 33,11 M51.5,27 C55,18 61,13 67,11" stroke="#241a10" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+<circle cx="32.5" cy="10.8" r="1.9" fill="#241a10"/><circle cx="67.5" cy="10.8" r="1.9" fill="#241a10"/>
+<ellipse cx="50" cy="45" rx="3.4" ry="14" fill="#241a10"/>
+<circle cx="50" cy="29" r="3.6" fill="#241a10"/>
+</svg></div>
+  <canvas id="dust"></canvas>
+  <div id="field"></div>
+  <div id="fieldHead">
+    <h2>The Field of Possibilities</h2>
+    <p>every way in is a way of working together</p>
+  </div>
+  <div id="fieldHint">run your cursor slowly across the field. what is yours will surface.</div>
+</section>
+
+<!-- ROOM (filled by script) -->
+<section class="view" id="roomView"><div class="roomWrap" id="roomWrap"></div></section>
+
+<!-- EVERYTHING -->
+<section class="view" id="everythingView"><div class="pageWrap" id="everythingWrap"></div></section>
+
+<!-- ABOUT -->
+<section class="view" id="aboutView"><div class="pageWrap" id="aboutWrap"></div></section>
+
+
+<!-- BASICS -->
+<section class="view" id="basicsView"><div class="pageWrap basicsWrap">
+  <h2>The basics</h2>
+  <p class="lede">The straightforward page: what he does, what it sounds like, and how to hire him.</p>
+  <img class="hero" src="assets/rockwood.jpg" alt="Gregory Alexander live at Rockwood Music Hall">
+  <div class="hireCards">
+    <a class="hireCard" href="#room/study"><img src="assets/piano.jpg" alt=""><div class="hc"><h4>Lessons &amp; coaching</h4><p>Piano, voice, guitar, songwriting. Starting at $60/hour, times arranged individually.</p><span class="go">Ask about lessons →</span></div></a>
+    <a class="hireCard" href="#room/ceremony"><img src="assets/melodica.jpg" alt=""><div class="hc"><h4>Weddings &amp; ceremonies</h4><p>From improvising something beautiful while the bride walks down the aisle, to music-directing the whole day.</p><span class="go">Plan the music →</span></div></a>
+    <a class="hireCard" href="#room/stage"><img src="assets/barika.jpg" alt=""><div class="hc"><h4>Stages &amp; sessions</h4><p>Performance, accompaniment, music direction, and session playing on your record.</p><span class="go">Check availability →</span></div></a>
+  </div>
+  <h3 class="basicsSec">Hear him: Any Day</h3>
+  <p>Greg Alexander sings the songs of Ryan Fauber. Press play.</p>
+  <div class="albumBox">
+    <img src="assets/album.jpg" alt="Any Day album cover">
+    <div class="tracks">
+      <div class="trk"><div class="tt">Are You With Me</div><audio controls preload="none" src="assets/anyday-are-you-with-me.mp3"></audio></div>
+      <div class="trk"><div class="tt">Heart of the Matter</div><audio controls preload="none" src="assets/anyday-heart-of-the-matter.mp3"></audio></div>
+      <div class="trk"><div class="tt">I'm Letting You Go</div><audio controls preload="none" src="assets/anyday-letting-you-go.mp3"></audio></div>
+    </div>
+  </div>
+  <h3 class="basicsSec">The company he keeps</h3>
+  <p class="companyNote">Bands he is in, projects he has done, and friends he has joined on stage.</p>
+  <div class="companyRow">
+    <div class="companyCard"><img src="assets/mystic.jpg" alt=""><div class="cn">Mystic Revival</div></div>
+    <div class="companyCard"><img src="assets/awakened.jpg" alt=""><div class="cn">Awakened Hearts</div></div>
+    <div class="companyCard"><img src="assets/moveit.jpg" alt=""><div class="cn">The Move It Move It</div></div>
+    <div class="companyCard"><img src="assets/pirate.jpg" alt=""><div class="cn">The Absent-Minded Pirate</div></div>
+    <div class="companyCard"><img src="assets/starseed.jpg" alt=""><div class="cn">Starseed Scouts</div></div>
+    <div class="companyCard"><img src="assets/barika.jpg" alt=""><div class="cn">Barika Ensemble</div></div>
+    <div class="companyCard"><img src="assets/amyband.jpg" alt=""><div class="cn">With Amy Sue Berlin</div></div>
+  </div>
+  <h3 class="basicsSec">From the years</h3>
+  <div class="photoStrip">
+    <img src="assets/gregory.jpg" alt=""><img src="assets/fence2.jpg" alt=""><img src="assets/garden.jpg" alt=""><img src="assets/woods.jpg" alt=""><img src="assets/grass.jpg" alt=""><img src="assets/singing.jpg" alt=""><img src="assets/rockwood.jpg" alt=""><img src="assets/samstown.jpg" alt=""><img src="assets/gal-torch.jpg" alt=""><img src="assets/barika.jpg" alt=""><img src="assets/mystic.jpg" alt=""><img src="assets/awakened.jpg" alt=""><img src="assets/starseed.jpg" alt=""><img src="assets/amyband.jpg" alt=""><img src="assets/moveit.jpg" alt=""><img src="assets/island.jpg" alt=""><img src="assets/pirate.jpg" alt=""><img src="assets/melodica.jpg" alt=""><img src="assets/piano.jpg" alt=""><img src="assets/keys.jpg" alt=""><img src="assets/tg.jpg" alt=""><img src="assets/contact.jpg" alt=""><img src="assets/well.jpg" alt=""><img src="assets/img2203.jpg" alt=""><img src="assets/img2302.jpg" alt="">
+  </div>
+  <div class="reach"><p class="big">Reach out, and we will find a time that works.</p><p><a href="mailto:gregalexanderheartsyou@gmail.com">gregalexanderheartsyou@gmail.com</a> · 802-734-6148</p></div>
+  <div class="sideways" style="margin-top:22px;font-style:italic;">Or wander: <a href="#field">the field of possibilities</a> · <a href="#everything">everything, the long way</a></div>
+</div></section>
+
+<!-- MICRO CARD -->
+<div id="card" role="dialog" aria-hidden="true">
+  <button id="cardClose" type="button" aria-label="Close">×</button>
+  <h3 id="cardTitle"></h3>
+  <p id="cardBody"></p>
+  <button class="more" id="cardMore" type="button"></button>
+</div>
+
+<div id="lightbox" hidden><img id="lbImg" alt=""><button class="lbBtn" id="lbClose" aria-label="Close">×</button><button class="lbBtn" id="lbPrev" aria-label="Previous photo">‹</button><button class="lbBtn" id="lbNext" aria-label="Next photo">›</button></div>
+<div id="draftTag">DRAFT — FOR GREG &amp; AVRIL</div>
+
+<script>
+'use strict';
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var rnd = mulberry32(20261124);
+
+/* ================= FIELD DATA — interfaces only ================= */
+var P = [
+  {t:'piano lessons', c:'study', e:1},{t:'voice lessons', c:'study'},{t:'guitar lessons', c:'study'},
+  {t:'songwriting', c:'study'},{t:'composition', c:'study'},{t:'music theory', c:'study'},
+  {t:'ear training', c:'study'},{t:'improvisation', c:'study'},{t:"what's a pocket?", c:'study'},
+  {t:'I want to learn how to groove', c:'study'},{t:'help my kid love music', c:'study', e:1},
+  {t:'sing with me', c:'study'},{t:"let's get that song out of you", c:'study'},
+  {t:'music for our wedding', c:'ceremony', e:1},{t:'shape the whole sonic layer of the day', c:'ceremony'},
+  {t:'our first dance', c:'ceremony'},{t:'walk down the aisle', c:'ceremony'},
+  {t:'a singing ritual', c:'ceremony'},{t:'music for a memorial', c:'ceremony'},
+  {t:'a sound bath', c:'ceremony'},{t:'help curating the music', c:'ceremony'},
+  {t:'accompanist needed', c:'stage'},{t:'music for my dance piece', c:'stage'},
+  {t:'a music director for our show', c:'stage', e:1},{t:'audition coaching', c:'stage', e:1},{t:'music for film', c:'stage'},{t:'play for somebody to sing', c:'stage'},{t:'music for my theater piece', c:'stage'},{t:'live music for our production', c:'stage'},
+  {t:'commission something', c:'create'},{t:'devising together', c:'create'},
+  {t:'my band needs ears', c:'create'},{t:'an installation', c:'create'},{t:'a piece for our ensemble', c:'create'},{t:'write something for us', c:'create'},{t:'build a piece together', c:'create'},{t:'score our project', c:'create'},
+  {t:'creativity coaching', c:'study', e:1},{t:'sit with my creative process', c:'study'},
+  {t:'unblock the work', c:'study'},{t:'grow as an artist', c:'study'},{t:'support my practice', c:'study'},{t:'sit with my creative identity', c:'study'},{t:'help my work come alive', c:'study'},{t:'a witness for my process', c:'study'},
+  {t:'hear him play', c:'listen'},{t:'watch him perform', c:'listen'},
+  {t:'recordings', c:'listen'},{t:'live sets', c:'listen'},{t:'I used to play', c:'listen'},{t:'watch him play', c:'listen'},{t:'hear him sing', c:'listen'},{t:'see him live', c:'listen'},
+  {t:'in the studio', c:'studio'},{t:'sing on your record', c:'studio'},{t:'play on your album', c:'studio'},{t:'play keys on your album', c:'studio'},{t:'vocals for your track', c:'studio'},{t:'guitar for your session', c:'studio'},{t:'synth on your record', c:'studio'},{t:'a singer for your session', c:'studio'}
+];
+var ROOMNAMES = { study:'Study — lessons, sessions & coaching', ceremony:'Ceremonies & weddings', stage:'Stage & screen', create:'Make something together', listen:'Listen & watch', studio:'In the studio' };
+var FALLBACK = {
+  study:'Lessons and coaching shaped around the music you actually want to make: piano, voice, guitar, songwriting, improvisation, and ear training, any or all of them.',
+  ceremony:'Music shaped to the day, and the space held with you: ceremonies, gatherings, and other meaningful moments.',
+  stage:'Accompaniment, music direction, and performance: live improvised music for dancers and storytellers, and the sound of the whole production, held together.',
+  create:'Co-creation, not submissions: commissions, devising, and collaboration, and it begins with a conversation.',
+  listen:'Recordings, videos, and live sets: hear him sing, watch him play.',
+  studio:'Session work: his singing and playing on your record: vocals, guitar, piano, and synth.'
+};
+var BLURBS = {
+  'piano lessons':'Piano and keyboards, from first notes to fluent improvisation, shaped around the music you actually want to make. In person in Windsor Park, near Mueller, or at your home.',
+  'voice lessons':'Voice lessons and singing accompaniment, shaped around the music you actually want to make.',
+  'guitar lessons':'Guitar, from first chords to your own songs, shaped around the music you actually want to make.',
+  'songwriting':'He writes songs about life, love and the natural world, and helps other people get theirs out of them.',
+  'music theory':'Theory is a map of why music moves you: how chords lean, how melodies land, how to read what you hear. We build it from the music you already love, not from a workbook.',
+  "what's a pocket?":'The pocket is a mysterious place. As part of ensemble studies, working together, playing, exploring, listening, we will explore what the heck it is, and what to do with it.',
+  'I want to learn how to groove':'Groove is ensemble work: finding the pocket, holding rhythmic consistency, listening wider than your own part. We explore it by playing together, not by diagram.',
+  'help my kid love music':'Love of music cannot be made to happen. It can be encouraged: hanging out, following the child\u2019s lead, holding space for exploration. That is the honest shape of this work.',
+  'music for our wedding':'Music for the day as a whole, not just the moments everyone notices. I work with couples and planners to shape the sonic layer of the ceremony and celebration.',
+  'shape the whole sonic layer of the day':'There is a difference between booking songs and shaping a day. This is ceremony music direction: the arc of sound from the first guest arriving to the last dance.',
+  'audition coaching':'Coaching for actors and singers preparing to audition, including musical theater: the song, the cut, the room, and how to walk into it as yourself.',
+  'a music director for our show':'Music direction for theater and performance: ensemble leadership, live musicians, and the sound of the whole production, held together.',
+  'accompanist needed':'He accompanies dancers and storytellers with live improvised music, and singers at the piano. Accompaniment is listening, played.',
+  'creativity coaching':'Someone who sits with another person\u2019s creative process or creative identity and helps make it more alive and supports them. That is the coaching, whatever the medium.',
+  'in the studio':'Studio work means his singing and playing on your record: vocals, guitar, piano, and synth, recorded in your session, on your album.',
+  'sing on your record':'A singer and multi-instrumentalist, hireable to come in and record on your album: vocals, guitar, piano, synth.',
+  'a sound bath':'Sound healing at the front of the room: singing bowls, voice, and quiet instruments, holding the space while it happens.'
+};
+
+/* ================= ROOMS ================= */
+var REACH = '<div class="reach"><p class="big">Reach out, and we will find a time that works.</p>'
+  + '<p><a href="mailto:gregalexanderheartsyou@gmail.com">gregalexanderheartsyou@gmail.com</a> · 802-734-6148</p></div>';
+var ROOMS = {
+study:{ kick:'Study', title:'Lessons, sessions & coaching', sub:'shaped around the music you actually want to make', img:'assets/keys.jpg',
+  body:'<p>Gregory Alexander is a musician, performing artist, coach, and facilitator in Austin with a BFA in Musical Theatre. Private lessons and coaching in piano and keyboards, voice, guitar, songwriting and composition, improvisation, and ear training, shaped around the music you actually want to make. The intention is to cultivate play, joy, and curiosity.</p>'
+  + '<p>There is no split here between lessons for kids and lessons for adults. The work is individualized: we explore confidence, creativity, and collaboration, through what you actually want to play. What differs is the aim: learning an instrument, deepening a practice, or being coached and supported in the learning itself. And coaching reaches past any single instrument: practice, goals, dynamics, and passion can be coached whether or not it is an instrument he plays.</p>'
+  + '<h4>The pocket</h4><p>The pocket is a mysterious place. As part of ensemble studies, working together, playing, exploring, listening, we will explore what the heck it is, and what to do with it.</p>'
+  + '<h4>Help my kid love music</h4><p>Love of music cannot be made to happen. It can be encouraged: hanging out with a kid, following their lead, holding space for learning, growth, and exploration. If a parent hires him for that, that is the shape the work honestly takes.</p>'
+  + '<h4>Coaching</h4><p>Someone who sits with another person\u2019s creative process or creative identity and helps make it more alive and supports them: that is the coaching, whatever the medium. It allows for life coaching and spiritual coaching in there as well; his own ground is the arts: theater and dance and direction, composition and philosophy and poetry, piano and singing and harmony, with music and sound at the center.</p>'
+  + '<p>Much of what gets called lessons is, in his practice, individualized coaching that begins with what the student is genuinely excited by, curious about, or moving toward. The premise is not bringing life to something lifeless; it is helping what is already alive become more audible, embodied, and shareable.</p>'
+  + '<p>Starting at $60/hour. Lesson times are arranged individually.</p>',
+  ways:['piano lessons','voice lessons','guitar lessons','songwriting','music theory',"what's a pocket?",'I want to learn how to groove','help my kid love music','creativity coaching','sit with my creative process'], img2:'assets/piano.jpg' },
+ceremony:{ kick:'Ceremonies', title:'Ceremonies & weddings', sub:'music shaped to the day', img:'assets/melodica.jpg',
+  body:'<p>He works with couples and wedding planners to create the perfect sonic layer for their special day.</p>'
+  + '<p>It is a range, not a list. At one end, improvising something beautiful while the bride walks down the aisle. At the other, being the musical director of the whole wedding: choosing the music, finding the right players, deciding the processional, acting as the organizational musical voice with the couple and the planner.</p>'
+  + '<p>He holds the sacred space of the ceremony with you, even if he\u2019s singing a Tina Turner song or whatever, even if it\u2019s the cocktail hour as well. The work begins by discovering what the moment is meant to do, then finding what music can serve it.</p>'
+  + '<h4>Ways it can look</h4><ul><li>Help curating and music-directing the wedding</li><li>Playing for somebody to sing</li><li>Singing during cocktail hour, or singing the aisle song</li><li>Sound healing at the front, singing bowls during the processional</li></ul>'
+  + '<p>Some of these rooms are closed containers by nature, which is why so little footage of them exists.</p>'
+  + '<p>He also co-creates Austin\u2019s quarterly Community Singing Rituals, and plays music for memorials and gatherings where the room itself is the occasion.</p>'
+  + '<p>His work includes the co-design and facilitation of ceremonies, gatherings, and other meaningful moments.</p>',
+  ways:['music for our wedding','shape the whole sonic layer of the day','our first dance','walk down the aisle','a singing ritual','music for a memorial','a sound bath','help curating the music'], img2:'assets/island.jpg' },
+stage:{ kick:'Stage & screen', title:'Stage & screen work', sub:'accompaniment, music direction, coaching', img:'assets/gregory.jpg',
+  body:'<p>He accompanies dancers and storytellers with live improvised music, and is currently music-directing Sarah Bentley\u2019s Impermanence album project. His play spans theater, dance, ceremony, and performance art.</p>'
+  + '<p>The theater people who find him come in three shapes: an actor who wants audition coaching; a director who needs a music director; a production that needs an accompanist, for the run or for audition preparation.</p>'
+  + '<h4>Audition coaching</h4><p>He also coaches acting and audition preparation, including musical theater: the song, the cut, the room, and how to walk into it as yourself.</p><h4>On screen</h4><p><strong>Don\u2019t Let It Get to Your Head</strong>, Cracking Up in 5 (EP 3). A party where everyone\u2019s ego takes up literal room.</p><div class=\"vidWrap\"><iframe src=\"https://www.youtube-nocookie.com/embed/CGMKjnxAdg4\" title=\"Don\u2019t Let It Get to Your Head, Cracking Up in 5\" loading=\"lazy\" allowfullscreen></iframe></div><p><strong>Picking Up the Work</strong>, Cracking Up in 5 (EP 1). A blue collar construction guy goes looking for cheap labor in the wrong part of town.</p><div class=\"vidWrap\"><iframe src=\"https://player.vimeo.com/video/262725318\" title=\"Picking Up the Work, Cracking Up in 5\" loading=\"lazy\" allowfullscreen></iframe></div><p><strong>Encore</strong>, a sketch from Ringers at the Magnet Theater, March 2018. Written by Sean Flowers, directed by Jesse Mudrick.</p><div class=\"vidWrap\"><iframe src=\"https://www.youtube-nocookie.com/embed/bq_9yn-2V50\" title=\"Encore, Magnet Theater Ringers\" loading=\"lazy\" allowfullscreen></iframe></div><p><strong>Awkward White Guys in Shorts</strong>, Nice Peter (2012). He sings on the choruses and plays piano on the record.</p><div class=\"vidWrap\"><iframe src=\"https://www.youtube-nocookie.com/embed/dC3cnPqs3m4\" title=\"Awkward White Guys in Shorts, Nice Peter\" loading=\"lazy\" allowfullscreen></iframe></div>',
+  ways:['accompanist needed','music for my dance piece','a music director for our show','audition coaching','music for film','play for somebody to sing','music for my theater piece','live music for our production'], img2:'assets/tg.jpg' },
+create:{ kick:'Create', title:'Make something together', sub:'commissions, devising, collaboration', img:'assets/well.jpg',
+  body:'<p>Gregory Alexander is a creative facilitator, interdisciplinary artist, and devotee of the improvised moment. Commissions are an engine of his work: a theme, an occasion, a deadline, and something new exists that did not before.</p>'
+  + '<p>His own work has a bunch of different hands in a bunch of different little pots: music and theater, ensemble leadership, improvisation, recording, and community arts. Collaborators usually arrive by research and by word of mouth, and then connect; he is not collecting submissions.</p>'
+  + '<p>If you are making something and it needs ears, a deviser, or a composer in the room, the way in is a conversation.</p>',
+  ways:['commission something','devising together','my band needs ears','an installation','a piece for our ensemble','write something for us','build a piece together','score our project'], img2:'assets/barika.jpg' },
+listen:{ kick:'Witness', title:'Listen & watch', sub:'the work, as it exists so far', img:'assets/album.jpg',
+  body:'<p>A singer and multi-instrumentalist described as a "deeply gifted vocalist" and "magician." An easy way to find the recordings: hear him sing, watch him play, watch him perform.</p>'
+  + '<p>He recorded an album, "Any Day: Greg Alexander sings the songs of Ryan Fauber." He performs "The Absent-Minded Pirate," written by Billy Lucas. He plays with Sparrowji, Mystic Revival, and Awakened Hearts, and co-leads the song circles of Home Street Music.</p>'
+  + '<h4>Any Day: three tracks, press play</h4><div class="albumBox"><img src="assets/album.jpg" alt="Any Day album cover"><div class="tracks">'
+  + '<div class="trk"><div class="tt">Are You With Me</div><audio controls preload="none" src="assets/anyday-are-you-with-me.mp3"></audio></div>'
+  + '<div class="trk"><div class="tt">Heart of the Matter</div><audio controls preload="none" src="assets/anyday-heart-of-the-matter.mp3"></audio></div>'
+  + '<div class="trk"><div class="tt">I\'m Letting You Go</div><audio controls preload="none" src="assets/anyday-letting-you-go.mp3"></audio></div>'
+  + '</div></div>'
+  + '<p><a href="https://www.reverbnation.com/gregoryalexanderofficial" target="_blank" rel="noopener">Listen on ReverbNation</a></p>'
+  + '<p>And a living-room one: Dante Cimadamore (Give Me Motion) and Greg jamming \u201cDon\u2019t Need a Map\u201d on one of Dante\u2019s Austin passes, Greg on mandolin. He sang on the original studio recording.</p>'
+  + '<div class="vidWrap"><iframe src="https://www.youtube-nocookie.com/embed/JGOfJaFoMdM" title="Don\u2019t Need a Map, Dante and Greg jamming" loading="lazy" allowfullscreen></iframe></div>'
+  + '<h4>Session work, to hear</h4><p>His session work, to hear: some of the marks he has left on other people\u2019s records.</p>'
+  + '<p><strong>Space Zombie</strong> (2012), the animated short by Mary Doodles; the score is his improvised piano.</p>'
+  + '<div class="vidWrap"><iframe src="https://www.youtube-nocookie.com/embed/qwD5r6xCxiM" title="Space Zombie, animated short by Mary Doodles" loading="lazy" allowfullscreen></iframe></div>'
+  + '<p><strong>Awkward White Guys in Shorts</strong> (2012), Nice Peter. Piano on the studio recording; he sings in the choruses.</p>'
+  + '<div class="vidWrap"><iframe src="https://www.youtube-nocookie.com/embed/dC3cnPqs3m4" title="Awkward White Guys in Shorts, Nice Peter" loading="lazy" allowfullscreen></iframe></div>'
+  + '<p><strong>Don\u2019t Need a Map</strong> (2018), Give Me Motion; the official video. His backing vocals are on the record.</p>'
+  + '<div class="vidWrap"><iframe src="https://www.youtube-nocookie.com/embed/K9grCHiujE4" title="Don\u2019t Need a Map, Give Me Motion (official video)" loading="lazy" allowfullscreen></iframe></div>'
+  + '<h4>In the woods, one take</h4><div class="vidWrap"><video controls preload="none" poster="assets/woods.jpg" src="assets/woods-clip.mp4"></video></div>',
+  ways:['hear him play','watch him perform','recordings','live sets','I used to play','watch him play','hear him sing','see him live'], img2:'assets/well.jpg' },
+studio:{ kick:'Studio work', title:'In the studio', sub:'session work: his playing and singing, on your record', img:'assets/piano.jpg',
+  body:'<p>Studio work, here, means session work: Gregory is hireable to come in and record on your album: vocals, guitar, piano, and synth.</p>'
+  + '<p>He performs on guitar, piano, harmonica, flute and melodica, and writes songs about life, love and the natural world. If your track needs a voice or an instrument played by someone listening as much as playing, that is the offer.</p>'
+  + '<p>In the studio his value is not only executing a part: listening, arranging, texture, harmony, and helping a track discover what it wants to be can all be part of the contribution.</p>'
+  + '<h4>Selected session work</h4>'
+  + '<p><strong>Space Zombie</strong>, Mary Doodles\u2019 animated short (2012). The score is his improvised piano, recorded in a professional studio; Dante added theremin and drums.</p>'
+  + '<div class="vidWrap"><iframe src="https://www.youtube-nocookie.com/embed/qwD5r6xCxiM" title="Space Zombie, animated short by Mary Doodles" loading="lazy" allowfullscreen></iframe></div>'
+  + '<p><strong>Awkward White Guys in Shorts</strong>, Nice Peter\u2019s single (Maker Studios, 2012). He plays piano on the studio recording, and he is one of the four awkward white guys on screen.</p>'
+  + '<div class="vidWrap"><iframe src="https://www.youtube-nocookie.com/embed/dC3cnPqs3m4" title="Awkward White Guys in Shorts, Nice Peter" loading="lazy" allowfullscreen></iframe></div>'
+  + '<p><strong>The Absent-Minded Pirate</strong>, Billy Lucas\u2019s musical. He sang lead on the cast recording: musical-theater singing, tracked in studio.</p>'
+  + '<div class="albumBox"><img src="assets/pirate.jpg" alt="The Absent-Minded Pirate artwork"><div class="tracks">'
+  + '<div class="trk"><div class="tt">I Wanna Be Yours</div><audio controls preload="none" src="assets/pirate-i-wanna-be-yours.mp3"></audio></div>'
+  + '<div class="trk"><div class="tt">Dear Ida Mae</div><audio controls preload="none" src="assets/pirate-dear-ida-mae.mp3"></audio></div>'
+  + '</div></div>'
+  + '<p><strong>I Don\u2019t Need a Map</strong>, Give Me Motion, Dante Cimadamore\u2019s project (There Goes Summer, 2018). Big backing vocals, sung in studio; the released credits list him by name: Gregory Alexander, background vocals.</p>'
+  + '<div class="vidWrap"><iframe src="https://www.youtube-nocookie.com/embed/K9grCHiujE4" title="Don\u2019t Need a Map, Give Me Motion (official video)" loading="lazy" allowfullscreen></iframe></div>'
+  + '<p>And his own album <strong>Any Day</strong> (2012), three tracks of which play on the Basics page and in the listening room.</p>',
+  ways:['in the studio','sing on your record','play on your album','play keys on your album','vocals for your track','guitar for your session','synth on your record','a singer for your session'], img2:'' }
+};
+
+/* ================= FIELD ENGINE (the Lens) ================= */
+var field = document.getElementById('field');
+var instances = [];
+P.forEach(function(p){
+  var copies = p.e ? 10 : 7;
+  for(var i=0;i<copies;i++){
+    var el = document.createElement('button');
+    el.type = 'button'; el.className = 'phrase'; el.textContent = p.t;
+    field.appendChild(el);
+    var it = { p:p, el:el, x:0, y:0, hx:0, hy:0, z:0.9 + rnd()*0.2, f:0, lit:false, lastB:-1, ph:rnd()*6.28, sp:0.14 + rnd()*0.22, ax:8 + rnd()*16, ay:6 + rnd()*12 };
+    el.addEventListener('click', function(){ if(performance.now() < suppressTapUntil) return; openCard(p); });
+    instances.push(it);
+  }
+});
+var ANCHORS = [
+  {t:'Study', x:20, y:30},{t:'Ceremony', x:78, y:26},{t:'Stage', x:22, y:74},
+  {t:'Create', x:76, y:72},{t:'Listen', x:50, y:50},{t:'Studio', x:90, y:50}
+];
+var anchorEls = ANCHORS.map(function(a){
+  var el = document.createElement('div'); el.className = 'anchorWord'; el.textContent = a.t;
+  document.getElementById('fieldView').appendChild(el); return {a:a, el:el};
+});
+var W = 0, H = 0, baseFS = 12, fieldReady = false;
+function layout(){
+  var fv = document.getElementById('fieldView');
+  W = fv.clientWidth; H = fv.clientHeight;
+  baseFS = Math.max(10.5, Math.min(13.5, W/95));
+  if(W < 640){ surgeK = 2.2; blurMax = 0.8; restO = 0.22; baseFS = Math.max(13, Math.min(14.5, W/27)); }
+  else { surgeK = 1.75; blurMax = 1.1; restO = 0.115; }
+  var anchorPos = {};
+  ANCHORS.forEach(function(a){ anchorPos[a.t.toLowerCase()] = { x: a.x/100*W, y: a.y/100*H }; });
+  var homeOf = { study:'study', ceremony:'ceremony', stage:'stage', create:'create', listen:'listen', studio:'studio' };
+  function gauss(){ return (rnd() + rnd() + rnd() - 1.5) / 1.5; }
+  var totals = {}, seenN = {};
+  instances.forEach(function(q){ totals[q.p] = (totals[q.p] || 0) + 1; });
+  instances.forEach(function(it){
+    seenN[it.p] = (seenN[it.p] || 0) + 1;
+    var quota = (W < 640) ? Math.max(2, Math.round(totals[it.p] * 0.45)) : totals[it.p];
+    it.hidden = seenN[it.p] > quota;
+    it.el.style.display = it.hidden ? 'none' : '';
+    var home = anchorPos[homeOf[it.p.c]];
+    if(home && rnd() < 0.72){
+      it.hx = home.x + gauss()*W*0.185;
+      it.hy = home.y + gauss()*H*0.155;
+    } else {
+      it.hx = 30 + rnd()*(W - 60);
+      it.hy = 58 + rnd()*(H - 88);
+    }
+    it.hx = Math.max(24, Math.min(W - 24, it.hx));
+    it.hy = Math.max(W < 640 ? 96 : 26, Math.min(H - 16, it.hy));
+    it.x = it.hx; it.y = it.hy;
+    it.el.style.fontSize = (baseFS*it.z*1.0) + 'px';
+    it.w = it.el.offsetWidth;
+    it.el.style.left = it.x + 'px'; it.el.style.top = it.y + 'px';
+  });
+  anchorEls.forEach(function(o){
+    o.el.style.left = (o.a.x/100*W) + 'px'; o.el.style.top = (o.a.y/100*H) + 'px';
+    o.el.style.fontSize = Math.max(20, W/34) + 'px';
+  });
+  drawDust();
+  fieldReady = true;
+}
+var dust = document.getElementById('dust'), dctx = dust.getContext('2d');
+var stars = [];
+function drawDust(){
+  dust.width = W; dust.height = H;
+  var neb = document.createElement('canvas'); neb.width = W; neb.height = H;
+  var nctx = neb.getContext('2d');
+  var drnd0 = mulberry32(4242);
+  var nebCols = ['rgba(58,44,178,', 'rgba(18,96,164,', 'rgba(118,40,128,', 'rgba(26,66,178,', 'rgba(84,54,180,', 'rgba(14,116,150,'];
+  for(var nb=0; nb<8; nb++){
+    var nx = drnd0()*W, ny = nb < 3 ? drnd0()*H*0.22 : drnd0()*H, nr = (0.28 + drnd0()*0.34) * W;
+    var ng = nctx.createRadialGradient(nx, ny, 0, nx, ny, nr);
+    var nc = nebCols[nb % nebCols.length];
+    ng.addColorStop(0, nc + '0.135)'); ng.addColorStop(1, nc + '0)');
+    nctx.fillStyle = ng; nctx.fillRect(nx - nr, ny - nr, nr*2, nr*2);
+  }
+  for(var mb=0; mb<4; mb++){
+    var mt2 = 0.18 + mb*0.23, mx = W*(0.10 + 0.72*mt2), my = H*(0.04 + 0.88*mt2), mr = W*(0.15 + (mb % 2)*0.06);
+    var mgrad = nctx.createRadialGradient(mx, my, 0, mx, my, mr);
+    mgrad.addColorStop(0, 'rgba(168,188,235,0.05)'); mgrad.addColorStop(1, 'rgba(168,188,235,0)');
+    nctx.fillStyle = mgrad; nctx.fillRect(mx - mr, my - mr, mr*2, mr*2);
+  }
+  window._neb = neb;
+  var glowC = document.createElement('canvas'); glowC.width = glowC.height = 64;
+  var gctx = glowC.getContext('2d');
+  var gg = gctx.createRadialGradient(32,32,0,32,32,32);
+  gg.addColorStop(0,'rgba(255,255,255,0.85)'); gg.addColorStop(0.25,'rgba(230,238,255,0.32)'); gg.addColorStop(0.6,'rgba(200,216,255,0.09)'); gg.addColorStop(1,'rgba(200,216,255,0)');
+  gctx.fillStyle = gg; gctx.fillRect(0,0,64,64);
+  window._glow = glowC;
+  stars = [];
+  var drnd = mulberry32(777);
+  for(var i=0;i<780;i++){
+    var sr = drnd(), layer = sr < 0.68 ? 0 : (sr < 0.93 ? 1 : 2);
+    stars.push({ x: drnd()*W, y: drnd()*H,
+      r: layer === 0 ? (drnd()*0.45 + 0.15) : (layer === 1 ? (drnd()*0.7 + 0.4) : (drnd()*1.0 + 0.9)),
+      a: layer === 0 ? (drnd()*0.26 + 0.08) : (layer === 1 ? (drnd()*0.36 + 0.18) : (drnd()*0.28 + 0.37)),
+      ph: drnd()*6.28, sp: drnd()*1.7 + 0.4, amp: layer === 2 ? (drnd()*0.37 + 0.18) : (drnd()*0.32 + 0.10) });
+  }
+  for(var mi=0; mi<380; mi++){
+    var mt = drnd(), mg = (drnd() + drnd() + drnd() - 1.5)/1.5;
+    stars.push({ x: W*(0.10 + 0.72*mt) + mg*W*0.055, y: H*(0.04 + 0.88*mt) + mg*H*0.055,
+      r: drnd()*0.4 + 0.12, a: drnd()*0.13 + 0.04, ph: drnd()*6.28, sp: drnd()*1.2 + 0.3, amp: drnd()*0.16 + 0.05 });
+  }
+}
+function tickDust(t){
+  if(!stars.length) return;
+  dctx.clearRect(0,0,W,H); if(window._neb) dctx.drawImage(window._neb, 0, 0); dctx.fillStyle = '#dfe6f4';
+  for(var i=0;i<stars.length;i++){
+    var s = stars[i];
+    var sa = Math.max(0.02, s.a + Math.sin(t*0.001*s.sp + s.ph)*s.amp);
+    if(s.r > 0.9 && window._glow){ var hs = s.r*7; dctx.globalAlpha = sa*0.55; dctx.drawImage(window._glow, s.x - hs/2, s.y - hs/2, hs, hs); }
+    dctx.globalAlpha = sa;
+    dctx.beginPath(); dctx.arc(s.x, s.y, s.r, 0, 7); dctx.fill();
+  }
+  dctx.globalAlpha = 1;
+  if(!window._met) window._met = { next: t + 7000, cur: null };
+  var M = window._met;
+  if(!M.cur && t >= M.next){
+    var ang = Math.random()*Math.PI*2;
+    M.cur = { x: W*(0.15 + Math.random()*0.7), y: H*(0.08 + Math.random()*0.45), dx: Math.cos(ang), dy: Math.sin(ang), spd: W*(0.38 + Math.random()*0.3), start: t, dur: 900 + Math.random()*500 };
+  }
+  if(M.cur){
+    var mp = (t - M.cur.start)/M.cur.dur;
+    if(mp >= 1){ M.cur = null; M.next = t + 15000 + Math.random()*5000; }
+    else {
+      var trav = M.cur.spd*(mp*M.cur.dur/1000);
+      var hx2 = M.cur.x + M.cur.dx*trav, hy2 = M.cur.y + M.cur.dy*trav;
+      var txp = hx2 - M.cur.dx*M.cur.spd*0.16, typ = hy2 - M.cur.dy*M.cur.spd*0.16;
+      var fade = Math.sin(Math.PI*Math.min(1, mp*1.12));
+      var grd = dctx.createLinearGradient(txp, typ, hx2, hy2);
+      grd.addColorStop(0, 'rgba(255,255,255,0)');
+      grd.addColorStop(1, 'rgba(255,255,255,' + (0.85*fade).toFixed(3) + ')');
+      dctx.strokeStyle = grd; dctx.lineWidth = 1.6; dctx.lineCap = 'round';
+      dctx.beginPath(); dctx.moveTo(txp, typ); dctx.lineTo(hx2, hy2); dctx.stroke();
+    }
+  }
+}
+var px = -9999, py = -9999, pointerOn = false, winner = null;
+var rx = -9999, ry = -9999, rOn = false, lastAct = performance.now();
+var surgeK = 1.75, blurMax = 1.1, restO = 0.115;
+var autoMode = false, nextTw = 0, lastTw = null, twByP = {};
+var sticky = null, suppressTapUntil = 0;
+window.addEventListener('pointermove', function(e){ rx = e.clientX; ry = e.clientY; rOn = true; lastAct = performance.now(); window._ptouch = (e.pointerType === 'touch'); });
+window.addEventListener('pointerdown', function(e){
+  if(e.pointerType !== 'mouse' && sticky && performance.now() < sticky.until){
+    var sdx = e.clientX - sticky.it.x, sdy = e.clientY - sticky.it.y;
+    if(Math.sqrt(sdx*sdx + sdy*sdy) < 100){
+      var sp = sticky.p; sticky = null; suppressTapUntil = performance.now() + 500;
+      openCard(sp);
+    }
+  }
+  rx = e.clientX; ry = e.clientY; rOn = true; lastAct = performance.now();
+});
+window.addEventListener('pointerup', function(e){
+  if(e.pointerType !== 'mouse'){
+    rOn = false; lastAct = performance.now();
+    if(winner && !card.classList.contains('open')) sticky = { it: winner, p: winner.p, until: performance.now() + 1600 };
+  }
+});
+window.addEventListener('pointercancel', function(){ rOn = false; });
+document.addEventListener('mouseleave', function(){ rOn = false; });
+var RADIUS = 165;
+function frame(){
+  if(fieldReady && document.getElementById('fieldView').classList.contains('on')){
+    frame._dn = (frame._dn || 0) + 1;
+    if(frame._dn % 2 === 0) tickDust(performance.now());
+    var nowF = performance.now();
+    var tS = nowF * 0.001;
+    for(var di=0; di<instances.length; di++){
+      var dv = instances[di], damp = 1 - dv.f*0.97;
+      dv.x = dv.hx + (Math.sin(tS*dv.sp + dv.ph) + 0.6*Math.sin(tS*dv.sp*1.7 + dv.ph*1.3)) * dv.ax * damp;
+      dv.y = dv.hy + (Math.cos(tS*dv.sp*0.83 + dv.ph*0.7) + 0.6*Math.sin(tS*dv.sp*1.31 + dv.ph*2.1)) * dv.ay * damp;
+    }
+    if(card.classList.contains('open')){
+      px = rx; py = ry; pointerOn = rOn;
+    } else if(rOn){
+      px = rx; py = ry; pointerOn = true;
+      sticky = null;
+    } else if(sticky && nowF < sticky.until){
+      px = sticky.it.x; py = sticky.it.y; pointerOn = true;
+    } else {
+      pointerOn = false;
+    }
+    if(sticky && nowF >= sticky.until) sticky = null;
+    autoMode = !card.classList.contains('open') && (nowF - lastAct > 1800);
+    if(!autoMode){
+      for(var ti=0; ti<instances.length; ti++){ instances[ti].tw = null; instances[ti].twV = 0; }
+      twByP = {};
+    } else {
+      if(nowF >= nextTw && instances.length){
+        var actN = 0, qi;
+        for(qi=0; qi<instances.length; qi++){ if(instances[qi].tw) actN++; }
+        if(actN < 2){
+          var cand2 = instances[Math.floor(Math.random() * instances.length)];
+          if(cand2 && !cand2.tw && !cand2.hidden && cand2 !== lastTw){ cand2.tw = { start: nowF, dur: 900 + Math.random()*1100, peak: 0.28 + Math.random()*0.12 }; lastTw = cand2; }
+        }
+        nextTw = nowF + 900 + Math.random()*1400;
+      }
+      twByP = {};
+      for(var tj=0; tj<instances.length; tj++){
+        var q2 = instances[tj];
+        if(q2.tw){
+          var pr2 = (nowF - q2.tw.start) / q2.tw.dur;
+          if(pr2 >= 1){ q2.tw = null; q2.twV = 0; }
+          else { q2.twV = q2.tw.peak * Math.sin(Math.PI * pr2); if(!twByP[q2.p] || q2.twV > twByP[q2.p]) twByP[q2.p] = q2.twV; }
+        }
+      }
+    }
+    var best = null, bestD = Infinity, i, it;
+    if(pointerOn){
+      var hitM = window._ptouch ? 22 : 12;
+      for(i=0;i<instances.length;i++){
+        it = instances[i]; if(it.hidden || !it.w) continue;
+        var scI = 1 + it.f*surgeK, hwI = it.w*scI/2, hhI = baseFS*scI*0.62;
+        var dxr = Math.max(Math.abs(px - it.x) - hwI, 0), dyr = Math.max(Math.abs(py - it.y) - hhI, 0);
+        var rd = Math.sqrt(dxr*dxr + dyr*dyr);
+        if(rd > hitM) continue;
+        var score = (it === winner) ? rd - 2 : rd;
+        if(score < bestD){ bestD = score; best = it; }
+      }
+    }
+    winner = best;
+    var dtF = Math.min(50, nowF - (frame._pt || (nowF - 16.7))); frame._pt = nowF;
+    for(var k=0;k<instances.length;k++){
+      var o = instances[k], target = 0;
+      if(o.hidden) continue;
+      if(pointerOn){
+        var ddx = o.x - px, ddy = o.y - py, dd = Math.sqrt(ddx*ddx + ddy*ddy);
+        target = Math.max(0, 1 - dd/190) * 0.38;
+        if(o === winner) target = 1;
+        else if(winner && o.p === winner.p) target = Math.max(target, 0.30);
+      }
+      if(autoMode){
+        var tvv = o.tw ? (o.twV || 0) : 0;
+        if(twByP[o.p]) tvv = Math.max(tvv, twByP[o.p] * 0.1);
+        target = Math.max(target, tvv * ((pointerOn && winner) ? 0.7 : 1));
+      }
+      var tau = (o === winner) ? (target > o.f ? 30 : 90) : (o.tw ? 60 : 110);
+      var rate = 1 - Math.exp(-dtF / tau);
+      o.f += (target - o.f) * rate;
+      if(o.f < 0.004 && target === 0) o.f = 0;
+      var f = o.f;
+      var scF = 1 + f*surgeK, shX = 0, shY = 0;
+      if(f > 0.03 && o.w){
+        var hwF = o.w * scF / 2;
+        if(o.x - hwF < 4) shX = 4 - (o.x - hwF);
+        else if(o.x + hwF > W - 4) shX = (W - 4) - (o.x + hwF);
+        var hhF = baseFS * scF * 0.62, topF = (W < 640 ? 128 : 66);
+        if(o.y - hhF < topF) shY = topF - (o.y - hhF);
+        else if(o.y + hhF > H - 18) shY = (H - 18) - (o.y + hhF);
+      }
+      var txF = (o.x - o.hx) + shX, tyF = (o.y - o.hy) + shY;
+      var trS = 'translate(-50%,-50%) translate(' + txF.toFixed(0) + 'px,' + tyF.toFixed(0) + 'px) scale(' + scF.toFixed(2) + ')';
+      if(trS !== o.lastTr){ o.el.style.transform = trS; o.lastTr = trS; }
+      var opS = (restO + f*(1 - restO)).toFixed(3);
+      if(opS !== o.lastOp){ o.el.style.opacity = opS; o.lastOp = opS; }
+      var ziS = 2 + Math.round(f*40);
+      if(ziS !== o.lastZi){ o.el.style.zIndex = String(ziS); o.lastZi = ziS; }
+      if(Math.abs(f - o.lastB) > 0.06 || (f === 0 && o.lastB !== 0) || (f > 0.97 && o.lastB <= 0.97)){
+        o.el.style.filter = f <= 0.01 ? 'blur(' + blurMax + 'px)' : (f > 0.97 ? 'none' : 'blur(' + (blurMax*(1-f)).toFixed(2) + 'px)');
+        o.lastB = f;
+      }
+      var lit = f > 0.55;
+      if(lit !== o.lit){ o.lit = lit; o.el.style.color = lit ? '#f2d68c' : '#aab4c8'; }
+      if(o === winner && f > 0.9){
+        var pu = 0.5 + 0.5*Math.sin(nowF*0.0026 + o.ph);
+        o.el.style.filter = 'brightness(' + (1 + 0.14*pu).toFixed(3) + ')';
+        o.el.style.textShadow = '0 0 ' + (12 + 18*pu).toFixed(1) + 'px rgba(242,214,140,.55)';
+        o.shOn = true;
+      } else if(o.shOn){
+        o.el.style.textShadow = 'none'; o.shOn = false;
+        o.el.style.filter = f <= 0.01 ? 'blur(' + blurMax + 'px)' : (f > 0.97 ? 'none' : 'blur(' + (blurMax*(1-f)).toFixed(2) + 'px)');
+      }
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ================= CARD ================= */
+var card = document.getElementById('card'), cardRoom = 'study';
+function openCard(p){
+  cardRoom = p.c;
+  document.getElementById('cardTitle').textContent = p.t;
+  document.getElementById('cardBody').textContent = BLURBS[p.t] || FALLBACK[p.c];
+  document.getElementById('cardMore').textContent = 'Step into the room → ' + ROOMNAMES[p.c];
+  card.classList.add('open'); card.setAttribute('aria-hidden','false');
+}
+function closeCard(){ card.classList.remove('open'); card.setAttribute('aria-hidden','true'); }
+document.getElementById('cardClose').addEventListener('click', closeCard);
+card.addEventListener('click', function(e){ if(e.target.id === 'cardClose') return; closeCard(); location.hash = '#room/' + cardRoom; });
+document.getElementById('cardMore').addEventListener('click', function(){ closeCard(); location.hash = '#room/' + cardRoom; });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeCard(); });
+
+/* ================= ROOMS / EVERYTHING / ABOUT ================= */
+var SIDEWAYS = [['study','Study'],['ceremony','Ceremonies'],['stage','Stage & screen'],['create','Create'],['listen','Listen & watch'],['studio','Studio']];
+function renderRoom(id){
+  var r = ROOMS[id]; if(!r){ location.hash = '#field'; return; }
+  var ways = r.ways.map(function(t){
+    var p = null; P.forEach(function(q){ if(q.t === t) p = q; });
+    return p ? '<button type="button" data-t="' + t.replace(/"/g,'&quot;') + '">' + t + '</button>' : '';
+  }).join('');
+  var side = SIDEWAYS.filter(function(s){ return s[0] !== id; }).map(function(s){ return '<a href="#room/' + s[0] + '">' + s[1] + '</a>'; }).join(' · ');
+  document.getElementById('roomWrap').innerHTML =
+    '<div class="kick">' + r.kick + '</div><h2>' + r.title + '</h2><div class="sub">' + r.sub + '</div>'
+    + '<img class="hero" src="' + r.img + '" alt="">' + r.body + (r.img2 ? '<img class="hero" src="' + r.img2 + '" alt="">' : '')
+    + '<h4>Phrases that live here</h4><div class="waysIn">' + ways + '</div>'
+    + REACH + '<div class="sideways">Sideways: ' + side + ' · <a href="#field">back to the field</a> · <a href="#everything">everything</a></div>';
+  Array.prototype.forEach.call(document.querySelectorAll('#roomWrap .waysIn button'), function(b){
+    b.addEventListener('click', function(){
+      var found = null; P.forEach(function(q){ if(q.t === b.getAttribute('data-t')) found = q; });
+      if(found) openCard(found);
+    });
+  });
+  window.scrollTo(0,0);
+}
+function renderEverything(){
+  var groups = [['study','Study — lessons, sessions & coaching'],['ceremony','Ceremonies & weddings'],['stage','Stage & screen'],['create','Make something together'],['listen','Listen & watch'],['studio','In the studio']];
+  var html = '<h2>Everything</h2><p class="lede">Every way in, plainly. The field, without the weather.</p>';
+  groups.forEach(function(g){
+    html += '<h3><a href="#room/' + g[0] + '">' + g[1] + '</a></h3>';
+    P.forEach(function(p){ if(p.c === g[0]) html += '<button class="phr" type="button" data-t="' + p.t.replace(/"/g,'&quot;') + '">' + p.t + '</button>'; });
+  });
+  html += REACH;
+  document.getElementById('everythingWrap').innerHTML = html;
+  Array.prototype.forEach.call(document.querySelectorAll('#everythingWrap .phr'), function(b){
+    b.addEventListener('click', function(){
+      var found = null; P.forEach(function(q){ if(q.t === b.getAttribute('data-t')) found = q; });
+      if(found) openCard(found);
+    });
+  });
+}
+function renderAbout(){
+  document.getElementById('aboutWrap').innerHTML =
+    '<h2>About</h2><img class="hero" src="assets/gregory.jpg" alt="Gregory Alexander">'
+    + '<p>Gregory Alexander is a creative facilitator, interdisciplinary artist, and devotee of the improvised moment. A singer and multi-instrumentalist described as a "deeply gifted vocalist" and "magician," he co-creates Austin\u2019s quarterly Community Singing Rituals, accompanies dancers and storytellers with live improvised music, and is currently music-directing Sarah Bentley\u2019s Impermanence album project. His play spans theater, dance, ceremony, and performance art, with an emphasis on helping people explore confidence, creativity, collaboration, and authentic expression.</p>'
+    + REACH;
+}
+
+/* ================= ROUTING ================= */
+var VIEWS = { card:'cardView', portal:'portalView', cover:'cover', field:'fieldView', basics:'basicsView', everything:'everythingView', about:'aboutView', room:'roomView' };
+function route(){
+  var h = (location.hash || '#card').slice(1);
+  var parts = h.split('/'), name = parts[0] || 'cover';
+  if(!VIEWS[name]) name = 'card';
+  Object.keys(VIEWS).forEach(function(k){ document.getElementById(VIEWS[k]).classList.toggle('on', k === name); });
+  document.body.classList.toggle('lightnav', ['room','everything','about','basics'].indexOf(name) >= 0);
+  document.body.classList.toggle('fieldOn', name === 'field');
+  document.body.classList.toggle('portalOn', name === 'portal');
+  document.body.classList.toggle('cardOn', name === 'card');
+  closeCard();
+  if(name === 'room') renderRoom(parts[1] || 'study');
+  if(name === 'field'){ layout(); }
+  if(name !== 'field') window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', route);
+(function(){
+  var cv = document.getElementById('cardView'), door = document.getElementById('bcDoor');
+  if(!cv || !door) return;
+  cv.addEventListener('pointermove', function(e){
+    var r = door.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+    var d = Math.sqrt(Math.pow(e.clientX - cx, 2) + Math.pow(e.clientY - cy, 2));
+    var p = Math.max(0, Math.min(1, 1 - d / 340));
+    door.style.setProperty('--prox', (p*p).toFixed(3));
+  });
+  cv.addEventListener('pointerleave', function(){ door.style.setProperty('--prox', 0); });
+})();
+(function(){
+  var fv = document.getElementById('fieldView'), bf = document.getElementById('bfly');
+  if(!fv || !bf) return;
+  var tx = 300, ty = 200, x = tx, y = ty, seen = false, t0 = performance.now();
+  function aim(e){ var r = fv.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; if(!seen){ x = tx; y = ty; seen = true; } bf.classList.add('on'); }
+  fv.addEventListener('pointermove', aim);
+  fv.addEventListener('pointerdown', aim);
+  fv.addEventListener('pointerleave', function(){ bf.classList.remove('on'); });
+  (function loop(now){
+    requestAnimationFrame(loop);
+    if(!document.body.classList.contains('fieldOn')) return;
+    x += (tx - x) * 0.16; y += (ty - y) * 0.16;
+    var bob = Math.sin((now - t0) / 480) * 3.2;
+    var tilt = Math.max(-16, Math.min(16, (tx - x) * 0.35));
+    bf.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (y + bob).toFixed(1) + 'px) rotate(' + tilt.toFixed(1) + 'deg)';
+  })(t0);
+})();
+(function(){
+  var lb = document.getElementById('lightbox'), im = document.getElementById('lbImg'), list = [], idx = 0;
+  function show(){ if(list.length){ im.src = list[idx]; } }
+  function open(img){
+    var view = img.closest('section'); if(!view) return;
+    list = Array.prototype.map.call(view.querySelectorAll('img'), function(x){ return x.getAttribute('src'); }).filter(Boolean);
+    idx = Math.max(0, list.indexOf(img.getAttribute('src'))); lb.hidden = false; show();
+  }
+  function close(){ lb.hidden = true; im.removeAttribute('src'); }
+  function step(d){ if(list.length){ idx = (idx + d + list.length) % list.length; show(); } }
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(t.tagName === 'IMG' && !lb.contains(t) && !t.closest('a') && t.closest('#roomView,#basicsView,#aboutView,#everythingView')){ open(t); }
+  });
+  im.addEventListener('click', function(){ step(1); });
+  document.getElementById('lbClose').addEventListener('click', close);
+  document.getElementById('lbPrev').addEventListener('click', function(){ step(-1); });
+  document.getElementById('lbNext').addEventListener('click', function(){ step(1); });
+  lb.addEventListener('click', function(e){ if(e.target === lb) close(); });
+  document.addEventListener('keydown', function(e){ if(lb.hidden) return; if(e.key === 'Escape') close(); if(e.key === 'ArrowRight') step(1); if(e.key === 'ArrowLeft') step(-1); });
+})();
+/* Direct click routing: some preview viewers swallow hash changes, so internal
+   links also drive the router themselves. route() is idempotent. */
+document.addEventListener('click', function(e){
+  var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+  if(!a) return;
+  var h = a.getAttribute('href');
+  if(h && h.length > 1){ e.preventDefault(); if(location.hash !== h) location.hash = h; route(); }
+});
+var resizeTimer = null;
+window.addEventListener('resize', function(){ clearTimeout(resizeTimer); resizeTimer = setTimeout(function(){ if(document.getElementById('fieldView').classList.contains('on')) layout(); }, 180); });
+
+/* cover stars */
+(function(){
+  var c = document.getElementById('coverStars'), x = c.getContext('2d');
+  function draw(){
+    c.width = window.innerWidth; c.height = window.innerHeight;
+    var drnd = mulberry32(4242); x.clearRect(0,0,c.width,c.height);
+    for(var i=0;i<170;i++){
+      x.globalAlpha = drnd()*0.5 + 0.1; x.fillStyle = '#dfe6f2';
+      x.beginPath(); x.arc(drnd()*c.width, drnd()*c.height, drnd()*1.1 + 0.2, 0, 7); x.fill();
+    }
+    x.globalAlpha = 1;
+  }
+  draw(); window.addEventListener('resize', draw);
+})();
+
+renderEverything();
+renderAbout();
+route();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
