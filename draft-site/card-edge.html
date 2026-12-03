@@ -195,7 +195,7 @@
   #cardView{position:relative;overflow:hidden;perspective:1200px;background:radial-gradient(ellipse at 50% 36%, #111a22 0%, #060809 60%, #030409 100%);min-height:100vh;min-height:100svh;align-items:center;justify-content:center;}
   #cardView.on{display:flex;}
   .bizCard{position:relative;width:min(580px,92vw);background:linear-gradient(135deg,#141c24,#0a0e13 60%,#0d1219);border:none;border-radius:14px;overflow:hidden;display:flex;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 46px rgba(190,160,90,.10),0 0 110px rgba(139,92,246,.30),0 0 230px rgba(109,40,217,.17);z-index:2;transform-origin:center center;will-change:transform;}
-  @keyframes cardSway{0%{transform:rotateY(-15deg);}50%{transform:rotateY(15deg);}100%{transform:rotateY(-15deg);}}
+  @keyframes cardSway{0%{transform:rotateY(-15deg);}50%{transform:rotateY(15deg);}100%{transform:rotateY(-15deg);}}@keyframes edgeR{0%,100%{opacity:1;}50%{opacity:0;}}@keyframes edgeL{0%,100%{opacity:0;}50%{opacity:1;}}
   .cardHaze{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;}
   .cardHaze i{position:absolute;display:block;border-radius:50%;}
   .hz1{width:min(660px,130vw);height:min(660px,130vw);left:50%;top:47%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(124,58,237,.36),rgba(109,40,217,.15) 55%,transparent 72%);filter:blur(46px);animation:hazeA 9s ease-in-out infinite alternate;}
@@ -253,8 +253,8 @@
   .card3d{position:relative;width:min(580px,92vw);transform-style:preserve-3d;animation:cardSway 10.35s ease-in-out infinite;z-index:2;}
   .card3d .bizCard{width:100%;will-change:auto;}
   
-  .bcEdgeR{position:absolute;top:14px;bottom:14px;border-radius:2px;left:100%;width:18px;transform-origin:left center;transform:rotateY(90deg);background:linear-gradient(180deg,#7d6234,#b9975c 30%,#d9bc7a 52%,#b9975c 70%,#7d6234);}
-  .bcEdgeL{position:absolute;top:14px;bottom:14px;border-radius:2px;right:100%;width:18px;transform-origin:right center;transform:rotateY(-90deg);background:linear-gradient(180deg,#7d6234,#b9975c 30%,#d9bc7a 52%,#b9975c 70%,#7d6234);}
+  .bcEdgeR{backface-visibility:hidden;animation:edgeR 10.35s ease-in-out infinite;position:absolute;top:14px;bottom:14px;border-radius:2px;left:100%;width:18px;transform-origin:left center;transform:rotateY(90deg);background:linear-gradient(180deg,#7d6234,#b9975c 30%,#d9bc7a 52%,#b9975c 70%,#7d6234);}
+  .bcEdgeL{backface-visibility:hidden;animation:edgeL 10.35s ease-in-out infinite;position:absolute;top:14px;bottom:14px;border-radius:2px;right:100%;width:18px;transform-origin:right center;transform:rotateY(-90deg);background:linear-gradient(180deg,#7d6234,#b9975c 30%,#d9bc7a 52%,#b9975c 70%,#7d6234);}
 </style>
 </head>
 <body>
