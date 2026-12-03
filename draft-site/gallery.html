@@ -2,29 +2,92 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Photo possibilities — Gregory Alexander draft</title>
 <style>
-  body{margin:0;background:#07090f;color:#e9e2cf;font-family:Georgia,'Times New Roman',serif;padding:34px 18px 60px;}
+  body{margin:0;background:#07090f;color:#e9e2cf;font-family:Georgia,'Times New Roman',serif;padding:34px 18px 60px;overflow-x:hidden;}
   h1{font-weight:normal;font-size:26px;text-align:center;margin:0 0 6px;}
-  .sub{text-align:center;color:#9aa3b5;font-style:italic;margin:0 0 34px;font-size:15px;}
+  .sub{text-align:center;color:#9aa3b5;font-style:italic;margin:0 auto 10px;font-size:15px;max-width:640px;}
+  .stage3d{height:470px;perspective:1300px;position:relative;margin:8px auto 0;max-width:1100px;cursor:grab;touch-action:pan-y;}
+  .stage3d:active{cursor:grabbing;}
+  .ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;}
+  .panel{position:absolute;left:-150px;top:-195px;width:300px;height:390px;border-radius:10px;overflow:hidden;border:1px solid rgba(240,220,170,.35);box-shadow:0 24px 50px rgba(0,0,0,.55);background:#0d1119;}
+  .panel img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;}
+  .cap{text-align:center;min-height:52px;margin-top:2px;}
+  .cap b{color:#f2d492;font-weight:normal;font-size:18px;}
+  .cap span{display:block;color:#8b93a5;font-style:italic;font-size:13.5px;margin-top:3px;}
+  .hint{text-align:center;color:#5f6879;font-size:12.5px;font-style:italic;margin:0 0 26px;}
   .grid{max-width:1060px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px;}
-  figure{margin:0;background:#0d1119;border:1px solid rgba(240,220,170,.18);border-radius:12px;overflow:hidden;}
+  figure{margin:0;background:#0d1119;border:1px solid rgba(240,220,170,.18);border-radius:12px;overflow:hidden;cursor:pointer;}
   figure img{width:100%;display:block;}
   figcaption{padding:13px 16px 15px;font-size:14.5px;line-height:1.5;}
   figcaption b{color:#f2d492;font-weight:normal;}
   figcaption .meta{display:block;color:#8b93a5;font-size:12.5px;margin-top:4px;font-style:italic;}
   figcaption a{color:#a9c6ff;}
+  #lightbox{position:fixed;inset:0;background:rgba(3,4,8,.93);display:none;align-items:center;justify-content:center;z-index:50;flex-direction:column;}
+  #lightbox.open{display:flex;}
+  #lightbox img{max-width:92vw;max-height:80vh;border-radius:8px;box-shadow:0 30px 80px rgba(0,0,0,.7);}
+  #lbCap{color:#e9e2cf;margin-top:14px;font-size:15.5px;text-align:center;padding:0 20px;}
+  #lbCap span{display:block;color:#8b93a5;font-style:italic;font-size:13px;margin-top:3px;}
+  .lbBtn{position:absolute;top:50%;transform:translateY(-50%);background:none;border:1px solid rgba(240,220,170,.4);color:#f2d492;font-size:22px;width:44px;height:44px;border-radius:50%;cursor:pointer;}
+  #lbPrev{left:18px;} #lbNext{right:18px;}
+  #lbClose{position:absolute;top:16px;right:18px;background:none;border:1px solid rgba(240,220,170,.4);color:#f2d492;font-size:18px;width:40px;height:40px;border-radius:50%;cursor:pointer;}
+  @media (max-width:640px){ .stage3d{height:360px;} .panel{left:-105px;top:-140px;width:210px;height:280px;} }
 </style></head><body>
 <h1>Photo possibilities</h1>
-<p class="sub">Everything verifiable traces to one shoot, April 17, 2021, plus a few stage nights. Full-resolution originals on the left; the site has been using downscales.</p>
+<p class="sub">Drag the ring to turn it. Click any photo to see it large. Almost everything traces to one shoot, April 17, 2021; the site has been using downscales, these are the full-resolution finds.</p>
+<div class="stage3d" id="stage3d"><div class="ring" id="ring">
+      <div class="panel" data-i="0"><img src="assets/gal-bw.jpg" alt="The intense one"></div>
+      <div class="panel" data-i="1"><img src="assets/gal-torch.jpg" alt="The passionate one"></div>
+      <div class="panel" data-i="2"><img src="assets/gal-melodica.jpg" alt="The artist one"></div>
+      <div class="panel" data-i="3"><img src="assets/gal-coy.jpg" alt="The coy one"></div>
+      <div class="panel" data-i="4"><img src="assets/coy-thigh.jpg" alt="The coy one, closer"></div>
+      <div class="panel" data-i="5"><img src="assets/coy-full.jpg" alt="The coy one, distant"></div>
+      <div class="panel" data-i="6"><img src="assets/gal-magenta.jpg" alt="The magenta one"></div>
+      <div class="panel" data-i="7"><img src="assets/gal-garden.jpg" alt="The troubadour"></div>
+      <div class="panel" data-i="8"><img src="assets/gal-woods.jpg" alt="The woods singer"></div>
+      <div class="panel" data-i="9"><img src="assets/gal-theater.jpg" alt="The theater one"></div>
+</div></div>
+<div class="cap" id="cap"></div>
+<p class="hint">the plain index is below, for scanning</p>
 <div class="grid">
-  <figure><img src="assets/gal-bw.jpg" alt="Black and white fence headshot"><figcaption><b>The intense one.</b> Black-and-white fence headshot, direct eye contact. A different claim than the grin: craft, seriousness.<span class="meta">4032 x 3024, Apr 17 2021, from Google Drive. <a href="card-bw.html#card">See it on the card</a></span></figcaption></figure>
-  <figure><img src="assets/gal-torch.jpg" alt="Torch-lit night performance"><figcaption><b>The passionate one.</b> Laughing in profile at the keyboard, tiki torch and purple-lit trees, Ian beside him. The crazy-lighting shot that still looks like him today.<span class="meta">2048 x 1366, undated. Photographer watermark cropped out of the card version. <a href="card-torch.html#card">See it on the card</a></span></figcaption></figure>
-  <figure><img src="assets/gal-melodica.jpg" alt="Lying in clover with the purple melodica"><figcaption><b>The artist one.</b> Flat on his back in the clover, purple melodica across his chest, eyes closed. Says interdisciplinary before a word is read.<span class="meta">2771 x 2794 original, Apr 17 2021. <a href="card-melodica.html#card">See it on the card</a></span></figcaption></figure>
-  <figure><img src="assets/gal-coy.jpg" alt="The coy fence lean, full length"><figcaption><b>The coy one, at full resolution.</b> The sideways glance, barefoot on the log. Same family as the small fence photo, 3.4 times the pixels.<span class="meta">3024 x 4032, Apr 17 2021. <a href="card-coy.html#card">See it on the card (knees-up)</a></span></figcaption></figure>
-  <figure><img src="assets/gal-magenta.jpg" alt="Magenta stage wash"><figcaption><b>The magenta one.</b> Full-length on stage, guitar, drenched in pink stage light.<span class="meta">1935 x 2977, Jul 6 2021. Same night as the stage-laugh photo.</span></figcaption></figure>
-  <figure><img src="assets/gal-garden.jpg" alt="Garden guitar, hair down"><figcaption><b>The troubadour.</b> Seated in the garden with the acoustic, hair down past his shoulders, absorbed.<span class="meta">2650 x 3534, Apr 17 2021.</span></figcaption></figure>
-  <figure><img src="assets/gal-woods.jpg" alt="Woods guitar"><figcaption><b>The woods singer.</b> Standing in the cedars, guitar slung, mid-song.<span class="meta">2624 x 3336, Apr 17 2021.</span></figcaption></figure>
-  <figure><img src="assets/gal-theater.jpg" alt="Theater stage gesture"><figcaption><b>The theater one.</b> Mid-gesture on a blue stage, white scarf, very expressive. An earlier era, shorter hair.<span class="meta">2000 x 1500, about 2020 or earlier.</span></figcaption></figure>
-  <figure><img src="assets/coy-thigh.jpg" alt="The coy lean, closer"><figcaption><b>The coy one, closer.</b> Cut at the thigh, no knees, fence-top kept above his head.<span class="meta"><a href="card-coy-thigh.html#card">See it on the card</a></span></figcaption></figure>
-  <figure><img src="assets/coy-full.jpg" alt="The coy lean, full body"><figcaption><b>The coy one, distant.</b> Nearly the whole body against the fence. The face is not the point.<span class="meta"><a href="card-coy-full.html#card">See it on the card</a></span></figcaption></figure>
+  <figure><img src="assets/gal-bw.jpg" alt="The intense one"><figcaption><b>The intense one.</b> Black-and-white fence headshot, direct eye contact.<span class="meta">4032 x 3024, Apr 17 2021. <a href="card-bw.html#card">See it on the card</a></span></figcaption></figure>
+  <figure><img src="assets/gal-torch.jpg" alt="The passionate one"><figcaption><b>The passionate one.</b> Laughing at the keyboard by torchlight, Ian beside him.<span class="meta">2048 x 1366, undated. <a href="card-torch.html#card">See it on the card</a></span></figcaption></figure>
+  <figure><img src="assets/gal-melodica.jpg" alt="The artist one"><figcaption><b>The artist one.</b> Flat in the clover, the purple melodica across his chest.<span class="meta">2771 x 2794, Apr 17 2021. <a href="card-melodica.html#card">See it on the card</a></span></figcaption></figure>
+  <figure><img src="assets/gal-coy.jpg" alt="The coy one"><figcaption><b>The coy one.</b> The sideways glance, barefoot on the log, full length.<span class="meta">3024 x 4032, Apr 17 2021. <a href="card-coy.html#card">See it on the card</a></span></figcaption></figure>
+  <figure><img src="assets/coy-thigh.jpg" alt="The coy one, closer"><figcaption><b>The coy one, closer.</b> Cut at the thigh, fence-top above his head.<span class="meta">crop of the same, 2021. <a href="card-coy-thigh.html#card">See it on the card</a></span></figcaption></figure>
+  <figure><img src="assets/coy-full.jpg" alt="The coy one, distant"><figcaption><b>The coy one, distant.</b> Nearly the whole body against the fence.<span class="meta">crop of the same, 2021. <a href="card-coy-full.html#card">See it on the card</a></span></figcaption></figure>
+  <figure><img src="assets/gal-magenta.jpg" alt="The magenta one"><figcaption><b>The magenta one.</b> Full-length on stage, guitar, pink stage light.<span class="meta">1935 x 2977, Jul 6 2021.</span></figcaption></figure>
+  <figure><img src="assets/gal-garden.jpg" alt="The troubadour"><figcaption><b>The troubadour.</b> Seated in the garden, acoustic guitar, hair down.<span class="meta">2650 x 3534, Apr 17 2021.</span></figcaption></figure>
+  <figure><img src="assets/gal-woods.jpg" alt="The woods singer"><figcaption><b>The woods singer.</b> Standing in the cedars, guitar slung, mid-song.<span class="meta">2624 x 3336, Apr 17 2021. <a href="card-woods.html#card">See it on the card</a></span></figcaption></figure>
+  <figure><img src="assets/gal-theater.jpg" alt="The theater one"><figcaption><b>The theater one.</b> Mid-gesture on a blue stage, white scarf, ensemble.<span class="meta">2000 x 1500, about 2020 or earlier.</span></figcaption></figure>
 </div>
+<div id="lightbox"><button id="lbClose" aria-label="Close">&times;</button><button class="lbBtn" id="lbPrev" aria-label="Previous">&#8249;</button><img id="lbImg" src="" alt=""><div id="lbCap"></div><button class="lbBtn" id="lbNext" aria-label="Next">&#8250;</button></div>
+<script>
+var PHOTOS = [{src:'assets/gal-bw.jpg',name:'The intense one',note:'Black-and-white fence headshot, direct eye contact.'},{src:'assets/gal-torch.jpg',name:'The passionate one',note:'Laughing at the keyboard by torchlight, Ian beside him.'},{src:'assets/gal-melodica.jpg',name:'The artist one',note:'Flat in the clover, the purple melodica across his chest.'},{src:'assets/gal-coy.jpg',name:'The coy one',note:'The sideways glance, barefoot on the log, full length.'},{src:'assets/coy-thigh.jpg',name:'The coy one, closer',note:'Cut at the thigh, fence-top above his head.'},{src:'assets/coy-full.jpg',name:'The coy one, distant',note:'Nearly the whole body against the fence.'},{src:'assets/gal-magenta.jpg',name:'The magenta one',note:'Full-length on stage, guitar, pink stage light.'},{src:'assets/gal-garden.jpg',name:'The troubadour',note:'Seated in the garden, acoustic guitar, hair down.'},{src:'assets/gal-woods.jpg',name:'The woods singer',note:'Standing in the cedars, guitar slung, mid-song.'},{src:'assets/gal-theater.jpg',name:'The theater one',note:'Mid-gesture on a blue stage, white scarf, ensemble.'}];
+var N = PHOTOS.length, ring = document.getElementById('ring'), stage = document.getElementById('stage3d'), cap = document.getElementById('cap');
+var panels = Array.prototype.slice.call(ring.children);
+function radius(){ var w = panels[0].offsetWidth; return Math.round((w/2)/Math.tan(Math.PI/N)) + 26; }
+function layout(){ var R = radius(); panels.forEach(function(p,i){ p.style.transform = 'rotateY(' + (i*360/N) + 'deg) translateZ(' + R + 'px)'; }); }
+layout(); addEventListener('resize', layout);
+var ang = 0, vel = 0, dragging = false, lastX = 0, idle = 0, moved = 0;
+function frontIdx(){ var f = ((-ang % 360) + 360) % 360; return Math.round(f / (360/N)) % N; }
+function showCap(){ var p = PHOTOS[frontIdx()]; cap.innerHTML = '<b>' + p.name + '.</b><span>' + p.note + '</span>'; }
+function tick(){
+  if(!dragging){ idle++; if(idle > 180) ang += 0.045; if(Math.abs(vel) > 0.001 && idle <= 180){ ang += vel; vel *= 0.95; } }
+  ring.style.transform = 'translate(-50%,-50%) rotateY(' + ang + 'deg)';
+  showCap(); requestAnimationFrame(tick);
+}
+showCap(); requestAnimationFrame(tick);
+stage.addEventListener('pointerdown', function(e){ dragging = true; moved = 0; lastX = e.clientX; idle = 0; vel = 0; });
+addEventListener('pointermove', function(e){ if(!dragging) return; var dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx); ang += dx * 0.22; vel = dx * 0.22; });
+addEventListener('pointerup', function(){ dragging = false; idle = 0; });
+var lb = document.getElementById('lightbox'), lbImg = document.getElementById('lbImg'), lbCap = document.getElementById('lbCap'), cur = 0;
+function openLb(i){ cur = (i + N) % N; var p = PHOTOS[cur]; lbImg.src = p.src; lbCap.innerHTML = p.name + '.<span>' + p.note + '</span>'; lb.classList.add('open'); }
+function closeLb(){ lb.classList.remove('open'); }
+panels.forEach(function(p){ p.addEventListener('click', function(){ if(moved < 8) openLb(parseInt(p.getAttribute('data-i'), 10)); }); });
+document.querySelectorAll('.grid figure').forEach(function(f, i){ f.addEventListener('click', function(e){ if(e.target.tagName !== 'A') openLb(i); }); });
+document.getElementById('lbClose').addEventListener('click', closeLb);
+document.getElementById('lbPrev').addEventListener('click', function(e){ e.stopPropagation(); openLb(cur - 1); });
+document.getElementById('lbNext').addEventListener('click', function(e){ e.stopPropagation(); openLb(cur + 1); });
+lb.addEventListener('click', function(e){ if(e.target === lb) closeLb(); });
+addEventListener('keydown', function(e){ if(!lb.classList.contains('open')) return; if(e.key === 'Escape') closeLb(); if(e.key === 'ArrowLeft') openLb(cur - 1); if(e.key === 'ArrowRight') openLb(cur + 1); });
+</script>
 </body></html>
