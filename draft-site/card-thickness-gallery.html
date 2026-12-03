@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Card thickness options — Gregory Alexander draft</title>
+<style>
+  body{margin:0;background:#07090f;color:#e9e2cf;font-family:Georgia,'Times New Roman',serif;padding:34px 18px 60px;}
+  h1{font-weight:normal;font-size:26px;text-align:center;margin:0 0 6px;}
+  .sub{text-align:center;color:#9aa3b5;font-style:italic;margin:0 auto 26px;font-size:15px;max-width:660px;line-height:1.55;}
+  .grid{max-width:1060px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px;}
+  .opt{background:#0d1119;border:1px solid rgba(240,220,170,.18);border-radius:12px;padding:18px 20px 16px;}
+  .opt h2{font-weight:normal;font-size:18px;color:#f2d492;margin:0 0 10px;}
+  .opt p{font-size:14.5px;line-height:1.55;margin:0 0 12px;color:#cfd4de;}
+  .opt a{color:#f2d492;font-size:14.5px;}
+  .foot{max-width:660px;margin:34px auto 0;text-align:center;color:#8b93a5;font-size:14px;line-height:1.6;}
+  .foot a{color:#f2d492;}
+</style></head><body>
+<h1>Card thickness options</h1>
+<p class="sub">Six ways to give the business card a real 20px edge, the thick bioplastic toy card you described. Every demo is the current card, same photo, same words, same slow sway, with only the edge technique changed, so the comparison stays honest. The main card is untouched and keeps its plain gold border while you judge. One honest note before you look: the sway only turns the card 15 degrees each way, so true geometry shows its thickness as a narrow glinting wall and a shift at the corners, not a wide slab. The techniques that read thickest at this angle are the ones that cheat a little, on purpose.</p>
+<div class="grid">
+
+  <div class="opt"><h2>1 — True box</h2>
+    <p>Six honest faces: the card front, a dark back plate pushed 20px behind it, and four gold walls folded into the gap, each hidden when it turns away so nothing mirrors. The straight walls stop where the rounded corners begin. Known weakness: the corners are left open, small notches where the walls end, and at this gentle sway each wall is only a few pixels wide.</p>
+    <a href="card-thick-box.html#card">Open this card</a></div>
+
+  <div class="opt"><h2>2 — Faceted corners</h2>
+    <p>The true box, finished: each rounded corner is built from five small flat facets fanned along the curve of the corner, the way CSS card builders simulate a quarter cylinder, so the edge runs unbroken around the whole card. Known weakness: it is the most intricate build here, the facets can show as faint segments where they meet, and it depends on a small script measuring the card.</p>
+    <a href="card-thick-facets.html#card">Open this card</a></div>
+
+  <div class="opt"><h2>3 — Layer stack</h2>
+    <p>Twenty copies of the card's own silhouette, each pushed 1px further back, shading from bright gold at the front to deep bronze at the back. No walls at all: the stacked edges themselves become the side, and because every layer carries the same rounded corners, the corners are perfect by construction. Known weakness: under magnification the edge shows fine strata lines, like a 3D print, and it costs twenty extra layers of page weight.</p>
+    <a href="card-thick-stack.html#card">Open this card</a></div>
+
+  <div class="opt"><h2>4 — Rim plate</h2>
+    <p>The deliberate cheat, borrowed from CSS 3D card labs: a gold plate a little larger than the card floats 20px behind it, so a bright rim outlines the card at every angle and the gap between card and plate reads as depth. The four gold walls ride along, fading in and out with the sway. Known weakness: at flat moments the rim can read as a picture frame or bezel rather than an edge, and the thickness is implied more than built.</p>
+    <a href="card-thick-rim.html#card">Open this card</a></div>
+
+  <div class="opt"><h2>5 — SVG extrusion</h2>
+    <p>No 3D transforms on the edge at all. A script works out, sixty times a second, exactly where the card's front and back outlines fall on screen, and paints the bronze band between them as flat vector shapes synced to the sway. Because the sway only turns around the vertical axis, the flat drawing is geometrically honest. Known weakness: the shading is painted, not lit, so the band cannot catch light the way real faces do, and if the script stalls, the edge stalls with it.</p>
+    <a href="card-thick-svg.html#card">Open this card</a></div>
+
+  <div class="opt"><h2>6 — WebGL solid</h2>
+    <p>The swing for the fences: the card rebuilt as an actual solid in WebGL, a rounded box mesh with real corners, real depth, and light shaded across its gold sides as it turns. The card face is repainted onto the mesh as a texture, same photo and same words, so small differences in the type are expected on this one. Known weakness: it is the heaviest and most fragile build here, the doorway link is paused on this page, and if a browser refuses WebGL it quietly shows the ordinary flat card instead.</p>
+    <a href="card-thick-webgl.html#card">Open this card</a></div>
+
+</div>
+<p class="foot">Back to the <a href="index.html#card">main card</a> · the <a href="card-edge.html#card">earlier edge lab</a> · the <a href="gallery.html">photo gallery</a></p>
+</body></html>
