@@ -40,13 +40,21 @@
   .btn.plain{border-color:rgba(185,192,208,.4);color:#b9c0d0;}
   #cover .where{margin-top:36px;font-size:15px;letter-spacing:.18em;color:#8b94a9;text-transform:uppercase;}
   .basicsBtn{box-shadow:0 0 26px rgba(242,214,140,.16),inset 0 0 12px rgba(242,214,140,.06);}
-  .fenceBeckon{position:absolute;left:12.5%;top:29%;z-index:4;display:flex;align-items:center;gap:11px;text-decoration:none;-webkit-tap-highlight-color:transparent;}
-  .fbGlow{position:absolute;left:-34px;top:50%;transform:translateY(-50%);width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(190,240,160,.17),transparent 65%);filter:blur(6px);animation:fbBreath 5.2s ease-in-out infinite alternate;pointer-events:none;}
-  .fbSlit{position:relative;width:3px;height:66px;border-radius:2px;background:linear-gradient(180deg,rgba(190,242,170,0),rgba(216,255,192,.92) 30%,rgba(255,241,182,.95) 55%,rgba(190,242,170,0));box-shadow:0 0 14px 3px rgba(200,255,170,.35),0 0 36px 9px rgba(180,230,140,.15);animation:fbBreath 5.2s ease-in-out infinite alternate;}
-  .fbTxt{font-size:11.5px;letter-spacing:.34em;text-transform:uppercase;color:rgba(228,247,203,.78);text-shadow:0 0 12px rgba(190,240,160,.4);transition:color .3s ease;white-space:nowrap;}
-  .fenceBeckon:hover .fbTxt{color:#f4ffdf;}
-  @keyframes fbBreath{from{opacity:.5;}to{opacity:1;}}
-  @media(max-width:640px){ .fenceBeckon{left:6.5%;top:23%;transform:scale(.88);transform-origin:left center;} }
+  .flarePortal{position:absolute;left:15%;top:25%;z-index:4;text-decoration:none;opacity:0;pointer-events:none;animation:fpCycle 11s ease-in-out infinite;-webkit-tap-highlight-color:transparent;}
+  @keyframes fpCycle{0%{opacity:0;pointer-events:none;}9%{opacity:1;pointer-events:auto;}44%{opacity:1;pointer-events:auto;}56%{opacity:0;pointer-events:none;}100%{opacity:0;pointer-events:none;}}
+  .fpMove{position:relative;display:block;width:150px;height:118px;animation:fpDrift 7s ease-in-out infinite alternate;}
+  @keyframes fpDrift{from{transform:translate(0,0);}to{transform:translate(46px,14px);}}
+  .fpCore{position:absolute;left:43px;top:22px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,rgba(255,252,235,.95),rgba(255,226,150,.55) 34%,rgba(190,240,160,.18) 62%,transparent 72%);filter:blur(1px);animation:fpPulse 2.8s ease-in-out infinite alternate;transition:filter .3s ease;}
+  @keyframes fpPulse{from{transform:scale(1);}to{transform:scale(1.12);}}
+  .fpHalo{position:absolute;left:21px;top:0;width:108px;height:108px;border-radius:50%;border:1px solid rgba(255,236,180,.4);box-shadow:0 0 30px rgba(255,226,150,.22),inset 0 0 30px rgba(255,226,150,.12);}
+  .fpStreak{position:absolute;left:-40px;top:53px;width:230px;height:2px;background:linear-gradient(90deg,transparent,rgba(255,232,170,.75),transparent);filter:blur(1px);}
+  .fpOrb{position:absolute;border-radius:50%;}
+  .fpOrb1{left:120px;top:66px;width:16px;height:16px;background:radial-gradient(circle,rgba(190,225,255,.32),transparent 70%);}
+  .fpOrb2{left:-6px;top:12px;width:9px;height:9px;background:radial-gradient(circle,rgba(255,200,230,.32),transparent 70%);}
+  .fpTxt{position:absolute;left:0;top:98px;width:150px;text-align:center;font-size:12.5px;letter-spacing:.32em;text-transform:uppercase;white-space:nowrap;color:#fdf6dd;text-shadow:0 1px 0 rgba(60,40,0,.35),0 0 16px rgba(255,226,150,.65),0 0 34px rgba(255,226,150,.3);animation:fpFloat 3.6s ease-in-out infinite alternate;}
+  @keyframes fpFloat{from{transform:translateY(-2.5px) rotate(-.8deg);}to{transform:translateY(2.5px) rotate(.8deg);}}
+  .flarePortal:hover .fpCore{filter:blur(1px) brightness(1.3);}
+  @media(max-width:640px){ .flarePortal{left:4%;top:18%;transform:scale(.85);transform-origin:left top;} }
 
   /* ---------- field ---------- */
   #fieldView{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(2,4,12,.62) 0%,rgba(2,4,12,0) 24%),linear-gradient(180deg,#0a1329 0%,#070e20 30%,#050a16 62%,#04060f 100%);}
@@ -280,7 +288,7 @@
 <!-- COVER -->
 <section class="view" id="cover">
   <div class="bg"></div><canvas id="coverStars"></canvas><div class="veil"></div>
-  <a class="fenceBeckon" href="#field" aria-label="Enter the field"><span class="fbGlow"></span><span class="fbSlit"></span><span class="fbTxt">Enter the field</span></a>
+  <a class="flarePortal" href="#field" aria-label="Enter the field"><span class="fpMove"><span class="fpStreak"></span><span class="fpHalo"></span><span class="fpCore"></span><span class="fpOrb fpOrb1"></span><span class="fpOrb fpOrb2"></span><span class="fpTxt">Enter the field</span></span></a>
   <div class="inner">
     <h1>Gregory Alexander</h1>
     <div class="titles">Musician · Interdisciplinary Artist · Teaching Artist · Coach · Facilitator</div>
