@@ -251,10 +251,10 @@
   #basicsView .companyCard{border-color:rgba(166,98,32,.30);}
   #basicsView .photoStrip img{box-shadow:0 4px 16px rgba(120,64,14,.20);}
   .card3d{position:relative;width:min(580px,92vw);transform-style:preserve-3d;animation:cardSway 10.35s ease-in-out infinite;z-index:2;}
-  .card3d .bizCard{width:100%;}
-  .bcBack{position:absolute;inset:0;border-radius:14px;background:linear-gradient(135deg,#10151d,#090c11 60%,#0b0f16);transform:translateZ(-18px);}
-  .bcEdgeR{position:absolute;top:1px;bottom:1px;left:100%;width:18px;transform-origin:left center;transform:rotateY(90deg);background:linear-gradient(180deg,#7d6234,#b9975c 30%,#d9bc7a 52%,#b9975c 70%,#7d6234);}
-  .bcEdgeL{position:absolute;top:1px;bottom:1px;right:100%;width:18px;transform-origin:right center;transform:rotateY(-90deg);background:linear-gradient(180deg,#7d6234,#b9975c 30%,#d9bc7a 52%,#b9975c 70%,#7d6234);}
+  .card3d .bizCard{width:100%;will-change:auto;}
+  
+  .bcEdgeR{position:absolute;top:14px;bottom:14px;border-radius:2px;left:100%;width:18px;transform-origin:left center;transform:rotateY(90deg);background:linear-gradient(180deg,#7d6234,#b9975c 30%,#d9bc7a 52%,#b9975c 70%,#7d6234);}
+  .bcEdgeL{position:absolute;top:14px;bottom:14px;border-radius:2px;right:100%;width:18px;transform-origin:right center;transform:rotateY(-90deg);background:linear-gradient(180deg,#7d6234,#b9975c 30%,#d9bc7a 52%,#b9975c 70%,#7d6234);}
 </style>
 </head>
 <body>
@@ -271,7 +271,7 @@
 <!-- PORTAL -->
 <section class="view" id="cardView">
     <div class="cardHaze"><i class="hz1"></i><i class="hz2"></i><i class="hz3"></i><b style="left:38%;top:30%;animation-delay:.2s"></b><b style="left:61%;top:24%;animation-delay:1.1s"></b><b style="left:66%;top:58%;animation-delay:.6s"></b><b style="left:33%;top:64%;animation-delay:1.7s"></b><b style="left:52%;top:18%;animation-delay:2.3s"></b><b style="left:47%;top:74%;animation-delay:.9s"></b></div>
-  <div class="card3d"><div class="bcBack"></div><div class="bcEdgeL"></div><div class="bcEdgeR"></div><div class="bizCard" id="bizCard" role="link" aria-label="Enter Gregory Alexander's site">
+  <div class="card3d"><div class="bcEdgeL"></div><div class="bcEdgeR"></div><div class="bizCard" id="bizCard" role="link" aria-label="Enter Gregory Alexander's site">
     <div class="bcPhotoWrap"><img class="bcPhoto" src="assets/fence.jpg" alt="Gregory Alexander"></div>
     <div class="bcBody">
       <div class="bcName">Gregory Alexander</div>
