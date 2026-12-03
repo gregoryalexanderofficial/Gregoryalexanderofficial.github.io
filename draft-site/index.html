@@ -216,7 +216,7 @@
   .bcDoorFrame::before{content:"";position:absolute;inset:-1px;border:1px solid rgba(255,220,150,.45);border-radius:inherit;opacity:0;animation:doorRing 7.5s ease-out infinite;}
   @keyframes doorRing{0%{transform:scale(1);opacity:.5;}32%{transform:scale(1.38);opacity:0;}100%{transform:scale(1.38);opacity:0;}}
   .bcDoorFrame::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);width:66px;height:15px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,214,140,.42),transparent 70%);filter:blur(3px);animation:bcDoorBreathe 4.6s ease-in-out infinite alternate;}
-  .bcShine{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(115deg,transparent 32%,rgba(255,240,200,.13) 48%,rgba(255,255,255,.05) 52%,transparent 68%);background-size:260% 100%;animation:bcShine 6.5s ease-in-out infinite;}
+  .bcShine{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(115deg,transparent 32%,rgba(255,240,200,.13) 48%,rgba(255,255,255,.05) 52%,transparent 68%);background-size:260% 100%;animation:bcShine 5.8s ease-in-out infinite;}
   @keyframes bcShine{0%{background-position:125% 0;}55%,100%{background-position:-45% 0;}}
   @media(max-width:560px){ .bizCard{flex-direction:column;} .bcPhotoWrap{width:100%;height:235px;min-height:0;} .bcBody{padding:24px 22px 22px;} .bcName{font-size:27px;} }
   #bfly{position:absolute;left:0;top:0;width:58px;height:48px;margin:-21px 0 0 -29px;pointer-events:none;z-index:60;opacity:0;transition:opacity .45s ease;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35));}
