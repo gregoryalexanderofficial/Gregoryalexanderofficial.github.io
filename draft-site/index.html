@@ -197,14 +197,13 @@
   .bcShine{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(115deg,transparent 32%,rgba(255,240,200,.13) 48%,rgba(255,255,255,.05) 52%,transparent 68%);background-size:260% 100%;animation:bcShine 6.5s ease-in-out infinite;}
   @keyframes bcShine{0%{background-position:125% 0;}55%,100%{background-position:-45% 0;}}
   @media(max-width:560px){ .bizCard{flex-direction:column;} .bcPhotoWrap{width:100%;height:235px;min-height:0;} .bcBody{padding:24px 22px 22px;} .bcName{font-size:27px;} }
-  #bfly{position:absolute;left:0;top:0;width:40px;height:34px;margin:-15px 0 0 -20px;pointer-events:none;z-index:60;opacity:0;transition:opacity .45s ease;filter:drop-shadow(0 0 6px rgba(240,210,140,.45));}
+  #bfly{position:absolute;left:0;top:0;width:58px;height:48px;margin:-21px 0 0 -29px;pointer-events:none;z-index:60;opacity:0;transition:opacity .45s ease;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35));}
   #bfly.on{opacity:.96;}
-  .bWing{position:absolute;top:1px;width:19px;height:26px;border-radius:70% 70% 60% 60%/82% 82% 55% 55%;background:radial-gradient(ellipse at 62% 32%, rgba(255,246,218,.96), rgba(233,192,112,.78) 55%, rgba(192,142,72,.38));}
-  .bL{right:50%;transform-origin:100% 55%;animation:flapL .34s ease-in-out infinite alternate;}
-  .bR{left:50%;transform-origin:0% 55%;animation:flapR .34s ease-in-out infinite alternate;}
-  @keyframes flapL{from{transform:rotate(13deg) rotateY(10deg);}to{transform:rotate(-5deg) rotateY(57deg);}}
-  @keyframes flapR{from{transform:rotate(-13deg) rotateY(-10deg);}to{transform:rotate(5deg) rotateY(-57deg);}}
-  .bBody{position:absolute;left:50%;top:6px;width:3.5px;height:22px;margin-left:-1.75px;border-radius:2px;background:linear-gradient(#6b4d22,#3a2a10);}
+  #bfly svg{display:block;width:100%;height:100%;overflow:visible;}
+  #bfly .wL{transform-box:view-box;transform-origin:50px 42px;animation:flapL .55s ease-in-out infinite alternate;}
+  #bfly .wR{transform-box:view-box;transform-origin:50px 42px;animation:flapR .55s ease-in-out infinite alternate;}
+  @keyframes flapL{from{transform:perspective(95px) rotateY(11deg);}to{transform:perspective(95px) rotateY(54deg);}}
+  @keyframes flapR{from{transform:perspective(95px) rotateY(-11deg);}to{transform:perspective(95px) rotateY(-54deg);}}
   @media (max-width:640px){ #portalView .pFrame{inset:10px;} #portalView .pInner{padding-bottom:9vh;} }
   /* BASICS — lamplit cottage warmth (subtle pass, Nov 25) */
   #basicsView{background:radial-gradient(1100px 480px at 50% -60px, rgba(255,193,105,.38), rgba(255,193,105,0) 62%),linear-gradient(180deg,#faeed4,#f4e1ba 55%,#eccd9f);}
@@ -269,7 +268,24 @@
 
 <!-- FIELD -->
 <section class="view" id="fieldView">
-<div id="bfly"><div class="bWing bL"></div><div class="bWing bR"></div><div class="bBody"></div></div>
+<div id="bfly"><svg viewBox="0 0 100 84" aria-hidden="true"><defs>
+<linearGradient id="monG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7a832"/><stop offset=".55" stop-color="#ef8420"/><stop offset="1" stop-color="#dd6a0e"/></linearGradient>
+<g id="wingsL">
+<path d="M50,38 C38,15 15,5 6,12 C-1,18 3,31 14,37 C25,43 41,45 50,44 Z" fill="#1c130b"/>
+<path d="M50,46 C39,46 23,48 17,57 C11,65 18,75 28,75 C39,75 47,62 50,54 Z" fill="#1c130b"/>
+<path d="M49,39 C40,21 21,12 13,16 C7,20 10,29 18,34 C27,39 40,41 49,42 Z" fill="url(#monG)"/>
+<path d="M48,47 C40,48 29,50 24,56 C19,62 23,69 30,69 C38,69 45,60 48,53 Z" fill="url(#monG)"/>
+<path d="M47,40 C37,29 25,21 15,17 M47,41 C35,36 23,31 14,29 M47,50 C39,54 31,60 26,66" stroke="#2a1a0c" stroke-width="1.1" fill="none" opacity=".55"/>
+<circle cx="10" cy="19" r="1.7" fill="#fdf6e3"/><circle cx="7.5" cy="26" r="1.7" fill="#fdf6e3"/><circle cx="12" cy="33" r="1.6" fill="#fdf6e3"/><circle cx="20" cy="38.5" r="1.5" fill="#fdf6e3"/>
+<circle cx="19" cy="61" r="1.6" fill="#fdf6e3"/><circle cx="24" cy="68" r="1.6" fill="#fdf6e3"/><circle cx="32" cy="71.5" r="1.5" fill="#fdf6e3"/>
+</g></defs>
+<g class="wL"><use href="#wingsL"/></g>
+<g class="wR"><use href="#wingsL" transform="translate(100,0) scale(-1,1)"/></g>
+<path d="M48.5,27 C45,18 39,13 33,11 M51.5,27 C55,18 61,13 67,11" stroke="#241a10" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+<circle cx="32.5" cy="10.8" r="1.9" fill="#241a10"/><circle cx="67.5" cy="10.8" r="1.9" fill="#241a10"/>
+<ellipse cx="50" cy="45" rx="3.4" ry="14" fill="#241a10"/>
+<circle cx="50" cy="29" r="3.6" fill="#241a10"/>
+</svg></div>
   <canvas id="dust"></canvas>
   <div id="field"></div>
   <div id="fieldHead">
