@@ -43,13 +43,13 @@
   .flarePortal{position:absolute;left:11%;top:24%;z-index:4;text-decoration:none;opacity:0;pointer-events:none;transition:opacity .6s ease;-webkit-tap-highlight-color:transparent;}
   @keyframes fpCycle{0%{opacity:0;pointer-events:none;}13%{opacity:1;pointer-events:auto;}64%{opacity:1;pointer-events:auto;}80%{opacity:0;pointer-events:none;}100%{opacity:0;pointer-events:none;}}
   .fpMove{position:relative;display:block;width:150px;height:118px;transform:scale(.15);transform-origin:73px 53px;}
-  .bgWarp{position:absolute;z-index:2;width:30px;height:30px;border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%);-webkit-mask-image:radial-gradient(circle,#000 58%,transparent 70%);mask-image:radial-gradient(circle,#000 58%,transparent 70%);}
+  .bgWarp{position:absolute;z-index:2;width:30px;height:30px;border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%);-webkit-mask-image:radial-gradient(circle,#000 42%,transparent 74%);mask-image:radial-gradient(circle,#000 42%,transparent 74%);}
   .bgWarpIn{position:absolute;inset:-34px;background:url('assets/fence.jpg') no-repeat;filter:url(#ripF);}
   @keyframes fpDrift{from{transform:translate(0,-48px);}to{transform:translate(10px,52px);}}
   .fpSlat{position:absolute;left:67px;top:-26px;width:12px;height:172px;background:linear-gradient(180deg,transparent,rgba(255,240,190,.34) 30%,rgba(210,255,180,.27) 60%,transparent);filter:blur(5px);}
   .fpCore{position:absolute;left:46px;top:14px;width:54px;height:78px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,252,235,.88),rgba(255,226,150,.48) 34%,rgba(190,240,160,.16) 62%,transparent 72%);filter:blur(2px);animation:fpPulse 2.8s ease-in-out infinite alternate;transition:filter .3s ease;}
   @keyframes fpPulse{from{transform:scale(1);}to{transform:scale(1.12);}}
-  .fpHalo{position:absolute;left:21px;top:0;width:108px;height:108px;border-radius:50%;border:1px solid rgba(255,236,180,.4);box-shadow:0 0 30px rgba(255,226,150,.22),inset 0 0 30px rgba(255,226,150,.12);}
+  .fpHalo{position:absolute;left:13px;top:-8px;width:124px;height:124px;border-radius:50%;background:radial-gradient(circle,transparent 52%,rgba(255,236,180,.13) 68%,transparent 78%);filter:blur(2px);}
   .fpStreak{position:absolute;left:-40px;top:53px;width:230px;height:2px;background:linear-gradient(90deg,transparent,rgba(255,232,170,.75),transparent);filter:blur(1px);}
   .fpOrb{position:absolute;border-radius:50%;}
   .fpOrb1{left:120px;top:66px;width:16px;height:16px;background:radial-gradient(circle,rgba(190,225,255,.32),transparent 70%);}
@@ -1014,10 +1014,11 @@ requestAnimationFrame(frame);
         move.style.transition = 'transform 3.3s ease-in-out'; move.style.transform = 'scale(2.4)';
         bloom(cx, cy + drift*0.8);
         setTimeout(function(){
-          move.style.transition = 'transform .8s ease-in'; move.style.transform = 'scale(.15)';
+          move.style.transition = 'transform .75s ease-in'; move.style.transform = 'scale(.15)';
+          portal.style.transition = 'opacity .75s ease, top 5.5s ease-in-out';
           portal.style.opacity = 0;
           setTimeout(cycle, 900 + Math.random()*900);
-        }, 4750);
+        }, 3900);
       }, 2300);
     } else {
       setTimeout(function(){
