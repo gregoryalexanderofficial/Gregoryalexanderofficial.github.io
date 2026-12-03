@@ -232,7 +232,7 @@
   .bcDoorFrame::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);width:66px;height:15px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,214,140,.42),transparent 70%);filter:blur(3px);animation:bcDoorBreathe 4.6s ease-in-out infinite alternate;}
   .bcShine{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(115deg,transparent 32%,rgba(255,240,200,.13) 48%,rgba(255,255,255,.05) 52%,transparent 68%);background-size:260% 100%;animation:bcShine 10.35s ease-in-out infinite;}
   @keyframes bcShine{0%{background-position:125% 0;}50%{background-position:-45% 0;}100%{background-position:125% 0;}}
-  .bcSpec{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(100deg,transparent 28%,rgba(255,246,220,.16) 50%,transparent 72%);background-size:230% 100%;mix-blend-mode:screen;animation:bcSpec 10.35s ease-in-out infinite;}
+  .bcGeo{position:absolute;inset:0;pointer-events:none;z-index:1;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='52' viewBox='0 0 60 52'%3E%3Cg fill='none' stroke='%23d7deeb' stroke-width='1'%3E%3Ccircle cx='0' cy='0' r='30'/%3E%3Ccircle cx='30' cy='0' r='30'/%3E%3Ccircle cx='60' cy='0' r='30'/%3E%3Ccircle cx='15' cy='26' r='30'/%3E%3Ccircle cx='45' cy='26' r='30'/%3E%3Ccircle cx='0' cy='52' r='30'/%3E%3Ccircle cx='30' cy='52' r='30'/%3E%3Ccircle cx='60' cy='52' r='30'/%3E%3C/g%3E%3C/svg%3E");background-size:60px 52px;animation:bcGeo 10.35s ease-in-out infinite;}@keyframes bcGeo{0%,50%,100%{opacity:.05;background-position:0 0;}25%{opacity:.38;background-position:5px 0;}75%{opacity:.38;background-position:-5px 0;}}.bcSpec{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(100deg,transparent 28%,rgba(255,246,220,.16) 50%,transparent 72%);background-size:230% 100%;mix-blend-mode:screen;animation:bcSpec 10.35s ease-in-out infinite;}
   @keyframes bcSpec{0%,50%,100%{opacity:.12;background-position:64% 0;}25%,75%{opacity:.85;background-position:36% 0;}}
   @media(max-width:560px){ .bizCard{flex-direction:column;} .bcPhotoWrap{width:100%;height:235px;min-height:0;} .bcBody{padding:24px 22px 22px;} .bcName{font-size:27px;} }
   #bfly{position:absolute;left:0;top:0;width:58px;height:48px;margin:-21px 0 0 -29px;pointer-events:none;z-index:60;opacity:0;transition:opacity .45s ease;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35));}
@@ -298,7 +298,7 @@ radial-gradient(1.5px 1.5px at 28% 44%, rgba(255,255,255,0.5), transparent 100%)
       <a class="bcDoor" id="bcDoor" href="#portal" aria-label="Step through to the site"><span class="bcDoorFrame"><span class="bcDoorDepth"></span><span class="bcDoorGlow"></span><span class="bcDoorFoil"></span></span><span class="bcDoorLabel">Step through</span></a>
     </div>
     <div class="bcShine"></div>
-    <div class="bcSpec"></div>
+    <div class="bcSpec"></div><div class="bcGeo"></div>
   </div>
 </section>
 <section class="view" id="portalView">
