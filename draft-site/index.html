@@ -26,40 +26,31 @@
 
   /* ---------- cover ---------- */
   #cover{position:relative;overflow:hidden;}
-  #cover .bg{position:absolute;inset:0;background:url('assets/fence.jpg') center 5%/cover no-repeat;opacity:.95;}
+  #cover .bg{position:absolute;inset:-5.5%;background:url('assets/fence.jpg') center 5%/cover no-repeat;opacity:.95;}
   #cover .veil{position:absolute;inset:0;background:linear-gradient(to bottom, rgba(7,11,22,.20), rgba(7,11,22,0) 30%, rgba(7,11,22,.52) 76%, rgba(7,11,22,.80));}
   #coverStars{position:absolute;inset:0;}
   #cover .inner{position:relative;z-index:3;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:90px 22px 7vh;}
   #cover h1{font-size:clamp(34px,6.2vw,60px);font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#f7f2e4;text-shadow:0 2px 6px rgba(0,0,0,.85),0 4px 34px rgba(0,0,0,.9);}
   #cover .titles{margin-top:12px;font-size:clamp(13.5px,1.9vw,17.5px);letter-spacing:.12em;color:#d6dce9;text-shadow:0 1px 4px rgba(0,0,0,.9),0 2px 18px rgba(0,0,0,.85);}
-  #cover .knownfor{margin-top:30px;max-width:620px;font-style:italic;font-size:clamp(16.5px,2.3vw,20.5px);line-height:1.55;color:#efe9d8;text-shadow:0 1px 4px rgba(0,0,0,.9),0 2px 18px rgba(0,0,0,.9);}
+  #cover .knownfor{margin-top:30px;max-width:640px;font-style:italic;font-size:clamp(18px,2.5vw,22.5px);line-height:1.55;color:#efe9d8;text-shadow:0 1px 4px rgba(0,0,0,.9),0 2px 18px rgba(0,0,0,.9);}
   #cover .enter{margin-top:42px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;}
   .btn{display:inline-block;padding:12px 26px;border:1px solid rgba(242,214,140,.65);border-radius:999px;color:#f2d68c;
     text-decoration:none;font-size:15.5px;letter-spacing:.04em;background:rgba(10,14,26,.55);cursor:pointer;}
   .btn:hover{background:rgba(242,214,140,.14);}
   .btn.plain{border-color:rgba(185,192,208,.4);color:#b9c0d0;}
-  #cover .where{margin-top:36px;font-size:15px;letter-spacing:.18em;color:#8b94a9;text-transform:uppercase;}
-  .basicsBtn{box-shadow:0 0 26px rgba(242,214,140,.16),inset 0 0 12px rgba(242,214,140,.06);}
-  .flarePortal{position:absolute;left:11%;top:24%;z-index:4;text-decoration:none;opacity:0;pointer-events:none;transition:opacity .6s ease;-webkit-tap-highlight-color:transparent;}
-  @keyframes fpCycle{0%{opacity:0;pointer-events:none;}13%{opacity:1;pointer-events:auto;}64%{opacity:1;pointer-events:auto;}80%{opacity:0;pointer-events:none;}100%{opacity:0;pointer-events:none;}}
-  .fpMove{position:relative;display:block;width:150px;height:118px;transform:scale(.15);transform-origin:73px 53px;}
-  .bgWarp{position:absolute;z-index:2;width:30px;height:30px;border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%);-webkit-mask-image:radial-gradient(circle,#000 42%,transparent 74%);mask-image:radial-gradient(circle,#000 42%,transparent 74%);}
-  .bgWarpIn{position:absolute;inset:-34px;background:url('assets/fence.jpg') no-repeat;}
-  .bgWarp{box-shadow:inset 0 0 46px rgba(0,0,0,.20),inset 0 0 14px rgba(255,255,255,.10);}
-  @keyframes fpDrift{from{transform:translate(0,-48px);}to{transform:translate(10px,52px);}}
-  .fpSlat{position:absolute;left:67px;top:-26px;width:12px;height:172px;background:linear-gradient(180deg,transparent,rgba(255,240,190,.34) 30%,rgba(210,255,180,.27) 60%,transparent);filter:blur(5px);}
-  .fpCore{position:absolute;left:46px;top:14px;width:54px;height:78px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,252,235,.88),rgba(255,226,150,.48) 34%,rgba(190,240,160,.16) 62%,transparent 72%);filter:blur(2px);animation:fpPulse 2.8s ease-in-out infinite alternate;transition:filter .3s ease;}
-  @keyframes fpPulse{from{transform:scale(1);}to{transform:scale(1.12);}}
-  .fpHalo{position:absolute;left:13px;top:-8px;width:124px;height:124px;border-radius:50%;background:radial-gradient(circle,transparent 52%,rgba(255,236,180,.13) 68%,transparent 78%);filter:blur(2px);}
-  .fpStreak{position:absolute;left:-40px;top:53px;width:230px;height:2px;background:linear-gradient(90deg,transparent,rgba(255,232,170,.75),transparent);filter:blur(1px);}
-  .fpOrb{position:absolute;border-radius:50%;}
-  .fpOrb1{left:120px;top:66px;width:16px;height:16px;background:radial-gradient(circle,rgba(190,225,255,.32),transparent 70%);}
-  .fpOrb2{left:-6px;top:12px;width:9px;height:9px;background:radial-gradient(circle,rgba(255,200,230,.32),transparent 70%);}
-  .fpSpill{position:absolute;left:50%;top:58px;width:96px;height:26px;transform:translateX(-50%);border-radius:50%;background:linear-gradient(180deg,rgba(255,240,200,.55),rgba(255,240,200,0));filter:blur(6px);opacity:0;}
-  .fpTxt{position:absolute;left:0;top:98px;width:150px;text-align:center;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:16.5px;letter-spacing:.05em;white-space:nowrap;color:#fdf6dd;text-shadow:0 1px 0 rgba(60,40,0,.35),0 0 16px rgba(255,226,150,.65),0 0 34px rgba(255,226,150,.3);animation:fpFloat 3.6s ease-in-out infinite alternate;}
-  @keyframes fpFloat{from{transform:translateY(-2.5px) rotate(-.8deg);}to{transform:translateY(2.5px) rotate(.8deg);}}
-  .flarePortal:hover .fpCore{filter:blur(1px) brightness(1.3);}
-  @media(max-width:640px){ .flarePortal{left:4%;top:18%;transform:scale(.85);transform-origin:left top;} }
+  #cover .where{margin-top:30px;font-size:15px;letter-spacing:.18em;color:#8b94a9;text-transform:uppercase;}
+  .basicsBtn{padding:13.5px 30px;font-size:17.5px;background:rgba(12,11,16,.47);box-shadow:0 0 26px rgba(242,214,140,.16),inset 0 0 12px rgba(242,214,140,.06);}
+  .miniPortal{display:block;width:148px;height:148px;margin:32px auto 0;border-radius:50%;position:relative;text-decoration:none;overflow:hidden;background:radial-gradient(circle at 32% 28%,rgba(124,92,246,.22),transparent 55%),radial-gradient(circle at 70% 64%,rgba(56,130,246,.17),transparent 55%),radial-gradient(circle at 50% 58%,rgba(0,0,0,.38),transparent 62%),radial-gradient(circle at 50% 45%,#16233f 0%,#0a1122 52%,#03050c 80%);box-shadow:inset 0 0 42px rgba(0,0,0,.88),inset 0 0 10px rgba(0,0,0,.9),0 0 34px rgba(90,110,200,.18);animation:mpBreathe 5.5s ease-in-out infinite alternate;-webkit-tap-highlight-color:transparent;}
+  @keyframes mpBreathe{from{transform:scale(1);}to{transform:scale(1.025);box-shadow:inset 0 0 42px rgba(0,0,0,.88),inset 0 0 10px rgba(0,0,0,.9),0 0 48px rgba(110,130,220,.28);}}
+  .mpStars{position:absolute;inset:0;border-radius:50%;}
+  .mpS1{background-image:radial-gradient(1.6px 1.6px at 34px 40px,#fff,transparent),radial-gradient(1.2px 1.2px at 62px 24px,#dfe8ff,transparent),radial-gradient(1.4px 1.4px at 96px 44px,#fff,transparent),radial-gradient(1.1px 1.1px at 118px 78px,#ffeec9,transparent),radial-gradient(1.5px 1.5px at 84px 96px,#fff,transparent),radial-gradient(1.1px 1.1px at 44px 104px,#dfe8ff,transparent),radial-gradient(1.3px 1.3px at 108px 118px,#fff,transparent),radial-gradient(1px 1px at 24px 84px,#fff,transparent);animation:mpTwk 3.4s ease-in-out infinite alternate;}
+  .mpS2{background-image:radial-gradient(1.2px 1.2px at 52px 58px,#fff,transparent),radial-gradient(1.5px 1.5px at 128px 34px,#ffeec9,transparent),radial-gradient(1px 1px at 76px 128px,#fff,transparent),radial-gradient(1.3px 1.3px at 22px 118px,#dfe8ff,transparent),radial-gradient(1.1px 1.1px at 132px 102px,#fff,transparent),radial-gradient(1.4px 1.4px at 58px 132px,#fff,transparent),radial-gradient(1px 1px at 100px 66px,#dfe8ff,transparent);animation:mpTwk 4.7s ease-in-out infinite alternate-reverse;}
+  @keyframes mpTwk{from{opacity:.45;}to{opacity:1;}}
+  .mpShimmer{position:absolute;inset:-20%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,transparent 250deg,rgba(180,200,255,.10) 295deg,transparent 340deg);animation:mpSpin 16s linear infinite;}
+  @keyframes mpSpin{to{transform:rotate(360deg);}}
+  .mpArc{position:absolute;inset:0;}
+  .mpArcTxt{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:13.5px;letter-spacing:.13em;fill:#ece3c8;text-shadow:0 0 8px rgba(0,0,0,.8);}
+  .miniPortal:hover{filter:brightness(1.18);}
 
   /* ---------- field ---------- */
   #fieldView{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(2,4,12,.62) 0%,rgba(2,4,12,0) 24%),linear-gradient(180deg,#0a1329 0%,#070e20 30%,#050a16 62%,#04060f 100%);}
@@ -299,16 +290,14 @@
 <!-- COVER -->
 <section class="view" id="cover">
   <div class="bg"></div><canvas id="coverStars"></canvas><div class="veil"></div>
-  <div class="bgWarp" id="bgWarp"><div class="bgWarpIn" id="bgWarpInA"></div><div class="bgWarpIn" id="bgWarpInB"></div></div>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="ripF" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.013 0.017" numOctaves="2" seed="7" result="n"/><feDisplacementMap id="ripDisp" in="SourceGraphic" in2="n" scale="0"/></filter></defs></svg>
-  <a class="flarePortal" href="#field" aria-label="Enter the field"><span class="fpMove"><span class="fpSlat"></span><span class="fpStreak"></span><span class="fpHalo"></span><span class="fpCore"></span><span class="fpOrb fpOrb1"></span><span class="fpOrb fpOrb2"></span><span class="fpSpill"></span><span class="fpTxt">Enter the field</span></span></a>
   <div class="inner">
     <h1>Gregory Alexander</h1>
     <div class="titles">Musician · Interdisciplinary Artist · Teaching Artist · Coach · Facilitator</div>
     <p class="knownfor">Someone who sits with another person's creative process or creative identity, and helps make it more alive.</p>
     <div class="enter">
-      <a class="btn basicsBtn" href="#basics">Just the basics</a>
+      <a class="btn basicsBtn" href="#basics">The Basics</a>
     </div>
+    <a class="miniPortal" href="#field" aria-label="Enter the field"><span class="mpStars mpS1"></span><span class="mpStars mpS2"></span><span class="mpShimmer"></span><svg class="mpArc" viewBox="0 0 148 148" aria-hidden="true"><defs><path id="mpArcPath" d="M 22,74 A 52,52 0 0 0 126,74" fill="none"/></defs><text class="mpArcTxt"><textPath href="#mpArcPath" startOffset="50%" text-anchor="middle">Enter the field</textPath></text></svg></a>
     <div class="where">Austin, Texas</div>
   </div>
 </section>
@@ -964,99 +953,6 @@ renderEverything();
 renderAbout();
 route();
 requestAnimationFrame(frame);
-(function(){
-  var cover = document.getElementById('cover'), portal = document.querySelector('.flarePortal');
-  if(!cover || !portal) return;
-  var move = portal.querySelector('.fpMove'), core = portal.querySelector('.fpCore'),
-      warp = document.getElementById('bgWarp'), warpA = document.getElementById('bgWarpInA'),
-      warpB = document.getElementById('bgWarpInB'), spill = portal.querySelector('.fpSpill');
-  var IW = 1600, IH = 2134, GAPS = [0.262, 0.335, 0.774, 0.862], visits = 0;
-  function easeIO(x){ return x < .5 ? 2*x*x : 1 - Math.pow(-2*x + 2, 2)/2; }
-  function bgMath(){
-    var W = cover.clientWidth, H = cover.clientHeight;
-    var sc = Math.max(W/IW, H/IH), bw = IW*sc, bh = IH*sc;
-    return { W:W, H:H, bw:bw, bh:bh, bx:(W - bw)/2, by:(H - bh)*0.05 };
-  }
-  function toScreen(fx, fy){
-    var m = bgMath();
-    return { x: m.bx + fx*m.bw, y: m.by + fy*m.bh };
-  }
-  function alignWarp(el, cx, cy, S, mag){
-    var m = bgMath();
-    el.style.backgroundSize = (m.bw*mag) + 'px ' + (m.bh*mag) + 'px';
-    el.style.backgroundPosition = ((S/2 + 34) - (cx - m.bx)*mag) + 'px ' + ((S/2 + 34) - (cy - m.by)*mag) + 'px';
-  }
-  function flowLayer(el, cc, S, phase, strength){
-    var mag = 1 + (0.02 + 0.50*phase) * strength;
-    var op = Math.min(1, Math.min(phase/0.15, (1 - phase)/0.15)) * strength;
-    el.style.opacity = Math.max(0, op);
-    alignWarp(el, cc.x, cc.y, S, mag);
-  }
-  function coreCenter(){
-    var r = core.getBoundingClientRect(), c = cover.getBoundingClientRect();
-    return { x: r.left - c.left + r.width/2, y: r.top - c.top + r.height/2 };
-  }
-  function bloom(){
-    var t0 = null, OPEN = 3000, HOLD = 2600, SNAP = 280, DUR = OPEN + HOLD + SNAP, CYC = 2200;
-    function frame(ts){
-      if(!t0) t0 = ts;
-      var t = ts - t0, cc = coreCenter();
-      var S, pop, strength, mScale;
-      if(t < OPEN){
-        var p = easeIO(t/OPEN);
-        S = 30 + 300*p; pop = Math.min(1, t/160); strength = p; mScale = 0.55 + 1.65*p;
-      } else if(t < OPEN + HOLD){
-        S = 330; pop = 1; strength = 1; mScale = 2.2;
-      } else if(t < DUR){
-        var q = 1 - (t - OPEN - HOLD)/SNAP;
-        S = 30 + 300*q; pop = q; strength = q; mScale = 0.1 + 2.1*q;
-        portal.style.opacity = q;
-      } else {
-        warp.style.opacity = 0; portal.style.opacity = 0; spill.style.opacity = 0;
-        move.style.transition = 'none'; move.style.transform = 'scale(.15)';
-        setTimeout(cycle, 800 + Math.random()*900);
-        return;
-      }
-      move.style.transform = 'scale(' + mScale + ')';
-      warp.style.left = cc.x + 'px'; warp.style.top = cc.y + 'px';
-      warp.style.width = S + 'px'; warp.style.height = S + 'px';
-      warp.style.opacity = pop;
-      warp.style.transform = 'translate(-50%,-50%)';
-      var phA = (t % CYC)/CYC, phB = ((t + CYC/2) % CYC)/CYC;
-      flowLayer(warpA, cc, S, phA, strength);
-      flowLayer(warpB, cc, S, phB, strength);
-      spill.style.opacity = 0.38 * strength;
-      spill.style.height = (26 + 95 * strength) + 'px';
-      requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-  }
-  function cycle(){
-    if(!cover.classList.contains('on')){ setTimeout(cycle, 1500); return; }
-    var m = bgMath();
-    var fyTop = -m.by/m.bh, fyBot = (m.H - m.by)/m.bh;
-    var fx = GAPS[Math.floor(Math.random()*GAPS.length)];
-    var p0 = toScreen(fx, fyBot - 0.03), p1 = toScreen(fx, fyTop + (fyBot - fyTop)*0.30);
-    portal.style.transition = 'none';
-    portal.style.left = (p0.x - 73) + 'px'; portal.style.top = (p0.y - 53) + 'px';
-    portal.style.opacity = 0;
-    move.style.transition = 'none'; move.style.transform = 'scale(.15)';
-    void portal.offsetWidth;
-    portal.style.transition = 'opacity .6s ease, top 12s ease-in-out';
-    portal.style.opacity = 1; portal.style.top = (p1.y - 53) + 'px';
-    move.style.transition = 'transform 1.1s ease-out'; move.style.transform = 'scale(.55)';
-    visits++;
-    if(visits % 2 === 0){
-      setTimeout(function(){ move.style.transition = 'none'; bloom(); }, 2600);
-    } else {
-      setTimeout(function(){
-        portal.style.opacity = 0;
-        setTimeout(cycle, 800 + Math.random()*1000);
-      }, 5200);
-    }
-  }
-  setTimeout(cycle, 1200);
-})();
 </script>
 </body>
 </html>
