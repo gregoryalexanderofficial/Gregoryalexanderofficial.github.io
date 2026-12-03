@@ -174,6 +174,33 @@
   #portalView .pEnter{margin-top:34px;display:inline-block;font-size:17px;letter-spacing:.30em;text-indent:.30em;text-transform:uppercase;color:#fdfefe;text-decoration:none;padding:15px 40px;border:1px solid rgba(244,249,252,.75);background:rgba(10,16,20,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 0 0 1px rgba(255,255,255,.10) inset,0 0 26px rgba(190,220,240,.18);transition:all .35s ease;}
   #portalView .pEnter:hover{background:rgba(240,248,252,.16);box-shadow:0 0 0 1px rgba(255,255,255,.22) inset,0 0 40px rgba(190,220,240,.35);}
   body.portalOn #nav{display:none;}
+  body.cardOn #nav{display:none;}
+  #fieldView{cursor:none;}
+  #card{cursor:auto;}
+  #cardView{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 36%, #111a22 0%, #060809 60%, #030409 100%);min-height:100vh;min-height:100svh;align-items:center;justify-content:center;}
+  #cardView.on{display:flex;}
+  .bizCard{position:relative;width:min(580px,92vw);background:linear-gradient(135deg,#141c24,#0a0e13 60%,#0d1219);border:1px solid rgba(240,220,170,.30);border-radius:14px;overflow:hidden;display:flex;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 46px rgba(190,160,90,.10);cursor:pointer;}
+  .bcPhotoWrap{width:42%;min-height:330px;overflow:hidden;flex:none;}
+  .bcPhoto{width:100%;height:100%;object-fit:cover;object-position:center 16%;display:block;animation:bcBreathe 14s ease-in-out infinite alternate;}
+  @keyframes bcBreathe{from{transform:scale(1);}to{transform:scale(1.055);}}
+  .bcBody{flex:1;padding:30px 28px 26px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2;}
+  .bcName{font-size:31px;font-weight:600;color:#f7efdb;letter-spacing:.01em;line-height:1.12;}
+  .bcTitles{margin-top:11px;font-size:12.5px;letter-spacing:.13em;line-height:1.75;color:#d8c491;text-transform:uppercase;}
+  .bcLoc{margin-top:13px;font-size:14px;color:rgba(238,240,244,.72);letter-spacing:.06em;}
+  .bcMail{margin-top:20px;font-size:14.5px;color:#f0d9a0;text-decoration:none;border-bottom:1px solid rgba(240,217,160,.4);align-self:flex-start;padding-bottom:2px;}
+  .bcMail:hover{color:#ffe9b8;border-bottom-color:rgba(255,233,184,.8);}
+  .bcEnter{margin-top:30px;font-size:13px;letter-spacing:.30em;text-transform:uppercase;color:rgba(247,239,219,.85);}
+  .bcShine{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(115deg,transparent 32%,rgba(255,240,200,.13) 48%,rgba(255,255,255,.05) 52%,transparent 68%);background-size:260% 100%;animation:bcShine 6.5s ease-in-out infinite;}
+  @keyframes bcShine{0%{background-position:125% 0;}55%,100%{background-position:-45% 0;}}
+  @media(max-width:560px){ .bizCard{flex-direction:column;} .bcPhotoWrap{width:100%;height:235px;min-height:0;} .bcBody{padding:24px 22px 22px;} .bcName{font-size:27px;} }
+  #bfly{position:absolute;left:0;top:0;width:40px;height:34px;margin:-15px 0 0 -20px;pointer-events:none;z-index:60;opacity:0;transition:opacity .45s ease;filter:drop-shadow(0 0 6px rgba(240,210,140,.45));}
+  #bfly.on{opacity:.96;}
+  .bWing{position:absolute;top:1px;width:19px;height:26px;border-radius:70% 70% 60% 60%/82% 82% 55% 55%;background:radial-gradient(ellipse at 62% 32%, rgba(255,246,218,.96), rgba(233,192,112,.78) 55%, rgba(192,142,72,.38));}
+  .bL{right:50%;transform-origin:100% 55%;animation:flapL .34s ease-in-out infinite alternate;}
+  .bR{left:50%;transform-origin:0% 55%;animation:flapR .34s ease-in-out infinite alternate;}
+  @keyframes flapL{from{transform:rotate(13deg) rotateY(10deg);}to{transform:rotate(-5deg) rotateY(57deg);}}
+  @keyframes flapR{from{transform:rotate(-13deg) rotateY(-10deg);}to{transform:rotate(5deg) rotateY(-57deg);}}
+  .bBody{position:absolute;left:50%;top:6px;width:3.5px;height:22px;margin-left:-1.75px;border-radius:2px;background:linear-gradient(#6b4d22,#3a2a10);}
   @media (max-width:640px){ #portalView .pFrame{inset:10px;} #portalView .pInner{padding-bottom:9vh;} }
   /* BASICS — lamplit cottage warmth (subtle pass, Nov 25) */
   #basicsView{background:radial-gradient(1100px 480px at 50% -60px, rgba(255,193,105,.38), rgba(255,193,105,0) 62%),linear-gradient(180deg,#faeed4,#f4e1ba 55%,#eccd9f);}
@@ -196,6 +223,19 @@
 </nav>
 
 <!-- PORTAL -->
+<section class="view" id="cardView">
+  <div class="bizCard" id="bizCard" role="link" aria-label="Enter Gregory Alexander's site">
+    <div class="bcPhotoWrap"><img class="bcPhoto" src="assets/fence.jpg" alt="Gregory Alexander"></div>
+    <div class="bcBody">
+      <div class="bcName">Gregory Alexander</div>
+      <div class="bcTitles">Musician · Interdisciplinary Artist · Teaching Artist · Coach · Facilitator</div>
+      <div class="bcLoc">Austin, Texas</div>
+      <a class="bcMail" href="mailto:gregalexanderheartsyou@gmail.com">gregalexanderheartsyou@gmail.com</a>
+      <span class="bcEnter">Enter &#8594;</span>
+    </div>
+    <div class="bcShine"></div>
+  </div>
+</section>
 <section class="view" id="portalView">
   <div class="pVid"><video autoplay muted loop playsinline preload="auto" poster="assets/lake-poster.jpg"><source src="assets/portal-loop.mp4" type="video/mp4"></video></div>
   <div class="pVeil"></div><div class="pFrame"></div>
@@ -225,6 +265,7 @@
 
 <!-- FIELD -->
 <section class="view" id="fieldView">
+<div id="bfly"><div class="bWing bL"></div><div class="bWing bR"></div><div class="bBody"></div></div>
   <canvas id="dust"></canvas>
   <div id="field"></div>
   <div id="fieldHead">
@@ -761,21 +802,40 @@ function renderAbout(){
 }
 
 /* ================= ROUTING ================= */
-var VIEWS = { portal:'portalView', cover:'cover', field:'fieldView', basics:'basicsView', everything:'everythingView', about:'aboutView', room:'roomView' };
+var VIEWS = { card:'cardView', portal:'portalView', cover:'cover', field:'fieldView', basics:'basicsView', everything:'everythingView', about:'aboutView', room:'roomView' };
 function route(){
-  var h = (location.hash || '#portal').slice(1);
+  var h = (location.hash || '#card').slice(1);
   var parts = h.split('/'), name = parts[0] || 'cover';
-  if(!VIEWS[name]) name = 'portal';
+  if(!VIEWS[name]) name = 'card';
   Object.keys(VIEWS).forEach(function(k){ document.getElementById(VIEWS[k]).classList.toggle('on', k === name); });
   document.body.classList.toggle('lightnav', ['room','everything','about','basics'].indexOf(name) >= 0);
   document.body.classList.toggle('fieldOn', name === 'field');
   document.body.classList.toggle('portalOn', name === 'portal');
+  document.body.classList.toggle('cardOn', name === 'card');
   closeCard();
   if(name === 'room') renderRoom(parts[1] || 'study');
   if(name === 'field'){ layout(); }
   if(name !== 'field') window.scrollTo(0,0);
 }
 window.addEventListener('hashchange', route);
+document.getElementById('bizCard').addEventListener('click', function(e){ if(!e.target.closest('a')) location.hash = '#portal'; });
+(function(){
+  var fv = document.getElementById('fieldView'), bf = document.getElementById('bfly');
+  if(!fv || !bf) return;
+  var tx = 300, ty = 200, x = tx, y = ty, seen = false, t0 = performance.now();
+  function aim(e){ var r = fv.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; if(!seen){ x = tx; y = ty; seen = true; } bf.classList.add('on'); }
+  fv.addEventListener('pointermove', aim);
+  fv.addEventListener('pointerdown', aim);
+  fv.addEventListener('pointerleave', function(){ bf.classList.remove('on'); });
+  (function loop(now){
+    requestAnimationFrame(loop);
+    if(!document.body.classList.contains('fieldOn')) return;
+    x += (tx - x) * 0.16; y += (ty - y) * 0.16;
+    var bob = Math.sin((now - t0) / 480) * 3.2;
+    var tilt = Math.max(-16, Math.min(16, (tx - x) * 0.35));
+    bf.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (y + bob).toFixed(1) + 'px) rotate(' + tilt.toFixed(1) + 'deg)';
+  })(t0);
+})();
 (function(){
   var lb = document.getElementById('lightbox'), im = document.getElementById('lbImg'), list = [], idx = 0;
   function show(){ if(list.length){ im.src = list[idx]; } }
