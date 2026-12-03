@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blue morpho — butterfly cursor demo — Gregory Alexander draft</title>
+<style>
+  html,body{{margin:0;height:100%;overflow:hidden;background:#04060d;font-family:Georgia,'Times New Roman',serif;cursor:none;}}
+  #sky{{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 38%,#101c38 0%,#0a1226 45%,#04060d 100%);}}
+  canvas{{position:fixed;inset:0;}}
+  .ph{{position:fixed;color:#cfd8ee;font-style:italic;pointer-events:none;animation:drift 11s ease-in-out infinite alternate;white-space:nowrap;}}
+  @keyframes drift{{from{{transform:translateY(-6px)}}to{{transform:translateY(8px)}}}}
+  #bfly{{position:fixed;left:0;top:0;pointer-events:none;z-index:5;will-change:transform;}}
+  .wSide{{transform-box:view-box;transform-origin:60px 50px;}}
+  .cap{{position:fixed;top:16px;left:0;right:0;text-align:center;color:#e9e2cf;z-index:6;pointer-events:none;}}
+  .cap h1{{font-weight:normal;font-size:21px;margin:0 0 4px;}}
+  .cap p{{margin:0;color:#9aa3b5;font-style:italic;font-size:14px;}}
+  .hud{{position:fixed;left:18px;bottom:16px;color:#9aa3b5;font-size:14px;z-index:6;}}
+  .hud a{{color:#f2d492;}}
+</style></head><body>
+<div id="sky"></div><canvas id="stars"></canvas>
+<div class="ph" style="left:16%;top:29%;font-size:17px;opacity:.13">let&rsquo;s play</div>
+<div class="ph" style="left:71%;top:23%;font-size:15px;opacity:.11;animation-delay:-3s">piano lessons</div>
+<div class="ph" style="left:63%;top:69%;font-size:17px;opacity:.14;animation-delay:-6s">come sing with me</div>
+<div class="ph" style="left:23%;top:73%;font-size:15px;opacity:.10;animation-delay:-2s">what&rsquo;s a pocket?</div>
+<div class="ph" style="left:42%;top:11%;font-size:16px;opacity:.12;animation-delay:-8s">help my kid love music</div>
+<div class="ph" style="left:83%;top:52%;font-size:15px;opacity:.10;animation-delay:-5s">music for our wedding</div>
+<div class="cap"><h1>Blue morpho</h1><p>the sticker above your Newton Institute note &middot; Greg&rsquo;s lean &middot; slow deep beats, then a glide</p></div>
+<div id="bfly" style="width:84px"><svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" aria-label="Blue morpho butterfly">
+<defs>
+<radialGradient id="mfG" cx=".18" cy=".35" r="1.05"><stop offset="0" stop-color="#a8dcff"/><stop offset=".25" stop-color="#6ec3f7"/><stop offset=".5" stop-color="#3ea7ee"/><stop offset=".75" stop-color="#1f7fe0"/><stop offset=".92" stop-color="#1756b8"/><stop offset="1" stop-color="#0f3a80"/></radialGradient>
+<linearGradient id="mfS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".5"/><stop offset=".55" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+<linearGradient id="mfB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c6a30"/><stop offset="1" stop-color="#9c6a30" stop-opacity="0"/></linearGradient>
+</defs>
+<g class="wSide" id="mfR">
+<path d="M60.5,42 C70,24 86,10 100,8 C108,7 112,13 111,24 C110,38 106,50 100,57 C87,52 72,49 60.5,51 Z" fill="url(#mfG)" stroke="#17110d" stroke-width="5" stroke-linejoin="round"/>
+<path d="M61,51 C78,50 96,56 103,68 C109,79 105,90 95,95 C84,100 70,95 64,84 C60,74 59,61 61,51 Z" fill="url(#mfG)" stroke="#17110d" stroke-width="5" stroke-linejoin="round"/>
+<path d="M61,54 C66,62 67,74 65,86 C62,76 60,64 61,54 Z" fill="url(#mfB)" opacity=".85"/>
+<g stroke="#0d4d8f" stroke-width="1.1" fill="none" opacity=".45" stroke-linecap="round">
+<path d="M62,45 C74,33 88,21 102,13"/><path d="M62,48 C76,42 92,37 106,34"/><path d="M62,50 C76,51 89,53 99,56"/>
+<path d="M63,57 C77,58 91,63 101,70"/><path d="M63,64 C74,71 86,80 94,90"/><path d="M63,70 C69,79 75,87 81,93"/>
+</g>
+<path class="sheenPath" d="M60.5,42 C70,24 86,10 100,8 C108,7 112,13 111,24 C110,38 106,50 100,57 C87,52 72,49 60.5,51 Z" fill="url(#mfS)"/>
+<path class="sheenPath" d="M61,51 C78,50 96,56 103,68 C109,79 105,90 95,95 C84,100 70,95 64,84 C60,74 59,61 61,51 Z" fill="url(#mfS)"/>
+</g>
+<g class="wSide"><use href="#mfR" transform="translate(120,0) scale(-1,1)"/></g>
+<g>
+<path id="antM" d="M58.5,37 C54,29 49,24 44,21" stroke="#241a12" stroke-width="1" fill="none" stroke-linecap="round"/><use href="#antM" transform="translate(120,0) scale(-1,1)"/>
+<circle cx="43.5" cy="20.5" r="1.1" fill="#241a12"/><circle cx="76.5" cy="20.5" r="1.1" fill="#241a12"/>
+<ellipse cx="60" cy="48" rx="3.6" ry="6.5" fill="#241a12"/>
+<path d="M60,52 C58.5,61 58.5,68 60,76 C61.5,68 61.5,61 60,52 Z" fill="#241a12"/>
+<circle cx="60" cy="39" r="2.8" fill="#241a12"/>
+</g>
+</svg></div>
+<div class="hud"><a href="butterfly-gallery.html">&larr; all three butterflies</a> &middot; it follows your cursor or finger</div>
+<script>
+  var cv=document.getElementById('stars'),cx=cv.getContext('2d'),W,H,stars=[];
+  function size(){{W=cv.width=innerWidth;H=cv.height=innerHeight;stars=[];for(var i=0;i<170;i++)stars.push({{x:Math.random()*W,y:Math.random()*H,r:.4+Math.random()*.9,a:.25+Math.random()*.55,p:Math.random()*6.28,s:.4+Math.random()*1.2}});}}
+  size();addEventListener('resize',size);
+  var tx=innerWidth/2,ty=innerHeight/2,x=tx,y=ty,vx=0;
+  addEventListener('pointermove',function(e){{tx=e.clientX;ty=e.clientY;}});
+  var bf=document.getElementById('bfly'),wings=document.querySelectorAll('.wSide'),sheen=document.querySelectorAll('.sheenPath');
+  function flap(t){{var p=(t%2400)/2400; if(p<0.38){var q=p/0.38; return 0.35+0.65*Math.abs(Math.sin(q*Math.PI*2));} return 1;}}
+  function loop(t){{
+    cx.clearRect(0,0,W,H);
+    for(var i=0;i<stars.length;i++){{var st=stars[i],tw=st.a*(0.55+0.45*Math.sin(t*.001*st.s+st.p));cx.beginPath();cx.arc(st.x,st.y,st.r,0,6.29);cx.fillStyle='rgba(230,238,255,'+tw.toFixed(3)+')';cx.fill();}}
+    var px=x;x+=(tx-x)*.16;y+=(ty-y)*.16;vx=x-px;
+    var tilt=Math.max(-16,Math.min(16,vx*1.1)),bob=Math.sin(t*.0021)*3;
+    var s=flap(t);
+    for(var i=0;i<wings.length;i++)wings[i].style.transform='scaleX('+s.toFixed(3)+')';
+    for(var j=0;j<sheen.length;j++)sheen[j].style.opacity=(0.35+0.65*(1-s)).toFixed(3);
+    bf.style.transform='translate('+(x-42)+'px,'+(y-30+bob)+'px) rotate('+tilt.toFixed(1)+'deg)';
+    requestAnimationFrame(loop);
+  }}
+  requestAnimationFrame(loop);
+</script></body></html>

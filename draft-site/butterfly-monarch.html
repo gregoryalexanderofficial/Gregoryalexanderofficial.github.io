@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monarch, refined — butterfly cursor demo — Gregory Alexander draft</title>
+<style>
+  html,body{{margin:0;height:100%;overflow:hidden;background:#04060d;font-family:Georgia,'Times New Roman',serif;cursor:none;}}
+  #sky{{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 38%,#101c38 0%,#0a1226 45%,#04060d 100%);}}
+  canvas{{position:fixed;inset:0;}}
+  .ph{{position:fixed;color:#cfd8ee;font-style:italic;pointer-events:none;animation:drift 11s ease-in-out infinite alternate;white-space:nowrap;}}
+  @keyframes drift{{from{{transform:translateY(-6px)}}to{{transform:translateY(8px)}}}}
+  #bfly{{position:fixed;left:0;top:0;pointer-events:none;z-index:5;will-change:transform;}}
+  .wSide{{transform-box:view-box;transform-origin:60px 50px;}}
+  .cap{{position:fixed;top:16px;left:0;right:0;text-align:center;color:#e9e2cf;z-index:6;pointer-events:none;}}
+  .cap h1{{font-weight:normal;font-size:21px;margin:0 0 4px;}}
+  .cap p{{margin:0;color:#9aa3b5;font-style:italic;font-size:14px;}}
+  .hud{{position:fixed;left:18px;bottom:16px;color:#9aa3b5;font-size:14px;z-index:6;}}
+  .hud a{{color:#f2d492;}}
+</style></head><body>
+<div id="sky"></div><canvas id="stars"></canvas>
+<div class="ph" style="left:16%;top:29%;font-size:17px;opacity:.13">let&rsquo;s play</div>
+<div class="ph" style="left:71%;top:23%;font-size:15px;opacity:.11;animation-delay:-3s">piano lessons</div>
+<div class="ph" style="left:63%;top:69%;font-size:17px;opacity:.14;animation-delay:-6s">come sing with me</div>
+<div class="ph" style="left:23%;top:73%;font-size:15px;opacity:.10;animation-delay:-2s">what&rsquo;s a pocket?</div>
+<div class="ph" style="left:42%;top:11%;font-size:16px;opacity:.12;animation-delay:-8s">help my kid love music</div>
+<div class="ph" style="left:83%;top:52%;font-size:15px;opacity:.10;animation-delay:-5s">music for our wedding</div>
+<div class="cap"><h1>Monarch, refined</h1><p>your wall cutout, redrawn in full detail &middot; two rows of white spots, vein web, speckled body</p></div>
+<div id="bfly" style="width:62px"><svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" aria-label="Monarch butterfly">
+<defs>
+<linearGradient id="moG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#e8641b"/><stop offset=".45" stop-color="#f07f1e"/><stop offset="1" stop-color="#f9a03f"/></linearGradient>
+<linearGradient id="moH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f28c28"/><stop offset="1" stop-color="#fbc063"/></linearGradient>
+</defs>
+<g class="wSide" id="mwR">
+<path d="M60.5,42 C72,24 90,10 106,7 C112,6 115,11 114,20 C112,34 106,48 99,55 C86,50 71,48 60.5,52 Z" fill="url(#moG)" stroke="#14100c" stroke-width="6.5" stroke-linejoin="round"/>
+<path d="M61,52 C76,50 94,54 102,64 C108,72 106,84 98,90 C88,97 74,94 66,84 C61,76 60,63 61,52 Z" fill="url(#moH)" stroke="#14100c" stroke-width="6.5" stroke-linejoin="round"/>
+<path d="M92,13 C100,8 108,6 111,8 C114,10 114,17 112,25 C105,20 98,16 92,13 Z" fill="#14100c"/>
+<path d="M95,15 C99,12 103,11 105,12 C104,15 102,18 99,19 C97,18 95,17 95,15 Z" fill="#f68b1f"/>
+<g stroke="#1c1410" stroke-width="1.8" fill="none" opacity=".85" stroke-linecap="round">
+<path d="M62,45 C76,35 92,25 107,15"/><path d="M62,48 C78,43 95,39 109,37"/><path d="M62,50 C76,50 89,52 99,54"/>
+<path d="M64,57 C77,59 91,65 100,73"/><path d="M64,63 C75,69 87,77 94,86"/><path d="M64,68 C70,77 76,85 82,91"/>
+</g>
+<path d="M70,29 C82,33 95,40 105,48" stroke="#1c1410" stroke-width="3" fill="none" opacity=".8" stroke-linecap="round"/>
+<g fill="#fff">
+<circle cx="111" cy="18" r="1.7"/><circle cx="112" cy="27" r="1.7"/><circle cx="110" cy="36" r="1.6"/><circle cx="106" cy="45" r="1.5"/><circle cx="101" cy="51" r="1.4"/>
+<circle cx="106" cy="20" r="1.05"/><circle cx="107" cy="29" r="1.05"/><circle cx="105" cy="38" r="1"/><circle cx="101" cy="46" r=".95"/>
+<circle cx="100" cy="13" r="2.1" fill="#fbe3b0"/><circle cx="106.5" cy="10.5" r="1.6" fill="#fbe3b0"/>
+<circle cx="103" cy="66" r="1.6"/><circle cx="104" cy="75" r="1.6"/><circle cx="101" cy="83" r="1.5"/><circle cx="95" cy="89" r="1.4"/><circle cx="87" cy="93" r="1.3"/>
+<circle cx="99" cy="68" r="1"/><circle cx="100" cy="76" r="1"/><circle cx="97" cy="83" r=".95"/><circle cx="91" cy="88" r=".9"/>
+</g>
+</g>
+<g class="wSide"><use href="#mwR" transform="translate(120,0) scale(-1,1)"/></g>
+<g>
+<path id="ant" d="M58,39 C52,30 46,24 40,20" stroke="#171310" stroke-width="1.1" fill="none" stroke-linecap="round"/><use href="#ant" transform="translate(120,0) scale(-1,1)"/>
+<circle cx="39.5" cy="19.5" r="1.3" fill="#171310"/><circle cx="80.5" cy="19.5" r="1.3" fill="#171310"/>
+<ellipse cx="60" cy="50" rx="3.4" ry="6" fill="#171310"/>
+<path d="M60,54 C58,64 58,74 60,84 C62,74 62,64 60,54 Z" fill="#171310"/>
+<circle cx="60" cy="41" r="3" fill="#171310"/>
+<g fill="#fff" opacity=".9"><circle cx="58.5" cy="45" r=".55"/><circle cx="61.5" cy="46" r=".55"/><circle cx="59" cy="49" r=".55"/><circle cx="61" cy="52" r=".55"/><circle cx="58.8" cy="53.5" r=".5"/></g>
+</g>
+</svg></div>
+<div class="hud"><a href="butterfly-gallery.html">&larr; all three butterflies</a> &middot; it follows your cursor or finger</div>
+<script>
+  var cv=document.getElementById('stars'),cx=cv.getContext('2d'),W,H,stars=[];
+  function size(){{W=cv.width=innerWidth;H=cv.height=innerHeight;stars=[];for(var i=0;i<170;i++)stars.push({{x:Math.random()*W,y:Math.random()*H,r:.4+Math.random()*.9,a:.25+Math.random()*.55,p:Math.random()*6.28,s:.4+Math.random()*1.2}});}}
+  size();addEventListener('resize',size);
+  var tx=innerWidth/2,ty=innerHeight/2,x=tx,y=ty,vx=0;
+  addEventListener('pointermove',function(e){{tx=e.clientX;ty=e.clientY;}});
+  var bf=document.getElementById('bfly'),wings=document.querySelectorAll('.wSide'),sheen=document.querySelectorAll('.sheenPath');
+  function flap(t){{var p=(t%1150)/1150; return 0.45+0.55*Math.pow(Math.abs(Math.sin(p*Math.PI)),0.8);}}
+  function loop(t){{
+    cx.clearRect(0,0,W,H);
+    for(var i=0;i<stars.length;i++){{var st=stars[i],tw=st.a*(0.55+0.45*Math.sin(t*.001*st.s+st.p));cx.beginPath();cx.arc(st.x,st.y,st.r,0,6.29);cx.fillStyle='rgba(230,238,255,'+tw.toFixed(3)+')';cx.fill();}}
+    var px=x;x+=(tx-x)*.16;y+=(ty-y)*.16;vx=x-px;
+    var tilt=Math.max(-16,Math.min(16,vx*1.1)),bob=Math.sin(t*.0021)*3;
+    var s=flap(t);
+    for(var i=0;i<wings.length;i++)wings[i].style.transform='scaleX('+s.toFixed(3)+')';
+    for(var j=0;j<sheen.length;j++)sheen[j].style.opacity=(0.35+0.65*(1-s)).toFixed(3);
+    bf.style.transform='translate('+(x-31)+'px,'+(y-30+bob)+'px) rotate('+tilt.toFixed(1)+'deg)';
+    requestAnimationFrame(loop);
+  }}
+  requestAnimationFrame(loop);
+</script></body></html>
