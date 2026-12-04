@@ -512,9 +512,16 @@
     <li><strong>Depth first, rate second.</strong> The controller compares the desired velocity with the actual one, vertical error first, and answers by deepening or shallowing the stroke across a wide range (0.04 to 1.30 — the floor is nearly no stroke at all, because shallowing is how the animal descends: on Titan even a modest stroke out-lifts its weight, and an earlier floor of 0.15 left it hovering above its perch, unable to come down the last stretch). In radial geometry the same comparison is read on the depth axis &mdash; falling short means receding &mdash; and the same answer is given. The beat rate moves only a little (0.88 to 1.15 of base). This is the animal&rsquo;s own order of operations: bees put into thin helium air held their wingbeat frequency nearly constant and raised stroke amplitude by about half (Altshuler et al. 2005); hawkmoths correcting a perturbation modulated amplitude and frequency stroke to stroke, each deviation a correction doing a job (Gau et al. 2021). Irregular beats on this page come from that same place &mdash; the instantaneous correction demand &mdash; never from a random number.</li>
     <li><strong>A memory of effort.</strong> A small integral term remembers the recent vertical error, so a steady hover finds its own depth and settles there instead of hunting around it. That settled depth is different in every world, and nobody programmed it: it is where the force balance landed. Force balance is the whole law: lift must equal weight, L = W = mg, so the lift each beat must supply scales directly with gravity &mdash; and each beat&rsquo;s force scales with the density of the air it bites and with the square of the stroke&rsquo;s depth and rate.</li>
     <li><strong>Glides are earned, and their sink is derived.</strong> A glide opens when the butterfly&rsquo;s own trajectory has genuinely been descending (a leaky clock: brief upward jitters decay it slowly rather than erasing it, so a hand that truly leads it downward is answered with glides), after a burst of beats has been paid. In the glide the wing is a wing again: lift and drag from the air it moves through, lift-to-drag about 4 to 1 as in the literature, so the sink is whatever the force balance gives &mdash; slow where gravity is light or air is thick, fast in thin air, and no glide at all in vacuum. Nothing about the sink is set by hand, per world or otherwise.</li>
-    <li><strong>Destinations come in three kinds, and the behaviour honours the difference.</strong> <em>Constellations and named stars</em> are the sky&rsquo;s content: click one and the box opens with what is known about it &mdash; and the box is a surface, so the butterfly flies to it and lands on its edge, the way it lands on the field&rsquo;s box when a word is clicked there. <em>Empty sky</em> is a point with no surface and nothing to say: clicking it sends the butterfly to that region, where it flutters and holds station &mdash; a go-and-flutter destination, never a perch. <em>Perches</em> &mdash; the flower heads and grass tips among the wildflowers at the base, and the craggy rim above &mdash; have a face of their own to land on. Travel is subject to the world: in thin air a destination may be strained for and missed, and in no air it cannot be attempted at all. Nothing rescues it. It settles where the physics leaves it, and the gauges say so.</li>
+    <li><strong>Destinations come in three kinds, and the behaviour honours the difference.</strong> <em>Constellations and named stars</em> are the sky&rsquo;s content: click one and the box opens with what is known about it &mdash; but a constellation is a point, not a surface, and the butterfly does not land on it: it goes to it and <em>attends</em> it, holding the area in loose circuits (see <em>Attendance</em>, below). The box, which is a surface, it may sit on later and by its own choice &mdash; never as the click&rsquo;s direct result. <em>Empty sky</em> is a point with no surface and nothing to say: clicking it sends the butterfly to that region, where it flutters and holds station &mdash; a go-and-flutter destination, never a perch. <em>Perches</em> &mdash; the flower heads and grass tips among the wildflowers at the base, and the craggy rim above &mdash; have a face of their own to land on. Travel is subject to the world: in thin air a destination may be strained for and missed, and in no air it cannot be attempted at all. Nothing rescues it. It settles where the physics leaves it, and the gauges say so.</li>
     <li><strong>Alighting is a flare-and-grab, as the animal does it.</strong> On final approach a real butterfly flares, reaches, and its legs catch; it does not precision-hover into place. So here: within about 18 pixels of the perch point and slower than about 260 pixels a second, the legs catch &mdash; the velocity dies as the grab takes it &mdash; and then, over about two-thirds of a second, the animal <em>settles</em> onto the perch: the last of the offset eases away on a damped curve with no overshoot, the body dips a little as its weight comes onto the legs and recovers as they take it, the wings crossfade into the rest posture, and only then is it at rest. It does not pop into its sitting position; it arrives in it. A fall past a perch is caught the same way, if it is close enough and slow enough; too fast or too wide, it misses, and the fall continues. An earlier build of this page demanded a precision window &mdash; within 9 pixels, slower than 95 pixels a second &mdash; and Titan exposed it: in air four and a half times as thick as ours, the smallest beat is a shove, the window could never be passed through, and the butterfly orbited its destinations forever, arriving nowhere. The grab replaced the window because the grab is what landing is. The last stretch of any approach is flown powered, never glided &mdash; a landing butterfly flaps and flares its way in &mdash; so inside about 160 pixels of a perch no glide may begin.</li>
     <li><strong>The hover is a small orbit, on purpose.</strong></li> A pulsed flier on an unstable airframe cannot hold a mathematically still hover. Near a still point of light the controller&rsquo;s soft zone lets it settle into a small slow circuit instead of stop-start chatter. This is a modelling expectation from the control structure, labelled as one, not a measured constant of the animal.</li>
+  </ul>
+  <h3>Attendance: points are attended, surfaces are landed on</h3>
+  <ul>
+    <li><strong>A constellation is never landable.</strong> A flower head, a grass tip, the craggy rim, the edge of the sky&rsquo;s card &mdash; surfaces, and the grab belongs to them. A constellation or a star is a point with nothing to stand on, so the butterfly&rsquo;s work there is different: it <em>holds the area</em>, flying the loose circuits a real butterfly uses to hold a territory. Clicking a constellation or one of its stars still opens the box, exactly as before; the butterfly&rsquo;s destination is the constellation itself, and on arrival it attends. The direct landing on the box that earlier builds performed on a constellation click is retired.</li>
+    <li><strong>The patrol, in numbers (design values, chosen to read as the behaviour they name).</strong> One circuit takes about 11 seconds. The circuit&rsquo;s radius breathes between about 35 and 90 pixels on a slow sine of about 47 seconds. The circuit&rsquo;s axis precesses over about 75 seconds, and the direction of travel reverses at random intervals of roughly 14 to 30 seconds. A steering bias of slow composed sines &mdash; the flight page&rsquo;s Lollygagger lane, borrowed &mdash; bends the desired heading so the patrol meanders instead of tracing a geometric figure. The same homeostatic controller flies it all; no new physics was added, and there is no rest state and no grab anywhere in attendance, ever.</li>
+    <li><strong>Two flight modes, and the research keeps them distinct.</strong> The flight literature this laboratory is built on separates directed flight &mdash; which comes out about 0.65 straight on the straightness measure &mdash; from looping search, about 1.59 on the same measure. Every other flight here is directed; attendance is the second mode, flown on purpose: the search pattern, kept. Glides enter the circuits by the same earned rules as everywhere else, in the attending species&rsquo; own character &mdash; judged against the anchor rather than the ever-nearby circuit point, so the circuit cannot strangle them, and a glide that would carry the animal out of its attended area ends at the area&rsquo;s edge &mdash; and the morpho&rsquo;s circuits glide visibly more than the monarch&rsquo;s.</li>
+    <li><strong>How attendance ends.</strong> Only a click sets a new goal: another constellation is attended in its turn, a flower or the rim is flown to and landed on (with the settle), empty sky follows its usual rules. The pointer&rsquo;s movement does not disturb attendance at all. While the box is open, an attending butterfly has its own slower volition: after a dwell of roughly 25 to 45 seconds, with the same chance-weighted renewal as at a perch, it may choose a sit on the open box&rsquo;s edge &mdash; and from that sit, perch tenacity governs. Attendance is the primary behaviour; box-sitting is its occasional choice, never the click&rsquo;s direct result. <em>Current rule, held as an interpretation Greg may reverse: the click itself never lands it on the box.</em></li>
   </ul>
   <h3>Behaviour: rest, and volition</h3>
   <ul>
@@ -656,21 +663,58 @@
     if(!key) return null;
     return SKY_INFO[key] || SKY_INFO[String(key).split('@')[0]] || null;
   }
-  function openSkyCard(key){
+  /* Where attendance anchors for a sky key: the clicked point if
+     one was passed, else the group's centre (or lone point), else
+     the named star's own hit circle, with the group that contains
+     it. Falls back to open sky rather than failing. */
+  function skyAnchor(key, ax, ay, groupKey){
+    if(ax!=null&&ay!=null) return { x:ax, y:ay, groupKey:groupKey||key };
+    var i, g;
+    for(i=0;i<skyGroups.length;i++){ g=skyGroups[i];
+      if(g.key===key){
+        if(g.lone) return { x:g.lone.fx/100*innerWidth, y:g.lone.fy/100*innerHeight, groupKey:g.key };
+        return { x:(g.fx1+g.fx2)/2/100*innerWidth, y:(g.fy1+g.fy2)/2/100*innerHeight, groupKey:g.key };
+      } }
+    var base=String(key).split('@')[0];
+    var hits=skySvg.querySelectorAll('.cHit');
+    for(i=0;i<hits.length;i++){ if(hits[i].getAttribute('data-name')===base){
+      var hx=parseFloat(hits[i].getAttribute('data-x')), hy=parseFloat(hits[i].getAttribute('data-y'));
+      var gk=key;
+      for(var k=0;k<skyGroups.length;k++){ var gg=skyGroups[k];
+        if(gg.lone){ if(Math.abs(gg.lone.fx/100*innerWidth-hx)<2&&Math.abs(gg.lone.fy/100*innerHeight-hy)<2) gk=gg.key; }
+        else if(hx>=gg.fx1/100*innerWidth-20&&hx<=gg.fx2/100*innerWidth+20&&hy>=gg.fy1/100*innerHeight-20&&hy<=gg.fy2/100*innerHeight+20) gk=gg.key; }
+      return { x:hx, y:hy, groupKey:gk };
+    } }
+    return { x:innerWidth/2, y:innerHeight/3, groupKey:key };
+  }
+  function startAttend(key, ax, ay, groupKey){
+    var info=skyInfo(key);
+    var nowA=performance.now();
+    attend={ key:key, groupKey:groupKey||key, x:ax, y:ay, name:info?info.t:key,
+      th:Math.random()*6.283, dir:1, prec:Math.random()*6.283, ph:Math.random()*6.283,
+      revAt:nowA+14000+Math.random()*16000,
+      dwellEnd:nowA+ATTEND_DWELL_MIN+Math.random()*(ATTEND_DWELL_MAX-ATTEND_DWELL_MIN) };
+    flyDest=null; restPos=null; mode='attend';
+  }
+  function openSkyCard(key, ax, ay, groupKey){
     var info=skyInfo(key); if(!info) return false;
     lastInteract=performance.now();
-    wanderActive=false; wanderLeg=0; wanderHome=null; wanderHomeBox=false; wanderFromPerch=false;
+    clearVolition();
     goal=null; goalMark.classList.remove('on'); resetModeBtn();
     cardTitle.textContent=info.t;
     cardBody.textContent=info.b;
     card.classList.add('open'); card.setAttribute('aria-hidden','false');
-    requestAnimationFrame(function(){ startFlight(); });
+    requestAnimationFrame(function(){
+      var a=skyAnchor(key, ax, ay, groupKey);
+      startAttend(key, a.x, a.y, a.groupKey);
+    });
     return true;
   }
   function closeCard(){
     if(!card.classList.contains('open')) return;
     card.classList.remove('open'); card.setAttribute('aria-hidden','true');
     if(mode==='rest'||mode==='fly'){ mode='follow'; flyDest=null; }
+    else if(mode==='attend'){ mode='follow'; attend=null; }
   }
   document.getElementById('cardClose').addEventListener('click',function(e){ e.stopPropagation(); closeCard(); });
   var mapPanel=document.getElementById('mapPanel');
@@ -785,7 +829,7 @@
     var h=document.createElementNS(SVGNS,'circle');
     h.setAttribute('cx',sx); h.setAttribute('cy',sy); h.setAttribute('r',15); h.setAttribute('class','cHit');
     h.setAttribute('data-name',name); h.setAttribute('data-x',sx); h.setAttribute('data-y',sy);
-    h.addEventListener('click',function(e){ e.stopPropagation(); openSkyCard(key); });
+    h.addEventListener('click',function(e){ e.stopPropagation(); openSkyCard(key, sx, sy, groupKey); });
     h.addEventListener('pointerenter',function(){ hoverKey=groupKey; });
     h.addEventListener('pointerleave',function(){ if(hoverKey===groupKey) hoverKey=null; });
     parent.appendChild(h);
@@ -804,7 +848,7 @@
       reg.setAttribute('class','cRegion');
       reg.addEventListener('pointerenter',function(){ hoverKey=cn.name; });
       reg.addEventListener('pointerleave',function(){ if(hoverKey===cn.name) hoverKey=null; });
-      reg.addEventListener('click',function(e){ e.stopPropagation(); openSkyCard(cn.name); });
+      reg.addEventListener('click',function(e){ e.stopPropagation(); openSkyCard(cn.name, (mnx+mxx)/2/100*innerWidth, (mny+mxy)/2/100*innerHeight, cn.name); });
       g.appendChild(reg);
       cn.lines.forEach(function(L){
         var a=cn.stars[L[0]], b=cn.stars[L[1]];
@@ -838,7 +882,7 @@
     return null;
   }
   function refreshShim(){
-    var active=hoverKey||currentHoldKey();
+    var active=hoverKey||currentHoldKey()||((mode==='attend'&&attend)?attend.groupKey:null);
     for(var i=0;i<skyGroups.length;i++){
       var on=skyGroups[i].key===active;
       if(on!==skyGroups[i]._shim){ skyGroups[i]._shim=on; skyGroups[i].el.classList.toggle('shim',on); }
@@ -849,6 +893,7 @@
     else { modeBtn.disabled=true; modeBtn.textContent='following the light — click the sky to set a goal'; }
   }
   function setGoal(x,y,name){
+    attend=null;
     lastInteract=performance.now();
     closeCard();
     goal={ x:x, y:y, name:name };
@@ -1049,6 +1094,7 @@
     buildPerches(); buildRing();
   });
   function flyToPerch(p){
+    attend=null;
     lastInteract=performance.now();
     closeCard();
     goal=null; goalMark.classList.remove('on'); resetModeBtn();
@@ -1088,6 +1134,12 @@
      window renews) or go. restOnBox marks a sit on the open box,
      whose volition is kept local to the box. */
   var DWELL_MIN=5000, DWELL_MAX=10000, dwellEnd=0, restOnBox=false;
+  /* attendance: a constellation or a star is a point, and points
+     are attended, not landed on — see startAttend and the circuit
+     in simStep. Its volition runs slower than a perch's dwell. */
+  var attend=null;
+  var ATTEND_DWELL_MIN=25000, ATTEND_DWELL_MAX=45000;
+  var attendPVy=0;   /* the circuit point's own vertical speed, set in simStep */
   /* the 2.0 body and the second geometry: abdomen undulation and
      legs are renderings keyed to the flight states (forces never
      read them); radial gravity moves the contest to a depth axis —
@@ -1117,7 +1169,33 @@
   }
   function simStep(dt, now){
     var gx, gy;
-    if(mode==='fly'||mode==='rest'){
+    if(mode==='attend'&&attend){
+      /* ATTENDANCE. The destination is a point, and the animal
+         holds its area the way a real butterfly holds a territory:
+         loose elliptical circuits around the point. The circuit's
+         radius breathes between about 35 and 90 px on a slow sine
+         (~47 s), one circuit takes ~11 s, the circuit's axis
+         precesses over ~75 s, and the direction reverses at random
+         intervals of ~14-30 s. The steering chases the circuit
+         point; the Lollygagger bias below keeps the chase from
+         ever tracing a geometric figure. No rest, no grab, ever:
+         there is nothing here to land on. */
+      attend.th+=attend.dir*(2*Math.PI/11)*dt;
+      attend.prec+=(2*Math.PI/75)*dt;
+      if(now>attend.revAt){ attend.dir*=-1; attend.revAt=now+14000+Math.random()*16000; }
+      var aMaj=62+27*Math.sin(now*0.0001337+attend.ph);
+      var aMin=aMaj*0.58;
+      var cth=Math.cos(attend.th), sth=Math.sin(attend.th);
+      var cpr=Math.cos(attend.prec), spr=Math.sin(attend.prec);
+      gx=clamp(attend.x+cpr*aMaj*cth-spr*aMin*sth, 30, Math.max(31,innerWidth-30));
+      gy=clamp(attend.y+spr*aMaj*cth+cpr*aMin*sth, 36, Math.max(37,innerHeight-30));
+      /* the circuit point's own vertical speed: on the descending
+         half of the circuit the animal is being led downward, and
+         that — not its jittery instantaneous vy — is what the
+         glide's descent clock reads in attendance */
+      attendPVy=(-spr*aMaj*sth+cpr*aMin*cth)*attend.dir*(2*Math.PI/11);
+    }
+    else if(mode==='fly'||mode==='rest'){
       if(flyDest&&!flyDest.box){ gx=flyDest.x; gy=flyDest.y; }
       else { var c=boxPerch(); gx=c.x; gy=c.y; }
     }
@@ -1207,6 +1285,15 @@
     if(dist<16){ spd*=0.30+0.70*(dist/16); }
     var dvx=0, dvy=0;
     if(dist>0.5){ dvx=dx/dist*spd; dvy=dy/dist*spd; }
+    if(mode==='attend'){
+      /* the Lollygagger's steering bias, borrowed from the flight
+         page: slow composed sines rotating the desired heading, so
+         the patrol meanders instead of tracing its ellipse */
+      var wa2=0.35*(Math.sin(now*0.0007)+Math.sin(now*0.00043+1.7))/2;
+      var csA=Math.cos(wa2), snA=Math.sin(wa2);
+      var rdx2=dvx*csA-dvy*snA, rdy2=dvx*snA+dvy*csA;
+      dvx=rdx2; dvy=rdy2;
+    }
     /* the controller: vertical error first. sinkErr > 0 means sinking
        faster than desired — answer with depth. The integrator finds
        the hover; the proportional term answers the moment, and a
@@ -1276,15 +1363,20 @@
        landing is flapped and flared in, not coasted into — and a
        glide begun further out ends at that same line, so the last
        stretch is powered in fact, not only in intention */
-    var condDesc=(gravMode==='radial') ? (va<vaDes-0.06 && dist>85) : (vy>30 && dvy>5 && dist>85);
+    /* in attendance the chase distance is the circuit point's,
+       which sits close by design; glide entry and exit are judged
+       against the anchor instead, or the circuit would strangle
+       every glide and erase the species' different characters */
+    var aDist=(mode==='attend'&&attend)?Math.sqrt((bx-attend.x)*(bx-attend.x)+(by-attend.y)*(by-attend.y)):dist;
+    var condDesc=(gravMode==='radial') ? (va<vaDes-0.06 && (mode==='attend'?aDist>45:dist>85)) : (mode==='attend' ? (attendPVy>8 && aDist>45) : (vy>30 && dvy>5 && dist>85));
     descentMeter=clamp(descentMeter+(condDesc?dt:-0.45*dt),0,2);
     if(gliding){
       glideTime+=dt;
-      if(glideTime>GLIDECAP || dist<70 || (mode==='fly'&&dist<160) || rhoRel<0.03 || (gravMode==='radial' ? (va>vaDes+0.02) : (vy<5))){ gliding=false; flapTime=0; }
+      if(glideTime>GLIDECAP || (mode==='attend' ? aDist>230 : dist<70) || (mode==='fly'&&dist<160) || rhoRel<0.03 || (gravMode==='radial' ? (va>vaDes+0.02) : (vy<5))){ gliding=false; flapTime=0; }
     } else {
       flapTime+=dt;
       if(rhoRel>=0.03 && flapTime>=2.2 && descentMeter>0.45 && (mode!=='fly'||dist>160)){ gliding=true; glideKind='descent'; glideTime=0; }
-      else if(rhoRel>=0.03 && flapTime>=0.4 && depthCmd<=DEPTH_MIN+0.005 && (gravMode==='radial' ? (va<vaDes-0.05) : (vy<dvy-15)) && dist>85 && (mode!=='fly'||dist>160)){ gliding=true; glideKind='coast'; glideTime=0; }
+      else if(rhoRel>=0.03 && flapTime>=0.4 && depthCmd<=DEPTH_MIN+0.005 && (gravMode==='radial' ? (va<vaDes-0.05) : (vy<dvy-15)) && (mode==='attend'?aDist>45:dist>85) && (mode!=='fly'||dist>160)){ gliding=true; glideKind='coast'; glideTime=0; }
     }
     var dsCurve=0, usCurve=0, flingCurve=0;
     var freqNow=BASE_FREQ*beatFreqRatio*((mode==='fly')?0.85+0.15*flare:1);
@@ -1446,6 +1538,7 @@
     if(gravMode==='radial'&&altA<=0.001&&!canFly()) return 'resting far among the stars — no air to come home on';
     if(grounded) return foldAmt>0.5 ? 'resting among the wildflowers — no air' : 'among the wildflowers, trying';
     if(mode==='rest') return 'resting — '+restName;
+    if(mode==='attend'&&attend) return 'attending — '+attend.name;
     if(mode==='goal'&&goal) return 'travelling to '+goal.name;
     if(mode==='hold'&&goal) return 'holding station — '+goal.name;
     if(mode==='fly') return 'on its way to '+flyDestName;
@@ -1455,7 +1548,7 @@
   function updateTele(){
     tWorld.textContent=worldName+' — g '+fmtN(gRel)+', air '+fmtN(rhoRel);
     tGrav.textContent=(gravMode==='radial')?('out into the field — scale '+rScale.toFixed(2)):'down the screen (stage)';
-    tGoal.textContent=goal?goal.name:((mode==='fly'||mode==='rest')?flyDestName:'the light itself');
+    tGoal.textContent=goal?goal.name:((mode==='attend'&&attend)?attend.name:((mode==='fly'||mode==='rest')?flyDestName:'the light itself'));
     tState.textContent=seen?stateWord():'waiting for the light';
     tDepth.textContent=beatDepth.toFixed(2)+'  (asks '+depthCmd.toFixed(2)+')';
     tRate.textContent=gliding?'0.0 Hz — wings held':(BASE_FREQ*beatFreqRatio).toFixed(1)+' Hz';
@@ -1616,6 +1709,20 @@
       startPerchVolition(now);
       return;
     }
+    if(mode==='attend'&&attend){
+      /* attendance has its own slower volition: after a good
+         while on station, with the box open, the animal may
+         choose a sit on the box — its own choice, on its own
+         clock (a 25-45 s dwell, the same chance-weighted renew
+         as at a perch), never the click's direct result. From
+         that sit, perch tenacity governs. */
+      if(!wanderOn||!canFly()) return;
+      if(!card.classList.contains('open')) return;
+      if(now<attend.dwellEnd) return;
+      if(Math.random()<0.5){ attend.dwellEnd=now+ATTEND_DWELL_MIN+Math.random()*(ATTEND_DWELL_MAX-ATTEND_DWELL_MIN); return; }
+      attend=null; startFlight();
+      return;
+    }
     if(mode!=='follow') return;
     if(card.classList.contains('open')) return;
     if(!canFly()) return;
@@ -1665,6 +1772,8 @@
       glideShare:glideShare(), floorY:floorY(), canFly:canFly(), maxMeanLift:maxMeanLift(), catching:catchT>=0, wanderActive:wanderActive, wanderOn:wanderOn, idleMs:Math.round(performance.now()-lastInteract),
       gravMode:gravMode, altA:altA, va:va, rScale:rScale, abdAng:abdAng, legExt:legExt,
       dwellMs:(mode==='rest')?Math.max(0,Math.round(dwellEnd-performance.now())):null, restOnBox:restOnBox,
+      attendName:(mode==='attend'&&attend)?attend.name:null,
+      attendAnchor:(mode==='attend'&&attend)?{x:Math.round(attend.x),y:Math.round(attend.y)}:null,
       sinPhase:Math.sin(phase), flowersOn:flowersOn, abdomenOn:abdomenOn, legsOn:legsOn,
       farRest:(gravMode==='radial'&&altA<=0.001&&!canFly()) }; },
     species:function(){ return speciesKey; },
