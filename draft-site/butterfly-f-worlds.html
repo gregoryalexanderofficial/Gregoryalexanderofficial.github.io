@@ -519,7 +519,7 @@
   <h3>Behaviour: rest, and volition</h3>
   <ul>
     <li><strong>Rest is a posture, not a freeze.</strong> On a perch the wings ease into a bask &mdash; held open, settling &mdash; and every few seconds the animal makes one slow, partial adjustment, opening and closing a little, the way a resting butterfly shifts on its flower and re-settles. Modelled behaviour, labelled as such; nothing about the flight physics changes for it.</li>
-    <li><strong>Volition: left alone, it may wander.</strong> If the light has been still and nothing has been asked of it for about twenty seconds, and the world permits flight, the butterfly may take a short flight of its own &mdash; to a nearby perch, or out and back in one slow loop &mdash; and settle again. Any touch of the light, any click, any change of world interrupts it instantly, and it can be switched off in the panel (&ldquo;let it wander&rdquo;). A spontaneous flight is a self-issued goal riding on the same controller; no new physics was added for it.</li>
+    <li><strong>Volition, and perch tenacity.</strong> A perched butterfly <em>stays</em> perched. Moving the light &mdash; however fast, even straight over the animal &mdash; never dislodges it; only a click summons it somewhere new. Its own volition works on a dwell: each stay draws a fresh window of roughly five to ten seconds, and at the window&rsquo;s end the animal chooses &mdash; about half the time it simply stays, and the window renews, so some stays run long. When it does go, the favoured outcome is a short local flutter and a return to the same perch; a wider wander to another perch is the less likely road. While an information box is open, a butterfly sitting on it keeps its volition local to the box &mdash; a flutter around it, then back onto its edge. Unperched, the older rule stands: if the light has been still and nothing asked of it for about twenty seconds, it may take a short flight of its own. Any click or change of world interrupts a volition flight instantly, and the whole behaviour can be switched off in the panel (&ldquo;let it wander&rdquo;). A spontaneous flight is a self-issued goal riding on the same controller; no new physics was added for it.</li>
   </ul>
   <h3>The worlds</h3>
   <table>
@@ -597,11 +597,20 @@
   var px=-9999, py=-9999, tx=innerWidth/2, ty=innerHeight/2, bx=tx, by=ty, seen=false, t0=performance.now();
   var mode='follow', flyStart=-99999;
   function aim(x,y){
-    lastInteract=performance.now(); cancelWander();
+    lastInteract=performance.now();
+    /* a volition flight that began at a perch is the animal's own
+       business: the light does not call it back mid-flutter (and
+       never makes it chase — see tenacity in wanderTick). The
+       light still interrupts a wander that began unperched. */
+    if(!wanderFromPerch) cancelWander();
     px=x; py=y; tx=x; ty=y;
     if(!seen){ bx=x; by=y; vx=0; vy=0; seen=true; }
     bf.classList.add('on'); ptr.classList.add('on');
-    if(mode==='rest'){ mode='follow'; }
+    /* perch tenacity: movement of the light never dislodges a
+       perched animal. The light may roam and illuminate what it
+       likes; a perched butterfly leaves only when a click summons
+       it somewhere new, or when its own volition lifts it (see the
+       dwell in wanderTick). */
   }
   addEventListener('pointermove',function(e){ aim(e.clientX,e.clientY); });
   addEventListener('pointerdown',function(e){ aim(e.clientX,e.clientY); });
@@ -650,6 +659,7 @@
   function openSkyCard(key){
     var info=skyInfo(key); if(!info) return false;
     lastInteract=performance.now();
+    wanderActive=false; wanderLeg=0; wanderHome=null; wanderHomeBox=false; wanderFromPerch=false;
     goal=null; goalMark.classList.remove('on'); resetModeBtn();
     cardTitle.textContent=info.t;
     cardBody.textContent=info.b;
@@ -858,6 +868,7 @@
   document.getElementById('wanderToggle').addEventListener('change',function(){ wanderOn=this.checked; if(!wanderOn) cancelWander(); });
   function skyTap(e){
     if(card.classList.contains('open')) closeCard();
+    clearVolition();
     setGoal(e.clientX, e.clientY, 'a free point in the sky');
   }
 
@@ -939,7 +950,7 @@
       }
       var t=el('text',{ x:x, y:y+26, 'class':'pName', 'text-anchor':'middle' }); t.textContent=p.n;
       var h=el('circle',{ cx:x, cy:y, r:16, 'class':'pHit' });
-      h.addEventListener('click',function(e){ e.stopPropagation(); flyToPerch(p); });
+      h.addEventListener('click',function(e){ e.stopPropagation(); clearVolition(); flyToPerch(p); });
     });
   }
   buildPerches();
@@ -979,7 +990,7 @@
       rel('circle',{ cx:x, cy:y, r:5.6, 'class':'rSil' }, g);
       rel('path',{ d:'M '+(x-8)+' '+(y-3)+' A 9.5 9.5 0 0 1 '+(x+8)+' '+(y-3), 'class':'rRim' }, g);
       var h=rel('circle',{ cx:x, cy:y, r:17, 'class':'rHit' }, g);
-      h.addEventListener('click',function(e){ e.stopPropagation(); flyToPerch(rf); });
+      h.addEventListener('click',function(e){ e.stopPropagation(); clearVolition(); flyToPerch(rf); });
       ringFlowers.push(rf);
     });
   }
@@ -1070,7 +1081,13 @@
      bob/bank, captured at the catch so the settle can blend from
      exactly what the eye was seeing */
   var SETTLE_T=0.65, prevBob=0, prevBank=0, catchBob=0, catchBank=0;
-  var lastInteract=performance.now(), wanderOn=true, wanderActive=false, wanderLeg=0, wanderStart=0, wanderNext=0, wanderHome=null;
+  var lastInteract=performance.now(), wanderOn=true, wanderActive=false, wanderLeg=0, wanderStart=0, wanderNext=0, wanderHome=null, wanderHomeBox=false, wanderFromPerch=false;
+  /* perch tenacity: a perched animal dwells. Each stay is given a
+     fresh window of roughly five to ten seconds; when it runs out
+     the animal makes a chance-weighted choice — stay (and the
+     window renews) or go. restOnBox marks a sit on the open box,
+     whose volition is kept local to the box. */
+  var DWELL_MIN=5000, DWELL_MAX=10000, dwellEnd=0, restOnBox=false;
   /* the 2.0 body and the second geometry: abdomen undulation and
      legs are renderings keyed to the flight states (forces never
      read them); radial gravity moves the contest to a depth axis —
@@ -1157,7 +1174,9 @@
       if(su>=1){
         mode='rest'; bx=gx; by=gy; restPos={x:gx,y:gy}; restName=flyDestName;
         restPerch=(flyDest&&flyDest.perchObj)?flyDest.perchObj:null; restSince=now; catchT=-1; pitchRot=0;
-        if(wanderActive&&(wanderLeg===1||wanderLeg===3)){ wanderActive=false; wanderLeg=0; wanderNext=now+50000+Math.random()*40000; }
+        restOnBox=!!(flyDest&&flyDest.box);
+        dwellEnd=now+DWELL_MIN+Math.random()*(DWELL_MAX-DWELL_MIN);
+        if(wanderActive&&(wanderLeg===1||wanderLeg===3)){ wanderActive=false; wanderLeg=0; wanderHomeBox=false; wanderFromPerch=false; wanderNext=now+50000+Math.random()*40000; }
         return { bob:rbobS, bank:rbankS, pitch:0 };
       }
       return { bob:bobS, bank:bankS, pitch:pitchRot };
@@ -1513,42 +1532,91 @@
     if(pendingLog&&now>pendingLog.t){ var pl=pendingLog; pendingLog=null; takeLogSnapshot(pl.label); }
   })(t0);
   /* ============ volition: the animal, left alone ============
-     If nothing has been asked of it for a while — no goal, no
+     One system, two situations. UNPERCHED, the old rule stands:
+     if nothing has been asked of it for a while — no goal, no
      click, no movement of the light — and the world permits
-     flight, it may take a short flight of its own: to a nearby
-     perch, or out and back in one slow loop. A self-issued goal on
-     the same controller; any interaction interrupts it instantly. */
+     flight, it may take a short flight of its own. PERCHED, the
+     rule is tenacity: it stays. Movement of the light never
+     dislodges it (see aim); only a click summons it off a perch.
+     Its own volition works on a dwell: each stay draws a fresh
+     window of roughly five to ten seconds, and at the window's
+     end it chooses — about half the time it simply stays and the
+     window renews; when it goes, the favoured outcome is a short
+     local flutter and a return to the same perch, with a wider
+     wander to another perch the less likely road. On the open
+     box, volition stays local to the box: a flutter around it,
+     then back onto its edge. A self-issued goal rides on the
+     same controller throughout; no new physics. */
   function cancelWander(){
     if(!wanderActive) return;
-    wanderActive=false; wanderLeg=0; wanderHome=null;
+    wanderActive=false; wanderLeg=0; wanderHome=null; wanderHomeBox=false; wanderFromPerch=false;
     if(mode==='fly'){ mode='follow'; flyDest=null; }
     else if(mode==='goal'||mode==='hold'){ clearGoal(); }
   }
+  /* a click-summon supersedes volition outright: the state is
+     cleared without touching the mode, because the summon itself
+     is about to set the new one */
+  function clearVolition(){
+    wanderActive=false; wanderLeg=0; wanderHome=null; wanderHomeBox=false; wanderFromPerch=false;
+  }
   function startWander(now){
-    wanderActive=true; wanderStart=now;
+    wanderActive=true; wanderStart=now; wanderHomeBox=false; wanderFromPerch=false;
     var opts=[];
     for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i]!==restPerch && (flowersOn||(PERCHES[i].kind!=='flower'&&PERCHES[i].kind!=='grass'))) opts.push(PERCHES[i]); }
-    if(mode==='rest'&&restPerch&&opts.length&&Math.random()<0.5){
-      wanderLeg=2; wanderHome=restPerch;
-      var ang3=Math.random()*Math.PI*2, rad3=180+Math.random()*140;
-      var gx3=clamp(bx+Math.cos(ang3)*rad3,40,Math.max(41,innerWidth-40));
-      var gy3=clamp(by-70-Math.random()*130,60,Math.max(61,innerHeight-170));
-      setGoal(gx3,gy3,'a notion of its own');
-    } else if(opts.length){
+    if(opts.length){
       wanderLeg=1;
       flyToPerch(opts[Math.floor(Math.random()*opts.length)]);
     } else { wanderActive=false; }
   }
+  function startPerchVolition(now){
+    wanderActive=true; wanderStart=now; wanderFromPerch=true;
+    if(restOnBox){
+      /* box gravity: a flutter around the open box, then home to
+         its edge — never a wander to distant perches while the
+         box is open */
+      wanderLeg=2; wanderHomeBox=true; wanderHome=null;
+      var bp=boxPerch();
+      var angB=Math.random()*Math.PI*2, radB=130+Math.random()*100;
+      var gxB=clamp(bp.x+Math.cos(angB)*radB,40,Math.max(41,innerWidth-40));
+      var gyB=clamp(bp.y-40-Math.random()*110,50,Math.max(51,innerHeight-160));
+      setGoal(gxB,gyB,'a notion of its own');
+      return;
+    }
+    var opts=[];
+    for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i]!==restPerch && (flowersOn||(PERCHES[i].kind!=='flower'&&PERCHES[i].kind!=='grass'))) opts.push(PERCHES[i]); }
+    if(restPerch&&opts.length&&Math.random()<0.38){
+      wanderLeg=1; wanderHomeBox=false;
+      flyToPerch(opts[Math.floor(Math.random()*opts.length)]);
+    } else if(restPerch){
+      /* the favoured outcome: out on a short local flutter, hold
+         a moment, and home to the same perch */
+      wanderLeg=2; wanderHome=restPerch; wanderHomeBox=false;
+      var ang3=Math.random()*Math.PI*2, rad3=180+Math.random()*140;
+      var gx3=clamp(bx+Math.cos(ang3)*rad3,40,Math.max(41,innerWidth-40));
+      var gy3=clamp(by-70-Math.random()*130,60,Math.max(61,innerHeight-170));
+      setGoal(gx3,gy3,'a notion of its own');
+    } else { wanderActive=false; }
+  }
   function wanderTick(now){
     if(wanderActive){
-      if(wanderLeg===2&&mode==='hold'&&now-holdSince>2200&&wanderHome){
-        wanderLeg=3; flyToPerch(wanderHome);
+      if(wanderLeg===2&&mode==='hold'&&now-holdSince>2200){
+        if(wanderHomeBox){ wanderLeg=3; startFlight(); }
+        else if(wanderHome){ wanderLeg=3; flyToPerch(wanderHome); }
       }
-      if(now-wanderStart>30000){ wanderActive=false; wanderLeg=0; wanderNext=now+40000; }
+      if(now-wanderStart>30000){ wanderActive=false; wanderLeg=0; wanderHomeBox=false; wanderFromPerch=false; wanderNext=now+40000; }
       return;
     }
     if(!wanderOn||!seen||grounded) return;
-    if(mode!=='follow'&&mode!=='rest') return;
+    if(mode==='rest'){
+      /* the dwell: nothing but the animal's own clock runs here.
+         The light may do what it likes; it is not consulted. */
+      if(!canFly()){ dwellEnd=Math.max(dwellEnd,now+3000); return; }
+      if(now<dwellEnd) return;
+      if(Math.random()<0.5){ dwellEnd=now+DWELL_MIN+Math.random()*(DWELL_MAX-DWELL_MIN); return; }
+      startPerchVolition(now);
+      return;
+    }
+    if(mode!=='follow') return;
     if(card.classList.contains('open')) return;
     if(!canFly()) return;
     if(now-lastInteract>20000&&now>=wanderNext) startWander(now);
@@ -1596,6 +1664,7 @@
       foldAmt:foldAmt, mode:mode, g:gRel, rho:rhoRel, depthInt:depthInt, demand:demand,
       glideShare:glideShare(), floorY:floorY(), canFly:canFly(), maxMeanLift:maxMeanLift(), catching:catchT>=0, wanderActive:wanderActive, wanderOn:wanderOn, idleMs:Math.round(performance.now()-lastInteract),
       gravMode:gravMode, altA:altA, va:va, rScale:rScale, abdAng:abdAng, legExt:legExt,
+      dwellMs:(mode==='rest')?Math.max(0,Math.round(dwellEnd-performance.now())):null, restOnBox:restOnBox,
       sinPhase:Math.sin(phase), flowersOn:flowersOn, abdomenOn:abdomenOn, legsOn:legsOn,
       farRest:(gravMode==='radial'&&altA<=0.001&&!canFly()) }; },
     species:function(){ return speciesKey; },
@@ -1620,7 +1689,7 @@
     flowerGlow:function(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name) return (PERCHES[i]._glowV==null?null:PERCHES[i]._glowV); } return null; },
     ringCount:function(){ return ringFlowers.length; },
     ringGlow:function(i){ return ringFlowers[i]?ringFlowers[i]._glowV:null; },
-    perch:function(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name){ flyToPerch(PERCHES[i]); return true; } } return false; },
+    perch:function(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name){ clearVolition(); flyToPerch(PERCHES[i]); return true; } } return false; },
     perchPoint:function(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name) return { x:PERCHES[i].x/100*innerWidth, y:PERCHES[i].y/100*innerHeight }; } return null; },
     restName:function(){ return restName; }
   };
