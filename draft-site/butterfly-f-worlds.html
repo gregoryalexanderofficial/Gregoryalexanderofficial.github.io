@@ -65,8 +65,8 @@
   /* the base: a soft dark band suggesting the wildflowers of the near field
      immediately around the viewer — an approximation, named as one
      in the sheet; no ground line is drawn anywhere */
-  #baseBand{position:fixed;left:0;right:0;bottom:0;height:86px;z-index:1;pointer-events:none;
-    background:linear-gradient(180deg,rgba(2,3,8,0) 0%,rgba(2,3,8,.42) 52%,rgba(2,3,8,.88) 100%);}
+  #baseBand{position:fixed;left:0;right:0;bottom:0;height:54px;z-index:1;pointer-events:none;
+    background:linear-gradient(180deg,rgba(2,3,8,0) 0%,rgba(2,3,8,.30) 55%,rgba(2,3,8,.62) 100%);}
   #perchSvg{position:fixed;inset:0;z-index:3;pointer-events:none;}
   #perchSvg .sil{fill:#05070f;}
   #perchSvg .silLine{fill:none;stroke:#05070f;stroke-linecap:round;}
@@ -223,7 +223,7 @@
   <ul>
     <li><strong>The abdomen counter-swing</strong> is still not modelled: the body is drawn in one piece, so the abdomen cannot swing against the stroke. Carried over from the flight page, recorded rather than smoothed over.</li>
     <li><strong>Body pitch</strong> is applied as the research directs (&plusmn;10 degrees, leading the wings by about 46 degrees of phase), but at cursor size its visible signature is chiefly in the sweep of the wing tips, because the rotation turns about the body&rsquo;s own centre. The same honest caveat as the flight page.</li>
-    <li><strong>The vantage.</strong> The viewer here is not a person lying anywhere; the viewer is a point of awareness, and the frame&rsquo;s vertical axis is near and far, not up and down a landscape. The top of the frame is the far cosmos, with the cliffs and rim above the awareness field; the bottom is the near field, where awareness is nestled into wildflowers. The soft band at the base is those flowers &mdash; near, soft, at the bottom edge of perception &mdash; not a ground plane running to a horizon, and no horizon is drawn anywhere. A butterfly that cannot fly does not fall to a floor; it sinks toward the near field and comes to rest among the flowers at the base.</li>
+    <li><strong>The vantage.</strong> The viewer here is not a person lying anywhere; the viewer is a point of awareness, and the frame&rsquo;s vertical axis is near and far, not up and down a landscape. The top of the frame is the far cosmos, with the cliffs and rim above the awareness field; the bottom is the near field, where awareness is nestled into wildflowers. The soft band at the base is those flowers &mdash; near, soft, at the bottom edge of perception &mdash; not a ground plane running to a horizon, and no horizon is drawn anywhere. The treatment is kept deliberately thin, a few silhouettes at the edges and mostly darkness: the phrases own this frame, and wherever the two would compete, the phrases win and the treatment shrinks. A butterfly that cannot fly does not fall to a floor; it sinks toward the near field and comes to rest among the flowers at the base.</li>
   </ul>
   <p class="src">Flight mechanics and the homeostasis mapping draw on the same sourced research pass as the flight-philosophies page (Le Roy et al. 2021; Bode-Oke and Dong 2020; Johansson and Henningsson 2021; Dudley 1990), plus Altshuler et al. 2005 (honeybees in heliox) and Gau et al. 2021 (hawkmoth stroke-to-stroke modulation). Planetary gravities are measured values; densities are as labelled in the table.</p>
 </div>
@@ -477,14 +477,15 @@
     perchSvg.setAttribute('viewBox','0 0 '+innerWidth+' '+innerHeight);
     var Wd=innerWidth, Hd=innerHeight;
     function el(tag, attrs){ var e=document.createElementNS(SVGNS,tag); for(var k in attrs)e.setAttribute(k,attrs[k]); perchSvg.appendChild(e); return e; }
-    /* the near field itself: a scatter of wildflower silhouettes
-       along the base — soft, near, decorative; the two named flower
-       perches rise from among them */
-    var FX=[2,6,9.5,15,19,26,31,36,44,52,59,66,71,79,84,90,94,98];
+    /* the near field, alluded to as thinly as possible: a few faint
+       silhouettes at the bottom corners only, mostly darkness — the
+       phrases own the frame, and where the two would compete, the
+       phrases win and the treatment shrinks */
+    var FX=[1.5,4.5,8,92,95.5,98.5];
     FX.forEach(function(fx,i){
-      var bx=fx/100*Wd, bh=16+((i*13)%24), byy=Hd-bh;
-      el('path',{ d:'M '+bx+' '+Hd+' Q '+(bx+3)+' '+(byy+bh*0.5)+' '+bx+' '+byy, 'class':'silLine', 'stroke-width':2 });
-      el('circle',{ cx:bx, cy:byy, r:3+((i*7)%3), 'class':'sil' });
+      var bx=fx/100*Wd, bh=11+((i*7)%10), byy=Hd-bh;
+      el('path',{ d:'M '+bx+' '+Hd+' Q '+(bx+2)+' '+(byy+bh*0.5)+' '+bx+' '+byy, 'class':'silLine', 'stroke-width':1.6, opacity:.75 });
+      el('circle',{ cx:bx, cy:byy, r:2.2+((i*5)%2), 'class':'sil', opacity:.75 });
     });
     PERCHES.forEach(function(p){
       var x=p.x/100*Wd, y=p.y/100*Hd;
