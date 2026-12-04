@@ -130,13 +130,17 @@
   addEventListener('pointermove',function(e){ aim(e.clientX,e.clientY); });
   addEventListener('pointerdown',function(e){ aim(e.clientX,e.clientY); });
   document.addEventListener('mouseleave',function(){ bf.classList.remove('on'); ptr.classList.remove('on'); });
-  function boxCorner(){
+  function boxPerch(){
     var w=card.offsetWidth, h=card.offsetHeight;
-    return { x: innerWidth/2 + w/2 - 20, y: innerHeight/2 - h/2 - 12 };
+    /* the perch: on the top edge, 68% of the width from the left, clear of
+       the corner and the close x. The anchor sits 4px above the edge line;
+       the body's centre rides ~5px below the anchor, so the edge line
+       passes under the thorax and the legs can grip the edge. */
+    return { x: innerWidth/2 - w/2 + w*0.68, y: innerHeight/2 - h/2 - 4 };
   }
   function startFlight(){
-    var c=boxCorner();
-    flight={ sx:bx, sy:by, tx:c.x, ty:c.y, start:performance.now(), dur:1000 };
+    var c=boxPerch();
+    flight={ sx:bx, sy:by, tx:c.x, ty:c.y, start:performance.now(), dur:1500 };
     mode='fly'; bf.classList.remove('rest');
   }
   function openCard(p){
@@ -155,7 +159,7 @@
   wrap.addEventListener('click',function(e){ if(e.target===wrap) closeCard(); });
   document.getElementById('sky').addEventListener('click',function(){ closeCard(); });
   addEventListener('keydown',function(e){ if(e.key==='Escape') closeCard(); });
-  addEventListener('resize',function(){ sizeStars(); measure(); if(mode==='rest'){ var c=boxCorner(); bx=c.x; by=c.y; } });
+  addEventListener('resize',function(){ sizeStars(); measure(); if(mode==='rest'){ var c=boxPerch(); bx=c.x; by=c.y; } });
   measure(); setInterval(measure,600);
   function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
   (function loop(now){
@@ -176,13 +180,18 @@
       var u=(now-flight.start)/flight.dur;
       if(u>=1){ bx=flight.tx; by=flight.ty; mode='rest'; flight=null; bf.classList.add('rest'); }
       else{
-        var e=1-Math.pow(1-u,3);
+        /* a float, not a pull: ease-in-out travel across the whole flight,
+           a buoyant ~52px arc that crests early (about 40% of the way), and
+           a descent whose speed fades to zero at the perch, so the butterfly
+           settles down onto the edge instead of snapping onto it */
+        var e=u<.5 ? 4*u*u*u : 1-Math.pow(-2*u+2,3)/2;
+        var lift=52*Math.pow(Math.sin(Math.PI*Math.pow(u,0.8)),1.5);
         bx=flight.sx+(flight.tx-flight.sx)*e;
-        by=flight.sy+(flight.ty-flight.sy)*e - Math.sin(Math.PI*u)*26;
-        tilt=clamp((flight.tx-bx)*0.10,-16,16);
+        by=flight.sy+(flight.ty-flight.sy)*e - lift;
+        tilt=clamp((flight.tx-bx)*0.08,-14,14);
       }
     } else if(mode==='rest'){
-      var c2=boxCorner(); bx=c2.x; by=c2.y;
+      var c2=boxPerch(); bx=c2.x; by=c2.y;
       bob=Math.sin((now-t0)/900)*1.5;
       tilt=Math.sin((now-t0)/1500)*2.5;
     } else {
