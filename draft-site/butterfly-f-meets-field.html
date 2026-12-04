@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Where the butterfly meets the field — Gregory Alexander draft</title>
+<style>
+  *{cursor:none!important;}
+  html,body{margin:0;height:100%;overflow:hidden;background:#04060f;font-family:Georgia,'Times New Roman',serif;}
+  #sky{position:fixed;inset:0;background:linear-gradient(180deg,#0a1329 0%,#070e20 30%,#050a16 62%,#04060f 100%);}
+  canvas#stars{position:fixed;inset:0;}
+  #fieldWrap{position:fixed;inset:0;z-index:2;}
+  .phrase{position:fixed;transform:translate(-50%,-50%);white-space:nowrap;color:#aab4c8;background:none;border:none;
+    font-family:inherit;padding:2px 4px;user-select:none;-webkit-user-select:none;opacity:.18;animation:drift 11s ease-in-out infinite alternate;}
+  .phrase.lit{color:#f6e7bd;text-shadow:0 0 14px rgba(242,214,140,.55),0 0 34px rgba(242,214,140,.25);}
+  @keyframes drift{from{margin-top:-6px}to{margin-top:7px}}
+  .cap{position:fixed;top:16px;left:0;right:0;text-align:center;color:#e9e2cf;z-index:6;pointer-events:none;padding:0 18px;}
+  .cap h1{font-weight:normal;font-size:21px;margin:0 0 4px;}
+  .cap p{margin:0 auto;color:#9aa3b5;font-style:italic;font-size:14px;line-height:1.5;max-width:780px;}
+  .hud{position:fixed;left:18px;bottom:16px;color:#9aa3b5;font-size:14px;z-index:6;}
+  .hud a{color:#f2d492;}
+  .hint{position:fixed;left:0;right:0;bottom:122px;text-align:center;font-style:italic;font-size:13px;color:#79839a;z-index:5;pointer-events:none;}
+  /* the field's own butterfly, verbatim from the real field */
+  #bfly{position:fixed;left:0;top:0;width:62px;height:52px;margin:-23px 0 0 -31px;pointer-events:none;z-index:60;opacity:0;transition:opacity .45s ease;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35));will-change:transform;}
+  #bfly.on{opacity:.96;}
+  #bfly svg{display:block;width:100%;height:100%;overflow:visible;}
+  #bfly .wL{transform-box:view-box;transform-origin:50px 42px;animation:flapL .55s ease-in-out infinite alternate;}
+  #bfly .wR{transform-box:view-box;transform-origin:50px 42px;animation:flapR .55s ease-in-out infinite alternate;}
+  #bfly.rest .wL,#bfly.rest .wR{animation-duration:2.1s;}
+  @keyframes flapL{from{transform:perspective(95px) rotateY(11deg);}to{transform:perspective(95px) rotateY(54deg);}}
+  @keyframes flapR{from{transform:perspective(95px) rotateY(-11deg);}to{transform:perspective(95px) rotateY(-54deg);}}
+  /* the pointer and its six forms — World B only; there is no hand here */
+  #ptr{position:fixed;left:0;top:0;z-index:70;pointer-events:none;will-change:transform;opacity:0;transition:opacity .3s ease;}
+  #ptr.on{opacity:1;}
+  #ptr .form{display:none;}
+  #ptr[data-form="light"] .f-light{display:block;}
+  #ptr[data-form="star"] .f-star{display:block;}
+  #ptr[data-form="quanta"] .f-quanta{display:block;}
+  #ptr[data-form="pair"] .f-pair{display:block;}
+  #ptr[data-form="firefly"] .f-firefly{display:block;}
+  #ptr[data-form="ring"] .f-ring{display:block;}
+  .f-light{width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,248,220,1) 0,rgba(255,240,196,.85) 4px,rgba(255,236,180,.38) 11px,rgba(255,236,180,.10) 20px,rgba(255,236,180,0) 24px);}
+  .f-star{width:26px;height:26px;margin:-13px 0 0 -13px;filter:drop-shadow(0 0 6px rgba(255,220,140,.85));animation:starPulse 2.6s ease-in-out infinite alternate;}
+  @keyframes starPulse{from{transform:scale(.86) rotate(-6deg)}to{transform:scale(1.08) rotate(6deg)}}
+  .f-quanta{width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,1) 0,rgba(219,205,255,.95) 34%,rgba(150,120,255,.75) 60%,rgba(150,120,255,0) 74%);
+    box-shadow:0 0 15px 4px rgba(150,120,255,.45);animation:quantaPulse 1.7s ease-in-out infinite alternate;}
+  @keyframes quantaPulse{from{transform:scale(.88)}to{transform:scale(1.2)}}
+  .f-pair{position:relative;width:38px;height:38px;margin:-19px 0 0 -19px;border:1px dashed rgba(205,195,255,.30);border-radius:50%;animation:pairSpin 6s linear infinite;}
+  .f-pair .pdot{position:absolute;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;}
+  .f-pair .pdot.a{left:3px;background:radial-gradient(circle,rgba(255,255,255,1) 0,rgba(255,233,168,.95) 42%,rgba(255,214,110,0) 78%);box-shadow:0 0 8px 2px rgba(255,214,110,.50);}
+  .f-pair .pdot.b{right:3px;background:radial-gradient(circle,rgba(255,255,255,1) 0,rgba(219,205,255,.95) 42%,rgba(150,120,255,0) 78%);box-shadow:0 0 8px 2px rgba(150,120,255,.50);}
+  @keyframes pairSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  .f-firefly{width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,246,200,1) 0,rgba(255,214,120,.90) 35%,rgba(255,180,80,.35) 62%,rgba(255,180,80,0) 78%);
+    animation:firefly 3.6s ease-in-out infinite;}
+  @keyframes firefly{0%,100%{transform:scale(.78);opacity:.5;box-shadow:0 0 6px 1px rgba(255,190,90,.25);}50%{transform:scale(1.18);opacity:1;box-shadow:0 0 18px 6px rgba(255,190,90,.55);}}
+  .f-ring{width:24px;height:24px;margin:-12px 0 0 -12px;border:1.5px solid rgba(240,234,216,.92);border-radius:50%;box-sizing:border-box;}
+  .qdot{position:fixed;left:0;top:0;border-radius:50%;pointer-events:none;z-index:69;background:radial-gradient(circle,rgba(216,200,255,.9) 0,rgba(150,120,255,.5) 55%,rgba(150,120,255,0) 75%);filter:blur(.6px);opacity:0;will-change:transform,opacity;}
+  /* the switchers */
+  .switcher{position:fixed;left:50%;transform:translateX(-50%);z-index:75;display:flex;border:1px solid #3a4560;border-radius:999px;overflow:hidden;background:rgba(8,12,24,.82);}
+  .switcher button{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#9aa3b5;font-family:inherit;font-size:13px;line-height:1;padding:8px 14px;white-space:nowrap;}
+  .switcher button.on{background:#26355c;color:#e9e2cf;}
+  .switcher .lab{display:flex;align-items:center;padding:0 4px 0 14px;color:#79839a;font-size:12.5px;font-style:italic;white-space:nowrap;}
+  .switcher.world{bottom:16px;border-color:rgba(242,214,140,.45);}
+  .switcher.world button{font-size:13.5px;padding:11px 18px;}
+  .switcher.world button.on{background:#4a3f14;color:#f6e7bd;}
+  .switcher.ptrforms{bottom:66px;}
+  .switcher.gone{display:none;}
+  /* the field's pop-up box, as on the real field */
+  #card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.86);width:min(480px,calc(100vw - 32px));
+    background:rgba(13,18,34,.97);border:1px solid rgba(242,214,140,.45);border-radius:14px;padding:20px 22px 16px;z-index:80;
+    opacity:0;pointer-events:none;transition:opacity .38s ease,transform .38s cubic-bezier(.22,1.36,.36,1),box-shadow .38s ease;
+    box-shadow:0 0 0 0 rgba(242,214,140,0),0 18px 50px rgba(0,0,0,.55);}
+  #card.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1);
+    box-shadow:0 0 90px 14px rgba(242,214,140,.20),0 18px 50px rgba(0,0,0,.55);}
+  #card h3{font-size:19px;font-weight:normal;color:#f2d68c;margin:0 0 8px;padding-right:26px;text-decoration:underline dotted rgba(242,214,140,.65);text-underline-offset:4px;}
+  #card p{font-size:14.5px;line-height:1.55;color:#ddd8ca;margin:0;}
+  #card .tag{margin-top:13px;font-size:12px;font-style:italic;color:#79839a;}
+  #cardClose{position:absolute;top:9px;right:13px;background:none;border:none;color:#98a2b8;font-size:19px;line-height:1;padding:2px 4px;}
+  #cardClose:hover{color:#f2d68c;}
+</style></head><body>
+<div id="sky"></div><canvas id="stars"></canvas>
+<div id="fieldWrap"></div>
+<div class="cap"><h1>Where the butterfly meets the field</h1>
+<p>two worlds for what attention is on this page &mdash; in one, the butterfly is awareness itself: there is no pointer at all, and phrases light as the butterfly itself arrives at them &mdash; in the other, intention leads as a point of light, a star, a quanta, an entangled pair, a firefly, a plain ring, and transformation follows behind it &mdash; and in both worlds, clicking a phrase opens the box and the butterfly flies to alight on it &middot; a testbed, not the real field &middot; the phrases and their lines are the field&rsquo;s own</p></div>
+<div id="bfly"><svg viewBox="0 0 100 84" aria-hidden="true"><defs>
+<linearGradient id="monG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7a832"/><stop offset=".55" stop-color="#ef8420"/><stop offset="1" stop-color="#dd6a0e"/></linearGradient>
+<g id="wingsL">
+<path d="M50,38 C38,15 15,5 6,12 C-1,18 3,31 14,37 C25,43 41,45 50,44 Z" fill="#1c130b"/>
+<path d="M50,46 C39,46 23,48 17,57 C11,65 18,75 28,75 C39,75 47,62 50,54 Z" fill="#1c130b"/>
+<path d="M49,39 C40,21 21,12 13,16 C7,20 10,29 18,34 C27,39 40,41 49,42 Z" fill="url(#monG)"/>
+<path d="M48,47 C40,48 29,50 24,56 C19,62 23,69 30,69 C38,69 45,60 48,53 Z" fill="url(#monG)"/>
+<path d="M47,40 C37,29 25,21 15,17 M47,41 C35,36 23,31 14,29 M47,50 C39,54 31,60 26,66" stroke="#2a1a0c" stroke-width="1.1" fill="none" opacity=".55"/>
+<circle cx="10" cy="19" r="1.7" fill="#fdf6e3"/><circle cx="7.5" cy="26" r="1.7" fill="#fdf6e3"/><circle cx="12" cy="33" r="1.6" fill="#fdf6e3"/><circle cx="20" cy="38.5" r="1.5" fill="#fdf6e3"/>
+<circle cx="19" cy="61" r="1.6" fill="#fdf6e3"/><circle cx="24" cy="68" r="1.6" fill="#fdf6e3"/><circle cx="32" cy="71.5" r="1.5" fill="#fdf6e3"/>
+</g></defs>
+<g class="wL"><use href="#wingsL"/></g>
+<g class="wR"><use href="#wingsL" transform="translate(100,0) scale(-1,1)"/></g>
+<path d="M48.5,27 C45,18 39,13 33,11 M51.5,27 C55,18 61,13 67,11" stroke="#241a10" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+<circle cx="32.5" cy="10.8" r="1.9" fill="#241a10"/><circle cx="67.5" cy="10.8" r="1.9" fill="#241a10"/>
+<ellipse cx="50" cy="45" rx="3.4" ry="14" fill="#241a10"/>
+<circle cx="50" cy="29" r="3.6" fill="#241a10"/>
+</svg></div>
+<div id="ptr" data-form="light">
+  <div class="form f-light"></div>
+  <div class="form f-star"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z" fill="#ffe9a8"/></svg></div>
+  <div class="form f-quanta"></div>
+  <div class="form f-pair"><span class="pdot a"></span><span class="pdot b"></span></div>
+  <div class="form f-firefly"></div>
+  <div class="form f-ring"></div>
+</div>
+<div id="card" role="dialog" aria-hidden="true">
+  <button id="cardClose" type="button" aria-label="Close">&times;</button>
+  <h3 id="cardTitle"></h3>
+  <p id="cardBody"></p>
+  <div class="tag">a field testbed &mdash; on the real field, this box leads onward to its room</div>
+</div>
+<div class="hint">move slowly &middot; click a phrase, and watch where the butterfly goes</div>
+<div class="switcher ptrforms" id="ptrSwitcher" role="group" aria-label="Pointer form"><span class="lab">the pointer:</span>
+  <button type="button" data-set="light" class="on">Point of light</button>
+  <button type="button" data-set="star">Little star</button>
+  <button type="button" data-set="quanta">Quanta</button>
+  <button type="button" data-set="pair">Entangled pair</button>
+  <button type="button" data-set="firefly">Firefly</button>
+  <button type="button" data-set="ring">Plain ring</button>
+</div>
+<div class="switcher world" role="group" aria-label="Which world"><span class="lab">the world:</span>
+  <button type="button" data-world="A">The butterfly is the pointer</button>
+  <button type="button" data-world="B" class="on">A pointer leads, the butterfly follows</button>
+</div>
+<div class="hud"><a href="butterfly-gallery.html">&larr; butterfly gallery</a> &middot; the field&rsquo;s own butterfly, at demo scale</div>
+<script>
+  'use strict';
+  /* starfield, as on the gallery demos */
+  var cv=document.getElementById('stars'),cx=cv.getContext('2d'),W=0,H=0,stars=[];
+  function sizeStars(){W=cv.width=innerWidth;H=cv.height=innerHeight;stars=[];for(var i=0;i<170;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:.4+Math.random()*.9,a:.25+Math.random()*.55,p:Math.random()*6.28,s:.4+Math.random()*1.2});}
+  sizeStars();
+  /* the field's own phrases, with the field's own lines */
+  var PHR=[
+    {t:'piano lessons',x:16,y:26,s:16},{t:'voice lessons',x:34,y:15,s:14.5},{t:'guitar lessons',x:68,y:14,s:14.5},
+    {t:'songwriting',x:84,y:27,s:16},{t:'music theory',x:11,y:48,s:14},{t:"what's a pocket?",x:27,y:66,s:15},
+    {t:'help my kid love music',x:45,y:22,s:15.5},{t:'creativity coaching',x:58,y:40,s:14.5},
+    {t:'music for our wedding',x:80,y:52,s:15.5},{t:'a sound bath',x:90,y:72,s:14},
+    {t:'accompanist needed',x:60,y:78,s:14.5},{t:'audition coaching',x:38,y:84,s:15},
+    {t:'a music director for our show',x:66,y:62,s:13.5},{t:'sing on your record',x:16,y:82,s:14.5}
+  ];
+  var MIC={
+    'piano lessons':'Piano and keyboards, from first notes to fluent improvisation, shaped around the music you actually want to make. In person in Windsor Park, near Mueller, or at your home.',
+    'voice lessons':'Voice lessons and singing accompaniment, shaped around the music you actually want to make.',
+    'guitar lessons':'Guitar, from first chords to your own songs, shaped around the music you actually want to make.',
+    'songwriting':'He writes songs about life, love and the natural world, and helps other people get theirs out of them.',
+    'music theory':'Theory is a map of why music moves you: how chords lean, how melodies land, how to read what you hear. We build it from the music you already love, not from a workbook.',
+    "what's a pocket?":'The pocket is a mysterious place. As part of ensemble studies, working together, playing, exploring, listening, we will explore what the heck it is, and what to do with it.',
+    'help my kid love music':'Love of music cannot be made to happen. It can be encouraged: hanging out, following the child\u2019s lead, holding space for exploration. That is the honest shape of this work.',
+    'creativity coaching':'Someone who sits with another person\u2019s creative process or creative identity and helps make it more alive and supports them. That is the coaching, whatever the medium.',
+    'music for our wedding':'Music for the day as a whole, not just the moments everyone notices. I work with couples and planners to shape the sonic layer of the ceremony and celebration.',
+    'a sound bath':'Sound healing at the front of the room: singing bowls, voice, and quiet instruments, holding the space while it happens.',
+    'accompanist needed':'He accompanies dancers and storytellers with live improvised music, and singers at the piano. Accompaniment is listening, played.',
+    'audition coaching':'Coaching for actors and singers preparing to audition, including musical theater: the song, the cut, the room, and how to walk into it as yourself.',
+    'a music director for our show':'Music direction for theater and performance: ensemble leadership, live musicians, and the sound of the whole production, held together.',
+    'sing on your record':'A singer and multi-instrumentalist, hireable to come in and record on your album: vocals, guitar, piano, synth.'
+  };
+  var wrap=document.getElementById('fieldWrap');
+  var els=PHR.map(function(p,i){
+    var el=document.createElement('button');
+    el.type='button'; el.className='phrase'; el.textContent=p.t;
+    el.style.left=p.x+'%'; el.style.top=p.y+'%'; el.style.fontSize=p.s+'px';
+    el.style.animationDuration=(9+ (i%5)*1.7)+'s'; el.style.animationDelay=(-i*1.3)+'s';
+    el.addEventListener('click',function(e){ e.stopPropagation(); openCard(p); });
+    wrap.appendChild(el);
+    return {p:p, el:el, cx:0, cy:0};
+  });
+  function measure(){ els.forEach(function(o){ var r=o.el.getBoundingClientRect(); o.cx=r.left+r.width/2; o.cy=r.top+r.height/2; }); }
+  /* world + pointer-form state */
+  var ptr=document.getElementById('ptr'), bf=document.getElementById('bfly');
+  var card=document.getElementById('card'), cardTitle=document.getElementById('cardTitle'), cardBody=document.getElementById('cardBody');
+  var ptrSwitcher=document.getElementById('ptrSwitcher');
+  var world='B', form='light';
+  var dots=[];
+  for(var di=0;di<8;di++){
+    var dEl=document.createElement('div'); dEl.className='qdot';
+    var sz=11-di; dEl.style.width=sz+'px'; dEl.style.height=sz+'px'; dEl.style.margin=(-sz/2)+'px 0 0 '+(-sz/2)+'px';
+    document.body.appendChild(dEl); dots.push(dEl);
+  }
+  function hideDots(){ dots.forEach(function(dEl){ dEl.style.opacity='0'; }); }
+  function syncPtrVisibility(){
+    if(world==='B'&&seen){ ptr.classList.add('on'); } else { ptr.classList.remove('on'); }
+    if(world!=='B'||form!=='quanta') hideDots();
+  }
+  var fBtns=ptrSwitcher.querySelectorAll('button');
+  fBtns.forEach(function(b){
+    b.addEventListener('click',function(){
+      form=b.getAttribute('data-set'); ptr.setAttribute('data-form',form);
+      fBtns.forEach(function(o){ o.className=(o===b?'on':''); });
+      syncPtrVisibility();
+    });
+  });
+  var wBtns=document.querySelectorAll('.switcher.world button');
+  wBtns.forEach(function(b){
+    b.addEventListener('click',function(){
+      world=b.getAttribute('data-world');
+      wBtns.forEach(function(o){ o.className=(o===b?'on':''); });
+      if(world==='A'){ ptrSwitcher.classList.add('gone'); } else { ptrSwitcher.classList.remove('gone'); }
+      syncPtrVisibility();
+    });
+  });
+  /* pointer + butterfly state */
+  var px=-9999, py=-9999, tx=innerWidth/2, ty=innerHeight/2, bx=tx, by=ty, seen=false, t0=performance.now();
+  var hist=[];
+  var mode='follow', flight=null;
+  function aim(x,y){
+    px=x; py=y; tx=x; ty=y;
+    if(!seen){ bx=x; by=y; seen=true; }
+    bf.classList.add('on'); syncPtrVisibility();
+    if(mode==='rest'){ mode='follow'; bf.classList.remove('rest'); }
+  }
+  addEventListener('pointermove',function(e){ aim(e.clientX,e.clientY); });
+  addEventListener('pointerdown',function(e){ aim(e.clientX,e.clientY); });
+  document.addEventListener('mouseleave',function(){ bf.classList.remove('on'); ptr.classList.remove('on'); });
+  function boxCorner(){
+    var w=card.offsetWidth, h=card.offsetHeight;
+    return { x: innerWidth/2 + w/2 - 20, y: innerHeight/2 - h/2 - 12 };
+  }
+  function startFlight(){
+    var c=boxCorner();
+    flight={ sx:bx, sy:by, tx:c.x, ty:c.y, start:performance.now(), dur:1000 };
+    mode='fly'; bf.classList.remove('rest');
+  }
+  function openCard(p){
+    cardTitle.textContent=p.t;
+    cardBody.textContent=MIC[p.t]||'';
+    card.classList.add('open'); card.setAttribute('aria-hidden','false');
+    requestAnimationFrame(function(){ startFlight(); });
+  }
+  function closeCard(){
+    if(!card.classList.contains('open')) return;
+    card.classList.remove('open'); card.setAttribute('aria-hidden','true');
+    if(mode==='rest'||mode==='fly'){ mode='follow'; flight=null; bf.classList.remove('rest'); }
+  }
+  document.getElementById('cardClose').addEventListener('click',function(e){ e.stopPropagation(); closeCard(); });
+  card.addEventListener('click',function(e){ e.stopPropagation(); });
+  wrap.addEventListener('click',function(e){ if(e.target===wrap) closeCard(); });
+  document.getElementById('sky').addEventListener('click',function(){ closeCard(); });
+  addEventListener('keydown',function(e){ if(e.key==='Escape') closeCard(); });
+  addEventListener('resize',function(){ sizeStars(); measure(); if(mode==='rest'){ var c=boxCorner(); bx=c.x; by=c.y; } });
+  measure(); setInterval(measure,600);
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+  (function loop(now){
+    requestAnimationFrame(loop);
+    cx.clearRect(0,0,W,H);
+    for(var i=0;i<stars.length;i++){ var st=stars[i],tw=st.a*(0.55+0.45*Math.sin(now*.001*st.s+st.p)); cx.beginPath(); cx.arc(st.x,st.y,st.r,0,6.29); cx.fillStyle='rgba(230,238,255,'+tw.toFixed(3)+')'; cx.fill(); }
+    /* what drives illumination depends on the world:
+       World B — the pointer's position, instantly, as in the earlier studies.
+       World A — the butterfly's own position: phrases light as the butterfly arrives. */
+    var ix=(world==='A')?bx:px, iy=(world==='A')?by:py;
+    for(var j=0;j<els.length;j++){
+      var o=els[j], dx=ix-o.cx, dy=iy-o.cy, d=Math.sqrt(dx*dx+dy*dy);
+      var g=Math.max(0,1-d/210); g=g*g;
+      o.el.style.opacity=(0.18+0.82*g).toFixed(3);
+      if(d<64) o.el.classList.add('lit'); else o.el.classList.remove('lit');
+    }
+    ptr.style.transform='translate('+px+'px,'+py+'px)';
+    /* quanta's trailing shimmer — World B, quanta form only */
+    hist.unshift({x:px,y:py}); if(hist.length>30) hist.pop();
+    if(world==='B'&&form==='quanta'&&seen){
+      for(var k=0;k<dots.length;k++){
+        var hp=hist[Math.min(hist.length-1,k*3+2)];
+        if(hp){ dots[k].style.transform='translate('+hp.x+'px,'+hp.y+'px)'; dots[k].style.opacity=(0.32-k*0.038).toFixed(3); }
+      }
+    }
+    /* the butterfly: the field's own follow, plus the click-flight, in both worlds */
+    var tilt=0, bob=0;
+    if(mode==='fly'&&flight){
+      var u=(now-flight.start)/flight.dur;
+      if(u>=1){ bx=flight.tx; by=flight.ty; mode='rest'; flight=null; bf.classList.add('rest'); }
+      else{
+        var e=1-Math.pow(1-u,3);
+        bx=flight.sx+(flight.tx-flight.sx)*e;
+        by=flight.sy+(flight.ty-flight.sy)*e - Math.sin(Math.PI*u)*26;
+        tilt=clamp((flight.tx-bx)*0.10,-16,16);
+      }
+    } else if(mode==='rest'){
+      var c2=boxCorner(); bx=c2.x; by=c2.y;
+      bob=Math.sin((now-t0)/900)*1.5;
+      tilt=Math.sin((now-t0)/1500)*2.5;
+    } else {
+      bx+=(tx-bx)*0.16; by+=(ty-by)*0.16;
+      bob=Math.sin((now-t0)/480)*3.2;
+      tilt=clamp((tx-bx)*0.35,-16,16);
+    }
+    bf.style.transform='translate('+bx.toFixed(1)+'px,'+(by+bob).toFixed(1)+'px) rotate('+tilt.toFixed(1)+'deg)';
+  })(t0);
+</script></body></html>
