@@ -7,10 +7,6 @@
   #sky{position:fixed;inset:0;background:linear-gradient(180deg,#0a1329 0%,#070e20 30%,#050a16 62%,#04060f 100%);}
   canvas#stars{position:fixed;inset:0;}
   #fieldWrap{position:fixed;inset:0;z-index:2;}
-  .phrase{position:fixed;transform:translate(-50%,-50%);white-space:nowrap;color:#aab4c8;background:none;border:none;
-    font-family:inherit;padding:2px 4px;user-select:none;-webkit-user-select:none;opacity:.18;animation:drift 11s ease-in-out infinite alternate;}
-  .phrase.lit{color:#f6e7bd;text-shadow:0 0 14px rgba(242,214,140,.55),0 0 34px rgba(242,214,140,.25);}
-  @keyframes drift{from{margin-top:-6px}to{margin-top:7px}}
   .cap{position:fixed;top:16px;left:0;right:0;text-align:center;color:#e9e2cf;z-index:6;pointer-events:none;padding:0 18px;}
   .cap h1{font-weight:normal;font-size:21px;margin:0 0 4px;}
   .cap p{margin:0 auto;color:#9aa3b5;font-style:italic;font-size:14px;line-height:1.5;max-width:820px;}
@@ -23,7 +19,7 @@
   #bfly .wR{transform-box:view-box;transform-origin:50px 42px;}
   #bfly .hindIn{transform-box:view-box;transform-origin:50px 42px;}
   /* the pointer: a point of light leads */
-  #ptr{position:fixed;left:0;top:0;z-index:70;pointer-events:none;will-change:transform;opacity:0;transition:opacity .3s ease;}
+  #ptr{position:fixed;left:0;top:0;z-index:120;pointer-events:none;will-change:transform;opacity:0;transition:opacity .3s ease;}
   #ptr.on{opacity:1;}
   .f-light{width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;
     background:radial-gradient(circle,rgba(255,248,220,1) 0,rgba(255,240,196,.85) 4px,rgba(255,236,180,.38) 11px,rgba(255,236,180,.10) 20px,rgba(255,236,180,0) 24px);}
@@ -57,10 +53,17 @@
   #noAir.open{display:block;}
   /* the named points of the looking-up sky: quiet, no chrome */
   #skyPts{position:fixed;inset:0;z-index:3;pointer-events:none;}
-  #skyPts .cLine{fill:none;stroke:rgba(170,190,235,.16);stroke-width:1;}
-  #skyPts .cDot{fill:#e6edff;opacity:.85;}
+  #skyPts .cLine{fill:none;stroke:rgba(170,190,235,.16);stroke-width:1;transition:stroke .45s ease;}
+  #skyPts .cDot{fill:#e6edff;opacity:.85;transition:opacity .45s ease;}
+  #skyPts .cHalo{fill:rgba(190,210,255,0);transition:fill .45s ease;}
   #skyPts .cHit{fill:transparent;pointer-events:all;}
-  #skyPts .cName{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:11px;fill:#93a5cc;opacity:.6;}
+  #skyPts .cRegion{fill:transparent;pointer-events:all;}
+  #skyPts g.shim .cLine{stroke:rgba(195,210,245,.62);}
+  #skyPts g.shim .cHalo{fill:rgba(190,210,255,.15);}
+  #skyPts g.shim .cName{opacity:1;}
+  #skyPts g.shim .cDot{animation:shimPulse 1.7s ease-in-out infinite;}
+  @keyframes shimPulse{0%,100%{opacity:.72}50%{opacity:1}}
+  #skyPts .cName{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:11px;fill:#93a5cc;opacity:.6;transition:opacity .45s ease;}
   #skyPts .sName{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:10px;fill:#7e90b8;opacity:.5;}
   /* the base: a soft dark band suggesting the wildflowers of the near field
      immediately around the viewer — an approximation, named as one
@@ -69,9 +72,9 @@
     background:linear-gradient(180deg,rgba(2,3,8,0) 0%,rgba(2,3,8,.30) 55%,rgba(2,3,8,.62) 100%);}
   #baseLine{position:fixed;left:0;right:0;bottom:0;height:0;border-top:1px solid rgba(242,214,140,.30);z-index:2;pointer-events:none;}
   #perchSvg{position:fixed;inset:0;z-index:3;pointer-events:none;}
-  #perchSvg .sil{fill:#05070f;}
-  #perchSvg .silLine{fill:none;stroke:#05070f;stroke-linecap:round;}
-  #perchSvg .rim{fill:none;stroke:rgba(170,190,235,.16);stroke-width:1;}
+  #perchSvg .sil{fill:#0d1526;}
+  #perchSvg .silLine{fill:none;stroke:#0d1526;stroke-linecap:round;}
+  #perchSvg .rim{fill:none;stroke:rgba(190,205,240,.48);stroke-width:1;}
   #perchSvg .pHit{fill:transparent;pointer-events:all;}
   #perchSvg .pName{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:10px;fill:#7e90b8;opacity:.5;}
   #goalMark{position:fixed;z-index:4;width:26px;height:26px;margin:-13px 0 0 -13px;border:1px solid rgba(242,214,140,.55);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .4s ease;}
@@ -79,6 +82,8 @@
   #goalMark span{position:absolute;left:30px;top:50%;transform:translateY(-50%);white-space:nowrap;font-style:italic;font-size:12px;color:#cdbd8d;}
   #modeBtn{margin-top:11px;width:100%;appearance:none;-webkit-appearance:none;border:1px solid rgba(242,214,140,.4);border-radius:999px;background:transparent;color:#f6e7bd;font-family:inherit;font-size:12.5px;line-height:1;padding:8px 10px;}
   #modeBtn[disabled]{color:#79839a;border-color:rgba(242,214,140,.18);}
+  #envPanel .wanderRow{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#9aa3b5;margin-top:10px;}
+  #envPanel .wanderRow input{accent-color:#f2d492;margin:0;}
   /* the field's pop-up box, as on the real field */
   #card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.86);width:min(480px,calc(100vw - 32px));
     background:rgba(13,18,34,.97);border:1px solid rgba(242,214,140,.45);border-radius:14px;padding:20px 22px 16px;z-index:80;
@@ -117,7 +122,7 @@
 <svg id="perchSvg" aria-hidden="true"></svg>
 <div id="goalMark"><span id="goalName"></span></div>
 <div class="cap"><h1>The flight laboratory &mdash; one butterfly, many worlds</h1>
-<p>a laboratory for butterfly flight itself, deliberately apart from the field of possibilities &middot; one butterfly, never told how to fly: it senses how it is falling short and trims its own stroke, the way the animal does &middot; gravity and air are the only dials &mdash; change the world, and the animal, not the animator, answers &middot; what it learns here will later set the field butterfly&rsquo;s parameters &middot; the phrases are targets to fly to, nothing more</p></div>
+<p>a laboratory for butterfly flight itself, deliberately apart from the field of possibilities &middot; one butterfly, never told how to fly: it senses how it is falling short and trims its own stroke, the way the animal does &middot; gravity and air are the only dials &mdash; change the world, and the animal, not the animator, answers &middot; what it learns here will later set the field butterfly&rsquo;s parameters &middot; the sky&rsquo;s landmarks are the content now: click a constellation or a star, and the box will tell you about it &mdash; and give the butterfly a place to land</p></div>
 <div id="bfly"><svg viewBox="0 0 100 84" aria-hidden="true"><defs>
 <linearGradient id="monG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7a832"/><stop offset=".55" stop-color="#ef8420"/><stop offset="1" stop-color="#dd6a0e"/></linearGradient>
 </defs>
@@ -167,9 +172,9 @@
   <button id="cardClose" type="button" aria-label="Close">&times;</button>
   <h3 id="cardTitle"></h3>
   <p id="cardBody"></p>
-  <div class="tag">in the laboratory, the box is only a perch: a place to arrive, and to measure the arriving</div>
+  <div class="tag">in the laboratory, the box is a sky card and a perch: it names what you clicked, and gives the butterfly somewhere to land</div>
 </div>
-<div class="hint">move slowly &middot; click a phrase, a star, or the empty sky &middot; change the world, and watch it adapt</div>
+<div class="hint">move slowly &middot; click a constellation, a star, or the empty sky &middot; change the world, and watch it adapt</div>
 <div id="worldCap"></div>
 <div id="envPanel" aria-label="Environment dials">
   <p class="envName" id="envName">Earth</p>
@@ -178,6 +183,7 @@
   <label for="rhoSlider">air density <b><span id="rhoVal">1.00</span> &times; Earth</b></label>
   <input type="range" id="rhoSlider" min="0" max="5" step="0.005" value="1">
   <button type="button" id="modeBtn" disabled>following the light &mdash; click the sky to set a goal</button>
+  <label class="wanderRow" for="wanderToggle"><input type="checkbox" id="wanderToggle" checked> let it wander, when nothing is asked of it</label>
 </div>
 <div class="switcher" id="worldSwitcher" role="group" aria-label="Worlds"><span class="lab">the world:</span>
   <button type="button" data-world="earth" class="on">Earth</button>
@@ -194,11 +200,17 @@
   <h3>Homeostasis: how the animal flies here</h3>
   <ul>
     <li><strong>Steering only asks; the wings answer.</strong> Steering produces a desired velocity, the way intention produces a direction. It exerts no force of its own. All force comes from the wings, from gravity, and from the air &mdash; so no world can be cheated by an invisible hand.</li>
-    <li><strong>Depth first, rate second.</strong> The controller compares the desired velocity with the actual one, vertical error first, and answers by deepening or shallowing the stroke across a wide range (0.15 to 1.30). The beat rate moves only a little (0.88 to 1.15 of base). This is the animal&rsquo;s own order of operations: bees put into thin helium air held their wingbeat frequency nearly constant and raised stroke amplitude by about half (Altshuler et al. 2005); hawkmoths correcting a perturbation modulated amplitude and frequency stroke to stroke, each deviation a correction doing a job (Gau et al. 2021). Irregular beats on this page come from that same place &mdash; the instantaneous correction demand &mdash; never from a random number.</li>
+    <li><strong>Depth first, rate second.</strong> The controller compares the desired velocity with the actual one, vertical error first, and answers by deepening or shallowing the stroke across a wide range (0.04 to 1.30 — the floor is nearly no stroke at all, because shallowing is how the animal descends: on Titan even a modest stroke out-lifts its weight, and an earlier floor of 0.15 left it hovering above its perch, unable to come down the last stretch). The beat rate moves only a little (0.88 to 1.15 of base). This is the animal&rsquo;s own order of operations: bees put into thin helium air held their wingbeat frequency nearly constant and raised stroke amplitude by about half (Altshuler et al. 2005); hawkmoths correcting a perturbation modulated amplitude and frequency stroke to stroke, each deviation a correction doing a job (Gau et al. 2021). Irregular beats on this page come from that same place &mdash; the instantaneous correction demand &mdash; never from a random number.</li>
     <li><strong>A memory of effort.</strong> A small integral term remembers the recent vertical error, so a steady hover finds its own depth and settles there instead of hunting around it. That settled depth is different in every world, and nobody programmed it: it is where the force balance landed. Force balance is the whole law: lift must equal weight, L = W = mg, so the lift each beat must supply scales directly with gravity &mdash; and each beat&rsquo;s force scales with the density of the air it bites and with the square of the stroke&rsquo;s depth and rate.</li>
     <li><strong>Glides are earned, and their sink is derived.</strong> A glide opens when the butterfly&rsquo;s own trajectory has genuinely been descending (a leaky clock: brief upward jitters decay it slowly rather than erasing it, so a hand that truly leads it downward is answered with glides), after a burst of beats has been paid. In the glide the wing is a wing again: lift and drag from the air it moves through, lift-to-drag about 4 to 1 as in the literature, so the sink is whatever the force balance gives &mdash; slow where gravity is light or air is thick, fast in thin air, and no glide at all in vacuum. Nothing about the sink is set by hand, per world or otherwise.</li>
-    <li><strong>Goals come in two kinds, and the behaviour honours the difference.</strong> <em>Points</em> &mdash; the named stars and constellation points, and any empty point of sky &mdash; have no surface. Clicking one sends the butterfly to that region of sky, where it flutters and holds station: a go-and-flutter destination, never a perch. <em>Perches</em> &mdash; the flower heads and grass tips among the wildflowers at the base, the craggy rim above, and the phrase box&rsquo;s edge &mdash; have a face to land on, and there it alights: arrival flare, settle, wings easing to rest. A constellation has no surface; alighting needs one. This is the same mechanic the field of possibilities uses when a visitor clicks a word &mdash; a notion taken up, a course flown, an arrival, a stay &mdash; and the laboratory is where that behaviour can be studied on its own, with the telemetry running. Travel is subject to the world: in thin air a destination may be strained for and missed, and in no air it cannot be attempted at all. Nothing rescues it. It settles where the physics leaves it, and the gauges say so.</li>
+    <li><strong>Destinations come in three kinds, and the behaviour honours the difference.</strong> <em>Constellations and named stars</em> are the sky&rsquo;s content: click one and the box opens with what is known about it &mdash; and the box is a surface, so the butterfly flies to it and lands on its edge, the way it lands on the field&rsquo;s box when a word is clicked there. <em>Empty sky</em> is a point with no surface and nothing to say: clicking it sends the butterfly to that region, where it flutters and holds station &mdash; a go-and-flutter destination, never a perch. <em>Perches</em> &mdash; the flower heads and grass tips among the wildflowers at the base, and the craggy rim above &mdash; have a face of their own to land on. Travel is subject to the world: in thin air a destination may be strained for and missed, and in no air it cannot be attempted at all. Nothing rescues it. It settles where the physics leaves it, and the gauges say so.</li>
+    <li><strong>Alighting is a flare-and-grab, as the animal does it.</strong> On final approach a real butterfly flares, reaches, and its legs catch; it does not precision-hover into place. So here: within about 18 pixels of the perch point and slower than about 260 pixels a second, the legs catch &mdash; the velocity dies over about a tenth of a second with a small settle dip, and it is at rest. A fall past a perch is caught the same way, if it is close enough and slow enough; too fast or too wide, it misses, and the fall continues. An earlier build of this page demanded a precision window &mdash; within 9 pixels, slower than 95 pixels a second &mdash; and Titan exposed it: in air four and a half times as thick as ours, the smallest beat is a shove, the window could never be passed through, and the butterfly orbited its destinations forever, arriving nowhere. The grab replaced the window because the grab is what landing is. The last stretch of any approach is flown powered, never glided &mdash; a landing butterfly flaps and flares its way in &mdash; so inside about 160 pixels of a perch no glide may begin.</li>
     <li><strong>The hover is a small orbit, on purpose.</strong></li> A pulsed flier on an unstable airframe cannot hold a mathematically still hover. Near a still point of light the controller&rsquo;s soft zone lets it settle into a small slow circuit instead of stop-start chatter. This is a modelling expectation from the control structure, labelled as one, not a measured constant of the animal.</li>
+  </ul>
+  <h3>Behaviour: rest, and volition</h3>
+  <ul>
+    <li><strong>Rest is a posture, not a freeze.</strong> On a perch the wings ease into a bask &mdash; held open, settling &mdash; and every few seconds the animal makes one slow, partial adjustment, opening and closing a little, the way a resting butterfly shifts on its flower and re-settles. Modelled behaviour, labelled as such; nothing about the flight physics changes for it.</li>
+    <li><strong>Volition: left alone, it may wander.</strong> If the light has been still and nothing has been asked of it for about twenty seconds, and the world permits flight, the butterfly may take a short flight of its own &mdash; to a nearby perch, or out and back in one slow loop &mdash; and settle again. Any touch of the light, any click, any change of world interrupts it instantly, and it can be switched off in the panel (&ldquo;let it wander&rdquo;). A spontaneous flight is a self-issued goal riding on the same controller; no new physics was added for it.</li>
   </ul>
   <h3>The worlds</h3>
   <table>
@@ -219,13 +231,13 @@
   <h3>What is derived, and what is still scripted</h3>
   <ul>
     <li><strong>Derived:</strong> the settled depth and rate in each world; whether flight is possible at all; the glide sink and glide share; the density threshold at Moon gravity; Mars&rsquo;s struggle; Titan&rsquo;s coast-heavy, buoyant flight.</li>
-    <li><strong>Still scripted:</strong> the beat is slowed to about 3.3 per second so it can be read (a real monarch beats 9 to 10); the stroke&rsquo;s force curves keep the research&rsquo;s shape (downstroke carries weight, upstroke and clap carry thrust, about 65 to 35); the glide ratio is set at 4 to 1 from the literature; the soft zone at the target and the flare at the perch are behaviours, the same in every world; the body bob is a modelling choice, as on the flight page; the air is still and uniform, with no wind and no weather.</li>
+    <li><strong>Still scripted:</strong> the beat is slowed to about 3.3 per second so it can be read (a real monarch beats 9 to 10); the stroke&rsquo;s force curves keep the research&rsquo;s shape (downstroke carries weight, upstroke and clap carry thrust, about 65 to 35); the glide ratio is set at 4 to 1 from the literature; the soft zone at the target is a behaviour, the same in every world; the landing grab&rsquo;s reach and catchable speed are set numbers (about 18 pixels, about 260 pixels a second), tuned so Titan&rsquo;s coarse beats can still land while a genuinely fast pass still misses; the body bob is a modelling choice, as on the flight page; the air is still and uniform, with no wind and no weather.</li>
   </ul>
   <h3>Known gaps</h3>
   <ul>
     <li><strong>The abdomen counter-swing</strong> is still not modelled: the body is drawn in one piece, so the abdomen cannot swing against the stroke. Carried over from the flight page, recorded rather than smoothed over.</li>
     <li><strong>Body pitch</strong> is applied as the research directs (&plusmn;10 degrees, leading the wings by about 46 degrees of phase), but at cursor size its visible signature is chiefly in the sweep of the wing tips, because the rotation turns about the body&rsquo;s own centre. The same honest caveat as the flight page.</li>
-    <li><strong>The vantage.</strong> The viewer here is not a person lying anywhere; the viewer is a point of awareness, and the frame&rsquo;s vertical axis is near and far, not up and down a landscape. The top of the frame is the far cosmos, with the cliffs and rim above the awareness field; the bottom is the near field, where awareness is nestled into wildflowers. The soft band at the base is those flowers &mdash; near, soft, at the bottom edge of perception &mdash; not a ground plane running to a horizon, and no horizon is drawn anywhere. Restraint about such treatments is the field&rsquo;s rule, where pillars and word clusters need protecting; the laboratory&rsquo;s license is demonstration &mdash; the surfaces here are drawn to be read and landed on, the thin line at the base and the flower heads plain against the sky, because the lab shows outright what the field will only allude to. The one restraint that carries over: the lab&rsquo;s own phrases and controls keep their space, and no silhouette covers them. A butterfly that cannot fly does not fall to a floor; it sinks toward the near field and comes to rest among the flowers at the base.</li>
+    <li><strong>The vantage.</strong> The viewer here is not a person lying anywhere; the viewer is a point of awareness, and the frame&rsquo;s vertical axis is near and far, not up and down a landscape. The top of the frame is the far cosmos, with the cliffs and rim above the awareness field; the bottom is the near field, where awareness is nestled into wildflowers. The soft band at the base is those flowers &mdash; near, soft, at the bottom edge of perception &mdash; not a ground plane running to a horizon, and no horizon is drawn anywhere. Restraint about such treatments is the field&rsquo;s rule, where pillars and word clusters need protecting; the laboratory&rsquo;s license is demonstration &mdash; the surfaces here are drawn to be read and landed on, the thin line at the base and the flower heads plain against the sky, because the lab shows outright what the field will only allude to. The one restraint that carries over: the lab&rsquo;s own stars and controls keep their space, and no silhouette covers them. A butterfly that cannot fly does not fall to a floor; it sinks toward the near field and comes to rest among the flowers at the base.</li>
   </ul>
   <p class="src">Flight mechanics and the homeostasis mapping draw on the same sourced research pass as the flight-philosophies page (Le Roy et al. 2021; Bode-Oke and Dong 2020; Johansson and Henningsson 2021; Dudley 1990), plus Altshuler et al. 2005 (honeybees in heliox) and Gau et al. 2021 (hawkmoth stroke-to-stroke modulation). Planetary gravities are measured values; densities are as labelled in the table.</p>
 </div>
@@ -235,42 +247,7 @@
   var cv=document.getElementById('stars'),cx=cv.getContext('2d'),W=0,H=0,stars=[];
   function sizeStars(){W=cv.width=innerWidth;H=cv.height=innerHeight;stars=[];for(var i=0;i<170;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:.4+Math.random()*.9,a:.25+Math.random()*.55,p:Math.random()*6.28,s:.4+Math.random()*1.2});}
   sizeStars();
-  /* the field's own phrases, used here as targets to fly to, nothing more */
-  var PHR=[
-    {t:'piano lessons',x:16,y:26,s:16},{t:'voice lessons',x:34,y:15,s:14.5},{t:'guitar lessons',x:68,y:14,s:14.5},
-    {t:'songwriting',x:84,y:27,s:16},{t:'music theory',x:11,y:48,s:14},{t:"what's a pocket?",x:27,y:66,s:15},
-    {t:'help my kid love music',x:45,y:22,s:15.5},{t:'creativity coaching',x:58,y:40,s:14.5},
-    {t:'music for our wedding',x:80,y:52,s:15.5},{t:'a sound bath',x:90,y:72,s:14},
-    {t:'accompanist needed',x:60,y:78,s:14.5},{t:'audition coaching',x:38,y:84,s:15},
-    {t:'a music director for our show',x:66,y:62,s:13.5},{t:'sing on your record',x:16,y:82,s:14.5}
-  ];
-  var MIC={
-    'piano lessons':'Piano and keyboards, from first notes to fluent improvisation, shaped around the music you actually want to make. In person in Windsor Park, near Mueller, or at your home.',
-    'voice lessons':'Voice lessons and singing accompaniment, shaped around the music you actually want to make.',
-    'guitar lessons':'Guitar, from first chords to your own songs, shaped around the music you actually want to make.',
-    'songwriting':'He writes songs about life, love and the natural world, and helps other people get theirs out of them.',
-    'music theory':'Theory is a map of why music moves you: how chords lean, how melodies land, how to read what you hear. We build it from the music you already love, not from a workbook.',
-    "what's a pocket?":'The pocket is a mysterious place. As part of ensemble studies, working together, playing, exploring, listening, we will explore what the heck it is, and what to do with it.',
-    'help my kid love music':'Love of music cannot be made to happen. It can be encouraged: hanging out, following the child\u2019s lead, holding space for exploration. That is the honest shape of this work.',
-    'creativity coaching':'Someone who sits with another person\u2019s creative process or creative identity and helps make it more alive and supports them. That is the coaching, whatever the medium.',
-    'music for our wedding':'Music for the day as a whole, not just the moments everyone notices. I work with couples and planners to shape the sonic layer of the ceremony and celebration.',
-    'a sound bath':'Sound healing at the front of the room: singing bowls, voice, and quiet instruments, holding the space while it happens.',
-    'accompanist needed':'He accompanies dancers and storytellers with live improvised music, and singers at the piano. Accompaniment is listening, played.',
-    'audition coaching':'Coaching for actors and singers preparing to audition, including musical theater: the song, the cut, the room, and how to walk into it as yourself.',
-    'a music director for our show':'Music direction for theater and performance: ensemble leadership, live musicians, and the sound of the whole production, held together.',
-    'sing on your record':'A singer and multi-instrumentalist, hireable to come in and record on your album: vocals, guitar, piano, synth.'
-  };
   var wrap=document.getElementById('fieldWrap');
-  var els=PHR.map(function(p,i){
-    var el=document.createElement('button');
-    el.type='button'; el.className='phrase'; el.textContent=p.t;
-    el.style.left=p.x+'%'; el.style.top=p.y+'%'; el.style.fontSize=p.s+'px';
-    el.style.animationDuration=(9+ (i%5)*1.7)+'s'; el.style.animationDelay=(-i*1.3)+'s';
-    el.addEventListener('click',function(e){ e.stopPropagation(); openCard(p); });
-    wrap.appendChild(el);
-    return {p:p, el:el, cx:0, cy:0};
-  });
-  function measure(){ els.forEach(function(o){ var r=o.el.getBoundingClientRect(); o.cx=r.left+r.width/2; o.cy=r.top+r.height/2; }); }
   function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
   /* shared shell state */
   var ptr=document.getElementById('ptr'), bf=document.getElementById('bfly');
@@ -280,6 +257,7 @@
   var px=-9999, py=-9999, tx=innerWidth/2, ty=innerHeight/2, bx=tx, by=ty, seen=false, t0=performance.now();
   var mode='follow', flyStart=-99999;
   function aim(x,y){
+    lastInteract=performance.now(); cancelWander();
     px=x; py=y; tx=x; ty=y;
     if(!seen){ bx=x; by=y; vx=0; vy=0; seen=true; }
     bf.classList.add('on'); ptr.classList.add('on');
@@ -295,12 +273,49 @@
     return { x: innerWidth/2 - w/2 + w*0.68, y: innerHeight/2 - h/2 - 4 };
   }
   function startFlight(){ flyStart=performance.now(); flyDest={box:true}; flyDestName='the box'; restPos=null; mode='fly'; }
-  function openCard(p){
+  var SKY_INFO={
+    "Ursa Major \u2014 the Plough":{ t:"Ursa Major \u2014 the Plough", b:"The Great Bear, and the most familiar shape in the northern sky: the seven bright stars of the Plough \u2014 the Big Dipper \u2014 are its hindquarters and tail. Dubhe and Merak, at the front of the bowl, are the Pointers: a line through them leads straight to Polaris. Mizar, in the middle of the handle, keeps a fainter companion, Alcor; telling the two apart was a traditional test of eyesight." },
+    "Cassiopeia \u2014 the W":{ t:"Cassiopeia \u2014 the W", b:"The vain queen of Greek myth, set among the stars as a W \u2014 an M when the season turns her. Her five bright stars wheel around the pole opposite the Plough, so when one shape is low the other is high, and one of them is almost always in the sky. In the myth, Cassiopeia boasted of her beauty and was placed in the heavens as a lesson, spending half of every night upside down." },
+    "Cygnus \u2014 the Swan":{ t:"Cygnus \u2014 the Swan", b:"The Swan, flying down the Milky Way, and the same shape as the Northern Cross. Deneb marks the tail \u2014 the name is Arabic for 'the tail' \u2014 Sadr is the heart, and Albireo the beak. With Vega in Lyra and Altair in Aquila, Deneb forms the Summer Triangle, the great signpost of the warm months. Albireo, through even a small telescope, splits into one of the sky's prettiest pairs: a gold star and a blue one." },
+    "Lyra \u2014 the Lyre":{ t:"Lyra \u2014 the Lyre", b:"The little lyre of Orpheus, carried up into the sky. Vega, its brightest star, is among the most brilliant in the night, about 25 light-years away \u2014 and some 12,000 years ago it stood where Polaris stands now: the pole star of the Stone Age. Between Sheliak and Sulafat, too faint for the eye alone, lies the Ring Nebula, the shed shell of a dying star." },
+    "Alkaid":{ t:"Alkaid", b:"The star at the very end of the Plough's handle, the last of its seven. The name comes from an Arabic phrase meaning 'the leader'." },
+    "Mizar":{ t:"Mizar", b:"The middle star of the Plough's handle. Look closely and a fainter star, Alcor, rides beside it; separating the pair was a test of eyesight for centuries. Mizar itself is a double star through a telescope." },
+    "Alioth":{ t:"Alioth", b:"The handle star nearest the bowl of the Plough, and of the three handle stars the closest to us \u2014 about 83 light-years away." },
+    "Megrez":{ t:"Megrez", b:"The faintest of the Plough's seven stars, sitting where the handle joins the bowl." },
+    "Dubhe":{ t:"Dubhe", b:"One of the two Pointer stars: extend the line through Dubhe and Merak and it finds Polaris. Dubhe is an orange giant, and the second-brightest of the seven." },
+    "Merak":{ t:"Merak", b:"The other Pointer, at the front corner of the Plough's bowl. Together with Dubhe it aims the eye at the pole." },
+    "Phecda":{ t:"Phecda", b:"A star of the Plough's bowl, at the corner where the bowl meets the side of the handle." },
+    "Segin":{ t:"Segin", b:"The faintest of Cassiopeia's five W stars, at the western end of the shape." },
+    "Ruchbah":{ t:"Ruchbah", b:"One of the five stars of Cassiopeia's W, second from its western end." },
+    "Gamma@Cassiopeia":{ t:"Gamma Cassiopeiae", b:"The middle star of the W \u2014 and an unpredictable one. Gamma Cassiopeiae is an eruptive variable star; in the 1930s it brightened without warning until it outshone its neighbours, then faded back." },
+    "Schedar":{ t:"Schedar", b:"The brightest star of Cassiopeia's W, an orange giant. Its name comes from an Arabic word for 'the breast' \u2014 the queen's, in the old figure." },
+    "Caph":{ t:"Caph", b:"The westernmost star of Cassiopeia's W: a white star, somewhat hotter and larger than the Sun." },
+    "Deneb":{ t:"Deneb", b:"The tail of the Swan, and one of the most luminous stars known \u2014 a white supergiant shining with the light of tens of thousands of suns. It lies some 2,600 light-years away, though the distance is hard to pin down, so the light reaching us left it well over two thousand years ago. With Vega and Altair it forms the Summer Triangle." },
+    "Sadr":{ t:"Sadr", b:"The heart of the Swan, where the wings cross the body \u2014 the name is Arabic for 'the breast'. It sits in a rich, cloudy stretch of the Milky Way." },
+    "Albireo":{ t:"Albireo", b:"The Swan's beak, and one of the sky's best-loved double stars: through a small telescope it splits into a gold star and a smaller blue-green one, side by side." },
+    "Epsilon@Cygnus":{ t:"Epsilon Cygni \u2014 Gienah", b:"Also called Gienah, 'the wing': one of the stars that mark the Swan's outstretched wings, an orange giant some 72 light-years away." },
+    "Delta@Cygnus":{ t:"Delta Cygni", b:"A star of the Swan's other wing. Through a telescope it proves to be a close pair of stars, with a third, fainter companion besides." },
+    "Vega":{ t:"Vega", b:"The brightest star in Lyra and the fifth-brightest in the whole night sky, only about 25 light-years away. For centuries its brightness anchored the magnitude scale as zero. Some 12,000 years ago the Earth's axis pointed near it, and in about 12,000 years more it will be the pole star again. With Deneb and Altair it forms the Summer Triangle." },
+    "Zeta@Lyra":{ t:"Zeta Lyrae", b:"A modest double star in the little parallelogram of the Lyre, separable in binoculars." },
+    "Sheliak":{ t:"Sheliak \u2014 Beta Lyrae", b:"An eclipsing binary: two stars so close that each passes in front of the other, and the combined light dips and recovers every 12.9 days. The pair are near enough to be pulling matter off one another." },
+    "Sulafat":{ t:"Sulafat \u2014 Gamma Lyrae", b:"A blue giant in the Lyre. Between Sulafat and Sheliak, invisible to the naked eye, floats the Ring Nebula." },
+    "Delta@Lyra":{ t:"Delta Lyrae", b:"A red giant in the Lyre \u2014 quietly one of the reddest bright stars in this part of the sky." },
+    "Polaris":{ t:"Polaris", b:"The North Star, at the end of the handle of the Little Dipper, in Ursa Minor. It stands almost exactly over the Earth's north pole, so the whole sky appears to wheel around it while it barely moves \u2014 the fixed point travellers have steered by for centuries. It is a yellow supergiant, and a gentle variable: a Cepheid, swelling and easing on a cycle of about four days." },
+    "Altair":{ t:"Altair", b:"The brightest star of Aquila, the Eagle, and one of our near neighbours, about 17 light-years away. It spins astonishingly fast \u2014 once in about nine hours \u2014 so it is visibly squashed, wider across its equator than from pole to pole. With Vega and Deneb it completes the Summer Triangle." }
+  };
+  function skyInfo(key){
+    if(!key) return null;
+    return SKY_INFO[key] || SKY_INFO[String(key).split('@')[0]] || null;
+  }
+  function openSkyCard(key){
+    var info=skyInfo(key); if(!info) return false;
+    lastInteract=performance.now();
     goal=null; goalMark.classList.remove('on'); resetModeBtn();
-    cardTitle.textContent=p.t;
-    cardBody.textContent=MIC[p.t]||'';
+    cardTitle.textContent=info.t;
+    cardBody.textContent=info.b;
     card.classList.add('open'); card.setAttribute('aria-hidden','false');
     requestAnimationFrame(function(){ startFlight(); });
+    return true;
   }
   function closeCard(){
     if(!card.classList.contains('open')) return;
@@ -315,8 +330,7 @@
   wrap.addEventListener('click',function(e){ if(e.target===wrap) skyTap(e); });
   document.getElementById('sky').addEventListener('click',function(e){ skyTap(e); });
   addEventListener('keydown',function(e){ if(e.key==='Escape'){ mapPanel.classList.remove('open'); closeCard(); } });
-  addEventListener('resize',function(){ sizeStars(); measure(); if(mode==='rest'){ if(restPos){ bx=restPos.x; by=restPos.y; } else { var c=boxPerch(); bx=c.x; by=c.y; } } });
-  measure(); setInterval(measure,600);
+  addEventListener('resize',function(){ sizeStars(); if(mode==='rest'){ if(restPos){ bx=restPos.x; by=restPos.y; } else { var c=boxPerch(); bx=c.x; by=c.y; } } });
   /* panels keep the pointer for themselves, so dragging a dial does not drag the butterfly */
   ['envPanel','worldSwitcher','mapPanel','tele'].forEach(function(id){
     var n=document.getElementById(id);
@@ -343,6 +357,7 @@
   function fmtN(v){ return v<0.1 ? v.toFixed(3) : (v<1 ? v.toFixed(2) : v.toFixed(2)); }
   var pendingLog=null;
   function setWorld(g,rho,key,name,lesson,logIt){
+    lastInteract=performance.now(); cancelWander();
     gRel=g; rhoRel=rho; worldKey=key; worldName=name;
     gSlider.value=g; rhoSlider.value=rho;
     gVal.textContent=fmtN(g); rhoVal.textContent=fmtN(rho);
@@ -370,13 +385,16 @@
   gSlider.addEventListener('change',function(){ sliderWorld(true); });
   rhoSlider.addEventListener('change',function(){ sliderWorld(true); });
 
-  /* ============ goals: the named points of the sky ============
+  /* ============ the named points of the sky ============
      The viewer is a point of awareness looking up, so the sky carries
      a few of its real landmarks: constellations drawn as dots and
      faint lines, each star a clickable point with a quiet name.
-     Clicking one gives the butterfly a goal — a notion, a course, an
-     arrival, a stay. Clicking empty sky sets a free point the same
-     way. Travel is subject to the world: no hidden help, ever. */
+     Hovering over a constellation — or the butterfly holding
+     station at one — makes it shimmer. Clicking a constellation
+     or a star opens its sky card in the box, and the butterfly lands
+     on the box. Clicking empty sky sets a free goal — a notion, a
+     course, an arrival, a stay. Travel is subject to the world: no
+     hidden help, ever. */
   var CONST=[
     { name:'Ursa Major — the Plough', lx:17, ly:22, stars:[
       {n:'Alkaid',x:7,y:9},{n:'Mizar',x:11.5,y:11.5},{n:'Alioth',x:15.5,y:13},{n:'Megrez',x:20,y:14.5},
@@ -398,44 +416,86 @@
   var modeBtn=document.getElementById('modeBtn'), tGoal=document.getElementById('tGoal');
   var goal=null;
   var SVGNS='http://www.w3.org/2000/svg';
-  function skyPoint(sx, sy, name){
+  var skyGroups=[], hoverKey=null;
+  function shortName(n){ var i=n.indexOf(' \u2014 '); return i<0?n:n.slice(0,i); }
+  function skyPoint(parent, sx, sy, name, key, groupKey){
+    var halo=document.createElementNS(SVGNS,'circle');
+    halo.setAttribute('cx',sx); halo.setAttribute('cy',sy); halo.setAttribute('r',7.5); halo.setAttribute('class','cHalo');
+    parent.appendChild(halo);
     var c=document.createElementNS(SVGNS,'circle');
     c.setAttribute('cx',sx); c.setAttribute('cy',sy); c.setAttribute('r',2.2); c.setAttribute('class','cDot');
-    skySvg.appendChild(c);
+    parent.appendChild(c);
     var t=document.createElementNS(SVGNS,'text');
     t.setAttribute('x',sx+7); t.setAttribute('y',sy-5); t.setAttribute('class','sName'); t.textContent=name;
-    skySvg.appendChild(t);
+    parent.appendChild(t);
     var h=document.createElementNS(SVGNS,'circle');
     h.setAttribute('cx',sx); h.setAttribute('cy',sy); h.setAttribute('r',15); h.setAttribute('class','cHit');
     h.setAttribute('data-name',name); h.setAttribute('data-x',sx); h.setAttribute('data-y',sy);
-    h.addEventListener('click',function(e){ e.stopPropagation(); setGoal(sx,sy,name); });
-    skySvg.appendChild(h);
+    h.addEventListener('click',function(e){ e.stopPropagation(); openSkyCard(key); });
+    h.addEventListener('pointerenter',function(){ hoverKey=groupKey; });
+    h.addEventListener('pointerleave',function(){ if(hoverKey===groupKey) hoverKey=null; });
+    parent.appendChild(h);
   }
   function buildSky(){
     while(skySvg.firstChild) skySvg.removeChild(skySvg.firstChild);
     skySvg.setAttribute('viewBox','0 0 '+innerWidth+' '+innerHeight);
+    skyGroups=[];
     CONST.forEach(function(cn){
+      var g=document.createElementNS(SVGNS,'g'); g.setAttribute('class','const'); skySvg.appendChild(g);
+      var mnx=100,mxx=0,mny=100,mxy=0;
+      cn.stars.forEach(function(s){ mnx=Math.min(mnx,s.x); mxx=Math.max(mxx,s.x); mny=Math.min(mny,s.y); mxy=Math.max(mxy,s.y); });
+      var reg=document.createElementNS(SVGNS,'rect');
+      reg.setAttribute('x',(mnx-5)/100*innerWidth); reg.setAttribute('y',(mny-5)/100*innerHeight);
+      reg.setAttribute('width',(mxx-mnx+10)/100*innerWidth); reg.setAttribute('height',(mxy-mny+10)/100*innerHeight);
+      reg.setAttribute('class','cRegion');
+      reg.addEventListener('pointerenter',function(){ hoverKey=cn.name; });
+      reg.addEventListener('pointerleave',function(){ if(hoverKey===cn.name) hoverKey=null; });
+      reg.addEventListener('click',function(e){ e.stopPropagation(); openSkyCard(cn.name); });
+      g.appendChild(reg);
       cn.lines.forEach(function(L){
         var a=cn.stars[L[0]], b=cn.stars[L[1]];
         var ln=document.createElementNS(SVGNS,'line');
         ln.setAttribute('x1',a.x/100*innerWidth); ln.setAttribute('y1',a.y/100*innerHeight);
         ln.setAttribute('x2',b.x/100*innerWidth); ln.setAttribute('y2',b.y/100*innerHeight);
-        ln.setAttribute('class','cLine'); skySvg.appendChild(ln);
+        ln.setAttribute('class','cLine'); g.appendChild(ln);
       });
       var lt=document.createElementNS(SVGNS,'text');
       lt.setAttribute('x',cn.lx/100*innerWidth); lt.setAttribute('y',cn.ly/100*innerHeight);
-      lt.setAttribute('class','cName'); lt.textContent=cn.name; skySvg.appendChild(lt);
-      cn.stars.forEach(function(s){ skyPoint(s.x/100*innerWidth, s.y/100*innerHeight, s.n); });
+      lt.setAttribute('class','cName'); lt.textContent=cn.name; g.appendChild(lt);
+      cn.stars.forEach(function(s){ skyPoint(g, s.x/100*innerWidth, s.y/100*innerHeight, s.n, s.n+'@'+shortName(cn.name), cn.name); });
+      skyGroups.push({ key:cn.name, el:g, fx1:mnx-5, fy1:mny-5, fx2:mxx+5, fy2:mxy+5, lone:null, _shim:false });
     });
-    LONE.forEach(function(s){ skyPoint(s.x/100*innerWidth, s.y/100*innerHeight, s.n); });
+    LONE.forEach(function(s){
+      var g=document.createElementNS(SVGNS,'g'); g.setAttribute('class','const'); skySvg.appendChild(g);
+      skyPoint(g, s.x/100*innerWidth, s.y/100*innerHeight, s.n, s.n, s.n);
+      skyGroups.push({ key:s.n, el:g, fx1:0, fy1:0, fx2:0, fy2:0, lone:{fx:s.x, fy:s.y}, _shim:false });
+    });
   }
   buildSky();
   addEventListener('resize', buildSky);
+  function currentHoldKey(){
+    if(mode!=='hold'||!goal) return null;
+    for(var i=0;i<skyGroups.length;i++){ var gr=skyGroups[i];
+      if(gr.lone){
+        var lx=gr.lone.fx/100*innerWidth, ly=gr.lone.fy/100*innerHeight;
+        if(Math.sqrt((goal.x-lx)*(goal.x-lx)+(goal.y-ly)*(goal.y-ly))<48) return gr.key;
+      } else if(goal.x>=(gr.fx1/100*innerWidth)-14 && goal.x<=(gr.fx2/100*innerWidth)+14 && goal.y>=(gr.fy1/100*innerHeight)-14 && goal.y<=(gr.fy2/100*innerHeight)+14) return gr.key;
+    }
+    return null;
+  }
+  function refreshShim(){
+    var active=hoverKey||currentHoldKey();
+    for(var i=0;i<skyGroups.length;i++){
+      var on=skyGroups[i].key===active;
+      if(on!==skyGroups[i]._shim){ skyGroups[i]._shim=on; skyGroups[i].el.classList.toggle('shim',on); }
+    }
+  }
   function resetModeBtn(){
     if(goal){ modeBtn.disabled=false; modeBtn.textContent='return to following the light'; }
     else { modeBtn.disabled=true; modeBtn.textContent='following the light — click the sky to set a goal'; }
   }
   function setGoal(x,y,name){
+    lastInteract=performance.now();
     closeCard();
     goal={ x:x, y:y, name:name };
     mode='goal';
@@ -451,19 +511,18 @@
     resetModeBtn();
   }
   modeBtn.addEventListener('click',function(){ clearGoal(); });
+  document.getElementById('wanderToggle').addEventListener('change',function(){ wanderOn=this.checked; if(!wanderOn) cancelWander(); });
   function skyTap(e){
     if(card.classList.contains('open')) closeCard();
     setGoal(e.clientX, e.clientY, 'a free point in the sky');
   }
 
   /* ============ perches: destinations with a surface ============
-     Stars are go-and-flutter destinations — a constellation has no
-     surface, so the butterfly holds station near them and never
-     perches. Alighting needs a face to land on. True to the vantage
+     Alighting needs a face to land on. True to the vantage
      (awareness nestled in wildflowers, looking up), the perches here rise into the frame
      at its edges: flower heads and grass tips at the periphery, the
      craggy rim at the corners, all silhouetted dark against the sky.
-     The phrase box's edge is the field's instance of the same kind. */
+     The sky card's edge is the same kind of surface, summoned to the middle of the frame when a constellation or a star is clicked. */
   var PERCHES=[
     { n:'the dark flower, left', x:12, y:87.5, kind:'flower' },
     { n:'the dark flower, right', x:86, y:85.5, kind:'flower' },
@@ -479,10 +538,9 @@
     perchSvg.setAttribute('viewBox','0 0 '+innerWidth+' '+innerHeight);
     var Wd=innerWidth, Hd=innerHeight;
     function el(tag, attrs){ var e=document.createElementNS(SVGNS,tag); for(var k in attrs)e.setAttribute(k,attrs[k]); perchSvg.appendChild(e); return e; }
-    /* the near field, alluded to as thinly as possible: a few faint
-       silhouettes at the bottom corners only, mostly darkness — the
-       phrases own the frame, and where the two would compete, the
-       phrases win and the treatment shrinks */
+    /* the near field: a few faint silhouettes at the bottom corners
+       only, mostly darkness — the stars own the frame, and where the
+       two would compete, the stars win and the treatment shrinks */
     var FX=[1.5,4.5,8,92,95.5,98.5];
     FX.forEach(function(fx,i){
       var bx=fx/100*Wd, bh=11+((i*7)%10), byy=Hd-bh;
@@ -501,11 +559,12 @@
         el('path',{ d:'M '+(x-9)+' '+(y+44)+' q -13 -3 -18 -13 q 12 -2 18 5 q 2 5 0 8 Z', 'class':'sil' });
         el('circle',{ cx:(x+7), cy:(y+30), r:4.6, 'class':'sil' });
         for(var a=0;a<6;a++){ var an=a/6*Math.PI*2+0.3;
-          el('circle',{ cx:(x+Math.cos(an)*10.5).toFixed(1), cy:(y+Math.sin(an)*10.5).toFixed(1), r:8, 'class':'sil' }); }
-        el('circle',{ cx:x, cy:y, r:10.5, 'class':'sil' });
-        el('path',{ d:'M '+(x-14)+' '+(y-4)+' A 14.5 14.5 0 0 1 '+(x+14)+' '+(y-4), 'class':'rim', 'stroke':'rgba(190,205,240,.30)' });
+          el('circle',{ cx:(x+Math.cos(an)*12.5).toFixed(1), cy:(y+Math.sin(an)*12.5).toFixed(1), r:9.5, 'class':'sil' }); }
+        el('circle',{ cx:x, cy:y, r:12.5, 'class':'sil' });
+        el('path',{ d:'M '+(x-17)+' '+(y-5)+' A 17.5 17.5 0 0 1 '+(x+17)+' '+(y-5), 'class':'rim', 'stroke':'rgba(205,220,250,.55)', 'stroke-width':1.6 });
       } else if(p.kind==='grass'){
         el('path',{ d:'M '+(x-12)+' '+Hd+' Q '+(x-5)+' '+(y+26)+' '+x+' '+(y+2), 'class':'silLine', 'stroke-width':3.6 });
+        el('path',{ d:'M '+(x-10.5)+' '+Hd+' Q '+(x-3.5)+' '+(y+26)+' '+(x+1.5)+' '+(y+2), 'class':'rim', 'stroke-width':1.1 });
         el('path',{ d:'M '+(x+11)+' '+Hd+' Q '+(x+13)+' '+(y+34)+' '+(x+7)+' '+(y+18), 'class':'silLine', 'stroke-width':2.8 });
         el('path',{ d:'M '+(x-22)+' '+Hd+' Q '+(x-16)+' '+(y+38)+' '+(x-9)+' '+(y+15), 'class':'silLine', 'stroke-width':2.8 });
         el('path',{ d:'M '+(x+24)+' '+Hd+' Q '+(x+18)+' '+(y+44)+' '+(x+15)+' '+(y+26), 'class':'silLine', 'stroke-width':2.4 });
@@ -519,6 +578,7 @@
         var ex=(dir>0)?0:Wd;
         var pts=ex+',0 '+(x+dir*64)+',0 '+(x+dir*38)+','+(y-26)+' '+(x+dir*18)+','+(y-9)+' '+x+','+y+' '+(x-dir*8)+','+(y-18)+' '+ex+','+(y-34);
         el('polygon',{ points:pts, 'class':'sil' });
+        el('path',{ d:'M '+(x+dir*38)+' '+(y-26)+' L '+(x+dir*18)+' '+(y-9)+' L '+x+' '+y+' L '+(x-dir*8)+' '+(y-18), 'class':'rim', 'stroke-width':1.2 });
       }
       var t=el('text',{ x:x, y:y+26, 'class':'pName', 'text-anchor':'middle' }); t.textContent=p.n;
       var h=el('circle',{ cx:x, cy:y, r:16, 'class':'pHit' });
@@ -528,9 +588,10 @@
   buildPerches();
   addEventListener('resize', buildPerches);
   function flyToPerch(p){
+    lastInteract=performance.now();
     closeCard();
     goal=null; goalMark.classList.remove('on'); resetModeBtn();
-    flyDest={ x:p.x/100*innerWidth, y:p.y/100*innerHeight, name:p.n };
+    flyDest={ x:p.x/100*innerWidth, y:p.y/100*innerHeight, name:p.n, perchObj:p };
     flyDestName=p.n; restPos=null;
     flyStart=performance.now();
     mode='fly';
@@ -546,12 +607,14 @@
   var KD=0.0017;            /* aerodynamic drag coefficient */
   var KL_G=0.0068;          /* glide lift coefficient: with KD, a glide ratio of about 4 to 1 */
   var MEAN_CURVE=0.311;     /* mean of the stroke force curve across a beat */
-  var DEPTH_MIN=0.15, DEPTH_MAX=1.30, KP=0.0016, KI=0.0022;
+  var DEPTH_MIN=0.04, DEPTH_MAX=1.30, KP=0.0016, KI=0.0022;
   /* simulation state */
   var vx=0, vy=0, phase=0, wingPos=0, gliding=false, glideKind='';
   var flapTime=0, glideTime=0, descentMeter=0, pitchRot=0, pitchBlend=0;
   var clapAmt=0, clapProf=0, takeoffUntil=-99999, lastMode='follow';
   var grounded=false, foldAmt=0, bankSm=0;
+  var catchT=-1, catchX=0, catchY=0, restSince=0, restPerch=null, holdSince=0;
+  var lastInteract=performance.now(), wanderOn=true, wanderActive=false, wanderLeg=0, wanderStart=0, wanderNext=0, wanderHome=null;
   /* the controller: an integrator that remembers effort (depthInt),
      a proportional answer to the present error, and per-beat latched
      commands — each beat is flown at the depth and rate the error
@@ -582,15 +645,43 @@
     var dx=gx-bx, dy=gy-by, dist=Math.sqrt(dx*dx+dy*dy);
     if(lastMode==='rest'&&mode!=='rest'){ takeoffUntil=now+1100; }
     lastMode=mode;
-    if(mode==='fly'&&dist<9&&Math.sqrt(vx*vx+vy*vy)<95){
-      mode='rest'; bx=gx; by=gy; vx=0; vy=0; restPos={x:gx,y:gy}; restName=flyDestName;
+    if(mode!=='fly') catchT=-1;
+    if(mode==='fly'&&catchT<0&&dist<18&&Math.sqrt(vx*vx+vy*vy)<260){
+      catchT=0; catchX=bx; catchY=by;
     }
-    if(mode==='goal'&&dist<10&&Math.sqrt(vx*vx+vy*vy)<95){ mode='hold'; }
+    if(mode==='fly'&&catchT>=0){
+      /* the flare-and-grab: on final approach the animal flares,
+         reaches, and its legs catch — the velocity dies over about
+         120ms with a small settle dip, and it is at rest. The same
+         catch takes a fall past the perch, if the fall is close
+         enough and slow enough; otherwise it misses, honestly. */
+      catchT+=dt/0.12;
+      var cp2=Math.min(1,catchT), ce2=cp2*cp2*(3-2*cp2);
+      bx=catchX+(gx-catchX)*ce2;
+      by=catchY+(gy-catchY)*ce2+Math.sin(cp2*Math.PI)*3;
+      vx=0; vy=0; clapProf=0; gliding=false;
+      wingPos+=((-0.85)-wingPos)*Math.min(1,dt*10);
+      pitchRot*=Math.exp(-6*dt);
+      if(cp2>=1){
+        mode='rest'; bx=gx; by=gy; restPos={x:gx,y:gy}; restName=flyDestName;
+        restPerch=(flyDest&&flyDest.perchObj)?flyDest.perchObj:null; restSince=now; catchT=-1;
+        if(wanderActive&&(wanderLeg===1||wanderLeg===3)){ wanderActive=false; wanderLeg=0; wanderNext=now+50000+Math.random()*40000; }
+      }
+      return { bob:0, bank:bankSm, pitch:pitchRot };
+    }
+    if(mode==='goal'&&dist<10&&Math.sqrt(vx*vx+vy*vy)<95){ mode='hold'; holdSince=now; }
     if(mode==='rest'){
       clapProf=0; gliding=false;
-      phase+=2*Math.PI*0.85*dt;
-      wingPos=Math.sin(phase)*0.92;
-      var rbob=-2.6*Math.pow(Math.max(0,Math.sin(phase-0.5)),1.2);
+      /* rest is a posture, not a freeze: the wings ease into a bask,
+         held open, and every few seconds the animal makes one slow
+         partial adjustment — opening and closing a little — and
+         re-settles, the way a resting butterfly shifts on its flower */
+      var rt2=(now-restSince)/1000, cyc2=rt2%7.5;
+      var bump2=cyc2<1.6 ? Math.sin(Math.PI*cyc2/1.6) : 0;
+      bump2=bump2*bump2*(3-2*bump2);
+      var baskT=-0.60+0.90*bump2;
+      wingPos+=(baskT-wingPos)*Math.min(1,dt*2.2);
+      var rbob=-1.1+0.4*Math.sin((now-t0)/2400);
       return { bob:rbob, bank:Math.sin((now-t0)/1500)*2.5, pitch:0 };
     }
     /* steering desire: an arrive-shaped desired velocity, softened
@@ -604,7 +695,11 @@
     if(dist>0.5){ dvx=dx/dist*spd; dvy=dy/dist*spd; }
     /* the controller: vertical error first. sinkErr > 0 means sinking
        faster than desired — answer with depth. The integrator finds
-       the hover; the proportional term answers the moment. Anti-
+       the hover; the proportional term answers the moment, and a
+       share of the total acceleration demand deepens the stroke
+       too, the way the animal deepens to accelerate or take off —
+       the integrator still owns the equilibrium, so settled depths
+       are unchanged. Anti-
        windup: no integrating further into a saturation. */
     var sinkErr=vy-dvy;
     var evx=dvx-vx, evy=dvy-vy;
@@ -612,8 +707,8 @@
     var climbNeed=(dvy<0)?clamp(-dvy/300,0,1):0;
     demand=clamp(Math.max(accelNeed, climbNeed),0,1);
     var satHigh=depthCmd>=DEPTH_MAX-0.001, satLow=depthCmd<=DEPTH_MIN+0.001;
-    if(!((satHigh&&sinkErr>0)||(satLow&&sinkErr<0))){ depthInt=clamp(depthInt+KI*sinkErr*dt,0.10,1.32); }
-    depthCmd=clamp(depthInt+KP*sinkErr,DEPTH_MIN,DEPTH_MAX);
+    if(!((satHigh&&sinkErr>0)||(satLow&&sinkErr<0))){ depthInt=clamp(depthInt+KI*sinkErr*dt,0.04,1.32); }
+    depthCmd=clamp(depthInt+KP*sinkErr+0.22*accelNeed,DEPTH_MIN,DEPTH_MAX);
     var freqRatioT=0.88+0.27*demand;
     /* among the wildflowers: the controller still runs (the telemetry stays
        honest — watch the depth pin), but no force can lift it until
@@ -646,7 +741,10 @@
        the descent clock is leaky, so a hand that truly leads it
        downward is answered with glides even in follow flight; a
        second door opens when the stroke is at its floor and the
-       animal is still rising — spare lift is spent coasting */
+       animal is still rising — spare lift is spent coasting. The
+       last stretch of an approach to a perch is never glided:
+       inside ~160px in fly mode no glide may begin, because a
+       landing is flapped and flared in, not coasted into */
     var condDesc=(vy>30 && dvy>5 && dist>85);
     descentMeter=clamp(descentMeter+(condDesc?dt:-0.45*dt),0,2);
     if(gliding){
@@ -654,8 +752,8 @@
       if(glideTime>1.4 || vy<5 || dist<70 || rhoRel<0.03){ gliding=false; flapTime=0; }
     } else {
       flapTime+=dt;
-      if(rhoRel>=0.03 && flapTime>=2.2 && descentMeter>0.45){ gliding=true; glideKind='descent'; glideTime=0; }
-      else if(rhoRel>=0.03 && flapTime>=0.4 && depthCmd<=DEPTH_MIN+0.005 && vy<dvy-15 && dist>85){ gliding=true; glideKind='coast'; glideTime=0; }
+      if(rhoRel>=0.03 && flapTime>=2.2 && descentMeter>0.45 && (mode!=='fly'||dist>160)){ gliding=true; glideKind='descent'; glideTime=0; }
+      else if(rhoRel>=0.03 && flapTime>=0.4 && depthCmd<=DEPTH_MIN+0.005 && vy<dvy-15 && dist>85 && (mode!=='fly'||dist>160)){ gliding=true; glideKind='coast'; glideTime=0; }
     }
     var dsCurve=0, usCurve=0, flingCurve=0;
     var freqNow=BASE_FREQ*beatFreqRatio*((mode==='fly')?0.85+0.15*flare:1);
@@ -710,7 +808,7 @@
       ax-=(KD*rhoRel*sp+0.35*rhoRel)*vx; ay-=(KD*rhoRel*sp+0.35*rhoRel)*vy;
     }
     vx+=ax*dt; vy+=ay*dt;
-    if(mode==='fly'&&dist<30){ var bk=Math.exp(-1.5*dt); vx*=bk; vy*=bk; }
+    if(mode==='fly'&&dist<30&&rhoRel>=0.03){ var bk=Math.exp(-1.5*dt); vx*=bk; vy*=bk; }
     bx+=vx*dt; by+=vy*dt;
     if(bx<14){ bx=14; vx=Math.max(vx,0); } if(bx>innerWidth-14){ bx=innerWidth-14; vx=Math.min(vx,0); }
     if(by<20){ by=20; vy=Math.max(vy,0); }
@@ -816,14 +914,10 @@
     var dt=Math.min(0.033,(now-(loop.last||now))/1000); loop.last=now;
     cx.clearRect(0,0,W,H);
     for(var i=0;i<stars.length;i++){ var st=stars[i],tw=st.a*(0.55+0.45*Math.sin(now*.001*st.s+st.p)); cx.beginPath(); cx.arc(st.x,st.y,st.r,0,6.29); cx.fillStyle='rgba(230,238,255,'+tw.toFixed(3)+')'; cx.fill(); }
-    for(var j=0;j<els.length;j++){
-      var o=els[j], ddx=px-o.cx, ddy=py-o.cy, d=Math.sqrt(ddx*ddx+ddy*ddy);
-      var g=Math.max(0,1-d/210); g=g*g;
-      o.el.style.opacity=(0.18+0.82*g).toFixed(3);
-      if(d<64) o.el.classList.add('lit'); else o.el.classList.remove('lit');
-    }
     ptr.style.transform='translate('+px+'px,'+py+'px)';
+    wanderTick(now);
     var r=simStep(dt,now);
+    refreshShim();
     setWings(now, dt);
     renderBfly(bx,by,r.bob,r.bank,r.pitch);
     /* telemetry sampling */
@@ -834,15 +928,62 @@
     if(!loop.teleT||now-loop.teleT>120){ loop.teleT=now; updateTele(); }
     if(pendingLog&&now>pendingLog.t){ var pl=pendingLog; pendingLog=null; takeLogSnapshot(pl.label); }
   })(t0);
+  /* ============ volition: the animal, left alone ============
+     If nothing has been asked of it for a while — no goal, no
+     click, no movement of the light — and the world permits
+     flight, it may take a short flight of its own: to a nearby
+     perch, or out and back in one slow loop. A self-issued goal on
+     the same controller; any interaction interrupts it instantly. */
+  function cancelWander(){
+    if(!wanderActive) return;
+    wanderActive=false; wanderLeg=0; wanderHome=null;
+    if(mode==='fly'){ mode='follow'; flyDest=null; }
+    else if(mode==='goal'||mode==='hold'){ clearGoal(); }
+  }
+  function startWander(now){
+    wanderActive=true; wanderStart=now;
+    var opts=[];
+    for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i]!==restPerch) opts.push(PERCHES[i]); }
+    if(mode==='rest'&&restPerch&&opts.length&&Math.random()<0.5){
+      wanderLeg=2; wanderHome=restPerch;
+      var ang3=Math.random()*Math.PI*2, rad3=180+Math.random()*140;
+      var gx3=clamp(bx+Math.cos(ang3)*rad3,40,Math.max(41,innerWidth-40));
+      var gy3=clamp(by-70-Math.random()*130,60,Math.max(61,innerHeight-170));
+      setGoal(gx3,gy3,'a notion of its own');
+    } else if(opts.length){
+      wanderLeg=1;
+      flyToPerch(opts[Math.floor(Math.random()*opts.length)]);
+    } else { wanderActive=false; }
+  }
+  function wanderTick(now){
+    if(wanderActive){
+      if(wanderLeg===2&&mode==='hold'&&now-holdSince>2200&&wanderHome){
+        wanderLeg=3; flyToPerch(wanderHome);
+      }
+      if(now-wanderStart>30000){ wanderActive=false; wanderLeg=0; wanderNext=now+40000; }
+      return;
+    }
+    if(!wanderOn||!seen||grounded) return;
+    if(mode!=='follow'&&mode!=='rest') return;
+    if(card.classList.contains('open')) return;
+    if(!canFly()) return;
+    if(now-lastInteract>20000&&now>=wanderNext) startWander(now);
+  }
   /* a handle for the laboratory's own measurements */
   window.__lab={
     state:function(){ return { bx:bx, by:by, vx:vx, vy:vy, depthCmd:depthCmd, beatDepth:beatDepth,
       rateHz:BASE_FREQ*beatFreqRatio, gliding:gliding, glideKind:glideKind, grounded:grounded,
       foldAmt:foldAmt, mode:mode, g:gRel, rho:rhoRel, depthInt:depthInt, demand:demand,
-      glideShare:glideShare(), floorY:floorY(), canFly:canFly(), maxMeanLift:maxMeanLift() }; },
+      glideShare:glideShare(), floorY:floorY(), canFly:canFly(), maxMeanLift:maxMeanLift(), catching:catchT>=0, wanderActive:wanderActive, wanderOn:wanderOn, idleMs:Math.round(performance.now()-lastInteract) }; },
     setWorld:function(g,r){ setWorld(g,r,'custom','Custom world',CUSTOM_LESSON,false); },
     aim:function(x,y){ aim(x,y); },
-    openPhrase:function(i){ openCard(els[i].p); },
+    openSky:function(name){ return openSkyCard(name); },
+    info:function(name){ return skyInfo(name); },
+    hover:function(name){ hoverKey=name; },
+    shim:function(name){ for(var i=0;i<skyGroups.length;i++){ if(skyGroups[i].key===name) return skyGroups[i]._shim; } return false; },
+    region:function(name){ for(var i=0;i<skyGroups.length;i++){ if(skyGroups[i].key===name){ var g=skyGroups[i]; return g.lone?{x:g.lone.fx/100*innerWidth,y:g.lone.fy/100*innerHeight}:{x1:g.fx1/100*innerWidth,y1:g.fy1/100*innerHeight,x2:g.fx2/100*innerWidth,y2:g.fy2/100*innerHeight}; } } return null; },
+    starHit:function(name){ var hits=skySvg.querySelectorAll('.cHit'); for(var i=0;i<hits.length;i++){ if(hits[i].getAttribute('data-name')===name) return { x:parseFloat(hits[i].getAttribute('data-x')), y:parseFloat(hits[i].getAttribute('data-y')) }; } return null; },
+    place:function(x,y){ bx=x; by=y; vx=0; vy=0; grounded=false; foldAmt=0; seen=true; bf.classList.add('on'); },
     closeCard:function(){ closeCard(); },
     perch:function(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name){ flyToPerch(PERCHES[i]); return true; } } return false; },
     perchPoint:function(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name) return { x:PERCHES[i].x/100*innerWidth, y:PERCHES[i].y/100*innerHeight }; } return null; },
