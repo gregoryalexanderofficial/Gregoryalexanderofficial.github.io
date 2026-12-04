@@ -543,13 +543,14 @@ function simStep(dt, now){
   var accelNeed=clamp(Math.sqrt(evx*evx+evy*evy)/300,0,1);
   var climbNeed=(dvy<0)?clamp(-dvy/300,0,1):0;
   demand=clamp(Math.max(accelNeed, climbNeed),0,1);
-  /* saturation judged on the unclamped command, as in the laboratory:
-     judged on the clamped one, a flickering command leaks the
-     integrator past the limit a frame at a time */
+  /* saturation judged on this frame's command with a small deadband,
+     as in the laboratory: judged on a stale or exact-limit reading, a
+     command riding the limit leaks the integrator past it a frame at
+     a time */
   var rawCmd=depthInt+KP*sinkErr+0.22*accelNeed;
-  var satHigh=rawCmd>=DEPTH_MAX, satLow=rawCmd<=DEPTH_MIN;
-  if(!((satHigh&&sinkErr>0)||(satLow&&sinkErr<0))){ depthInt=clamp(depthInt+KI*sinkErr*dt,0.04,1.32); rawCmd=depthInt+KP*sinkErr+0.22*accelNeed; }
   depthCmd=clamp(rawCmd,DEPTH_MIN,DEPTH_MAX);
+  var satHigh=depthCmd>=DEPTH_MAX-0.02, satLow=depthCmd<=DEPTH_MIN+0.02;
+  if(!((satHigh&&sinkErr>0)||(satLow&&sinkErr<0))){ depthInt=clamp(depthInt+KI*sinkErr*dt,0.04,1.32); depthCmd=clamp(depthInt+KP*sinkErr+0.22*accelNeed,DEPTH_MIN,DEPTH_MAX); }
   var freqRatioT=0.88+0.27*demand;
   if(grounded){
     by=floorY(); vy=0; vx*=Math.exp(-3*dt);
