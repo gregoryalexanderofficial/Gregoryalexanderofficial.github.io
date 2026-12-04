@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flight philosophies — the wings as the engine — Gregory Alexander draft</title>
+<style>
+  *{cursor:none!important;}
+  html,body{margin:0;height:100%;overflow:hidden;background:#04060f;font-family:Georgia,'Times New Roman',serif;}
+  #sky{position:fixed;inset:0;background:linear-gradient(180deg,#0a1329 0%,#070e20 30%,#050a16 62%,#04060f 100%);}
+  canvas#stars{position:fixed;inset:0;}
+  #fieldWrap{position:fixed;inset:0;z-index:2;}
+  .phrase{position:fixed;transform:translate(-50%,-50%);white-space:nowrap;color:#aab4c8;background:none;border:none;
+    font-family:inherit;padding:2px 4px;user-select:none;-webkit-user-select:none;opacity:.18;animation:drift 11s ease-in-out infinite alternate;}
+  .phrase.lit{color:#f6e7bd;text-shadow:0 0 14px rgba(242,214,140,.55),0 0 34px rgba(242,214,140,.25);}
+  @keyframes drift{from{margin-top:-6px}to{margin-top:7px}}
+  .cap{position:fixed;top:16px;left:0;right:0;text-align:center;color:#e9e2cf;z-index:6;pointer-events:none;padding:0 18px;}
+  .cap h1{font-weight:normal;font-size:21px;margin:0 0 4px;}
+  .cap p{margin:0 auto;color:#9aa3b5;font-style:italic;font-size:14px;line-height:1.5;max-width:820px;}
+  .hud{position:fixed;left:18px;bottom:16px;color:#9aa3b5;font-size:14px;z-index:6;}
+  .hud a{color:#f2d492;}
+  .hint{position:fixed;left:0;right:0;bottom:122px;text-align:center;font-style:italic;font-size:13px;color:#79839a;z-index:5;pointer-events:none;}
+  /* the field's own butterfly, verbatim from the real field */
+  #bfly{position:fixed;left:0;top:0;width:62px;height:52px;margin:-23px 0 0 -31px;pointer-events:none;z-index:90;opacity:0;transition:opacity .45s ease;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35));will-change:transform;}
+  #bfly.on{opacity:.96;}
+  #bfly svg{display:block;width:100%;height:100%;overflow:visible;}
+  #bfly .wL{transform-box:view-box;transform-origin:50px 42px;animation:flapL .55s ease-in-out infinite alternate;}
+  #bfly .wR{transform-box:view-box;transform-origin:50px 42px;animation:flapR .55s ease-in-out infinite alternate;}
+  #bfly.rest .wL,#bfly.rest .wR{animation-duration:2.1s;}
+  /* in the simulation lanes the wings are driven by the wing phase, not by CSS */
+  #bfly.sim .wL,#bfly.sim .wR{animation:none;}
+  @keyframes flapL{from{transform:perspective(95px) rotateY(11deg);}to{transform:perspective(95px) rotateY(54deg);}}
+  @keyframes flapR{from{transform:perspective(95px) rotateY(-11deg);}to{transform:perspective(95px) rotateY(-54deg);}}
+  /* the pointer: a point of light leads, as in World B */
+  #ptr{position:fixed;left:0;top:0;z-index:70;pointer-events:none;will-change:transform;opacity:0;transition:opacity .3s ease;}
+  #ptr.on{opacity:1;}
+  .f-light{width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,248,220,1) 0,rgba(255,240,196,.85) 4px,rgba(255,236,180,.38) 11px,rgba(255,236,180,.10) 20px,rgba(255,236,180,0) 24px);}
+  /* the lane switcher */
+  .switcher{position:fixed;left:50%;transform:translateX(-50%);z-index:75;display:flex;border:1px solid rgba(242,214,140,.45);border-radius:999px;overflow:hidden;background:rgba(8,12,24,.82);bottom:16px;max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:center;}
+  .switcher button{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#9aa3b5;font-family:inherit;font-size:13px;line-height:1;padding:11px 14px;white-space:nowrap;}
+  .switcher button.on{background:#4a3f14;color:#f6e7bd;}
+  .switcher .lab{display:flex;align-items:center;padding:0 4px 0 14px;color:#79839a;font-size:12.5px;font-style:italic;white-space:nowrap;}
+  #laneCap{position:fixed;left:0;right:0;bottom:66px;text-align:center;color:#c9cfdd;font-style:italic;font-size:14px;z-index:6;pointer-events:none;padding:0 18px;}
+  /* the field's pop-up box, as on the real field */
+  #card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.86);width:min(480px,calc(100vw - 32px));
+    background:rgba(13,18,34,.97);border:1px solid rgba(242,214,140,.45);border-radius:14px;padding:20px 22px 16px;z-index:80;
+    opacity:0;pointer-events:none;transition:opacity .38s ease,transform .38s cubic-bezier(.22,1.36,.36,1),box-shadow .38s ease;
+    box-shadow:0 0 0 0 rgba(242,214,140,0),0 18px 50px rgba(0,0,0,.55);}
+  #card.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1);
+    box-shadow:0 0 90px 14px rgba(242,214,140,.20),0 18px 50px rgba(0,0,0,.55);}
+  #card h3{font-size:19px;font-weight:normal;color:#f2d68c;margin:0 0 8px;padding-right:26px;text-decoration:underline dotted rgba(242,214,140,.65);text-underline-offset:4px;}
+  #card p{font-size:14.5px;line-height:1.55;color:#ddd8ca;margin:0;}
+  #card .tag{margin-top:13px;font-size:12px;font-style:italic;color:#79839a;}
+  #cardClose{position:absolute;top:9px;right:13px;background:none;border:none;color:#98a2b8;font-size:19px;line-height:1;padding:2px 4px;}
+  #cardClose:hover{color:#f2d68c;}
+</style></head><body>
+<div id="sky"></div><canvas id="stars"></canvas>
+<div id="fieldWrap"></div>
+<div class="cap"><h1>Flight philosophies &mdash; the wings as the engine</h1>
+<p>the wings stop decorating the motion and start causing it &mdash; five ways for a butterfly to get from here to there over the same field: a point of light leads and phrases light for it, as in the testbed&rsquo;s second world, and in every lane, clicking a phrase opens the box and the butterfly flies to alight on it &middot; a gallery of flight, not the real field &middot; the phrases and their lines are the field&rsquo;s own</p></div>
+<div id="bfly"><svg viewBox="0 0 100 84" aria-hidden="true"><defs>
+<linearGradient id="monG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7a832"/><stop offset=".55" stop-color="#ef8420"/><stop offset="1" stop-color="#dd6a0e"/></linearGradient>
+<g id="wingsL">
+<path d="M50,38 C38,15 15,5 6,12 C-1,18 3,31 14,37 C25,43 41,45 50,44 Z" fill="#1c130b"/>
+<path d="M50,46 C39,46 23,48 17,57 C11,65 18,75 28,75 C39,75 47,62 50,54 Z" fill="#1c130b"/>
+<path d="M49,39 C40,21 21,12 13,16 C7,20 10,29 18,34 C27,39 40,41 49,42 Z" fill="url(#monG)"/>
+<path d="M48,47 C40,48 29,50 24,56 C19,62 23,69 30,69 C38,69 45,60 48,53 Z" fill="url(#monG)"/>
+<path d="M47,40 C37,29 25,21 15,17 M47,41 C35,36 23,31 14,29 M47,50 C39,54 31,60 26,66" stroke="#2a1a0c" stroke-width="1.1" fill="none" opacity=".55"/>
+<circle cx="10" cy="19" r="1.7" fill="#fdf6e3"/><circle cx="7.5" cy="26" r="1.7" fill="#fdf6e3"/><circle cx="12" cy="33" r="1.6" fill="#fdf6e3"/><circle cx="20" cy="38.5" r="1.5" fill="#fdf6e3"/>
+<circle cx="19" cy="61" r="1.6" fill="#fdf6e3"/><circle cx="24" cy="68" r="1.6" fill="#fdf6e3"/><circle cx="32" cy="71.5" r="1.5" fill="#fdf6e3"/>
+</g></defs>
+<g class="wL"><use href="#wingsL"/></g>
+<g class="wR"><use href="#wingsL" transform="translate(100,0) scale(-1,1)"/></g>
+<path d="M48.5,27 C45,18 39,13 33,11 M51.5,27 C55,18 61,13 67,11" stroke="#241a10" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+<circle cx="32.5" cy="10.8" r="1.9" fill="#241a10"/><circle cx="67.5" cy="10.8" r="1.9" fill="#241a10"/>
+<ellipse cx="50" cy="45" rx="3.4" ry="14" fill="#241a10"/>
+<circle cx="50" cy="29" r="3.6" fill="#241a10"/>
+</svg></div>
+<div id="ptr"><div class="f-light"></div></div>
+<div id="card" role="dialog" aria-hidden="true">
+  <button id="cardClose" type="button" aria-label="Close">&times;</button>
+  <h3 id="cardTitle"></h3>
+  <p id="cardBody"></p>
+  <div class="tag">a flight gallery &mdash; on the real field, this box leads onward to its room</div>
+</div>
+<div class="hint">move slowly &middot; click a phrase, and watch how the butterfly gets to the box</div>
+<div id="laneCap"></div>
+<div class="switcher" id="laneSwitcher" role="group" aria-label="Flight philosophy"><span class="lab">the flight:</span>
+  <button type="button" data-lane="control" class="on">Current &mdash; eased flight</button>
+  <button type="button" data-lane="physicist">The Physicist</button>
+  <button type="button" data-lane="lollygagger">The Lollygagger</button>
+  <button type="button" data-lane="magical">Magical gravity</button>
+  <button type="button" data-lane="quantum">The Quantum</button>
+</div>
+<div class="hud"><a href="butterfly-gallery.html">&larr; butterfly gallery</a> &middot; the field&rsquo;s own butterfly, at demo scale</div>
+<script>
+  'use strict';
+  /* starfield, as on the gallery demos */
+  var cv=document.getElementById('stars'),cx=cv.getContext('2d'),W=0,H=0,stars=[];
+  function sizeStars(){W=cv.width=innerWidth;H=cv.height=innerHeight;stars=[];for(var i=0;i<170;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:.4+Math.random()*.9,a:.25+Math.random()*.55,p:Math.random()*6.28,s:.4+Math.random()*1.2});}
+  sizeStars();
+  /* the field's own phrases, with the field's own lines */
+  var PHR=[
+    {t:'piano lessons',x:16,y:26,s:16},{t:'voice lessons',x:34,y:15,s:14.5},{t:'guitar lessons',x:68,y:14,s:14.5},
+    {t:'songwriting',x:84,y:27,s:16},{t:'music theory',x:11,y:48,s:14},{t:"what's a pocket?",x:27,y:66,s:15},
+    {t:'help my kid love music',x:45,y:22,s:15.5},{t:'creativity coaching',x:58,y:40,s:14.5},
+    {t:'music for our wedding',x:80,y:52,s:15.5},{t:'a sound bath',x:90,y:72,s:14},
+    {t:'accompanist needed',x:60,y:78,s:14.5},{t:'audition coaching',x:38,y:84,s:15},
+    {t:'a music director for our show',x:66,y:62,s:13.5},{t:'sing on your record',x:16,y:82,s:14.5}
+  ];
+  var MIC={
+    'piano lessons':'Piano and keyboards, from first notes to fluent improvisation, shaped around the music you actually want to make. In person in Windsor Park, near Mueller, or at your home.',
+    'voice lessons':'Voice lessons and singing accompaniment, shaped around the music you actually want to make.',
+    'guitar lessons':'Guitar, from first chords to your own songs, shaped around the music you actually want to make.',
+    'songwriting':'He writes songs about life, love and the natural world, and helps other people get theirs out of them.',
+    'music theory':'Theory is a map of why music moves you: how chords lean, how melodies land, how to read what you hear. We build it from the music you already love, not from a workbook.',
+    "what's a pocket?":'The pocket is a mysterious place. As part of ensemble studies, working together, playing, exploring, listening, we will explore what the heck it is, and what to do with it.',
+    'help my kid love music':'Love of music cannot be made to happen. It can be encouraged: hanging out, following the child\u2019s lead, holding space for exploration. That is the honest shape of this work.',
+    'creativity coaching':'Someone who sits with another person\u2019s creative process or creative identity and helps make it more alive and supports them. That is the coaching, whatever the medium.',
+    'music for our wedding':'Music for the day as a whole, not just the moments everyone notices. I work with couples and planners to shape the sonic layer of the ceremony and celebration.',
+    'a sound bath':'Sound healing at the front of the room: singing bowls, voice, and quiet instruments, holding the space while it happens.',
+    'accompanist needed':'He accompanies dancers and storytellers with live improvised music, and singers at the piano. Accompaniment is listening, played.',
+    'audition coaching':'Coaching for actors and singers preparing to audition, including musical theater: the song, the cut, the room, and how to walk into it as yourself.',
+    'a music director for our show':'Music direction for theater and performance: ensemble leadership, live musicians, and the sound of the whole production, held together.',
+    'sing on your record':'A singer and multi-instrumentalist, hireable to come in and record on your album: vocals, guitar, piano, synth.'
+  };
+  var wrap=document.getElementById('fieldWrap');
+  var els=PHR.map(function(p,i){
+    var el=document.createElement('button');
+    el.type='button'; el.className='phrase'; el.textContent=p.t;
+    el.style.left=p.x+'%'; el.style.top=p.y+'%'; el.style.fontSize=p.s+'px';
+    el.style.animationDuration=(9+ (i%5)*1.7)+'s'; el.style.animationDelay=(-i*1.3)+'s';
+    el.addEventListener('click',function(e){ e.stopPropagation(); openCard(p); });
+    wrap.appendChild(el);
+    return {p:p, el:el, cx:0, cy:0};
+  });
+  function measure(){ els.forEach(function(o){ var r=o.el.getBoundingClientRect(); o.cx=r.left+r.width/2; o.cy=r.top+r.height/2; }); }
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+  /* shared state */
+  var ptr=document.getElementById('ptr'), bf=document.getElementById('bfly');
+  var wL=bf.querySelector('.wL'), wR=bf.querySelector('.wR');
+  var card=document.getElementById('card'), cardTitle=document.getElementById('cardTitle'), cardBody=document.getElementById('cardBody');
+  var laneCap=document.getElementById('laneCap');
+  var px=-9999, py=-9999, tx=innerWidth/2, ty=innerHeight/2, bx=tx, by=ty, seen=false, t0=performance.now();
+  var mode='follow', flight=null;
+  function aim(x,y){
+    px=x; py=y; tx=x; ty=y;
+    if(!seen){ bx=x; by=y; vx=0; vy=0; seen=true; }
+    bf.classList.add('on'); ptr.classList.add('on');
+    if(mode==='rest'){ mode='follow'; bf.classList.remove('rest'); }
+  }
+  addEventListener('pointermove',function(e){ aim(e.clientX,e.clientY); });
+  addEventListener('pointerdown',function(e){ aim(e.clientX,e.clientY); });
+  document.addEventListener('mouseleave',function(){ bf.classList.remove('on'); ptr.classList.remove('on'); });
+  function boxPerch(){
+    var w=card.offsetWidth, h=card.offsetHeight;
+    /* the settled perch: on the top edge, 68% of the width from the left,
+       clear of the corner and the close x; the anchor sits 4px above the
+       edge line so the edge passes under the thorax. */
+    return { x: innerWidth/2 - w/2 + w*0.68, y: innerHeight/2 - h/2 - 4 };
+  }
+  function startFlight(){
+    var c=boxPerch();
+    if(lane==='control'){
+      flight={ sx:bx, sy:by, tx:c.x, ty:c.y, start:performance.now(), dur:1500 };
+    }
+    mode='fly'; bf.classList.remove('rest');
+  }
+  function openCard(p){
+    cardTitle.textContent=p.t;
+    cardBody.textContent=MIC[p.t]||'';
+    card.classList.add('open'); card.setAttribute('aria-hidden','false');
+    requestAnimationFrame(function(){ startFlight(); });
+  }
+  function closeCard(){
+    if(!card.classList.contains('open')) return;
+    card.classList.remove('open'); card.setAttribute('aria-hidden','true');
+    if(mode==='rest'||mode==='fly'){ mode='follow'; flight=null; bf.classList.remove('rest'); }
+  }
+  document.getElementById('cardClose').addEventListener('click',function(e){ e.stopPropagation(); closeCard(); });
+  card.addEventListener('click',function(e){ e.stopPropagation(); });
+  wrap.addEventListener('click',function(e){ if(e.target===wrap) closeCard(); });
+  document.getElementById('sky').addEventListener('click',function(){ closeCard(); });
+  addEventListener('keydown',function(e){ if(e.key==='Escape') closeCard(); });
+  addEventListener('resize',function(){ sizeStars(); measure(); if(mode==='rest'){ var c=boxPerch(); bx=c.x; by=c.y; } });
+  measure(); setInterval(measure,600);
+
+  /* ============ the five lanes ============
+     Lane 1 (control) is the testbed's engine, unchanged: a position tween
+     for the click-flight and a 0.16 lerp for the follow, with the wings
+     flapping on a CSS cycle laid over the motion.
+     Lanes 2-5 run one shared simulation: position, velocity, wing phase.
+     Gravity pulls down; each wingbeat (one phase cycle) pays out an
+     upward + forward impulse on its downstroke; drag bleeds velocity;
+     a steering desire pulls toward the current target. The rendered
+     body bob and the wing angle are both read off the same phase, so
+     the wings cause the motion instead of decorating it. */
+  var LANES={
+    control:{ cap:'The control: position is eased from here to there, and the wings flap on top of the motion \u2014 decoration, not cause.' },
+    physicist:{ cap:'Earth rules: gravity pulls, each downstroke pays for lift, descents are spent gliding, and the landing flares slow and deep.',
+      grav:300, lift:1180, thrust:300, drag:1.15, gain:3.6, maxSpd:540, baseFreq:3.4, bobAmp:2.3, sinkCap:60 },
+    lollygagger:{ cap:'The same physics with a wandering mind: the path meanders, overshoots a little, corrects lazily, and arrives when it arrives.',
+      grav:300, lift:1180, thrust:280, drag:0.95, gain:2.1, maxSpd:390, baseFreq:3.1, bobAmp:2.7, sinkCap:60 },
+    magical:{ cap:'Gravity at a third strength and lift to spare: everything floats, climbs are easy, and descents are long shallow sails.',
+      grav:100, lift:430, thrust:210, drag:0.6, gain:3.0, maxSpd:430, baseFreq:2.3, bobAmp:4.4, sinkCap:24 },
+    quantum:{ cap:'Far off, it drifts in small uncertain kicks; near the target the kicks die out, the form sharpens, and it resolves into a precise landing.',
+      grav:240, lift:980, thrust:270, drag:1.0, gain:3.3, maxSpd:500, baseFreq:3.2, bobAmp:2.5, sinkCap:55 }
+  };
+  var lane='control';
+  laneCap.textContent=LANES.control.cap;
+  /* simulation state */
+  var vx=0, vy=0, phase=0, wingPos=0, gliding=false, nextKick=0;
+  function setLane(name){
+    var wasSim = lane!=='control', isSim = name!=='control';
+    lane=name;
+    laneCap.textContent=LANES[name].cap;
+    if(isSim){ bf.classList.add('sim'); } else {
+      bf.classList.remove('sim');
+      wL.style.transform=''; wR.style.transform='';
+      bf.style.filter=''; bf.style.opacity='';
+      if(mode==='fly'&&!flight){ var c=boxPerch(); flight={ sx:bx, sy:by, tx:c.x, ty:c.y, start:performance.now(), dur:1500 }; }
+    }
+    if(isSim&&!wasSim){ vx=0; vy=0; }
+    if(mode==='rest'){ bf.classList.add('rest'); }
+  }
+  var lBtns=document.querySelectorAll('#laneSwitcher button');
+  lBtns.forEach(function(b){
+    b.addEventListener('click',function(){
+      lBtns.forEach(function(o){ o.className=(o===b?'on':''); });
+      setLane(b.getAttribute('data-lane'));
+    });
+  });
+  function simStep(dt, now){
+    var P=LANES[lane];
+    /* the current target: the perch when flying to the box, else the pointer */
+    var gx, gy;
+    if(mode==='fly'||mode==='rest'){ var c=boxPerch(); gx=c.x; gy=c.y; } else { gx=tx; gy=ty; }
+    var dx=gx-bx, dy=gy-by, dist=Math.sqrt(dx*dx+dy*dy);
+    /* arrival at the perch: settle into the resting drift */
+    if(mode==='fly'&&dist<7&&Math.sqrt(vx*vx+vy*vy)<85){
+      mode='rest'; bx=gx; by=gy; vx=0; vy=0; bf.classList.add('rest');
+    }
+    if(mode==='rest'){
+      /* held on the perch: a slow, deep wing drift, bob read off the phase */
+      phase+=2*Math.PI*0.85*dt;
+      wingPos=Math.sin(phase)*0.92;
+      var rbob=-2.6*Math.pow(Math.max(0,Math.sin(phase-0.5)),1.2);
+      return { bob:rbob, tilt:Math.sin((now-t0)/1500)*2.5 };
+    }
+    /* steering desire: an arrive-shaped desired velocity */
+    var spd=Math.min(P.maxSpd, dist*2.1);
+    if(mode==='fly'){
+      /* the flare: close to the perch, everything slows and deepens */
+      var flare=clamp(dist/110,0,1);
+      spd=Math.min(spd, 85+430*flare);
+    }
+    var dvx=0, dvy=0;
+    if(dist>0.5){ dvx=dx/dist*spd; dvy=dy/dist*spd; }
+    if(lane==='lollygagger'){
+      /* a slow wandering bias on the steering, dying out near the target
+         so the landing stays precise; the lazy gain lets it overshoot */
+      var wScale=clamp((dist-110)/260,0,1);
+      var wa=0.55*wScale*(Math.sin(now*0.0007)+Math.sin(now*0.00043+1.7))/2;
+      var cs=Math.cos(wa), sn=Math.sin(wa);
+      var rx=dvx*cs-dvy*sn, ry=dvx*sn+dvy*cs;
+      dvx=rx; dvy=ry+Math.sin(now*0.0011)*22*wScale;
+    }
+    /* is this a moment to glide? the target is below, we are already
+       descending or level, and there is distance left to spend */
+    gliding = (dvy>45 && vy>-30 && dist>85);
+    /* wing phase: rate and depth answer the need of the moment */
+    var need=0;
+    if(dvy<0){ need=clamp((vy-dvy)/260,0,1); }
+    var accelNeed=clamp(Math.sqrt(Math.pow(dvx-vx,2)+Math.pow(dvy-vy,2))/300,0,1);
+    need=Math.max(need, accelNeed*0.7);
+    var freq=P.baseFreq*(0.8+0.75*need), depth=0.72+0.5*need;
+    if(mode==='fly'&&dist<110){ freq*=0.62; depth=1.3; }  /* the flare */
+    var liftCurve=0;
+    if(gliding){
+      /* wings held open: the phase eases to the open position, no beats,
+         and glide lift caps the sink instead of paying for climb */
+      wingPos+=((-0.72)-wingPos)*Math.min(1,dt*7);
+      if(vy>P.sinkCap){ vy+=(P.sinkCap-vy)*Math.min(1,dt*3.2); }
+    } else {
+      phase+=2*Math.PI*freq*dt;
+      wingPos=Math.sin(phase)*clamp(depth,0,1.12);
+      liftCurve=Math.pow(Math.max(0,Math.sin(phase)),1.5);
+    }
+    /* forces: steering, gravity, the wingbeat's impulse, drag */
+    var ax=(dvx-vx)*P.gain, ay=(dvy-vy)*P.gain;
+    ay+=P.grav;
+    if(!gliding){
+      ay-=P.lift*liftCurve;
+      var dl=Math.sqrt(dvx*dvx+dvy*dvy);
+      if(dl>1){ ax+=dvx/dl*P.thrust*liftCurve; ay+=dvy/dl*P.thrust*liftCurve; }
+    }
+    if(lane==='quantum'){
+      /* stochastic kicks while far off; they die out on approach,
+         so the landing collapses into precision */
+      var kScale=clamp((dist-110)/280,0,1);
+      if(now>=nextKick){
+        nextKick=now+400+Math.random()*1000;
+        if(kScale>0){
+          var ka=Math.random()*6.283, km=(30+Math.random()*50)*kScale;
+          vx+=Math.cos(ka)*km; vy+=Math.sin(ka)*km;
+        }
+      }
+    }
+    vx+=ax*dt; vy+=ay*dt;
+    var dr=Math.exp(-P.drag*dt); vx*=dr; vy*=dr;
+    bx+=vx*dt; by+=vy*dt;
+    /* the body bob is a direct function of the wing phase */
+    var bob=gliding ? Math.sin((now-t0)/700)*0.9 : -P.bobAmp*liftCurve;
+    var tilt=clamp(vx*0.045,-16,16);
+    if(lane==='quantum'){
+      /* softening at speed while far off; sharp again as it resolves */
+      var sp=Math.sqrt(vx*vx+vy*vy), kS=clamp((dist-110)/280,0,1);
+      var blur=clamp(sp/900,0,1)*1.2*kS;
+      bf.style.filter='drop-shadow(0 2px 5px rgba(0,0,0,.35)) blur('+blur.toFixed(2)+'px)';
+      bf.style.opacity=(0.96-0.15*clamp(sp/700,0,1)*kS).toFixed(3);
+    }
+    return { bob:bob, tilt:tilt };
+  }
+  function setWingsFromPhase(){
+    var ang=32.5+21.5*clamp(wingPos,-1.15,1.15);
+    ang=clamp(ang,8,58);
+    wL.style.transform='perspective(95px) rotateY('+ang.toFixed(1)+'deg)';
+    wR.style.transform='perspective(95px) rotateY('+(-ang).toFixed(1)+'deg)';
+  }
+  (function loop(now){
+    requestAnimationFrame(loop);
+    var dt=Math.min(0.033,(now-(loop.last||now))/1000); loop.last=now;
+    cx.clearRect(0,0,W,H);
+    for(var i=0;i<stars.length;i++){ var st=stars[i],tw=st.a*(0.55+0.45*Math.sin(now*.001*st.s+st.p)); cx.beginPath(); cx.arc(st.x,st.y,st.r,0,6.29); cx.fillStyle='rgba(230,238,255,'+tw.toFixed(3)+')'; cx.fill(); }
+    /* phrases light for the pointer, instantly — World B behaviour */
+    for(var j=0;j<els.length;j++){
+      var o=els[j], ddx=px-o.cx, ddy=py-o.cy, d=Math.sqrt(ddx*ddx+ddy*ddy);
+      var g=Math.max(0,1-d/210); g=g*g;
+      o.el.style.opacity=(0.18+0.82*g).toFixed(3);
+      if(d<64) o.el.classList.add('lit'); else o.el.classList.remove('lit');
+    }
+    ptr.style.transform='translate('+px+'px,'+py+'px)';
+    var tilt=0, bob=0;
+    if(lane==='control'){
+      if(mode==='fly'&&flight){
+        var u=(now-flight.start)/flight.dur;
+        if(u>=1){ bx=flight.tx; by=flight.ty; mode='rest'; flight=null; bf.classList.add('rest'); }
+        else{
+          var e=u<.5 ? 4*u*u*u : 1-Math.pow(-2*u+2,3)/2;
+          var lift=52*Math.pow(Math.sin(Math.PI*Math.pow(u,0.8)),1.5);
+          bx=flight.sx+(flight.tx-flight.sx)*e;
+          by=flight.sy+(flight.ty-flight.sy)*e - lift;
+          tilt=clamp((flight.tx-bx)*0.08,-14,14);
+        }
+      } else if(mode==='rest'){
+        var c2=boxPerch(); bx=c2.x; by=c2.y;
+        bob=Math.sin((now-t0)/900)*1.5;
+        tilt=Math.sin((now-t0)/1500)*2.5;
+      } else {
+        bx+=(tx-bx)*0.16; by+=(ty-by)*0.16;
+        bob=Math.sin((now-t0)/480)*3.2;
+        tilt=clamp((tx-bx)*0.35,-16,16);
+      }
+    } else {
+      var r=simStep(dt,now);
+      bob=r.bob; tilt=r.tilt;
+      setWingsFromPhase();
+    }
+    bf.style.transform='translate('+bx.toFixed(1)+'px,'+(by+bob).toFixed(1)+'px) rotate('+tilt.toFixed(1)+'deg)';
+  })(t0);
+</script></body></html>
