@@ -1160,9 +1160,17 @@
     var climbNeed=(dvy<0)?clamp(-dvy/300,0,1):0;
     demand=clamp(Math.max(accelNeed, climbNeed),0,1);
     if(gravMode==='radial') demand=clamp(Math.max(demand, Math.abs(vaDes-va)*1.6),0,1);
-    var satHigh=depthCmd>=DEPTH_MAX-0.001, satLow=depthCmd<=DEPTH_MIN+0.001;
-    if(!((satHigh&&sinkErr>0)||(satLow&&sinkErr<0))){ depthInt=clamp(depthInt+KI*sinkErr*dt,0.04,1.32); }
-    depthCmd=clamp(depthInt+KP*sinkErr+0.22*accelNeed,DEPTH_MIN,DEPTH_MAX);
+    /* saturation is judged on the unclamped command: judged on the
+       clamped one instead, a command flickering at the limit lets the
+       integrator leak past it a frame at a time (measured on Titan:
+       during a long descent the integrator bled from 0.38 to its 0.04
+       floor while the command sat at minimum, and the hover then had
+       to be re-wound from empty). No integrating further into a
+       saturation — this is what enforces it. */
+    var rawCmd=depthInt+KP*sinkErr+0.22*accelNeed;
+    var satHigh=rawCmd>=DEPTH_MAX, satLow=rawCmd<=DEPTH_MIN;
+    if(!((satHigh&&sinkErr>0)||(satLow&&sinkErr<0))){ depthInt=clamp(depthInt+KI*sinkErr*dt,0.04,1.32); rawCmd=depthInt+KP*sinkErr+0.22*accelNeed; }
+    depthCmd=clamp(rawCmd,DEPTH_MIN,DEPTH_MAX);
     var freqRatioT=0.88+0.27*demand;
     /* among the wildflowers: the controller still runs (the telemetry stays
        honest — watch the depth pin), but no force can lift it until
