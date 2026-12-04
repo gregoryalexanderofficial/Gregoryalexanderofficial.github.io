@@ -88,6 +88,10 @@
   function rnd(a,b){return a+Math.random()*(b-a);}
   var P={beat:0.5,beatJit:0.12,minOpen:0.4,burstMin:5,burstMax:9,glideMin:0.35,glideMax:0.8,sway:0.01,rest:0.88,alMin:2.5,alMax:5,alDurMin:1.2,alDurMax:2,alAmpMin:0.3,alAmpMax:0.45,flutterChance:0};
   var blend=0,spd=0,ptx=tx,pty=ty,lastMove=-10,wasFlying=false;
+  // BANKING (round-four animation option): the base tilt toward travel is unchanged, but hard lateral
+  // movement adds EXTRA body tilt into the turn — proportional to lateral velocity, +0 on gentle moves,
+  // capped at +5 degrees on the hardest flicks, easing back as the movement softens.
+  var bankSm=0;
   var sub='glide',flyPhase=0,flyAmp=0,beatsLeft=0,glideT=rnd(0.3,0.7),beatCur=P.beat;
   var alT=rnd(1.2,2.5),alEv=null,lastNow=null;
   function startBurst(){sub='burst';beatsLeft=Math.max(1,Math.round(rnd(P.burstMin,P.burstMax)));flyPhase=0;beatCur=P.beat*rnd(1-P.beatJit,1+P.beatJit);}
@@ -96,7 +100,10 @@
     cx.clearRect(0,0,W,H);
     for(var i=0;i<stars.length;i++){var st=stars[i],tw=st.a*(0.55+0.45*Math.sin(t*.001*st.s+st.p));cx.beginPath();cx.arc(st.x,st.y,st.r,0,6.29);cx.fillStyle='rgba(230,238,255,'+tw.toFixed(3)+')';cx.fill();}
     var px=x;x+=(tx-x)*.16;y+=(ty-y)*.16;vx=x-px;
-    var tilt=Math.max(-16,Math.min(16,vx*1.1)),bob=Math.sin(t*.0021)*3;
+    var hard=Math.max(0,Math.abs(vx)-7);
+    var bankTgt=(vx>0?1:-1)*Math.min(5,hard*0.30);
+    bankSm+=(bankTgt-bankSm)*Math.min(1,dt*(Math.abs(bankTgt)>Math.abs(bankSm)?8:3));
+    var tilt=Math.max(-16,Math.min(16,vx*1.1))+bankSm,bob=Math.sin(t*.0021)*3;
     var pdx=tx-ptx,pdy=ty-pty;ptx=tx;pty=ty;
     var inst=dt>0?Math.sqrt(pdx*pdx+pdy*pdy)/dt:0;
     spd+=(inst-spd)*Math.min(1,dt*7);
