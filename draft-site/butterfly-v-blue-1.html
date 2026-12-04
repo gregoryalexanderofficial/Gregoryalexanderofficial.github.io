@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Silvery blue — Current — butterfly versions — Gregory Alexander draft</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#04060d;font-family:Georgia,'Times New Roman',serif;cursor:none;}
+  #sky{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 38%,#101c38 0%,#0a1226 45%,#04060d 100%);}
+  canvas{position:fixed;inset:0;}
+  .ph{position:fixed;color:#cfd8ee;font-style:italic;pointer-events:none;animation:drift 11s ease-in-out infinite alternate;white-space:nowrap;}
+  @keyframes drift{from{transform:translateY(-6px)}to{transform:translateY(8px)}}
+  #bfly{position:fixed;left:0;top:0;pointer-events:none;z-index:5;will-change:transform;}
+  .wSide{transform-box:view-box;transform-origin:60px 50px;}
+  .wFore,.wHind{transform-box:view-box;transform-origin:60px 50px;}
+  .cap{position:fixed;top:16px;left:0;right:0;text-align:center;color:#e9e2cf;z-index:6;pointer-events:none;}
+  .cap h1{font-weight:normal;font-size:21px;margin:0 0 4px;}
+  .cap p{margin:0;color:#9aa3b5;font-style:italic;font-size:14px;}
+  .hud{position:fixed;left:18px;bottom:16px;color:#9aa3b5;font-size:14px;z-index:6;}
+  .hud a{color:#f2d492;}
+</style></head><body>
+<div id="sky"></div><canvas id="stars"></canvas>
+<div class="ph" style="left:16%;top:29%;font-size:17px;opacity:.13">let&rsquo;s play</div>
+<div class="ph" style="left:71%;top:23%;font-size:15px;opacity:.11;animation-delay:-3s">piano lessons</div>
+<div class="ph" style="left:63%;top:69%;font-size:17px;opacity:.14;animation-delay:-6s">come sing with me</div>
+<div class="ph" style="left:23%;top:73%;font-size:15px;opacity:.10">what&rsquo;s a pocket?</div>
+<div class="ph" style="left:42%;top:11%;font-size:16px;opacity:.12;animation-delay:-8s">help my kid love music</div>
+<div class="ph" style="left:83%;top:52%;font-size:15px;opacity:.10;animation-delay:-5s">music for our wedding</div>
+<div class="cap"><h1>Silvery blue — Current</h1><p>the round-two silvery blue at full size, drawing unchanged &middot; the control &middot; like all three blue versions here, it flies coupled: hindwing locked at the base, flexing at the trailing edge</p></div>
+<div id="bfly" style="width:380px"><svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" aria-label="Silvery blue butterfly">
+<defs>
+<radialGradient id="pbG" cx=".08" cy=".42" r="1.15"><stop offset="0" stop-color="#c6cff0"/><stop offset=".3" stop-color="#9690d8"/><stop offset=".6" stop-color="#6a58c2"/><stop offset=".85" stop-color="#513fa6"/><stop offset="1" stop-color="#42308e"/></radialGradient>
+<clipPath id="pbFC"><path d="M61,42 C76,28 94,20 108,22 Q115,24 113,33 C110,42 105,48 99,52 C88,55 74,55 64,52 C62,49 61,46 61,42 Z"/></clipPath>
+<clipPath id="pbHC"><path d="M62,54 C76,55 92,57 101,62 C106,68 103,78 94,86 Q90,92 80,92.5 Q70,93 66,87 C63,76 62,64 62,54 Z"/></clipPath>
+<g id="pbForeR">
+<path d="M61,42 C76,28 94,20 108,22 Q115,24 113,33 C110,42 105,48 99,52 C88,55 74,55 64,52 C62,49 61,46 61,42 Z" fill="#472239"/>
+<path d="M61,42 C76,28 94,20 108,22 Q115,24 113,33 C110,42 105,48 99,52 C88,55 74,55 64,52 C62,49 61,46 61,42 Z" fill="url(#pbG)" transform="translate(62 47) scale(.93) translate(-62 -47)"/>
+<g clip-path="url(#pbFC)">
+<path d="M99,23.5 C105,21.5 111,24 112.5,28.5 C107,28.5 101.5,26.5 99,23.5 Z" fill="#8a4a30" opacity=".55"/>
+<g stroke="#2c1e5c" stroke-width="1.05" fill="none" opacity=".8" stroke-linecap="round"><path d="M65.2,45.9 Q88.6,34.5 107.0,24.0"/><path d="M65.4,46.3 Q90.7,39.8 111.0,33.0"/><path d="M65.1,46.9 Q87.1,46.7 105.0,45.0"/><path d="M64.7,47.2 Q82.4,50.1 97.0,51.0"/></g><g stroke="#241650" stroke-width=".5" fill="none" opacity=".12" stroke-linecap="round"><path d="M69.7,44.1 Q89.2,36.2 104.7,28.6"/><path d="M69.9,44.5 Q89.9,37.9 105.9,31.3"/><path d="M69.8,45.5 Q89.5,41.9 105.3,37.8"/><path d="M69.5,46.1 Q88.3,44.2 103.5,41.4"/><path d="M68.8,47.0 Q85.5,47.7 99.2,47.0"/><path d="M68.4,47.3 Q84.0,48.8 96.8,48.8"/></g><g stroke="#241650" stroke-width=".5" fill="none" opacity=".09" stroke-linecap="round"><path d="M87.2,34.4 L89.4,39.3 L86.1,45.9 L81.7,49.2"/><path d="M98.2,28.6 L101.4,35.8 L96.6,45.4 L90.2,50.2"/></g><g fill="#e8e4ff" opacity=".16"><circle cx="75.6" cy="39.0" r=".45"/><circle cx="85.6" cy="36.6" r=".45"/><circle cx="93.2" cy="29.8" r=".45"/><circle cx="102.3" cy="27.8" r=".45"/><circle cx="77.1" cy="41.6" r=".45"/><circle cx="87.3" cy="41.2" r=".45"/><circle cx="96.3" cy="36.0" r=".45"/><circle cx="105.6" cy="35.8" r=".45"/><circle cx="75.5" cy="45.2" r=".45"/><circle cx="84.1" cy="47.2" r=".45"/><circle cx="92.3" cy="44.4" r=".45"/><circle cx="100.0" cy="46.4" r=".45"/><circle cx="73.3" cy="47.0" r=".45"/><circle cx="79.9" cy="50.2" r=".45"/><circle cx="86.9" cy="48.6" r=".45"/><circle cx="92.8" cy="51.7" r=".45"/></g>
+</g>
+<path d="M61,42 C76,28 94,20 108,22 Q115,24 113,33 C110,42 105,48 99,52 C88,55 74,55 64,52 C62,49 61,46 61,42 Z" fill="none" stroke="#f4efe0" stroke-width="1.3" stroke-dasharray="0.5 4.0" stroke-linecap="round" opacity=".85"/><path d="M61,42 C76,28 94,20 108,22 Q115,24 113,33 C110,42 105,48 99,52 C88,55 74,55 64,52 C62,49 61,46 61,42 Z" fill="none" stroke="#f4efe0" stroke-width="0.9" stroke-dasharray="1.1 6.5" stroke-dashoffset="2.2" stroke-linecap="round" opacity=".55"/>
+</g>
+<g id="pbHindR">
+<path d="M62,54 C76,55 92,57 101,62 C106,68 103,78 94,86 Q90,92 80,92.5 Q70,93 66,87 C63,76 62,64 62,54 Z" fill="#472239"/>
+<path d="M62,54 C76,55 92,57 101,62 C106,68 103,78 94,86 Q90,92 80,92.5 Q70,93 66,87 C63,76 62,64 62,54 Z" fill="url(#pbG)" transform="translate(63 60) scale(.93) translate(-63 -60)"/>
+<g clip-path="url(#pbHC)">
+<path d="M63,55 C70,54 78,56 83.5,60 C76.5,62.5 68,61.5 63.5,59 Z" fill="#a35a2c" opacity=".72"/>
+<g stroke="#2c1e5c" stroke-width="1.05" fill="none" opacity=".8" stroke-linecap="round"><path d="M64.8,59.2 Q83.5,62.1 99.0,63.0"/><path d="M64.7,59.8 Q82.1,68.9 97.0,75.0"/><path d="M64.2,60.4 Q76.7,75.6 88.0,87.0"/><path d="M63.5,60.6 Q68.5,77.3 74.0,90.5"/></g><g stroke="#241650" stroke-width=".5" fill="none" opacity=".12" stroke-linecap="round"><path d="M68.2,60.2 Q83.1,64.2 95.5,66.3"/><path d="M68.1,60.8 Q82.6,66.5 94.9,70.0"/><path d="M67.6,61.9 Q80.4,71.0 91.5,77.4"/><path d="M67.1,62.5 Q78.6,73.2 88.8,81.0"/><path d="M66.0,63.3 Q74.1,76.1 81.7,85.8"/><path d="M65.3,63.5 Q71.4,76.7 77.5,86.9"/></g><g stroke="#241650" stroke-width=".5" fill="none" opacity=".09" stroke-linecap="round"><path d="M82.8,61.2 L81.7,67.8 L76.8,74.4 L69.0,76.3"/><path d="M91.8,62.2 L90.2,71.8 L83.0,81.4 L71.8,84.2"/></g><g fill="#e8e4ff" opacity=".16"><circle cx="73.7" cy="61.4" r=".45"/><circle cx="81.1" cy="59.8" r=".45"/><circle cx="88.1" cy="63.0" r=".45"/><circle cx="94.8" cy="61.3" r=".45"/><circle cx="72.7" cy="64.9" r=".45"/><circle cx="80.5" cy="65.9" r=".45"/><circle cx="86.3" cy="71.3" r=".45"/><circle cx="93.4" cy="72.0" r=".45"/><circle cx="69.6" cy="68.2" r=".45"/><circle cx="76.4" cy="72.2" r=".45"/><circle cx="79.6" cy="79.4" r=".45"/><circle cx="85.9" cy="82.8" r=".45"/><circle cx="65.2" cy="68.8" r=".45"/><circle cx="69.6" cy="74.4" r=".45"/><circle cx="69.6" cy="81.4" r=".45"/><circle cx="73.8" cy="86.3" r=".45"/></g>
+</g>
+<path d="M62,54 C76,55 92,57 101,62 C106,68 103,78 94,86 Q90,92 80,92.5 Q70,93 66,87 C63,76 62,64 62,54 Z" fill="none" stroke="#f4efe0" stroke-width="1.3" stroke-dasharray="0.5 4.0" stroke-linecap="round" opacity=".85"/><path d="M62,54 C76,55 92,57 101,62 C106,68 103,78 94,86 Q90,92 80,92.5 Q70,93 66,87 C63,76 62,64 62,54 Z" fill="none" stroke="#f4efe0" stroke-width="0.9" stroke-dasharray="1.1 6.5" stroke-dashoffset="2.2" stroke-linecap="round" opacity=".55"/>
+</g>
+</defs>
+<g class="wFore"><use href="#pbForeR"/><use href="#pbForeR" transform="translate(120,0) scale(-1,1)"/></g>
+<g class="wHind"><use href="#pbHindR"/><use href="#pbHindR" transform="translate(120,0) scale(-1,1)"/></g>
+<g>
+<path id="antB" d="M58.8,41 C55,33 50,27 44,23" stroke="#26222e" stroke-width="1.15" fill="none" stroke-linecap="round"/><use href="#antB" transform="translate(120,0) scale(-1,1)"/>
+<path d="M58.8,41 C55,33 50,27 44,23" stroke="#e8e6f2" stroke-width="1.15" fill="none" stroke-linecap="round" stroke-dasharray="1.5 1.7" opacity=".9"/><path d="M61.2,41 C65,33 70,27 76,23" stroke="#e8e6f2" stroke-width="1.15" fill="none" stroke-linecap="round" stroke-dasharray="1.5 1.7" opacity=".9"/>
+<circle cx="43.5" cy="22.5" r="1.1" fill="#26222e"/><circle cx="76.5" cy="22.5" r="1.1" fill="#26222e"/>
+<ellipse cx="60" cy="49" rx="2.9" ry="5.4" fill="#939bc4"/>
+<path d="M60,52 C59,59 59,66 60,73 C61,66 61,59 60,52 Z" fill="#868eb6"/>
+<circle cx="60" cy="42.5" r="2.3" fill="#767ea6"/>
+<g fill="#c9d2f2" opacity=".85"><circle cx="59" cy="46" r=".5"/><circle cx="61.2" cy="47" r=".5"/><circle cx="59.4" cy="50" r=".5"/><circle cx="61" cy="52.5" r=".45"/></g>
+</g>
+</svg></div>
+<div class="hud"><a href="butterfly-versions.html">&larr; all nine versions</a> &middot; it follows your cursor or finger &middot; let it rest, and it settles</div>
+<script>
+  var cv=document.getElementById('stars'),cx=cv.getContext('2d'),W,H,stars=[];
+  function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;stars=[];for(var i=0;i<170;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:.4+Math.random()*.9,a:.25+Math.random()*.55,p:Math.random()*6.28,s:.4+Math.random()*1.2});}
+  size();addEventListener('resize',size);
+  var tx=innerWidth/2,ty=innerHeight/2,x=tx,y=ty,vx=0;
+  addEventListener('pointermove',function(e){tx=e.clientX;ty=e.clientY;});
+  var bf=document.getElementById('bfly'),foreW=document.querySelectorAll('.wFore'),hindW=document.querySelectorAll('.wHind'),sheen=document.querySelectorAll('.sheenPath');
+  // coupled flight (biology retune): fore and hindwing beat as one unit per side, as a real butterfly's do.
+  // The hindwing base is locked to the forewing angle; all that remains is a breath of lag (~4% of the beat)
+  // plus a trailing flex — a slight skew and scaleY driven by flap velocity, felt at the trailing edge.
+  var hist=[],LAG=0.02,prevHA=null,flexSm=0;
+  // behaviorEngineV2: ONE continuous wing angle, computed every frame.
+  // FLYING (pointer moving): near-continuous quick flutter in randomized bursts, brief glides between.
+  // ALIGHTED (pointer still ~0.9s): long stills, an occasional slow open-close at irregular intervals.
+  // The two behaviors are cross-blended over ~0.6s; nothing ever snaps.
+  function rnd(a,b){return a+Math.random()*(b-a);}
+  var P={beat:0.5,beatJit:0.12,minOpen:0.4,burstMin:5,burstMax:9,glideMin:0.35,glideMax:0.8,sway:0.01,rest:0.88,alMin:2.5,alMax:5,alDurMin:1.2,alDurMax:2,alAmpMin:0.3,alAmpMax:0.45,flutterChance:0};
+  var blend=0,spd=0,ptx=tx,pty=ty,lastMove=-10,wasFlying=false;
+  var sub='glide',flyPhase=0,flyAmp=0,beatsLeft=0,glideT=rnd(0.3,0.7),beatCur=P.beat;
+  var alT=rnd(1.2,2.5),alEv=null,lastNow=null;
+  function startBurst(){sub='burst';beatsLeft=Math.max(1,Math.round(rnd(P.burstMin,P.burstMax)));flyPhase=0;beatCur=P.beat*rnd(1-P.beatJit,1+P.beatJit);}
+  function loop(t){
+    var now=t/1000,dt=lastNow===null?0.016:Math.min(0.05,now-lastNow);lastNow=now;
+    cx.clearRect(0,0,W,H);
+    for(var i=0;i<stars.length;i++){var st=stars[i],tw=st.a*(0.55+0.45*Math.sin(t*.001*st.s+st.p));cx.beginPath();cx.arc(st.x,st.y,st.r,0,6.29);cx.fillStyle='rgba(230,238,255,'+tw.toFixed(3)+')';cx.fill();}
+    var px=x;x+=(tx-x)*.16;y+=(ty-y)*.16;vx=x-px;
+    var tilt=Math.max(-16,Math.min(16,vx*1.1)),bob=Math.sin(t*.0021)*3;
+    var pdx=tx-ptx,pdy=ty-pty;ptx=tx;pty=ty;
+    var inst=dt>0?Math.sqrt(pdx*pdx+pdy*pdy)/dt:0;
+    spd+=(inst-spd)*Math.min(1,dt*7);
+    if(spd>30)lastMove=now;
+    var flying=(now-lastMove)<0.9;
+    if(flying&&!wasFlying&&sub==='glide')startBurst();
+    if(flying&&spd>240&&sub==='glide')startBurst();
+    wasFlying=flying;
+    var bT=flying?1:0,bStep=dt/0.6;
+    blend+=Math.max(-bStep,Math.min(bStep,bT-blend));
+    flyPhase+=dt/beatCur;
+    if(sub==='burst'){
+      if(flyPhase>=1){flyPhase-=1;beatsLeft--;if(beatsLeft<=0){sub='glide';glideT=rnd(P.glideMin,P.glideMax);}}
+      flyAmp+=(1-flyAmp)*Math.min(1,dt*5);
+    }else{
+      flyAmp+=(0-flyAmp)*Math.min(1,dt*3.5);
+      if(flying){glideT-=dt;if(glideT<=0)startBurst();}
+    }
+    var pulse=(1-Math.cos(flyPhase*6.2832))/2;
+    var flyAngle=1-(1-P.minOpen)*flyAmp*pulse+P.sway*Math.sin(now*0.85)*(1-flyAmp);
+    var alAngle=P.rest;
+    if(alEv){
+      alEv.t+=dt;var u=alEv.t/alEv.dur;
+      if(u>=1){alEv=null;alT=rnd(P.alMin,P.alMax);}
+      else{var sh;if(alEv.humps===2){sh=Math.pow(Math.abs(Math.sin(u*6.2832)),1.3)*Math.sin(Math.PI*u);}else{sh=Math.pow(Math.sin(Math.PI*u),1.5);}alAngle=P.rest-alEv.amp*sh;}
+    }else if(blend<0.5){
+      alT-=dt;
+      if(alT<=0){var hm=(P.flutterChance>0&&Math.random()<P.flutterChance)?2:1;alEv={t:0,dur:rnd(P.alDurMin,P.alDurMax)*(hm===2?0.55:1),amp:rnd(P.alAmpMin,P.alAmpMax),humps:hm};}
+    }
+    var angle=alAngle*(1-blend)+flyAngle*blend;
+    angle=Math.max(0.3,Math.min(1.03,angle));
+    hist.push([now,angle]);while(hist.length>2&&hist[0][0]<now-0.35)hist.shift();
+    var hA=angle,tt=now-LAG;
+    for(var hi=0;hi<hist.length-1;hi++){if(hist[hi][0]<=tt&&hist[hi+1][0]>=tt){var hf=(tt-hist[hi][0])/Math.max(0.0001,hist[hi+1][0]-hist[hi][0]);hA=hist[hi][1]+(hist[hi+1][1]-hist[hi][1])*hf;break;}}
+    for(var i2=0;i2<foreW.length;i2++)foreW[i2].style.transform='scaleX('+angle.toFixed(3)+')';
+    var hVel=prevHA===null?0:(hA-prevHA)/Math.max(0.001,dt);prevHA=hA;
+    flexSm+=(hVel-flexSm)*Math.min(1,dt*10);
+    var hSk=Math.max(-2.6,Math.min(2.6,flexSm*0.85)),hSy=1+Math.max(-0.03,Math.min(0.03,flexSm*0.011));
+    for(var i3=0;i3<hindW.length;i3++)hindW[i3].style.transform='scaleX('+hA.toFixed(3)+') scaleY('+hSy.toFixed(3)+') skewY('+hSk.toFixed(2)+'deg)';
+    var so=0.15+0.85*(1-angle);if(so<0.05)so=0.05;if(so>0.95)so=0.95;
+    for(var j=0;j<sheen.length;j++)sheen[j].style.opacity=so.toFixed(3);
+    bf.style.transform='translate('+(x-190)+'px,'+(y-158+bob)+'px) rotate('+tilt.toFixed(1)+'deg)';
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+</script></body></html>
