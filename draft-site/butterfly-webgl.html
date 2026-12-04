@@ -18,6 +18,12 @@
   .switcher button{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#9aa3b5;font-family:inherit;font-size:13px;line-height:1;padding:11px 14px;white-space:nowrap;cursor:pointer;}
   .switcher button.on{background:#4a3f14;color:#f6e7bd;}
   #envPanel{position:fixed;right:18px;bottom:64px;width:236px;z-index:76;background:rgba(8,12,24,.88);border:1px solid rgba(242,214,140,.35);border-radius:12px;padding:12px 14px 10px;color:#c9cfdd;}
+  /* Stress pass: at widths where the world switcher wraps to two or three rows,
+     the panel's fixed bottom:64 overlapped it and covered the Titan button at
+     phone width (a tap there hit the panel, not the button). Lift the panel
+     clear of the wrapped switcher; height gates keep short viewports as they were. */
+  @media (max-width:1000px) and (min-height:600px){ #envPanel{ bottom:100px; } }
+  @media (max-width:700px) and (min-height:640px){ #envPanel{ bottom:140px; } }
   #envPanel .envT{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8fa0bd;margin-bottom:2px;}
   #envName{font-size:15px;color:#f6e7bd;margin-bottom:8px;}
   #envPanel label{display:block;font-size:12px;color:#9aa3b5;margin:7px 0 2px;}
