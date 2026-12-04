@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Silvery blue — Cosmic, gentle — butterfly versions — Gregory Alexander draft</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#04060d;font-family:Georgia,'Times New Roman',serif;cursor:none;}
+  #sky{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 38%,#101c38 0%,#0a1226 45%,#04060d 100%);}
+  canvas{position:fixed;inset:0;}
+  .ph{position:fixed;color:#cfd8ee;font-style:italic;pointer-events:none;animation:drift 11s ease-in-out infinite alternate;white-space:nowrap;}
+  @keyframes drift{from{transform:translateY(-6px)}to{transform:translateY(8px)}}
+  #bfly{position:fixed;left:0;top:0;pointer-events:none;z-index:5;will-change:transform;}
+  .wSide{transform-box:view-box;transform-origin:60px 50px;}
+  .wFore,.wHind{transform-box:view-box;transform-origin:60px 50px;}
+  .cap{position:fixed;top:16px;left:0;right:0;text-align:center;color:#e9e2cf;z-index:6;pointer-events:none;}
+  .cap h1{font-weight:normal;font-size:21px;margin:0 0 4px;}
+  .cap p{margin:0;color:#9aa3b5;font-style:italic;font-size:14px;}
+  .hud{position:fixed;left:18px;bottom:16px;color:#9aa3b5;font-size:14px;z-index:6;}
+  .hud a{color:#f2d492;}
+  .sizeTog{position:fixed;right:18px;bottom:14px;z-index:7;display:flex;border:1px solid #3a4560;border-radius:999px;overflow:hidden;background:rgba(8,12,24,.78);}
+  .sizeTog button{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#9aa3b5;font-family:inherit;font-size:13px;line-height:1;padding:7px 13px;cursor:pointer;}
+  .sizeTog button.on{background:#26355c;color:#e9e2cf;}
+  .iridB{animation:hueDriftB 6s ease-in-out infinite alternate;}
+  @keyframes hueDriftB{from{filter:hue-rotate(-22deg)}to{filter:hue-rotate(26deg)}}
+</style></head><body>
+<div id="sky"></div><canvas id="stars"></canvas>
+<div class="ph" style="left:16%;top:29%;font-size:17px;opacity:.13">let&rsquo;s play</div>
+<div class="ph" style="left:71%;top:23%;font-size:15px;opacity:.11;animation-delay:-3s">piano lessons</div>
+<div class="ph" style="left:63%;top:69%;font-size:17px;opacity:.14;animation-delay:-6s">come sing with me</div>
+<div class="ph" style="left:23%;top:73%;font-size:15px;opacity:.10">what&rsquo;s a pocket?</div>
+<div class="ph" style="left:42%;top:11%;font-size:16px;opacity:.12;animation-delay:-8s">help my kid love music</div>
+<div class="ph" style="left:83%;top:52%;font-size:15px;opacity:.10;animation-delay:-5s">music for our wedding</div>
+<div class="cap"><h1>Silvery blue — Cosmic, gentle</h1><p>the hair-fringe drawing plus the gentle cosmic layer from the first silvery-blue iridescence take &mdash; a subtle shimmer that follows the wing angle, travelling violet to blue &middot; shown at its actual size, 96px &mdash; toggle for up close</p></div>
+<div id="bfly" style="width:96px"><svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" aria-label="Silvery blue butterfly">
+<defs>
+<radialGradient id="pbG" cx=".08" cy=".42" r="1.15"><stop offset="0" stop-color="#c6cff0"/><stop offset=".3" stop-color="#9690d8"/><stop offset=".6" stop-color="#6a58c2"/><stop offset=".85" stop-color="#513fa6"/><stop offset="1" stop-color="#42308e"/></radialGradient>
+<clipPath id="pbFC"><path d="M61,42 C76,28 94,20 108,22 Q115,24 113,33 C110,42 105,48 99,52 C88,55 74,55 64,52 C62,49 61,46 61,42 Z"/></clipPath>
+<clipPath id="pbHC"><path d="M62,54 C76,55 92,57 101,62 C106,68 103,78 94,86 Q90,92 80,92.5 Q70,93 66,87 C63,76 62,64 62,54 Z"/></clipPath>
+<linearGradient id="pbI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a6ff5" stop-opacity=".5"/><stop offset=".55" stop-color="#4f8fe8" stop-opacity=".35"/><stop offset="1" stop-color="#a5e6ff" stop-opacity=".5"/></linearGradient><filter id="pbGrainF" x="0%" y="0%" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="5" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0.08 0 0 0 0 0.05 0 0 0 0 0.25 1.2 1.2 1.2 0 -1.35"/></filter><g id="pbForeR">
+<path d="M61,42 C76,28 94,20 108,22 Q115,24 113,33 C110,42 105,48 99,52 C88,55 74,55 64,52 C62,49 61,46 61,42 Z" fill="#472239"/>
+<path d="M61,42 C76,28 94,20 108,22 Q115,24 113,33 C110,42 105,48 99,52 C88,55 74,55 64,52 C62,49 61,46 61,42 Z" fill="url(#pbG)" transform="translate(62 47) scale(.93) translate(-62 -47)"/><path class="sheenPath iridB" style="mix-blend-mode:screen" d="M61,42 C76,28 94,20 108,22 Q115,24 113,33 C110,42 105,48 99,52 C88,55 74,55 64,52 C62,49 61,46 61,42 Z" fill="url(#pbI)"/>
+<rect x="60" y="19" width="56" height="37" filter="url(#pbGrainF)" opacity=".38" clip-path="url(#pbFC)"/><g clip-path="url(#pbFC)">
+<path d="M99,23.5 C105,21.5 111,24 112.5,28.5 C107,28.5 101.5,26.5 99,23.5 Z" fill="#8a4a30" opacity=".55"/>
+<g stroke="#2a1c58" fill="none" stroke-linecap="round"><path d="M65.2,45.9 Q84,36.2 99,27" stroke-width=".95" opacity=".5"/><path d="M99,27 Q103.5,25.2 107,24" stroke-width=".5" opacity=".38"/><path d="M83,36.8 Q91,33.8 98.5,30.2" stroke-width=".42" opacity=".34"/><path d="M65.4,46.4 Q88,40.8 107.5,33.8" stroke-width=".9" opacity=".48"/><path d="M87,41.2 Q94.5,41.6 100.5,39.6" stroke-width=".4" opacity=".32"/><path d="M65.1,47 Q86,47.6 102.5,45.6" stroke-width=".85" opacity=".45"/><path d="M84,47.4 Q89.5,49.8 95.5,50.8" stroke-width=".38" opacity=".3"/><path d="M64.7,47.4 Q81,50.4 94.5,51.2" stroke-width=".8" opacity=".42"/></g><g stroke="#241650" stroke-width=".5" fill="none" opacity=".08" stroke-linecap="round"><path d="M69.7,44.1 Q89.2,36.2 104.7,28.6"/><path d="M69.9,44.5 Q89.9,37.9 105.9,31.3"/><path d="M69.8,45.5 Q89.5,41.9 105.3,37.8"/><path d="M69.5,46.1 Q88.3,44.2 103.5,41.4"/><path d="M68.8,47.0 Q85.5,47.7 99.2,47.0"/><path d="M68.4,47.3 Q84.0,48.8 96.8,48.8"/></g><g stroke="#241650" stroke-width=".5" fill="none" opacity=".09" stroke-linecap="round"><path d="M87.2,34.4 L89.4,39.3 L86.1,45.9 L81.7,49.2"/><path d="M98.2,28.6 L101.4,35.8 L96.6,45.4 L90.2,50.2"/></g><g fill="#e8e4ff" opacity=".16"><circle cx="75.6" cy="39.0" r=".45"/><circle cx="85.6" cy="36.6" r=".45"/><circle cx="93.2" cy="29.8" r=".45"/><circle cx="102.3" cy="27.8" r=".45"/><circle cx="77.1" cy="41.6" r=".45"/><circle cx="87.3" cy="41.2" r=".45"/><circle cx="96.3" cy="36.0" r=".45"/><circle cx="105.6" cy="35.8" r=".45"/><circle cx="75.5" cy="45.2" r=".45"/><circle cx="84.1" cy="47.2" r=".45"/><circle cx="92.3" cy="44.4" r=".45"/><circle cx="100.0" cy="46.4" r=".45"/><circle cx="73.3" cy="47.0" r=".45"/><circle cx="79.9" cy="50.2" r=".45"/><circle cx="86.9" cy="48.6" r=".45"/><circle cx="92.8" cy="51.7" r=".45"/></g>
+</g>
+
+<!--hairFringe--><path d="M68.9,35.76 L66.27,33.7 M71.87,33.62 L70.42,32.27 M79.93,28.71 L78.37,26.27 M84.99,26.28 L83.74,22.42 M86,25.85 L85.02,23.67 M93,23.48 L92.04,20.94 M96.91,22.61 L96.97,20.72 M97.87,22.45 L96.92,19.58 M100.72,22.11 L100.16,19.86 M101.66,22.05 L101.66,19.41 M102.58,22.01 L102.79,20.23 M104.41,22.01 L104.06,18.83 M106.21,22.1 L107.11,18.66 M111.28,24.15 L113.13,22.24 M112.74,26.56 L116.28,24.78 M112.92,31.85 L115.18,32.38 M112.53,33.46 L115.28,34.21 M109.37,40.44 L110.83,41.49 M108.85,41.32 L111.02,42.5 M107.18,43.8 L110.37,45.28 M105.37,46.05 L106.47,47.47 M102.75,48.7 L104.45,50 M102.07,49.3 L102.96,50.9 M101.37,49.89 L102.47,51.53 M98.23,51.89 L99.93,55.11 M95.41,52.55 L95.73,55.58 M87.99,53.63 L87.78,57.86 M84.18,53.89 L84.63,56.57 M80.36,53.95 L79.79,56.65 M78.84,53.91 L78.82,56.27 M74.36,53.63 L74.73,57.06 M72.18,53.39 L71.63,55.73 M70.75,53.19 L70.12,57.29 M67.31,52.55 L66.55,54.66 M65.99,52.24 L64.81,54.44 M65.35,52.07 L64.15,55.59 M64.71,51.89 L64.42,54.91 M64.25,51.83 L62.46,52.71 M63.89,51.28 L62.42,52.71 M63.56,50.72 L61.62,52.22 M62.78,49.22 L60.43,49.77 M61.4,44.12 L59.49,44.07 M61.31,42.73 L58.09,43.65" stroke="#f4efe0" stroke-width=".5" fill="none" stroke-linecap="round" opacity="0.4"/><path d="M63.09,40.51 L60.93,36.84 M65,38.86 L63.9,36.69 M70.88,34.31 L68.64,32.17 M72.87,32.94 L71.05,31.14 M76.89,30.41 L75.61,29.11 M81.96,27.67 L80.38,24.94 M91.02,24.04 L89.99,22.33 M99.78,22.2 L99.16,18.39 M103.5,22 L103.34,19.19 M107.92,22.29 L109,20.4 M111.75,24.67 L113.01,23.36 M112.94,27.3 L115.48,26.72 M112.13,34.55 L113.96,35.78 M110.84,37.63 L113.55,38.79 M110.37,38.59 L112.89,40.16 M107.75,43 L109.83,44 M106.59,44.58 L108.63,45.87 M97.54,52.07 L97.88,54.97 M96.13,52.39 L96.3,56.32 M89.51,53.48 L89.84,57.07 M81.12,53.95 L80.94,58.24 M77.34,53.85 L76.9,56.33 M75.1,53.7 L75.48,56.62 M69.35,52.95 L68.73,55.39 M66.65,52.4 L65.81,54.45 M62.45,48.46 L59.05,49.02 M61.92,46.89 L58.67,47.28 M61.48,44.79 L58.91,45.03" stroke="#f4efe0" stroke-width=".5" fill="none" stroke-linecap="round" opacity="0.55"/><path d="M64.04,39.67 L62.71,38.12 M67.92,36.51 L66.31,33.91 M73.87,32.28 L72.7,30.76 M77.9,29.82 L76.89,27.87 M78.92,29.26 L76.88,26.9 M82.97,27.19 L80.96,23.44 M87.01,25.45 L86.65,23.67 M88.02,25.06 L86.87,23.36 M93.99,23.22 L93.43,21.42 M95.94,22.79 L95.18,20.53 M98.83,22.31 L99.05,19.26 M105.31,22.04 L105.17,20.12 M107.09,22.19 L107.33,20.37 M108.73,22.56 L109.17,18.99 M109.48,22.88 L110.29,20.84 M113.07,28.09 L116.05,28.19 M113.13,29.86 L117.18,30.77 M113.02,31.16 L114.82,31.6 M112.79,32.57 L114.52,33.41 M111.72,35.6 L113.9,37.09 M109.88,39.53 L113.35,40.37 M108.31,42.18 L109.64,43.55 M104.73,46.75 L107.5,49.15 M103.43,48.07 L105.92,50.6 M99.94,50.98 L101.27,52.28 M94.69,52.69 L94.56,55.03 M93.96,52.83 L93.75,56.34 M92.5,53.07 L92.65,55 M91.75,53.19 L92.23,57 M91.01,53.29 L90.96,56.63 M90.26,53.39 L90.08,55.43 M88.75,53.56 L88.08,57.45 M87.23,53.7 L87.87,56.33 M85.71,53.81 L85.42,57.18 M83.42,53.91 L83.15,56.13 M82.65,53.93 L82.29,57.23 M81.89,53.95 L82.06,56.3 M79.6,53.93 L80.55,57.78 M78.09,53.89 L77.28,57.17 M76.59,53.81 L76.34,56.03 M75.84,53.76 L75.94,55.65 M73.63,53.56 L73.18,55.75 M72.9,53.48 L73.47,57.13 M67.98,52.69 L66.66,55.88 M63.15,49.98 L59.59,52.09 M62.16,47.68 L59.63,49.32 M61.71,46.07 L59.53,46.81 M61.59,45.43 L58.14,46.28 M61.35,43.44 L58.27,44.03 M61,42 L61,42" stroke="#f4efe0" stroke-width=".5" fill="none" stroke-linecap="round" opacity="0.7"/><path d="M62.14,41.35 L59.62,39.43 M65.97,38.06 L64.57,35.2 M66.94,37.27 L65.9,35.79 M69.88,35.03 L68.2,32.84 M74.88,31.63 L73.4,29.62 M75.88,31.01 L74.86,29.52 M80.94,28.18 L78.51,25.02 M83.98,26.72 L82.58,23.14 M89.02,24.7 L88.52,22.85 M90.02,24.36 L89.04,22.74 M92.01,23.75 L91.8,20.86 M94.97,23 L94.46,20 M110.15,23.25 L110.8,21.53 M110.75,23.67 L113.3,20.47 M112.15,25.25 L114.41,23.47 M112.48,25.87 L114.32,24.98 M113.14,28.95 L117.05,28.25 M113.09,30.5 L115.24,30.13 M111.29,36.63 L112.96,37.59 M105.99,45.33 L109.03,47.16 M104.09,47.42 L105.34,48.88 M100.66,50.45 L102.78,52.36 M99.2,51.5 L100.52,53.5 M96.84,52.24 L97.89,54.27 M93.23,52.95 L93.92,54.93 M86.47,53.76 L87.01,55.74 M84.95,53.85 L85.76,57.4 M71.46,53.29 L70.68,55.17 M70.05,53.08 L69.51,55.31 M68.67,52.83 L68.34,54.84" stroke="#f4efe0" stroke-width=".5" fill="none" stroke-linecap="round" opacity="0.85"/></g>
+<g id="pbHindR">
+<path d="M62,54 C76,55 92,57 101,62 C106,68 103,78 94,86 Q90,92 80,92.5 Q70,93 66,87 C63,76 62,64 62,54 Z" fill="#472239"/>
+<path d="M62,54 C76,55 92,57 101,62 C106,68 103,78 94,86 Q90,92 80,92.5 Q70,93 66,87 C63,76 62,64 62,54 Z" fill="url(#pbG)" transform="translate(63 60) scale(.93) translate(-63 -60)"/><path class="sheenPath iridB" style="mix-blend-mode:screen" d="M62,54 C76,55 92,57 101,62 C106,68 103,78 94,86 Q90,92 80,92.5 Q70,93 66,87 C63,76 62,64 62,54 Z" fill="url(#pbI)"/>
+<rect x="61" y="52" width="47" height="43" filter="url(#pbGrainF)" opacity=".38" clip-path="url(#pbHC)"/><g clip-path="url(#pbHC)">
+<path d="M63,55 C70,54 78,56 83.5,60 C76.5,62.5 68,61.5 63.5,59 Z" fill="#a35a2c" opacity=".72"/>
+<g stroke="#2a1c58" fill="none" stroke-linecap="round"><path d="M64.8,59.4 Q82,62.6 96.5,63.2" stroke-width=".9" opacity=".5"/><path d="M81,62.4 Q87.5,60.6 92.5,59.9" stroke-width=".4" opacity=".32"/><path d="M64.7,60 Q81,69.2 94.5,74.6" stroke-width=".85" opacity=".47"/><path d="M79.5,68.6 Q85.5,71.2 90.5,74.2" stroke-width=".38" opacity=".3"/><path d="M64.2,60.6 Q76,75.2 86,85.8" stroke-width=".8" opacity=".44"/><path d="M63.5,60.8 Q68,76.8 72.8,89.3" stroke-width=".72" opacity=".4"/></g><g stroke="#241650" stroke-width=".5" fill="none" opacity=".08" stroke-linecap="round"><path d="M68.2,60.2 Q83.1,64.2 95.5,66.3"/><path d="M68.1,60.8 Q82.6,66.5 94.9,70.0"/><path d="M67.6,61.9 Q80.4,71.0 91.5,77.4"/><path d="M67.1,62.5 Q78.6,73.2 88.8,81.0"/><path d="M66.0,63.3 Q74.1,76.1 81.7,85.8"/><path d="M65.3,63.5 Q71.4,76.7 77.5,86.9"/></g><g stroke="#241650" stroke-width=".5" fill="none" opacity=".09" stroke-linecap="round"><path d="M82.8,61.2 L81.7,67.8 L76.8,74.4 L69.0,76.3"/><path d="M91.8,62.2 L90.2,71.8 L83.0,81.4 L71.8,84.2"/></g><g fill="#e8e4ff" opacity=".16"><circle cx="73.7" cy="61.4" r=".45"/><circle cx="81.1" cy="59.8" r=".45"/><circle cx="88.1" cy="63.0" r=".45"/><circle cx="94.8" cy="61.3" r=".45"/><circle cx="72.7" cy="64.9" r=".45"/><circle cx="80.5" cy="65.9" r=".45"/><circle cx="86.3" cy="71.3" r=".45"/><circle cx="93.4" cy="72.0" r=".45"/><circle cx="69.6" cy="68.2" r=".45"/><circle cx="76.4" cy="72.2" r=".45"/><circle cx="79.6" cy="79.4" r=".45"/><circle cx="85.9" cy="82.8" r=".45"/><circle cx="65.2" cy="68.8" r=".45"/><circle cx="69.6" cy="74.4" r=".45"/><circle cx="69.6" cy="81.4" r=".45"/><circle cx="73.8" cy="86.3" r=".45"/></g>
+</g>
+
+<!--hairFringe--><path d="M73.6,55.37 L74.66,52.18 M74.5,55.48 L74.32,53.64 M80.72,56.35 L81.96,53.29 M87.51,57.64 L88.9,54.56 M89.13,58.02 L89.93,54.57 M89.93,58.22 L90.49,56.31 M95.16,59.77 L97.05,56.97 M97.2,60.54 L98.27,57.33 M99.1,61.37 L100.33,58.61 M101.59,63.33 L102.98,62.17 M102.91,66.74 L105.25,66.65 M103,70.6 L105.38,71.29 M102.84,71.61 L105.3,71.91 M101.92,74.74 L103.89,76.12 M97.32,82.2 L99.79,85.39 M95.91,83.75 L97.15,85.43 M94.89,84.77 L96.91,86.09 M84.91,91.53 L86.14,94.37 M75.77,92.09 L75.79,94.33 M73.74,91.75 L73.12,95.18 M69.25,89.87 L67.47,92.86 M64.28,77.85 L60.55,78.62 M64.04,76.44 L61.78,76.46 M63.42,72.2 L59.41,71.8 M62.67,64.53 L58.66,64.02 M62.54,62.49 L60.64,62.12 M62.37,58.48 L60.14,58.63" stroke="#f4efe0" stroke-width=".5" fill="none" stroke-linecap="round" opacity="0.4"/><path d="M63.74,54.43 L63.99,50.6 M68.2,54.81 L68.73,52.75 M75.4,55.59 L75.18,53.49 M79.84,56.21 L80.89,52.55 M88.33,57.83 L89.54,55.11 M91.48,58.63 L93.09,55.94 M92.24,58.85 L93.17,54.98 M92.99,59.07 L93.92,55.71 M97.85,60.81 L99.34,57.44 M102.69,65.84 L104.47,64.84 M102.61,72.64 L104.57,72.75 M102.3,73.69 L103.97,74.57 M92.68,87.21 L94.82,88.4 M92.08,87.84 L93.49,89.14 M90.74,88.97 L92.84,91.25 M89.21,89.93 L90.38,91.45 M86.88,90.96 L87.25,92.72 M83.49,91.82 L83.77,93.69 M78.77,92.24 L78.33,94.47 M77.99,92.23 L78.23,94.12 M77.23,92.21 L76.69,94.02 M75.07,92 L75.08,94.26 M70.78,90.74 L69.96,92.35 M67.92,88.8 L65.88,91.29 M66.76,87.54 L65.34,89.19 M66.11,86.23 L63.79,86.73 M65.93,85.55 L63.02,86.78 M65.58,84.16 L62.23,84.66 M65.26,82.77 L61.69,82.67 M64.96,81.37 L63.35,82.15 M64.81,80.67 L62.98,80.72 M64.4,78.56 L62.3,78.51 M64.16,77.14 L60.79,77.21 M63.93,75.73 L60.74,77.13 M63.61,73.61 L60.47,73.88 M63.1,69.39 L59.77,69.31 M62.47,61.14 L60.15,60.92 M62.44,60.47 L59.03,60.38 M62.33,57.18 L58.4,57.54" stroke="#f4efe0" stroke-width=".5" fill="none" stroke-linecap="round" opacity="0.55"/><path d="M62.86,54.36 L63.19,51.38 M64.62,54.5 L65.95,50.81 M65.51,54.57 L65.47,51.4 M66.4,54.65 L67.36,51.8 M69.1,54.89 L68.92,53.08 M70,54.98 L69.98,52.97 M70.9,55.07 L70.7,52.88 M72.7,55.27 L72.87,52.1 M76.29,55.7 L76.82,53.41 M78.08,55.95 L77.86,53.39 M81.59,56.49 L83.09,52.76 M83.32,56.8 L83.72,53.41 M84.18,56.95 L84.18,52.82 M85.02,57.12 L85.41,53.03 M86.69,57.46 L87.32,53.93 M93.73,59.3 L94.62,57.47 M94.45,59.53 L94.81,55.67 M95.86,60.02 L97.14,57.75 M96.54,60.28 L97.06,58.46 M99.71,61.66 L100.12,59.8 M101.06,62.56 L102.89,61.1 M102.04,64.13 L103.65,63.17 M99.7,79.02 L101.95,80.13 M98.59,80.61 L101.72,82.47 M96.87,82.72 L98.93,84.03 M96.39,83.24 L99.3,86.34 M95.4,84.27 L97.57,85.81 M94.35,85.28 L96.22,87.16 M93.24,86.54 L95.44,88.75 M91.43,88.43 L93.77,91.11 M90,89.47 L90.9,91.06 M88.37,90.35 L89.27,92.07 M86.24,91.17 L87.52,93.61 M85.59,91.36 L86.49,94.52 M82.75,91.94 L82.83,95.3 M80.4,92.18 L79.82,96.03 M79.57,92.22 L79.4,94.83 M76.49,92.16 L76.12,95.55 M74.39,91.88 L73.8,93.65 M73.1,91.59 L73.06,94.33 M72.49,91.41 L71.94,93.59 M71.61,91.1 L71.03,92.87 M67.32,88.2 L65.4,89.36 M66.29,86.92 L62.91,87.07 M65.75,84.85 L62.1,85.67 M65.11,82.07 L61.27,82.64 M64.67,79.96 L62.52,80.45 M64.54,79.26 L62.21,80.37 M63.82,75.02 L61.43,75.96 M63.25,70.79 L60.87,71.15 M63.17,70.09 L59.37,70.39 M63.02,68.69 L60.73,68.44 M62.96,67.99 L60.62,67.97 M62.89,67.3 L60.67,67.45 M62.83,66.6 L59.95,67.01 M62.72,65.22 L60.51,65.65 M62.41,59.8 L58.53,60.98 M62.39,59.14 L58.91,59.54 M62.35,57.83 L59.15,58.06 M62.31,55.89 L60.18,56.03 M62.3,54.63 L60.47,54.39" stroke="#f4efe0" stroke-width=".5" fill="none" stroke-linecap="round" opacity="0.7"/><path d="M67.3,54.72 L67.69,50.84 M71.8,55.17 L71.83,52.89 M77.19,55.82 L77.64,53.36 M78.96,56.08 L78.71,52.28 M82.46,56.64 L82.81,54.02 M85.86,57.29 L85.94,54 M90.71,58.42 L90.78,55.28 M98.49,61.09 L99.18,59.32 M100.29,61.96 L101.28,59.18 M102.4,64.97 L106.36,63.8 M103.04,67.67 L105.65,67.87 M103.1,68.62 L106.29,69.17 M103.09,69.6 L105.96,70.4 M101.47,75.81 L103.45,77.11 M100.95,76.88 L103.57,78.03 M100.36,77.95 L102.65,79.27 M98.97,80.08 L100.81,81.05 M98.18,81.14 L100.47,83.86 M97.76,81.67 L101.52,83.39 M93.75,85.83 L97.38,87.84 M87.49,90.73 L88.28,93.05 M84.21,91.69 L84.47,95.64 M81.98,92.04 L82.16,95.86 M81.2,92.12 L82.11,94.7 M69.99,90.33 L68.71,92.4 M68.56,89.36 L66.53,93.04 M65.42,83.47 L61.24,83.74 M63.71,74.32 L61.6,75 M63.52,72.91 L61.62,73.04 M63.34,71.5 L60.76,72.1 M62.77,65.91 L60.93,66.45 M62.62,63.85 L60.31,64.39 M62.58,63.17 L60.46,63.76 M62.5,61.81 L58.64,60.94" stroke="#f4efe0" stroke-width=".5" fill="none" stroke-linecap="round" opacity="0.85"/></g>
+</defs>
+<g class="wFore"><use href="#pbForeR"/><g transform="translate(120,0) scale(-1,1)"><use href="#pbForeR"/><path d="M84,37.5 Q93,35.5 101,31.5" stroke="#2a1c58" stroke-width=".45" fill="none" opacity=".36" stroke-linecap="round"/><circle cx="88" cy="44" r=".55" fill="#e8e4ff" opacity=".3"/></g></g>
+<g class="wHind"><use href="#pbHindR"/><g transform="translate(120,0) scale(-1,1)"><use href="#pbHindR"/><circle cx="84" cy="72" r=".6" fill="#e8e4ff" opacity=".3"/><circle cx="76" cy="80" r=".45" fill="#e8e4ff" opacity=".26"/></g></g>
+<g>
+<path id="antB" d="M58.8,41 C55,33 50,27 44,23" stroke="#26222e" stroke-width="1.15" fill="none" stroke-linecap="round"/><use href="#antB" transform="translate(120,0) scale(-1,1)"/>
+<path d="M58.8,41 C55,33 50,27 44,23" stroke="#e8e6f2" stroke-width="1.15" fill="none" stroke-linecap="round" stroke-dasharray="1.5 1.7" opacity=".9"/><path d="M61.2,41 C65,33 70,27 76,23" stroke="#e8e6f2" stroke-width="1.15" fill="none" stroke-linecap="round" stroke-dasharray="1.5 1.7" opacity=".9"/>
+<circle cx="43.5" cy="22.5" r="1.1" fill="#26222e"/><circle cx="76.5" cy="22.5" r="1.1" fill="#26222e"/>
+<ellipse cx="60" cy="49" rx="2.9" ry="5.4" fill="#939bc4"/>
+<path d="M60,52 C59,59 59,66 60,73 C61,66 61,59 60,52 Z" fill="#868eb6"/>
+<circle cx="60" cy="42.5" r="2.3" fill="#767ea6"/>
+<g fill="#c9d2f2" opacity=".85"><circle cx="59" cy="46" r=".5"/><circle cx="61.2" cy="47" r=".5"/><circle cx="59.4" cy="50" r=".5"/><circle cx="61" cy="52.5" r=".45"/></g>
+</g>
+</svg></div>
+<div class="sizeTog" role="group" aria-label="Butterfly size"><button id="szA" class="on" type="button">Actual size</button><button id="szC" type="button">Up close</button></div>
+<div class="hud"><a href="butterfly-versions2.html">&larr; all nine, round three</a> &middot; it follows your cursor or finger &middot; let it rest, and it settles</div>
+<script>
+  var cv=document.getElementById('stars'),cx=cv.getContext('2d'),W,H,stars=[];
+  function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;stars=[];for(var i=0;i<170;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:.4+Math.random()*.9,a:.25+Math.random()*.55,p:Math.random()*6.28,s:.4+Math.random()*1.2});}
+  size();addEventListener('resize',size);
+  var tx=innerWidth/2,ty=innerHeight/2,x=tx,y=ty,vx=0;
+  addEventListener('pointermove',function(e){tx=e.clientX;ty=e.clientY;});
+  var bf=document.getElementById('bfly'),foreW=document.querySelectorAll('.wFore'),hindW=document.querySelectorAll('.wHind'),sheen=document.querySelectorAll('.sheenPath');
+  var ACTUAL=96,CLOSEUP=380,curW=ACTUAL,tgtW=ACTUAL;
+  var szA=document.getElementById('szA'),szC=document.getElementById('szC');
+  function setSize(w){tgtW=w;szA.className=(w===ACTUAL?'on':'');szC.className=(w===CLOSEUP?'on':'');}
+  szA.addEventListener('click',function(){setSize(ACTUAL);});
+  szC.addEventListener('click',function(){setSize(CLOSEUP);});
+  // coupled flight (biology retune): fore and hindwing beat as one unit per side, as a real butterfly's do.
+  // The hindwing base is locked to the forewing angle; all that remains is a breath of lag (~4% of the beat)
+  // plus a trailing flex — a slight skew and scaleY driven by flap velocity, felt at the trailing edge.
+  var hist=[],LAG=0.02,prevHA=null,flexSm=0;
+  // behaviorEngineV2: ONE continuous wing angle, computed every frame.
+  // FLYING (pointer moving): near-continuous quick flutter in randomized bursts, brief glides between.
+  // ALIGHTED (pointer still ~0.9s): long stills, an occasional slow open-close at irregular intervals.
+  // The two behaviors are cross-blended over ~0.6s; nothing ever snaps.
+  function rnd(a,b){return a+Math.random()*(b-a);}
+  var P={beat:0.5,beatJit:0.12,minOpen:0.4,burstMin:5,burstMax:9,glideMin:0.35,glideMax:0.8,sway:0.01,rest:0.88,alMin:2.5,alMax:5,alDurMin:1.2,alDurMax:2,alAmpMin:0.3,alAmpMax:0.45,flutterChance:0};
+  var blend=0,spd=0,ptx=tx,pty=ty,lastMove=-10,wasFlying=false;
+  var sub='glide',flyPhase=0,flyAmp=0,beatsLeft=0,glideT=rnd(0.3,0.7),beatCur=P.beat;
+  var alT=rnd(1.2,2.5),alEv=null,lastNow=null;
+  function startBurst(){sub='burst';beatsLeft=Math.max(1,Math.round(rnd(P.burstMin,P.burstMax)));flyPhase=0;beatCur=P.beat*rnd(1-P.beatJit,1+P.beatJit);}
+  function loop(t){
+    var now=t/1000,dt=lastNow===null?0.016:Math.min(0.05,now-lastNow);lastNow=now;
+    cx.clearRect(0,0,W,H);
+    for(var i=0;i<stars.length;i++){var st=stars[i],tw=st.a*(0.55+0.45*Math.sin(t*.001*st.s+st.p));cx.beginPath();cx.arc(st.x,st.y,st.r,0,6.29);cx.fillStyle='rgba(230,238,255,'+tw.toFixed(3)+')';cx.fill();}
+    var px=x;x+=(tx-x)*.16;y+=(ty-y)*.16;vx=x-px;
+    var tilt=Math.max(-16,Math.min(16,vx*1.1)),bob=Math.sin(t*.0021)*3;
+    var pdx=tx-ptx,pdy=ty-pty;ptx=tx;pty=ty;
+    var inst=dt>0?Math.sqrt(pdx*pdx+pdy*pdy)/dt:0;
+    spd+=(inst-spd)*Math.min(1,dt*7);
+    if(spd>30)lastMove=now;
+    var flying=(now-lastMove)<0.9;
+    if(flying&&!wasFlying&&sub==='glide')startBurst();
+    if(flying&&spd>240&&sub==='glide')startBurst();
+    wasFlying=flying;
+    var bT=flying?1:0,bStep=dt/0.6;
+    blend+=Math.max(-bStep,Math.min(bStep,bT-blend));
+    flyPhase+=dt/beatCur;
+    if(sub==='burst'){
+      if(flyPhase>=1){flyPhase-=1;beatsLeft--;if(beatsLeft<=0){sub='glide';glideT=rnd(P.glideMin,P.glideMax);}}
+      flyAmp+=(1-flyAmp)*Math.min(1,dt*5);
+    }else{
+      flyAmp+=(0-flyAmp)*Math.min(1,dt*3.5);
+      if(flying){glideT-=dt;if(glideT<=0)startBurst();}
+    }
+    var pulse=(1-Math.cos(flyPhase*6.2832))/2;
+    var flyAngle=1-(1-P.minOpen)*flyAmp*pulse+P.sway*Math.sin(now*0.85)*(1-flyAmp);
+    var alAngle=P.rest;
+    if(alEv){
+      alEv.t+=dt;var u=alEv.t/alEv.dur;
+      if(u>=1){alEv=null;alT=rnd(P.alMin,P.alMax);}
+      else{var sh;if(alEv.humps===2){sh=Math.pow(Math.abs(Math.sin(u*6.2832)),1.3)*Math.sin(Math.PI*u);}else{sh=Math.pow(Math.sin(Math.PI*u),1.5);}alAngle=P.rest-alEv.amp*sh;}
+    }else if(blend<0.5){
+      alT-=dt;
+      if(alT<=0){var hm=(P.flutterChance>0&&Math.random()<P.flutterChance)?2:1;alEv={t:0,dur:rnd(P.alDurMin,P.alDurMax)*(hm===2?0.55:1),amp:rnd(P.alAmpMin,P.alAmpMax),humps:hm};}
+    }
+    var angle=alAngle*(1-blend)+flyAngle*blend;
+    angle=Math.max(0.3,Math.min(1.03,angle));
+    hist.push([now,angle]);while(hist.length>2&&hist[0][0]<now-0.35)hist.shift();
+    var hA=angle,tt=now-LAG;
+    for(var hi=0;hi<hist.length-1;hi++){if(hist[hi][0]<=tt&&hist[hi+1][0]>=tt){var hf=(tt-hist[hi][0])/Math.max(0.0001,hist[hi+1][0]-hist[hi][0]);hA=hist[hi][1]+(hist[hi+1][1]-hist[hi][1])*hf;break;}}
+    for(var i2=0;i2<foreW.length;i2++)foreW[i2].style.transform='scaleX('+angle.toFixed(3)+')';
+    var hVel=prevHA===null?0:(hA-prevHA)/Math.max(0.001,dt);prevHA=hA;
+    flexSm+=(hVel-flexSm)*Math.min(1,dt*10);
+    var hSk=Math.max(-2.6,Math.min(2.6,flexSm*0.85)),hSy=1+Math.max(-0.03,Math.min(0.03,flexSm*0.011));
+    for(var i3=0;i3<hindW.length;i3++)hindW[i3].style.transform='scaleX('+hA.toFixed(3)+') scaleY('+hSy.toFixed(3)+') skewY('+hSk.toFixed(2)+'deg)';
+    var so=0.15+0.85*(1-angle);if(so<0.05)so=0.05;if(so>0.95)so=0.95;
+    for(var j=0;j<sheen.length;j++)sheen[j].style.opacity=so.toFixed(3);
+    curW+=(tgtW-curW)*Math.min(1,dt*5);if(Math.abs(tgtW-curW)<0.4)curW=tgtW;bf.style.width=curW.toFixed(1)+'px';
+    bf.style.transform='translate('+(x-curW*0.5)+'px,'+(y-curW*0.4158+bob)+'px) rotate('+tilt.toFixed(1)+'deg)';
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+</script></body></html>

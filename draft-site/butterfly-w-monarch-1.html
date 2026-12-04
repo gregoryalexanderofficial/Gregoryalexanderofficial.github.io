@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monarch — Specimen, re-proportioned — butterfly versions — Gregory Alexander draft</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#04060d;font-family:Georgia,'Times New Roman',serif;cursor:none;}
+  #sky{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 38%,#101c38 0%,#0a1226 45%,#04060d 100%);}
+  canvas{position:fixed;inset:0;}
+  .ph{position:fixed;color:#cfd8ee;font-style:italic;pointer-events:none;animation:drift 11s ease-in-out infinite alternate;white-space:nowrap;}
+  @keyframes drift{from{transform:translateY(-6px)}to{transform:translateY(8px)}}
+  #bfly{position:fixed;left:0;top:0;pointer-events:none;z-index:5;will-change:transform;}
+  .wSide{transform-box:view-box;transform-origin:120px 108px;}
+  .cap{position:fixed;top:16px;left:0;right:0;text-align:center;color:#e9e2cf;z-index:6;pointer-events:none;}
+  .cap h1{font-weight:normal;font-size:21px;margin:0 0 4px;}
+  .cap p{margin:0;color:#9aa3b5;font-style:italic;font-size:14px;}
+  .hud{position:fixed;left:18px;bottom:16px;color:#9aa3b5;font-size:14px;z-index:6;}
+  .hud a{color:#f2d492;}
+  .sizeTog{position:fixed;right:18px;bottom:14px;z-index:7;display:flex;border:1px solid #3a4560;border-radius:999px;overflow:hidden;background:rgba(8,12,24,.78);}
+  .sizeTog button{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#9aa3b5;font-family:inherit;font-size:13px;line-height:1;padding:7px 13px;cursor:pointer;}
+  .sizeTog button.on{background:#26355c;color:#e9e2cf;}
+</style></head><body>
+<div id="sky"></div><canvas id="stars"></canvas>
+<div class="ph" style="left:16%;top:29%;font-size:17px;opacity:.13">let&rsquo;s play</div>
+<div class="ph" style="left:71%;top:23%;font-size:15px;opacity:.11;animation-delay:-3s">piano lessons</div>
+<div class="ph" style="left:63%;top:69%;font-size:17px;opacity:.14;animation-delay:-6s">come sing with me</div>
+<div class="ph" style="left:23%;top:73%;font-size:15px;opacity:.10">what&rsquo;s a pocket?</div>
+<div class="ph" style="left:42%;top:11%;font-size:16px;opacity:.12;animation-delay:-8s">help my kid love music</div>
+<div class="ph" style="left:83%;top:52%;font-size:15px;opacity:.10;animation-delay:-5s">music for our wedding</div>
+<div class="cap"><h1>Monarch — Specimen, re-proportioned</h1><p>the specimen redraw re-proportioned to the notes: marginal spots halved, thinned, and warmed to cream, sitting inside the black band instead of rimming it &middot; the thorax speckles baked into the surface &mdash; smaller, dimmer, warm-grey, each on a faint shadow twin &middot; shown at its actual size, 62px &mdash; toggle for up close</p></div>
+<div id="bfly" style="width:62px"><svg viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg" aria-label="Monarch butterfly">
+<defs>
+<linearGradient id="moG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#dc5f07"/><stop offset=".5" stop-color="#f07c12"/><stop offset="1" stop-color="#f9971f"/></linearGradient>
+<linearGradient id="moH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e98a1e"/><stop offset=".55" stop-color="#f4a83e"/><stop offset="1" stop-color="#f8c26a"/></linearGradient>
+</defs>
+<g class="wSide" id="mwR">
+<path d="M127,112 C146,112 168,114 186,120 Q197.2,124.3 200.0,132.0 Q211.0,138.0 213.0,144.0 Q220.4,152.6 219.0,159.0 Q220.0,167.0 213.0,171.0 Q209.4,177.9 199.0,179.0 Q191.3,184.9 179.0,183.0 Q169.1,186.5 158.0,181.0 Q148.6,181.3 142.0,173.0 C134,166 129,146 127,134 C126.5,128 126.8,120 127,112 Z" fill="#17110b"/>
+<path d="M136,119 C152,119 168,121 184,127 Q191.8,131.8 193.0,139.0 Q202.0,144.7 204.0,150.0 Q209.8,156.5 209.0,161.0 Q209.1,167.2 203.0,170.0 Q199.6,175.4 191.0,176.0 Q184.2,180.6 174.0,179.0 Q165.7,181.5 157.0,177.0 Q149.7,176.3 145.0,169.0 C139,159 136,142 136,119 Z" fill="url(#moH)"/>
+<g stroke="#1a120b" fill="none" stroke-linecap="round">
+<path d="M137,120 C154,120 168,123 183,129" stroke-width="2.8"/>
+<path d="M136,124 C152,126 164,129 176,133" stroke-width="3"/>
+<path d="M136,126 C154,130 172,136 191,142" stroke-width="3"/>
+<path d="M136,128 C156,136 180,146 202,153" stroke-width="3"/>
+<path d="M137,130 C158,140 184,152 205,164" stroke-width="3"/>
+<path d="M138,132 C156,144 178,158 196,172" stroke-width="2.8"/>
+<path d="M139,133 C154,148 168,162 180,176" stroke-width="2.6"/>
+<path d="M140,134 C150,148 156,160 160,174" stroke-width="2.4"/>
+<path d="M155,131 C171,139 187,148 199,158" stroke-width="2.1" opacity=".8"/>
+</g>
+<path d="M127,112 C135,113 140,119 139.5,129 C139,138 131,138 129,130 C127,123 126.5,117 127,112 Z" fill="#17110b"/>
+<path d="M126,96 C148,66 178,46 206,38 C218,35 226,36 229,42 C233,54 230,74 222,94 C218,104 212,110 204,115 C182,124 158,129 140,129 C132,129 127,124 126,116 C125,108 125,102 126,96 Z" fill="#17110b"/>
+<path d="M134,100 C152,74 178,56 198,49 C206,47 210,48 211,52 C203,70 199,87 192,101 C179,118 157,125 142,125 C136,120 133,114 133,107 C133,104 133.5,102 134,100 Z" fill="url(#moG)"/>
+<g stroke="#1a120b" fill="none" stroke-linecap="round">
+<path d="M137,102 C158,76 184,58 204,52" stroke-width="2.8"/>
+<path d="M133,110 C147,98 159,88 171,78" stroke-width="4.4"/>
+<path d="M171,78 C183,65 196,55 206,52" stroke-width="3.2"/>
+<path d="M171,78 C184,75 192,78 198,82" stroke-width="3.2"/>
+<path d="M171,78 C180,87 185,93 189,99" stroke-width="3"/>
+<path d="M132,114 C150,113 166,111 182,108" stroke-width="3.2"/>
+<path d="M131,118 C146,120 159,121 171,118" stroke-width="2.8"/>
+</g>
+<path d="M126,96 C135,100 139,108 137,121 C135,129 127,127 126,116 C125,108 125,101 126,96 Z" fill="#17110b"/>
+<ellipse cx="214" cy="43" rx="10" ry="3.6" transform="rotate(30 214 43)" fill="#f07c12"/>
+<g fill="#f3e9d2" opacity=".95"><ellipse cx="208.9" cy="107.1" rx="1.64" ry="1.03" transform="rotate(-45 208.9 107.1)"/><ellipse cx="215.9" cy="98.1" rx="2.37" ry="1.49" transform="rotate(-62 215.9 98.1)"/><ellipse cx="223.9" cy="76.7" rx="2.58" ry="1.63" transform="rotate(-76 223.9 76.7)"/><ellipse cx="226.3" cy="65.4" rx="2.26" ry="1.42" transform="rotate(-83 226.3 65.4)"/><ellipse cx="224.6" cy="42.8" rx="1.83" ry="1.15" transform="rotate(-130 224.6 42.8)"/><ellipse cx="214.0" cy="39.2" rx="2.48" ry="1.56" transform="rotate(179 214.0 39.2)"/><ellipse cx="191.3" cy="45.5" rx="2.37" ry="1.49" transform="rotate(158 191.3 45.5)"/><ellipse cx="180.7" cy="50.7" rx="1.64" ry="1.03" transform="rotate(153 180.7 50.7)"/><ellipse cx="145.7" cy="79.0" rx="1.92" ry="1.21" transform="rotate(136 145.7 79.0)"/><ellipse cx="139.2" cy="86.3" rx="2.28" ry="1.44" transform="rotate(132 139.2 86.3)"/><ellipse cx="202.8" cy="104.8" rx="1.64" ry="1.03" transform="rotate(-47 202.8 104.8)"/><ellipse cx="210.3" cy="94.7" rx="1.14" ry="0.72" transform="rotate(-67 210.3 94.7)"/><ellipse cx="219.0" cy="70.7" rx="1.26" ry="0.8" transform="rotate(-81 219.0 70.7)"/><ellipse cx="220.7" cy="57.8" rx="1.52" ry="0.96" transform="rotate(-93 220.7 57.8)"/><ellipse cx="204.2" cy="44.8" rx="1.58" ry="0.99" transform="rotate(172 204.2 44.8)"/><ellipse cx="191.1" cy="49.2" rx="1.08" ry="0.68" transform="rotate(160 191.1 49.2)"/><ellipse cx="146.3" cy="89.3" rx="1.39" ry="0.87" transform="rotate(133 146.3 89.3)"/><ellipse cx="140.7" cy="93.8" rx="1.26" ry="0.8" transform="rotate(128 140.7 93.8)"/><ellipse cx="195.2" cy="131.4" rx="2.19" ry="1.38" transform="rotate(65 195.2 131.4)"/><ellipse cx="204.4" cy="137.8" rx="1.49" ry="0.94" transform="rotate(42 204.4 137.8)"/><ellipse cx="215.1" cy="157.2" rx="1.67" ry="1.05" transform="rotate(101 215.1 157.2)"/><ellipse cx="211.7" cy="167.3" rx="2.28" ry="1.44" transform="rotate(140 211.7 167.3)"/><ellipse cx="192.7" cy="177.9" rx="1.93" ry="1.22" transform="rotate(154 192.7 177.9)"/><ellipse cx="181.8" cy="179.6" rx="1.76" ry="1.1" transform="rotate(-178 181.8 179.6)"/><ellipse cx="160.3" cy="177.8" rx="1.84" ry="1.16" transform="rotate(-157 160.3 177.8)"/><ellipse cx="150.0" cy="174.8" rx="2.19" ry="1.38" transform="rotate(-151 150.0 174.8)"/><ellipse cx="190.7" cy="134.1" rx="1.53" ry="0.97" transform="rotate(30 190.7 134.1)"/><ellipse cx="201.3" cy="140.8" rx="1.05" ry="0.66" transform="rotate(57 201.3 140.8)"/><ellipse cx="208.1" cy="162.2" rx="1.16" ry="0.73" transform="rotate(123 208.1 162.2)"/><ellipse cx="199.4" cy="169.8" rx="1.6" ry="1" transform="rotate(151 199.4 169.8)"/><ellipse cx="176.8" cy="173.4" rx="1.35" ry="0.85" transform="rotate(-174 176.8 173.4)"/><ellipse cx="166.0" cy="173.5" rx="1.23" ry="0.77" transform="rotate(-171 166.0 173.5)"/></g>
+</g>
+<g class="wSide"><use href="#mwR" transform="translate(240,0) scale(-1,1)"/></g>
+<g>
+<g id="ant"><path d="M118,86 C108,70 98,56 87,44" stroke="#171310" stroke-width="1.7" fill="none" stroke-linecap="round"/><ellipse cx="85.5" cy="42" rx="2.2" ry="3.8" transform="rotate(-38 85.5 42)" fill="#171310"/></g><use href="#ant" transform="translate(240,0) scale(-1,1)"/>
+<path d="M120,118 C127,131 128.5,153 125.5,174 C124,185 122.2,193 120,197 C117.8,193 116,185 114.5,174 C111.5,153 113,131 120,118 Z" fill="#171310"/>
+<g stroke="#453a2c" stroke-width="1.3" fill="none" opacity=".55">
+<path d="M114.2,136 C117.4,138.2 122.6,138.2 125.8,136"/>
+<path d="M114.8,152 C117.4,154.2 122.6,154.2 125.2,152"/>
+<path d="M115.4,167 C118,169 122,169 124.6,167"/>
+<path d="M116.6,181 C118.4,182.8 121.6,182.8 123.4,181"/>
+</g>
+<ellipse cx="120" cy="110" rx="8.5" ry="17" fill="#171310"/>
+<circle cx="120" cy="90" r="6" fill="#171310"/>
+<g><circle cx="116.55" cy="100.7" r="0.84" fill="#0a0603" opacity=".38"/><circle cx="116" cy="100" r="0.84" fill="#e6dbc4" opacity=".55"/><circle cx="123.55" cy="103.7" r="0.84" fill="#0a0603" opacity=".38"/><circle cx="123" cy="103" r="0.84" fill="#e6dbc4" opacity=".55"/><circle cx="118.05" cy="108.7" r="0.88" fill="#0a0603" opacity=".38"/><circle cx="117.5" cy="108" r="0.88" fill="#e6dbc4" opacity=".55"/><circle cx="123.05" cy="112.7" r="0.84" fill="#0a0603" opacity=".38"/><circle cx="122.5" cy="112" r="0.84" fill="#e6dbc4" opacity=".55"/><circle cx="117.05" cy="115.7" r="0.8" fill="#0a0603" opacity=".38"/><circle cx="116.5" cy="115" r="0.8" fill="#e6dbc4" opacity=".55"/><circle cx="121.55" cy="119.7" r="0.84" fill="#0a0603" opacity=".38"/><circle cx="121" cy="119" r="0.84" fill="#e6dbc4" opacity=".55"/><circle cx="118.55" cy="123.7" r="0.8" fill="#0a0603" opacity=".38"/><circle cx="118" cy="123" r="0.8" fill="#e6dbc4" opacity=".55"/><circle cx="124.55" cy="107.7" r="0.8" fill="#0a0603" opacity=".38"/><circle cx="124" cy="107" r="0.8" fill="#e6dbc4" opacity=".55"/><circle cx="113.05" cy="106.7" r="0.88" fill="#0a0603" opacity=".38"/><circle cx="112.5" cy="106" r="0.88" fill="#e6dbc4" opacity=".55"/><circle cx="128.05" cy="106.7" r="0.88" fill="#0a0603" opacity=".38"/><circle cx="127.5" cy="106" r="0.88" fill="#e6dbc4" opacity=".55"/><circle cx="118.55" cy="87.7" r="0.64" fill="#0a0603" opacity=".38"/><circle cx="118" cy="87" r="0.64" fill="#e6dbc4" opacity=".55"/><circle cx="122.55" cy="89.7" r="0.64" fill="#0a0603" opacity=".38"/><circle cx="122" cy="89" r="0.64" fill="#e6dbc4" opacity=".55"/><circle cx="116.05" cy="143.7" r="0.76" fill="#0a0603" opacity=".38"/><circle cx="115.5" cy="143" r="0.76" fill="#e6dbc4" opacity=".55"/><circle cx="125.05" cy="143.7" r="0.76" fill="#0a0603" opacity=".38"/><circle cx="124.5" cy="143" r="0.76" fill="#e6dbc4" opacity=".55"/><circle cx="116.55" cy="157.7" r="0.76" fill="#0a0603" opacity=".38"/><circle cx="116" cy="157" r="0.76" fill="#e6dbc4" opacity=".55"/><circle cx="124.55" cy="157.7" r="0.76" fill="#0a0603" opacity=".38"/><circle cx="124" cy="157" r="0.76" fill="#e6dbc4" opacity=".55"/><circle cx="117.55" cy="171.7" r="0.72" fill="#0a0603" opacity=".38"/><circle cx="117" cy="171" r="0.72" fill="#e6dbc4" opacity=".55"/><circle cx="123.55" cy="171.7" r="0.72" fill="#0a0603" opacity=".38"/><circle cx="123" cy="171" r="0.72" fill="#e6dbc4" opacity=".55"/><circle cx="119.05" cy="184.7" r="0.68" fill="#0a0603" opacity=".38"/><circle cx="118.5" cy="184" r="0.68" fill="#e6dbc4" opacity=".55"/><circle cx="122.05" cy="184.7" r="0.68" fill="#0a0603" opacity=".38"/><circle cx="121.5" cy="184" r="0.68" fill="#e6dbc4" opacity=".55"/></g>
+</g>
+</svg></div>
+<div class="sizeTog" role="group" aria-label="Butterfly size"><button id="szA" class="on" type="button">Actual size</button><button id="szC" type="button">Up close</button></div>
+<div class="hud"><a href="butterfly-versions2.html">&larr; all nine, round three</a> &middot; it follows your cursor or finger &middot; let it rest, and it settles</div>
+<script>
+  var cv=document.getElementById('stars'),cx=cv.getContext('2d'),W,H,stars=[];
+  function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;stars=[];for(var i=0;i<170;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:.4+Math.random()*.9,a:.25+Math.random()*.55,p:Math.random()*6.28,s:.4+Math.random()*1.2});}
+  size();addEventListener('resize',size);
+  var tx=innerWidth/2,ty=innerHeight/2,x=tx,y=ty,vx=0;
+  addEventListener('pointermove',function(e){tx=e.clientX;ty=e.clientY;});
+  var bf=document.getElementById('bfly'),wings=document.querySelectorAll('.wSide'),sheen=document.querySelectorAll('.sheenPath');
+  var ACTUAL=62,CLOSEUP=380,curW=ACTUAL,tgtW=ACTUAL;
+  var szA=document.getElementById('szA'),szC=document.getElementById('szC');
+  function setSize(w){tgtW=w;szA.className=(w===ACTUAL?'on':'');szC.className=(w===CLOSEUP?'on':'');}
+  szA.addEventListener('click',function(){setSize(ACTUAL);});
+  szC.addEventListener('click',function(){setSize(CLOSEUP);});
+  // behaviorEngineV2: ONE continuous wing angle, computed every frame.
+  // FLYING (pointer moving): short randomized bursts of beats, then glides, wings open.
+  // ALIGHTED (pointer still ~0.9s): long stillness, rare slow flaps at irregular intervals, now and then a quick double flutter.
+  // The two behaviors are cross-blended over ~0.6s; nothing ever snaps.
+  function rnd(a,b){return a+Math.random()*(b-a);}
+  var P={beat:1.15,beatJit:0.1,minOpen:0.45,burstMin:2,burstMax:3,glideMin:1.5,glideMax:3,sway:0.015,rest:0.95,alMin:3,alMax:5,alDurMin:1.4,alDurMax:2.2,alAmpMin:0.25,alAmpMax:0.4,flutterChance:0.25};
+  var blend=0,spd=0,ptx=tx,pty=ty,lastMove=-10,wasFlying=false;
+  var sub='glide',flyPhase=0,flyAmp=0,beatsLeft=0,glideT=rnd(1,2),beatCur=P.beat;
+  var alT=rnd(1.2,2.5),alEv=null,lastNow=null;
+  function startBurst(){sub='burst';beatsLeft=Math.max(1,Math.round(rnd(P.burstMin,P.burstMax)));flyPhase=0;beatCur=P.beat*rnd(1-P.beatJit,1+P.beatJit);}
+  function loop(t){
+    var now=t/1000,dt=lastNow===null?0.016:Math.min(0.05,now-lastNow);lastNow=now;
+    cx.clearRect(0,0,W,H);
+    for(var i=0;i<stars.length;i++){var st=stars[i],tw=st.a*(0.55+0.45*Math.sin(t*.001*st.s+st.p));cx.beginPath();cx.arc(st.x,st.y,st.r,0,6.29);cx.fillStyle='rgba(230,238,255,'+tw.toFixed(3)+')';cx.fill();}
+    var px=x;x+=(tx-x)*.16;y+=(ty-y)*.16;vx=x-px;
+    var tilt=Math.max(-16,Math.min(16,vx*1.1)),bob=Math.sin(t*.0021)*3;
+    var pdx=tx-ptx,pdy=ty-pty;ptx=tx;pty=ty;
+    var inst=dt>0?Math.sqrt(pdx*pdx+pdy*pdy)/dt:0;
+    spd+=(inst-spd)*Math.min(1,dt*7);
+    if(spd>30)lastMove=now;
+    var flying=(now-lastMove)<0.9;
+    if(flying&&!wasFlying&&sub==='glide')startBurst();
+    if(flying&&spd>240&&sub==='glide')startBurst();
+    wasFlying=flying;
+    var bT=flying?1:0,bStep=dt/0.6;
+    blend+=Math.max(-bStep,Math.min(bStep,bT-blend));
+    flyPhase+=dt/beatCur;
+    if(sub==='burst'){
+      if(flyPhase>=1){flyPhase-=1;beatsLeft--;if(beatsLeft<=0){sub='glide';glideT=rnd(P.glideMin,P.glideMax);}}
+      flyAmp+=(1-flyAmp)*Math.min(1,dt*5);
+    }else{
+      flyAmp+=(0-flyAmp)*Math.min(1,dt*3.5);
+      if(flying){glideT-=dt;if(glideT<=0)startBurst();}
+    }
+    var pulse=(1-Math.cos(flyPhase*6.2832))/2;
+    var flyAngle=1-(1-P.minOpen)*flyAmp*pulse+P.sway*Math.sin(now*0.85)*(1-flyAmp);
+    var alAngle=P.rest;
+    if(alEv){
+      alEv.t+=dt;var u=alEv.t/alEv.dur;
+      if(u>=1){alEv=null;alT=rnd(P.alMin,P.alMax);}
+      else{var sh;if(alEv.humps===2){sh=Math.pow(Math.abs(Math.sin(u*6.2832)),1.3)*Math.sin(Math.PI*u);}else{sh=Math.pow(Math.sin(Math.PI*u),1.5);}alAngle=P.rest-alEv.amp*sh;}
+    }else if(blend<0.5){
+      alT-=dt;
+      if(alT<=0){var hm=(P.flutterChance>0&&Math.random()<P.flutterChance)?2:1;alEv={t:0,dur:rnd(P.alDurMin,P.alDurMax)*(hm===2?0.55:1),amp:rnd(P.alAmpMin,P.alAmpMax),humps:hm};}
+    }
+    var angle=alAngle*(1-blend)+flyAngle*blend;
+    angle=Math.max(0.3,Math.min(1.03,angle));
+    for(var i2=0;i2<wings.length;i2++)wings[i2].style.transform='scaleX('+angle.toFixed(3)+')';
+    var so=0.15+0.85*(1-angle);if(so<0.05)so=0.05;if(so>0.95)so=0.95;
+    for(var j=0;j<sheen.length;j++)sheen[j].style.opacity=so.toFixed(3);
+    curW+=(tgtW-curW)*Math.min(1,dt*5);if(Math.abs(tgtW-curW)<0.4)curW=tgtW;bf.style.width=curW.toFixed(1)+'px';
+    bf.style.transform='translate('+(x-curW*0.5)+'px,'+(y-curW*0.45+bob)+'px) rotate('+tilt.toFixed(1)+'deg)';
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+</script></body></html>
