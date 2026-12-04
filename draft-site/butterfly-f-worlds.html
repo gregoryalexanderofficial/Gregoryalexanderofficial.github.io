@@ -16,6 +16,7 @@
   #bfly.on{opacity:.96;}
   #bfly svg{display:block;width:100%;height:100%;overflow:visible;}
   #bfly .wL{transform-box:view-box;transform-origin:50px 42px;}
+  #bfly .abd{transform-box:view-box;transform-origin:50px 46px;}
   #bfly .wR{transform-box:view-box;transform-origin:50px 42px;}
   #bfly .hindIn{transform-box:view-box;transform-origin:50px 42px;}
   /* the pointer: a point of light leads */
@@ -84,6 +85,19 @@
   #modeBtn[disabled]{color:#79839a;border-color:rgba(242,214,140,.18);}
   #envPanel .wanderRow{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#9aa3b5;margin-top:10px;}
   #envPanel .wanderRow input{accent-color:#f2d492;margin:0;}
+  #envPanel .gravRow{margin-top:12px;}
+  #envPanel .gravLab{display:block;font-size:12.5px;color:#9aa3b5;margin-bottom:6px;}
+  #envPanel .gravRow .gBtns{display:flex;gap:6px;}
+  #envPanel .gravRow button{flex:1;appearance:none;-webkit-appearance:none;border:1px solid rgba(242,214,140,.35);border-radius:999px;background:transparent;color:#9aa3b5;font-family:inherit;font-size:11.5px;line-height:1.25;padding:7px 6px;cursor:pointer;}
+  #envPanel .gravRow button.on{background:#4a3f14;color:#f6e7bd;border-color:rgba(242,214,140,.6);}
+  /* the wildflower ring: awareness's near surround, drawn only when
+     gravity falls radially — the butterfly departs from it, and in
+     that geometry comes to rest far away, not in the ring */
+  #ringSvg{position:fixed;inset:0;z-index:2;pointer-events:none;display:none;}
+  #ringSvg.on{display:block;}
+  #ringSvg .rSil{fill:#0d1526;}
+  #ringSvg .rRim{fill:none;stroke:rgba(190,205,240,.40);stroke-width:1;}
+  #ringSvg .rHit{fill:transparent;pointer-events:all;}
   /* the field's pop-up box, as on the real field */
   #card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.86);width:min(480px,calc(100vw - 32px));
     background:rgba(13,18,34,.97);border:1px solid rgba(242,214,140,.45);border-radius:14px;padding:20px 22px 16px;z-index:80;
@@ -120,6 +134,7 @@
 <div id="baseBand"></div>
 <div id="baseLine"></div>
 <svg id="perchSvg" aria-hidden="true"></svg>
+<svg id="ringSvg" aria-hidden="true"></svg>
 <div id="goalMark"><span id="goalName"></span></div>
 <div class="cap"><h1>The flight laboratory &mdash; one butterfly, many worlds</h1>
 <p>a laboratory for butterfly flight itself, deliberately apart from the field of possibilities &middot; one butterfly, never told how to fly: it senses how it is falling short and trims its own stroke, the way the animal does &middot; gravity and air are the only dials &mdash; change the world, and the animal, not the animator, answers &middot; what it learns here will later set the field butterfly&rsquo;s parameters &middot; the sky&rsquo;s landmarks are the content now: click a constellation or a star, and the box will tell you about it &mdash; and give the butterfly a place to land</p></div>
@@ -148,7 +163,14 @@
 </g></g></g>
 <path d="M48.5,27 C45,18 39,13 33,11 M51.5,27 C55,18 61,13 67,11" stroke="#241a10" stroke-width="1.5" fill="none" stroke-linecap="round"/>
 <circle cx="32.5" cy="10.8" r="1.9" fill="#241a10"/><circle cx="67.5" cy="10.8" r="1.9" fill="#241a10"/>
-<ellipse cx="50" cy="45" rx="3.4" ry="14" fill="#241a10"/>
+<g class="legs" id="legsG" stroke="#17100a" stroke-width="1.25" fill="none" stroke-linecap="round">
+<path id="legFL" d=""/><path id="legFR" d=""/><path id="legRL" d=""/><path id="legRR" d=""/><path id="legBL" stroke-width="0.9" d=""/><path id="legBR" stroke-width="0.9" d=""/>
+</g>
+<ellipse cx="50" cy="40" rx="3.3" ry="8.6" fill="#241a10"/>
+<g class="abd" id="abdG">
+<path d="M46.9,43 C46.3,51 47.2,57.5 50,62.5 C52.8,57.5 53.7,51 53.1,43 Z" fill="#241a10"/>
+<path d="M47.4,50.5 C48.7,51.6 51.3,51.6 52.6,50.5 M47.9,56 C49.1,57 50.9,57 52.1,56" stroke="rgba(240,220,180,.16)" stroke-width="0.7" fill="none"/>
+</g>
 <circle cx="50" cy="29" r="3.6" fill="#241a10"/>
 </svg></div>
 <div id="ptr"><div class="f-light"></div></div>
@@ -157,6 +179,7 @@
   <h2>TELEMETRY &mdash; the animal, measured live</h2>
   <table>
     <tr><td class="k">world</td><td class="v" id="tWorld">Earth</td></tr>
+    <tr><td class="k">gravity falls</td><td class="v" id="tGrav">down the screen</td></tr>
     <tr><td class="k">goal</td><td class="v" id="tGoal">the light itself</td></tr>
     <tr><td class="k">state</td><td class="v" id="tState">waiting</td></tr>
     <tr><td class="k">stroke depth</td><td class="v" id="tDepth">&mdash;</td></tr>
@@ -184,6 +207,16 @@
   <input type="range" id="rhoSlider" min="0" max="5" step="0.005" value="1">
   <button type="button" id="modeBtn" disabled>following the light &mdash; click the sky to set a goal</button>
   <label class="wanderRow" for="wanderToggle"><input type="checkbox" id="wanderToggle" checked> let it wander, when nothing is asked of it</label>
+  <div class="gravRow">
+    <span class="gravLab">gravity falls</span>
+    <div class="gBtns">
+      <button type="button" id="gravStage" class="on">down the screen (stage)</button>
+      <button type="button" id="gravRadial">out into the field (radial)</button>
+    </div>
+  </div>
+  <label class="wanderRow" for="abdToggle"><input type="checkbox" id="abdToggle" checked> abdomen undulation</label>
+  <label class="wanderRow" for="legsToggle"><input type="checkbox" id="legsToggle" checked> legs</label>
+  <label class="wanderRow" for="flowersToggle"><input type="checkbox" id="flowersToggle" checked> flowers</label>
 </div>
 <div class="switcher" id="worldSwitcher" role="group" aria-label="Worlds"><span class="lab">the world:</span>
   <button type="button" data-world="earth" class="on">Earth</button>
@@ -200,7 +233,7 @@
   <h3>Homeostasis: how the animal flies here</h3>
   <ul>
     <li><strong>Steering only asks; the wings answer.</strong> Steering produces a desired velocity, the way intention produces a direction. It exerts no force of its own. All force comes from the wings, from gravity, and from the air &mdash; so no world can be cheated by an invisible hand.</li>
-    <li><strong>Depth first, rate second.</strong> The controller compares the desired velocity with the actual one, vertical error first, and answers by deepening or shallowing the stroke across a wide range (0.04 to 1.30 — the floor is nearly no stroke at all, because shallowing is how the animal descends: on Titan even a modest stroke out-lifts its weight, and an earlier floor of 0.15 left it hovering above its perch, unable to come down the last stretch). The beat rate moves only a little (0.88 to 1.15 of base). This is the animal&rsquo;s own order of operations: bees put into thin helium air held their wingbeat frequency nearly constant and raised stroke amplitude by about half (Altshuler et al. 2005); hawkmoths correcting a perturbation modulated amplitude and frequency stroke to stroke, each deviation a correction doing a job (Gau et al. 2021). Irregular beats on this page come from that same place &mdash; the instantaneous correction demand &mdash; never from a random number.</li>
+    <li><strong>Depth first, rate second.</strong> The controller compares the desired velocity with the actual one, vertical error first, and answers by deepening or shallowing the stroke across a wide range (0.04 to 1.30 — the floor is nearly no stroke at all, because shallowing is how the animal descends: on Titan even a modest stroke out-lifts its weight, and an earlier floor of 0.15 left it hovering above its perch, unable to come down the last stretch). In radial geometry the same comparison is read on the depth axis &mdash; falling short means receding &mdash; and the same answer is given. The beat rate moves only a little (0.88 to 1.15 of base). This is the animal&rsquo;s own order of operations: bees put into thin helium air held their wingbeat frequency nearly constant and raised stroke amplitude by about half (Altshuler et al. 2005); hawkmoths correcting a perturbation modulated amplitude and frequency stroke to stroke, each deviation a correction doing a job (Gau et al. 2021). Irregular beats on this page come from that same place &mdash; the instantaneous correction demand &mdash; never from a random number.</li>
     <li><strong>A memory of effort.</strong> A small integral term remembers the recent vertical error, so a steady hover finds its own depth and settles there instead of hunting around it. That settled depth is different in every world, and nobody programmed it: it is where the force balance landed. Force balance is the whole law: lift must equal weight, L = W = mg, so the lift each beat must supply scales directly with gravity &mdash; and each beat&rsquo;s force scales with the density of the air it bites and with the square of the stroke&rsquo;s depth and rate.</li>
     <li><strong>Glides are earned, and their sink is derived.</strong> A glide opens when the butterfly&rsquo;s own trajectory has genuinely been descending (a leaky clock: brief upward jitters decay it slowly rather than erasing it, so a hand that truly leads it downward is answered with glides), after a burst of beats has been paid. In the glide the wing is a wing again: lift and drag from the air it moves through, lift-to-drag about 4 to 1 as in the literature, so the sink is whatever the force balance gives &mdash; slow where gravity is light or air is thick, fast in thin air, and no glide at all in vacuum. Nothing about the sink is set by hand, per world or otherwise.</li>
     <li><strong>Destinations come in three kinds, and the behaviour honours the difference.</strong> <em>Constellations and named stars</em> are the sky&rsquo;s content: click one and the box opens with what is known about it &mdash; and the box is a surface, so the butterfly flies to it and lands on its edge, the way it lands on the field&rsquo;s box when a word is clicked there. <em>Empty sky</em> is a point with no surface and nothing to say: clicking it sends the butterfly to that region, where it flutters and holds station &mdash; a go-and-flutter destination, never a perch. <em>Perches</em> &mdash; the flower heads and grass tips among the wildflowers at the base, and the craggy rim above &mdash; have a face of their own to land on. Travel is subject to the world: in thin air a destination may be strained for and missed, and in no air it cannot be attempted at all. Nothing rescues it. It settles where the physics leaves it, and the gauges say so.</li>
@@ -221,7 +254,20 @@
     <tr><td>Titan</td><td>0.14</td><td>about 4.5</td><td>Flight is easy where the air is thick and the weight is light.</td><td class="src">Gravity measured; density approximate, from the Huygens descent.</td></tr>
     <tr><td>Earth air, Moon gravity</td><td>0.165</td><td>1.00</td><td>The magical premise isolated: one variable moved, everything else honest.</td><td class="src">Constructed &mdash; no such place; that is the point.</td></tr>
   </table>
-  <p>Presets set only these two numbers. Lift, thrust, the controller&rsquo;s gains, and the base beat rate are the same in every world. The sliders set the same two numbers directly, for worlds with no names.</p>
+  <p>Presets set only these two numbers. Lift, thrust, the controller&rsquo;s gains, and the base beat rate are the same in every world. The sliders set the same two numbers directly, for worlds with no names. The panel also treats the world&rsquo;s furniture as a parameter: the flowers and grass can be switched absent entirely, leaving a sky-only world whose clicks there are empty sky. And the direction gravity falls is itself a world choice &mdash; the next section is about that.</p>
+  <h3>Two gravities</h3>
+  <ul>
+    <li><strong>Down the screen (the stage).</strong> The default geometry is inherited from the side view: gravity pulls toward the bottom of the frame, the wildflowers wait at the base, and a butterfly that cannot fly sinks toward the near field and rests among them. It is a stage convention, and the sheet names it as one.</li>
+    <li><strong>Out into the field (radial).</strong> But this page is not a side view: the viewer is a point of awareness looking up and out, and in that frame &ldquo;down&rdquo; is not the bottom of the screen &mdash; it is <em>out</em>, away from awareness, into the field. In radial geometry gravity pulls outward along a depth axis: to fall is to recede, dwindling from near full size (scale about 1.10) to a distant point (about 0.25) among the constellations in its own direction; to fly is to hold or win back nearness against that pull. The same homeostatic controller fights the same force balance, with its error read on the depth axis instead of the vertical &mdash; on Earth the settled stroke depth is the same animal&rsquo;s depth in either geometry. Goals, perches and the box keep their screen positions and the grab works as before; perches are near-plane things, so a landing also returns the butterfly to nearness.</li>
+    <li><strong>Rest, in radial geometry, is far, not near.</strong> The wildflowers ring every edge of the frame in this geometry &mdash; awareness&rsquo;s near surround, drawn all around because the near field surrounds a point of awareness on every side. The butterfly departs <em>from</em> that ring; it does not land in it when flight fails. On the Moon in radial geometry it recedes and comes to rest as a faint, distant point among the stars, wings eased shut. (The ring&rsquo;s flowers are still landable when deliberately clicked &mdash; a chosen flight back to nearness, not a fall.)</li>
+    <li><strong>The alternative, considered and set aside.</strong> Gravity could have been drawn the other way &mdash; falling as a loom toward the viewer, the butterfly swelling huge at the near plane. That reading was set aside: a butterfly looming at the viewer breaks the dorsal icon this whole site is built on, the spread-winged shape seen from above that every page shares. Recession keeps the icon true at every distance.</li>
+  </ul>
+  <h3>The body, completed</h3>
+  <ul>
+    <li><strong>The abdomen swings against the stroke.</strong> The body is no longer one piece: the abdomen is a hinged segment that undulates at the beat frequency, about half a cycle out of phase with the wings, swinging wider the deeper the stroke &mdash; the counter-swing the literature describes, driven by the thorax&rsquo;s own oscillation, which in the animal steadies the short-period pitch and, in monarch simulations, saves on the order of a tenth of the energy of hovering. Here it is a rendering only: no force reads it, the depths and thresholds in this sheet are unchanged by it, and the published energy effect (about 10.7% hovering, 6.1% climbing, in simulation) is deliberately <em>not</em> wired in &mdash; that is an unbuilt step, named here, awaiting its own ruling. The panel toggle is the A/B: switch the undulation off and the same flight runs on a rigid body.</li>
+    <li><strong>Legs, brush-footed.</strong> Monarchs are brush-footed: four working legs and a reduced, brushy front pair, not six equal limbs. The legs here follow that anatomy and ride the flight states &mdash; tucked along the body in flight, reaching out on the last stretch of an approach (the flare-and-grab, made visible: the legs go out just before the catch), and wrapped on the perch&rsquo;s edge at rest. They carry no force; the catch was always a kinematic event, and now it has a visible cause. A panel toggle removes them for comparison.</li>
+    <li><strong>The flowers answer the light.</strong> Bring the point of light near a flower &mdash; at the base, or anywhere on the radial ring &mdash; and it brightens, reads more brilliantly, and stirs slightly, as if attention were a kind of sun. Clicking a lit flower makes it a perch goal, in either geometry. Modelled behaviour, labelled as such.</li>
+  </ul>
   <h3>Measured in this model</h3>
   <ul>
     <li><strong>Earth hover.</strong> Left alone by a still point of light, the controller settles at a stroke depth of about 0.65 (mid-range, not pinned) and holds a small slow orbit around the light rather than chattering. Measured from the page&rsquo;s own telemetry.</li>
@@ -231,13 +277,14 @@
   <h3>What is derived, and what is still scripted</h3>
   <ul>
     <li><strong>Derived:</strong> the settled depth and rate in each world; whether flight is possible at all; the glide sink and glide share; the density threshold at Moon gravity; Mars&rsquo;s struggle; Titan&rsquo;s coast-heavy, buoyant flight.</li>
-    <li><strong>Still scripted:</strong> the beat is slowed to about 3.3 per second so it can be read (a real monarch beats 9 to 10); the stroke&rsquo;s force curves keep the research&rsquo;s shape (downstroke carries weight, upstroke and clap carry thrust, about 65 to 35); the glide ratio is set at 4 to 1 from the literature; the soft zone at the target is a behaviour, the same in every world; the landing grab&rsquo;s reach and catchable speed are set numbers (about 18 pixels, about 260 pixels a second), tuned so Titan&rsquo;s coarse beats can still land while a genuinely fast pass still misses; the body bob is a modelling choice, as on the flight page; the air is still and uniform, with no wind and no weather.</li>
+    <li><strong>Still scripted:</strong> the beat is slowed to about 3.3 per second so it can be read (a real monarch beats 9 to 10); the stroke&rsquo;s force curves keep the research&rsquo;s shape (downstroke carries weight, upstroke and clap carry thrust, about 65 to 35); the glide ratio is set at 4 to 1 from the literature; the soft zone at the target is a behaviour, the same in every world; the landing grab&rsquo;s reach and catchable speed are set numbers (about 18 pixels, about 260 pixels a second), tuned so Titan&rsquo;s coarse beats can still land while a genuinely fast pass still misses; the body bob is a modelling choice, as on the flight page; the air is still and uniform, with no wind and no weather. In radial geometry the depth axis is a mapping, set by hand: scale runs from about 1.10 at the near plane to 0.25 far, the force balance is carried onto altitude at a fixed rate, and a gentle outward drift along the butterfly&rsquo;s own ray accompanies recession. The abdomen&rsquo;s swing is capped at about 11 degrees times the stroke depth; the legs&rsquo; three postures are drawn positions keyed to the flight states; the flowers&rsquo; answering glow reaches about 175 pixels from the light.</li>
   </ul>
   <h3>Known gaps</h3>
   <ul>
-    <li><strong>The abdomen counter-swing</strong> is still not modelled: the body is drawn in one piece, so the abdomen cannot swing against the stroke. Carried over from the flight page, recorded rather than smoothed over.</li>
+    <li><strong>The abdomen&rsquo;s energetic effect is not wired in.</strong> The counter-swing is drawn (see &ldquo;The body, completed&rdquo;), but the roughly tenth-of-the-energy saving the simulations report does not yet enter the force balance. Inside the already narrow density-threshold band at Moon gravity, an effect of that size could move the edges; everywhere else it is smaller than the margins the sheet already reports. Wiring it in is an unbuilt step, awaiting a ruling, and until then every number in this sheet is the rigid-body number.</li>
+    <li><strong>Attitude is still imposed, not dynamic.</strong> The body&rsquo;s pitch is applied from the research, not solved from the abdomen&rsquo;s and wings&rsquo; torques; a fully dynamic attitude &mdash; where the counter-swing would earn its keep in the physics, not just the drawing &mdash; belongs to a deeper layer of the laboratory.</li>
     <li><strong>Body pitch</strong> is applied as the research directs (&plusmn;10 degrees, leading the wings by about 46 degrees of phase), but at cursor size its visible signature is chiefly in the sweep of the wing tips, because the rotation turns about the body&rsquo;s own centre. The same honest caveat as the flight page.</li>
-    <li><strong>The vantage.</strong> The viewer here is not a person lying anywhere; the viewer is a point of awareness, and the frame&rsquo;s vertical axis is near and far, not up and down a landscape. The top of the frame is the far cosmos, with the cliffs and rim above the awareness field; the bottom is the near field, where awareness is nestled into wildflowers. The soft band at the base is those flowers &mdash; near, soft, at the bottom edge of perception &mdash; not a ground plane running to a horizon, and no horizon is drawn anywhere. Restraint about such treatments is the field&rsquo;s rule, where pillars and word clusters need protecting; the laboratory&rsquo;s license is demonstration &mdash; the surfaces here are drawn to be read and landed on, the thin line at the base and the flower heads plain against the sky, because the lab shows outright what the field will only allude to. The one restraint that carries over: the lab&rsquo;s own stars and controls keep their space, and no silhouette covers them. A butterfly that cannot fly does not fall to a floor; it sinks toward the near field and comes to rest among the flowers at the base.</li>
+    <li><strong>The vantage.</strong> The viewer here is not a person lying anywhere; the viewer is a point of awareness, and the frame&rsquo;s vertical axis is near and far, not up and down a landscape. The top of the frame is the far cosmos, with the cliffs and rim above the awareness field; the bottom is the near field, where awareness is nestled into wildflowers. The soft band at the base is those flowers &mdash; near, soft, at the bottom edge of perception &mdash; not a ground plane running to a horizon, and no horizon is drawn anywhere. Restraint about such treatments is the field&rsquo;s rule, where pillars and word clusters need protecting; the laboratory&rsquo;s license is demonstration &mdash; the surfaces here are drawn to be read and landed on, the thin line at the base and the flower heads plain against the sky, because the lab shows outright what the field will only allude to. The one restraint that carries over: the lab&rsquo;s own stars and controls keep their space, and no silhouette covers them. A butterfly that cannot fly does not fall to a floor; in the stage geometry it sinks toward the near field and comes to rest among the flowers at the base &mdash; and in radial geometry it does the truer thing for a looking-out frame: it recedes, and rests far away among the stars (see &ldquo;Two gravities&rdquo;).</li>
   </ul>
   <p class="src">Flight mechanics and the homeostasis mapping draw on the same sourced research pass as the flight-philosophies page (Le Roy et al. 2021; Bode-Oke and Dong 2020; Johansson and Henningsson 2021; Dudley 1990), plus Altshuler et al. 2005 (honeybees in heliox) and Gau et al. 2021 (hawkmoth stroke-to-stroke modulation). Planetary gravities are measured values; densities are as labelled in the table.</p>
 </div>
@@ -253,6 +300,10 @@
   var ptr=document.getElementById('ptr'), bf=document.getElementById('bfly');
   var wL=bf.querySelector('.wL'), wR=bf.querySelector('.wR');
   var hindIns=bf.querySelectorAll('.hindIn');
+  var abdG=document.getElementById('abdG'), legsG=document.getElementById('legsG');
+  var legEls={ FL:document.getElementById('legFL'), FR:document.getElementById('legFR'),
+               RL:document.getElementById('legRL'), RR:document.getElementById('legRR'),
+               BL:document.getElementById('legBL'), BR:document.getElementById('legBR') };
   var card=document.getElementById('card'), cardTitle=document.getElementById('cardTitle'), cardBody=document.getElementById('cardBody');
   var px=-9999, py=-9999, tx=innerWidth/2, ty=innerHeight/2, bx=tx, by=ty, seen=false, t0=performance.now();
   var mode='follow', flyStart=-99999;
@@ -354,6 +405,9 @@
   var gSlider=document.getElementById('gSlider'), rhoSlider=document.getElementById('rhoSlider');
   var gVal=document.getElementById('gVal'), rhoVal=document.getElementById('rhoVal');
   var envName=document.getElementById('envName'), worldCap=document.getElementById('worldCap'), noAir=document.getElementById('noAir');
+  var noAirStage='No air. The wings have nothing to bite, so flight is impossible here: the butterfly sinks toward the near field and comes to rest among the wildflowers at the base, low and close. This is honest, not a bug. Ease a whisper of air into the density dial and watch the depth gauge &mdash; there is a threshold where flight comes back.';
+  var noAirRadial='No air. The wings have nothing to bite, so flight is impossible here: the butterfly recedes out into the field and comes to rest as a faint, distant point among the stars. This is honest, not a bug. Ease a whisper of air into the density dial and watch the depth gauge &mdash; there is a threshold where flight comes back.';
+  function updateNoAirText(){ noAir.innerHTML=(gravMode==='radial')?noAirRadial:noAirStage; }
   function fmtN(v){ return v<0.1 ? v.toFixed(3) : (v<1 ? v.toFixed(2) : v.toFixed(2)); }
   var pendingLog=null;
   function setWorld(g,rho,key,name,lesson,logIt){
@@ -364,6 +418,7 @@
     envName.textContent=name;
     worldCap.innerHTML=lesson;
     noAir.classList.toggle('open', rho<0.02);
+    updateNoAirText();
     var btns=document.querySelectorAll('#worldSwitcher button');
     btns.forEach(function(b){ b.className=(b.getAttribute('data-world')===key?'on':''); });
     descentMeter=0; if(gliding && rho<0.03){ gliding=false; flapTime=0; }
@@ -533,11 +588,17 @@
   ];
   var perchSvg=document.getElementById('perchSvg');
   var flyDest=null, flyDestName='the box', restPos=null, restName='the box';
+  var flowersOn=true;   /* the laboratory charter: flowers are a world parameter, toggleable absent */
   function buildPerches(){
     while(perchSvg.firstChild) perchSvg.removeChild(perchSvg.firstChild);
     perchSvg.setAttribute('viewBox','0 0 '+innerWidth+' '+innerHeight);
     var Wd=innerWidth, Hd=innerHeight;
-    function el(tag, attrs){ var e=document.createElementNS(SVGNS,tag); for(var k in attrs)e.setAttribute(k,attrs[k]); perchSvg.appendChild(e); return e; }
+    function el(tag, attrs, parent){ var e=document.createElementNS(SVGNS,tag); for(var k in attrs)e.setAttribute(k,attrs[k]); (parent||perchSvg).appendChild(e); return e; }
+    var defs0=el('defs',{});
+    var grad0=document.createElementNS(SVGNS,'radialGradient'); grad0.setAttribute('id','glowGrad');
+    [['0','rgba(255,238,190,.85)'],['0.55','rgba(255,226,160,.28)'],['1','rgba(255,226,160,0)']].forEach(function(st){
+      var s=document.createElementNS(SVGNS,'stop'); s.setAttribute('offset',st[0]); s.setAttribute('stop-color',st[1]); grad0.appendChild(s); });
+    defs0.appendChild(grad0);
     /* the near field: a few faint silhouettes at the bottom corners
        only, mostly darkness — the stars own the frame, and where the
        two would compete, the stars win and the treatment shrinks */
@@ -548,28 +609,35 @@
       el('circle',{ cx:bx, cy:byy, r:2.2+((i*5)%2), 'class':'sil', opacity:.75 });
     });
     PERCHES.forEach(function(p){
+      if(!flowersOn&&(p.kind==='flower'||p.kind==='grass')) return;
       var x=p.x/100*Wd, y=p.y/100*Hd;
+      var pg=null;
+      if(p.kind==='flower'||p.kind==='grass'){
+        pg=el('g',{}); p._g=pg; p._glowV=0;
+        p._glowEl=el('circle',{ cx:x, cy:y, r:38, fill:'url(#glowGrad)', opacity:0 }, pg);
+      }
+      function pel(tag, attrs){ return el(tag, attrs, pg||undefined); }
       if(p.kind==='flower'){
         /* the laboratory demonstrates: a flower drawn to be read as a
            perchable structure — a stem rising from the base edge, the
            head in profile against the stars, just enough rim light
            on its upper edge to separate it from the sky */
-        el('path',{ d:'M '+(x-20)+' '+Hd+' Q '+(x-10)+' '+(y+40)+' '+x+' '+(y+11), 'class':'silLine', 'stroke-width':5 });
-        el('path',{ d:'M '+(x+16)+' '+Hd+' Q '+(x+6)+' '+(y+52)+' '+(x+4)+' '+(y+13), 'class':'silLine', 'stroke-width':3 });
-        el('path',{ d:'M '+(x-9)+' '+(y+44)+' q -13 -3 -18 -13 q 12 -2 18 5 q 2 5 0 8 Z', 'class':'sil' });
-        el('circle',{ cx:(x+7), cy:(y+30), r:4.6, 'class':'sil' });
+        pel('path',{ d:'M '+(x-20)+' '+Hd+' Q '+(x-10)+' '+(y+40)+' '+x+' '+(y+11), 'class':'silLine', 'stroke-width':5 });
+        pel('path',{ d:'M '+(x+16)+' '+Hd+' Q '+(x+6)+' '+(y+52)+' '+(x+4)+' '+(y+13), 'class':'silLine', 'stroke-width':3 });
+        pel('path',{ d:'M '+(x-9)+' '+(y+44)+' q -13 -3 -18 -13 q 12 -2 18 5 q 2 5 0 8 Z', 'class':'sil' });
+        pel('circle',{ cx:(x+7), cy:(y+30), r:4.6, 'class':'sil' });
         for(var a=0;a<6;a++){ var an=a/6*Math.PI*2+0.3;
-          el('circle',{ cx:(x+Math.cos(an)*12.5).toFixed(1), cy:(y+Math.sin(an)*12.5).toFixed(1), r:9.5, 'class':'sil' }); }
-        el('circle',{ cx:x, cy:y, r:12.5, 'class':'sil' });
-        el('path',{ d:'M '+(x-17)+' '+(y-5)+' A 17.5 17.5 0 0 1 '+(x+17)+' '+(y-5), 'class':'rim', 'stroke':'rgba(205,220,250,.55)', 'stroke-width':1.6 });
+          pel('circle',{ cx:(x+Math.cos(an)*12.5).toFixed(1), cy:(y+Math.sin(an)*12.5).toFixed(1), r:9.5, 'class':'sil' }); }
+        pel('circle',{ cx:x, cy:y, r:12.5, 'class':'sil' });
+        pel('path',{ d:'M '+(x-17)+' '+(y-5)+' A 17.5 17.5 0 0 1 '+(x+17)+' '+(y-5), 'class':'rim', 'stroke':'rgba(205,220,250,.55)', 'stroke-width':1.6 });
       } else if(p.kind==='grass'){
-        el('path',{ d:'M '+(x-12)+' '+Hd+' Q '+(x-5)+' '+(y+26)+' '+x+' '+(y+2), 'class':'silLine', 'stroke-width':3.6 });
-        el('path',{ d:'M '+(x-10.5)+' '+Hd+' Q '+(x-3.5)+' '+(y+26)+' '+(x+1.5)+' '+(y+2), 'class':'rim', 'stroke-width':1.1 });
-        el('path',{ d:'M '+(x+11)+' '+Hd+' Q '+(x+13)+' '+(y+34)+' '+(x+7)+' '+(y+18), 'class':'silLine', 'stroke-width':2.8 });
-        el('path',{ d:'M '+(x-22)+' '+Hd+' Q '+(x-16)+' '+(y+38)+' '+(x-9)+' '+(y+15), 'class':'silLine', 'stroke-width':2.8 });
-        el('path',{ d:'M '+(x+24)+' '+Hd+' Q '+(x+18)+' '+(y+44)+' '+(x+15)+' '+(y+26), 'class':'silLine', 'stroke-width':2.4 });
-        el('path',{ d:'M '+(x-3)+' '+Hd+' Q '+(x-1)+' '+(y+30)+' '+(x-4)+' '+(y+9), 'class':'silLine', 'stroke-width':2.2 });
-        el('path',{ d:'M '+(x+19)+' '+Hd+' Q '+(x+22)+' '+(y+40)+' '+(x+13)+' '+(y+24), 'class':'silLine', 'stroke-width':2 });
+        pel('path',{ d:'M '+(x-12)+' '+Hd+' Q '+(x-5)+' '+(y+26)+' '+x+' '+(y+2), 'class':'silLine', 'stroke-width':3.6 });
+        pel('path',{ d:'M '+(x-10.5)+' '+Hd+' Q '+(x-3.5)+' '+(y+26)+' '+(x+1.5)+' '+(y+2), 'class':'rim', 'stroke-width':1.1 });
+        pel('path',{ d:'M '+(x+11)+' '+Hd+' Q '+(x+13)+' '+(y+34)+' '+(x+7)+' '+(y+18), 'class':'silLine', 'stroke-width':2.8 });
+        pel('path',{ d:'M '+(x-22)+' '+Hd+' Q '+(x-16)+' '+(y+38)+' '+(x-9)+' '+(y+15), 'class':'silLine', 'stroke-width':2.8 });
+        pel('path',{ d:'M '+(x+24)+' '+Hd+' Q '+(x+18)+' '+(y+44)+' '+(x+15)+' '+(y+26), 'class':'silLine', 'stroke-width':2.4 });
+        pel('path',{ d:'M '+(x-3)+' '+Hd+' Q '+(x-1)+' '+(y+30)+' '+(x-4)+' '+(y+9), 'class':'silLine', 'stroke-width':2.2 });
+        pel('path',{ d:'M '+(x+19)+' '+Hd+' Q '+(x+22)+' '+(y+40)+' '+(x+13)+' '+(y+24), 'class':'silLine', 'stroke-width':2 });
       } else {
         /* the rim hangs from the top of the frame: the cliffs sit
            above the awareness field, and the perch point is the
@@ -587,6 +655,98 @@
   }
   buildPerches();
   addEventListener('resize', buildPerches);
+  /* ============ the wildflower ring (radial geometry only) =====
+     When gravity falls outward, awareness's near surround rings
+     the whole frame. The ring flowers are scenery the butterfly
+     departs from — and, clicked, a perch like any other: it flies
+     back near and lands. They answer the light the way the base
+     flowers do. */
+  var ringSvg=document.getElementById('ringSvg');
+  var ringFlowers=[];
+  function buildRing(){
+    while(ringSvg.firstChild) ringSvg.removeChild(ringSvg.firstChild);
+    ringSvg.setAttribute('viewBox','0 0 '+innerWidth+' '+innerHeight);
+    ringFlowers=[];
+    if(!flowersOn) return;
+    var Wd=innerWidth, Hd=innerHeight;
+    function rel(tag, attrs, parent){ var e=document.createElementNS(SVGNS,tag); for(var k in attrs)e.setAttribute(k,attrs[k]); (parent||ringSvg).appendChild(e); return e; }
+    var defs=rel('defs',{});
+    var grad=document.createElementNS(SVGNS,'radialGradient'); grad.setAttribute('id','glowGradR');
+    [['0','rgba(255,238,190,.85)'],['0.55','rgba(255,226,160,.28)'],['1','rgba(255,226,160,0)']].forEach(function(st){
+      var s=document.createElementNS(SVGNS,'stop'); s.setAttribute('offset',st[0]); s.setAttribute('stop-color',st[1]); grad.appendChild(s); });
+    defs.appendChild(grad);
+    var spots=[ {x:14,y:6},{x:47,y:4.5},{x:78,y:6},{x:24,y:95},{x:58,y:96},{x:88,y:94.5},
+                {x:4.5,y:32},{x:4,y:64},{x:95.5,y:36},{x:96,y:68} ];
+    spots.forEach(function(s){
+      var x=s.x/100*Wd, y=s.y/100*Hd;
+      var g=rel('g',{});
+      var rf={ n:'a wildflower at the field\u2019s edge', x:s.x, y:s.y, kind:'flower', _g:g, _glowV:0 };
+      rf._glowEl=rel('circle',{ cx:x, cy:y, r:32, fill:'url(#glowGradR)', opacity:0 }, g);
+      var sx=x, sy=(s.y<12)?0:((s.y>88)?Hd:((s.x<50)?y:y));
+      if(s.y>=12&&s.y<=88){ sx=(s.x<50)?0:Wd; sy=y; }
+      rel('path',{ d:'M '+sx+' '+sy+' Q '+((x+sx)/2+3)+' '+((y+sy)/2)+' '+x+' '+y, fill:'none', stroke:'#0d1526', 'stroke-width':2.4 }, g);
+      for(var a=0;a<5;a++){ var an=a/5*Math.PI*2+0.4;
+        rel('circle',{ cx:(x+Math.cos(an)*6.5).toFixed(1), cy:(y+Math.sin(an)*6.5).toFixed(1), r:4.6, 'class':'rSil' }, g); }
+      rel('circle',{ cx:x, cy:y, r:5.6, 'class':'rSil' }, g);
+      rel('path',{ d:'M '+(x-8)+' '+(y-3)+' A 9.5 9.5 0 0 1 '+(x+8)+' '+(y-3), 'class':'rRim' }, g);
+      var h=rel('circle',{ cx:x, cy:y, r:17, 'class':'rHit' }, g);
+      h.addEventListener('click',function(e){ e.stopPropagation(); flyToPerch(rf); });
+      ringFlowers.push(rf);
+    });
+  }
+  buildRing();
+  addEventListener('resize', buildRing);
+  /* the flowers answer the light: bring the point of light near a
+     flower — at the base, or anywhere on the ring — and it
+     brightens, reads more brilliantly, and stirs a little, as if
+     the attention itself were a kind of sun */
+  function updateGlow(now){
+    var i, p, x, y, d, g0;
+    for(i=0;i<PERCHES.length;i++){
+      p=PERCHES[i];
+      if(!p._g) continue;
+      x=p.x/100*innerWidth; y=p.y/100*innerHeight;
+      d=Math.sqrt((px-x)*(px-x)+(py-y)*(py-y));
+      g0=clamp(1-d/175,0,1); g0=g0*g0*(3-2*g0);
+      p._glowV=g0;
+      p._glowEl.setAttribute('opacity',(g0*0.8).toFixed(3));
+      p._g.style.filter=g0>0.02?('brightness('+(1+0.75*g0).toFixed(2)+')'):'';
+      if(p.kind==='flower') p._g.setAttribute('transform','rotate('+(Math.sin(now*0.0013+p.x)*1.8*g0).toFixed(2)+' '+x+' '+innerHeight+')');
+    }
+    for(i=0;i<ringFlowers.length;i++){
+      var rf=ringFlowers[i];
+      x=rf.x/100*innerWidth; y=rf.y/100*innerHeight;
+      d=Math.sqrt((px-x)*(px-x)+(py-y)*(py-y));
+      g0=clamp(1-d/175,0,1); g0=g0*g0*(3-2*g0);
+      rf._glowV=g0;
+      rf._glowEl.setAttribute('opacity',(g0*0.8).toFixed(3));
+      rf._g.style.filter=g0>0.02?('brightness('+(1+0.75*g0).toFixed(2)+')'):'';
+      rf._g.setAttribute('transform','rotate('+(Math.sin(now*0.0013+rf.x*1.7)*1.6*g0).toFixed(2)+' '+x+' '+y+')');
+    }
+  }
+  /* ============ the second geometry: gravity direction ============ */
+  var gravStageBtn=document.getElementById('gravStage'), gravRadialBtn=document.getElementById('gravRadial');
+  function setGrav(m){
+    if(m===gravMode) return;
+    lastInteract=performance.now(); cancelWander();
+    gravMode=m;
+    gravStageBtn.classList.toggle('on', m==='stage');
+    gravRadialBtn.classList.toggle('on', m==='radial');
+    ringSvg.classList.toggle('on', m==='radial');
+    if(m==='radial'){ grounded=false; altA=0.95; va=0; }
+    else { altA=0.95; va=0; if(!canFly()){ grounded=true; by=floorY(); vy=0; } }
+    updateNoAirText();
+  }
+  gravStageBtn.addEventListener('click',function(){ setGrav('stage'); });
+  gravRadialBtn.addEventListener('click',function(){ setGrav('radial'); });
+  document.getElementById('abdToggle').addEventListener('change',function(){ abdomenOn=this.checked; });
+  document.getElementById('legsToggle').addEventListener('change',function(){ legsOn=this.checked; });
+  document.getElementById('flowersToggle').addEventListener('change',function(){
+    flowersOn=this.checked;
+    lastInteract=performance.now(); cancelWander();
+    if(!flowersOn&&mode==='rest'&&restPerch&&(restPerch.kind==='flower'||restPerch.kind==='grass')){ mode='follow'; restPerch=null; }
+    buildPerches(); buildRing();
+  });
   function flyToPerch(p){
     lastInteract=performance.now();
     closeCard();
@@ -613,8 +773,16 @@
   var flapTime=0, glideTime=0, descentMeter=0, pitchRot=0, pitchBlend=0;
   var clapAmt=0, clapProf=0, takeoffUntil=-99999, lastMode='follow';
   var grounded=false, foldAmt=0, bankSm=0;
-  var catchT=-1, catchX=0, catchY=0, restSince=0, restPerch=null, holdSince=0;
+  var catchT=-1, catchX=0, catchY=0, restSince=0, restPerch=null, holdSince=0, lastDist=0;
   var lastInteract=performance.now(), wanderOn=true, wanderActive=false, wanderLeg=0, wanderStart=0, wanderNext=0, wanderHome=null;
+  /* the 2.0 body and the second geometry: abdomen undulation and
+     legs are renderings keyed to the flight states (forces never
+     read them); radial gravity moves the contest to a depth axis —
+     altA is altitude (1 = the near plane, 0 = far among the stars),
+     va its rate, and falling in radial mode is recession */
+  var abdomenOn=true, legsOn=true, abdAng=0, abdEnv=0, legExt=0;
+  var gravMode='stage', altA=0.95, va=0, rScale=1;
+  var KR=1/300;   /* depth-axis rate: maps the stage force balance onto altitude */
   /* the controller: an integrator that remembers effort (depthInt),
      a proportional answer to the present error, and per-beat latched
      commands — each beat is flown at the depth and rate the error
@@ -672,6 +840,7 @@
     if(mode==='goal'&&dist<10&&Math.sqrt(vx*vx+vy*vy)<95){ mode='hold'; holdSince=now; }
     if(mode==='rest'){
       clapProf=0; gliding=false;
+      altA+=(0.92-altA)*Math.min(1,dt*2); va=0;
       /* rest is a posture, not a freeze: the wings ease into a bask,
          held open, and every few seconds the animal makes one slow
          partial adjustment — opening and closing a little — and
@@ -701,11 +870,13 @@
        the integrator still owns the equilibrium, so settled depths
        are unchanged. Anti-
        windup: no integrating further into a saturation. */
-    var sinkErr=vy-dvy;
+    var vaDes=clamp((0.92-altA)*1.4,-0.45,0.45);
+    var sinkErr=(gravMode==='radial') ? (vaDes-va)*300 : (vy-dvy);
     var evx=dvx-vx, evy=dvy-vy;
     var accelNeed=clamp(Math.sqrt(evx*evx+evy*evy)/300,0,1);
     var climbNeed=(dvy<0)?clamp(-dvy/300,0,1):0;
     demand=clamp(Math.max(accelNeed, climbNeed),0,1);
+    if(gravMode==='radial') demand=clamp(Math.max(demand, Math.abs(vaDes-va)*1.6),0,1);
     var satHigh=depthCmd>=DEPTH_MAX-0.001, satLow=depthCmd<=DEPTH_MIN+0.001;
     if(!((satHigh&&sinkErr>0)||(satLow&&sinkErr<0))){ depthInt=clamp(depthInt+KI*sinkErr*dt,0.04,1.32); }
     depthCmd=clamp(depthInt+KP*sinkErr+0.22*accelNeed,DEPTH_MIN,DEPTH_MAX);
@@ -713,9 +884,10 @@
     /* among the wildflowers: the controller still runs (the telemetry stays
        honest — watch the depth pin), but no force can lift it until
        the world allows flight and the light calls it upward */
-    if(grounded){
-      by=floorY(); vy=0; vx*=Math.exp(-3*dt);
-      if(canFly()&&gy<by-50){ grounded=false; takeoffUntil=now+1100; }
+    var farRest=(gravMode==='radial'&&altA<=0.001&&!canFly());
+    if(grounded||farRest){
+      if(grounded){ by=floorY(); vy=0; vx*=Math.exp(-3*dt); }
+      if(grounded&&canFly()&&gy<by-50){ grounded=false; takeoffUntil=now+1100; }
       else{
         flapTime+=dt;
         var foldTarget=(rhoRel<0.005)?1:0;
@@ -745,15 +917,15 @@
        last stretch of an approach to a perch is never glided:
        inside ~160px in fly mode no glide may begin, because a
        landing is flapped and flared in, not coasted into */
-    var condDesc=(vy>30 && dvy>5 && dist>85);
+    var condDesc=(gravMode==='radial') ? (va<vaDes-0.06 && dist>85) : (vy>30 && dvy>5 && dist>85);
     descentMeter=clamp(descentMeter+(condDesc?dt:-0.45*dt),0,2);
     if(gliding){
       glideTime+=dt;
-      if(glideTime>1.4 || vy<5 || dist<70 || rhoRel<0.03){ gliding=false; flapTime=0; }
+      if(glideTime>1.4 || dist<70 || rhoRel<0.03 || (gravMode==='radial' ? (va>vaDes+0.02) : (vy<5))){ gliding=false; flapTime=0; }
     } else {
       flapTime+=dt;
       if(rhoRel>=0.03 && flapTime>=2.2 && descentMeter>0.45 && (mode!=='fly'||dist>160)){ gliding=true; glideKind='descent'; glideTime=0; }
-      else if(rhoRel>=0.03 && flapTime>=0.4 && depthCmd<=DEPTH_MIN+0.005 && vy<dvy-15 && dist>85 && (mode!=='fly'||dist>160)){ gliding=true; glideKind='coast'; glideTime=0; }
+      else if(rhoRel>=0.03 && flapTime>=0.4 && depthCmd<=DEPTH_MIN+0.005 && (gravMode==='radial' ? (va<vaDes-0.05) : (vy<dvy-15)) && dist>85 && (mode!=='fly'||dist>160)){ gliding=true; glideKind='coast'; glideTime=0; }
     }
     var dsCurve=0, usCurve=0, flingCurve=0;
     var freqNow=BASE_FREQ*beatFreqRatio*((mode==='fly')?0.85+0.15*flare:1);
@@ -775,8 +947,10 @@
       var u2=cycFrac*2*Math.PI;
       flingCurve = u2<1.15 ? Math.exp(-Math.pow((u2-0.30)/0.32,2)) : 0;
     }
-    /* forces: gravity always; then the medium's answer */
-    var ax=0, ay=G0*gRel;
+    /* forces: gravity always — down the screen in stage geometry,
+       or out along the depth axis in radial geometry, where the
+       same lift balance is fought over altitude instead of height */
+    var ax=0, ay=(gravMode==='stage')?G0*gRel:0;
     var sp=Math.sqrt(vx*vx+vy*vy);
     if(gliding){
       /* the wing as a wing: lift perpendicular to the motion, drag
@@ -786,12 +960,15 @@
         var ux=vx/sp, uy=vy/sp, ppx=-uy, ppy=ux;
         if(ppy>0){ ppx=-ppx; ppy=-ppy; }
         var gLift=KL_G*rhoRel*sp*sp;
-        ax+=ppx*gLift - (KD*rhoRel*sp+0.35*rhoRel)*vx;
-        ay+=ppy*gLift - (KD*rhoRel*sp+0.35*rhoRel)*vy;
-      }
+        ax+=(gravMode==='stage'?ppx*gLift:0) - (KD*rhoRel*sp+0.35*rhoRel)*vx;
+        ay+=(gravMode==='stage'?ppy*gLift:0) - (KD*rhoRel*sp+0.35*rhoRel)*vy;
+        if(gravMode==='radial') va+=(gLift*0.85-G0*gRel)*KR*dt;
+      } else if(gravMode==='radial'){ va+=(0-G0*gRel)*KR*dt; }
     } else {
       var bD2=beatDepth*beatDepth, bF2=beatFreqRatio*beatFreqRatio;
-      ay-=L0*rhoRel*bD2*bF2*(dsCurve+0.12*usCurve);
+      var liftPulse=L0*rhoRel*bD2*bF2*(dsCurve+0.12*usCurve);
+      if(gravMode==='stage') ay-=liftPulse;
+      else va+=(liftPulse-G0*gRel)*KR*dt;
       var dl=Math.sqrt(dvx*dvx+dvy*dvy);
       if(dl>4){
         var thrustCmd=clamp((Math.abs(evx)+0.35*Math.abs(evy))/180,0,1);
@@ -812,7 +989,20 @@
     bx+=vx*dt; by+=vy*dt;
     if(bx<14){ bx=14; vx=Math.max(vx,0); } if(bx>innerWidth-14){ bx=innerWidth-14; vx=Math.min(vx,0); }
     if(by<20){ by=20; vy=Math.max(vy,0); }
-    if(by>=floorY()){ by=floorY(); if(vy>0)vy=0; grounded=true; }
+    if(gravMode==='stage'&&by>=floorY()){ by=floorY(); if(vy>0)vy=0; grounded=true; }
+    if(gravMode==='radial'){
+      /* the depth axis: drag, integration, and the recession drift —
+         as it falls away it also dwindles outward along its own ray
+         from the awareness point, toward its own constellations */
+      va-=va*(0.4+0.3*rhoRel)*dt;
+      altA=clamp(altA+va*dt,0,1);
+      if(altA<=0){ altA=0; if(va<0)va=0; }
+      if(va<0){
+        var rdx=bx-innerWidth/2, rdy=by-innerHeight/2, rl=Math.sqrt(rdx*rdx+rdy*rdy);
+        if(rl>1){ var drift=-va*55*dt; bx+=rdx/rl*drift; by+=rdy/rl*drift; }
+      }
+    }
+    lastDist=dist;
     var bob=gliding ? Math.sin((now-t0)/700)*0.9 : -4.6*dsCurve*clamp(beatDepth,0.4,1.2);
     pitchBlend += ((gliding?1:0)-pitchBlend)*Math.min(1,dt*6);
     pitchRot = (-10*Math.sin(phase-0.8))*(1-pitchBlend) + 3*pitchBlend;
@@ -853,12 +1043,36 @@
     var hT='perspective(95px) rotateY('+hindExtra.toFixed(1)+'deg) skewY('+skew.toFixed(2)+'deg)';
     for(var i4=0;i4<hindIns.length;i4++)hindIns[i4].style.transform=hT;
   }
-  /* THE single composition point, as on the flight page */
+  /* THE single composition point, as on the flight page — in radial
+     geometry the scale carries the depth axis: near is full size,
+     far is a dwindling point among the stars */
   function renderBfly(x,y,bob,bank,pitch){
-    bf.style.transform='translate('+x.toFixed(1)+'px,'+(y+bob).toFixed(1)+'px) rotate('+(bank+pitch).toFixed(1)+'deg)';
+    bf.style.transform='translate('+x.toFixed(1)+'px,'+(y+bob).toFixed(1)+'px) rotate('+(bank+pitch).toFixed(1)+'deg) scale('+rScale.toFixed(3)+')';
+  }
+  /* the legs, drawn fresh each frame from a single reach parameter:
+     tucked along the body in flight (e=0), reaching on the last
+     stretch of an approach, wrapped on the perch edge at rest (e=1).
+     Four working legs; the forelegs are the brush pair, kept tiny —
+     monarchs are brush-footed, and six equal legs would read as a
+     spider. Points are [hip, knee, tip] in viewBox units. */
+  var LEGDEF=[
+    { el:'FL', hip:[47.6,40.5], kneeT:[45.8,44.5], tipT:[47.3,52],   kneeE:[42.5,44.5], tipE:[43,49.5] },
+    { el:'FR', hip:[52.4,40.5], kneeT:[54.2,44.5], tipT:[52.7,52],   kneeE:[57.5,44.5], tipE:[57,49.5] },
+    { el:'RL', hip:[47.6,47],   kneeT:[46,49],     tipT:[47.6,55.5], kneeE:[43,43.5],   tipE:[41.5,48] },
+    { el:'RR', hip:[52.4,47],   kneeT:[54,49],     tipT:[52.4,55.5], kneeE:[57,43.5],   tipE:[58.5,48] },
+    { el:'BL', hip:[48.4,35.8], kneeT:[46.8,37.5], tipT:[47.6,39.5], kneeE:[46.6,37.8], tipE:[46.2,40.5] },
+    { el:'BR', hip:[51.6,35.8], kneeT:[53.2,37.5], tipT:[52.4,39.5], kneeE:[53.4,37.8], tipE:[53.8,40.5] }
+  ];
+  function drawLegs(e){
+    for(var i=0;i<LEGDEF.length;i++){
+      var L=LEGDEF[i];
+      var kx=L.kneeT[0]+(L.kneeE[0]-L.kneeT[0])*e, ky=L.kneeT[1]+(L.kneeE[1]-L.kneeT[1])*e;
+      var tx2=L.tipT[0]+(L.tipE[0]-L.tipT[0])*e, ty2=L.tipT[1]+(L.tipE[1]-L.tipT[1])*e;
+      legEls[L.el].setAttribute('d','M'+L.hip[0]+','+L.hip[1]+' L'+kx.toFixed(1)+','+ky.toFixed(1)+' L'+tx2.toFixed(1)+','+ty2.toFixed(1));
+    }
   }
   /* telemetry: live numbers, and the world log */
-  var tWorld=document.getElementById('tWorld'), tState=document.getElementById('tState'),
+  var tWorld=document.getElementById('tWorld'), tGrav=document.getElementById('tGrav'), tState=document.getElementById('tState'),
       tDepth=document.getElementById('tDepth'), tRate=document.getElementById('tRate'),
       tGlide=document.getElementById('tGlide'), tSink=document.getElementById('tSink'),
       tSat=document.getElementById('tSat'), worldLogEl=document.getElementById('worldLog');
@@ -870,6 +1084,7 @@
     return t>0 ? 100*g/t : 0;
   }
   function stateWord(){
+    if(gravMode==='radial'&&altA<=0.001&&!canFly()) return 'resting far among the stars — no air to come home on';
     if(grounded) return foldAmt>0.5 ? 'resting among the wildflowers — no air' : 'among the wildflowers, trying';
     if(mode==='rest') return 'resting — '+restName;
     if(mode==='goal'&&goal) return 'travelling to '+goal.name;
@@ -880,6 +1095,7 @@
   }
   function updateTele(){
     tWorld.textContent=worldName+' — g '+fmtN(gRel)+', air '+fmtN(rhoRel);
+    tGrav.textContent=(gravMode==='radial')?('out into the field — scale '+rScale.toFixed(2)):'down the screen (stage)';
     tGoal.textContent=goal?goal.name:((mode==='fly'||mode==='rest')?flyDestName:'the light itself');
     tState.textContent=seen?stateWord():'waiting for the light';
     tDepth.textContent=beatDepth.toFixed(2)+'  (asks '+depthCmd.toFixed(2)+')';
@@ -897,6 +1113,8 @@
     var li=document.createElement('li');
     if(grounded){
       li.innerHTML='<b>'+label+'</b> — no flight: depth pinned at '+depthCmd.toFixed(2)+', resting among the wildflowers. <i>Observation: the world, not the animal, is what failed here.</i>';
+    } else if(gravMode==='radial'&&altA<=0.001&&!canFly()){
+      li.innerHTML='<b>'+label+'</b> — no flight: it has receded to a distant point among the stars, depth pinned at '+depthCmd.toFixed(2)+'. <i>Observation: in radial geometry, to fall is to dwindle, not to drop.</i>';
     } else {
       var obs='';
       if(glideShare()>45) obs=' <i>Observation: most of its time here is spent coasting, not beating.</i>';
@@ -919,6 +1137,29 @@
     var r=simStep(dt,now);
     refreshShim();
     setWings(now, dt);
+    /* the depth axis made visible: scale and faintness */
+    var scT=(gravMode==='radial')?(0.25+0.85*altA):1;
+    rScale+=(scT-rScale)*Math.min(1,dt*3.5);
+    bf.style.opacity=(gravMode==='radial')?(0.55+0.43*altA).toFixed(3):'';
+    /* the abdomen: hinged at the thorax, swinging against the
+       stroke — half a cycle out of phase with the wings, wider on
+       deeper beats. Only the envelope is eased (gating it in and
+       out of glide, rest and ground); the swing itself is locked
+       to the beat's phase, so the opposition is exact. A
+       rendering only; no force reads it. */
+    var farRestNow=(gravMode==='radial'&&altA<=0.001&&!canFly());
+    var abdEnvT=(abdomenOn&&!gliding&&!grounded&&!farRestNow&&mode!=='rest')?clamp(beatDepth,0.1,1.15):0;
+    abdEnv+=(abdEnvT-abdEnv)*Math.min(1,dt*6);
+    abdAng=-11*Math.sin(phase)*abdEnv;
+    abdG.style.transform='rotate('+abdAng.toFixed(2)+'deg)';
+    /* the legs ride the flight states: tucked, reaching, gripping */
+    var legT=0;
+    if(mode==='rest'||catchT>=0) legT=1;
+    else if(mode==='fly') legT=clamp(1.25-lastDist/130,0,1);
+    legExt+=(legT-legExt)*Math.min(1,dt*5);
+    if(legsOn) drawLegs(legExt);
+    legsG.style.display=legsOn?'':'none';
+    updateGlow(now);
     renderBfly(bx,by,r.bob,r.bank,r.pitch);
     /* telemetry sampling */
     glideSamples.push([now, gliding?dt:0, dt]);
@@ -943,7 +1184,7 @@
   function startWander(now){
     wanderActive=true; wanderStart=now;
     var opts=[];
-    for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i]!==restPerch) opts.push(PERCHES[i]); }
+    for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i]!==restPerch && (flowersOn||(PERCHES[i].kind!=='flower'&&PERCHES[i].kind!=='grass'))) opts.push(PERCHES[i]); }
     if(mode==='rest'&&restPerch&&opts.length&&Math.random()<0.5){
       wanderLeg=2; wanderHome=restPerch;
       var ang3=Math.random()*Math.PI*2, rad3=180+Math.random()*140;
@@ -974,7 +1215,10 @@
     state:function(){ return { bx:bx, by:by, vx:vx, vy:vy, depthCmd:depthCmd, beatDepth:beatDepth,
       rateHz:BASE_FREQ*beatFreqRatio, gliding:gliding, glideKind:glideKind, grounded:grounded,
       foldAmt:foldAmt, mode:mode, g:gRel, rho:rhoRel, depthInt:depthInt, demand:demand,
-      glideShare:glideShare(), floorY:floorY(), canFly:canFly(), maxMeanLift:maxMeanLift(), catching:catchT>=0, wanderActive:wanderActive, wanderOn:wanderOn, idleMs:Math.round(performance.now()-lastInteract) }; },
+      glideShare:glideShare(), floorY:floorY(), canFly:canFly(), maxMeanLift:maxMeanLift(), catching:catchT>=0, wanderActive:wanderActive, wanderOn:wanderOn, idleMs:Math.round(performance.now()-lastInteract),
+      gravMode:gravMode, altA:altA, va:va, rScale:rScale, abdAng:abdAng, legExt:legExt,
+      sinPhase:Math.sin(phase), flowersOn:flowersOn, abdomenOn:abdomenOn, legsOn:legsOn,
+      farRest:(gravMode==='radial'&&altA<=0.001&&!canFly()) }; },
     setWorld:function(g,r){ setWorld(g,r,'custom','Custom world',CUSTOM_LESSON,false); },
     aim:function(x,y){ aim(x,y); },
     openSky:function(name){ return openSkyCard(name); },
@@ -983,8 +1227,17 @@
     shim:function(name){ for(var i=0;i<skyGroups.length;i++){ if(skyGroups[i].key===name) return skyGroups[i]._shim; } return false; },
     region:function(name){ for(var i=0;i<skyGroups.length;i++){ if(skyGroups[i].key===name){ var g=skyGroups[i]; return g.lone?{x:g.lone.fx/100*innerWidth,y:g.lone.fy/100*innerHeight}:{x1:g.fx1/100*innerWidth,y1:g.fy1/100*innerHeight,x2:g.fx2/100*innerWidth,y2:g.fy2/100*innerHeight}; } } return null; },
     starHit:function(name){ var hits=skySvg.querySelectorAll('.cHit'); for(var i=0;i<hits.length;i++){ if(hits[i].getAttribute('data-name')===name) return { x:parseFloat(hits[i].getAttribute('data-x')), y:parseFloat(hits[i].getAttribute('data-y')) }; } return null; },
-    place:function(x,y){ bx=x; by=y; vx=0; vy=0; grounded=false; foldAmt=0; seen=true; bf.classList.add('on'); },
+    place:function(x,y){ bx=x; by=y; vx=0; vy=0; grounded=false; foldAmt=0; altA=0.95; va=0; seen=true; bf.classList.add('on'); },
     closeCard:function(){ closeCard(); },
+    setGrav:function(m){ setGrav(m); },
+    setAbdomen:function(b){ abdomenOn=b; document.getElementById('abdToggle').checked=b; },
+    setLegs:function(b){ legsOn=b; document.getElementById('legsToggle').checked=b; },
+    setFlowers:function(b){ flowersOn=b; document.getElementById('flowersToggle').checked=b;
+      if(!flowersOn&&mode==='rest'&&restPerch&&(restPerch.kind==='flower'||restPerch.kind==='grass')){ mode='follow'; restPerch=null; }
+      buildPerches(); buildRing(); },
+    flowerGlow:function(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name) return (PERCHES[i]._glowV==null?null:PERCHES[i]._glowV); } return null; },
+    ringCount:function(){ return ringFlowers.length; },
+    ringGlow:function(i){ return ringFlowers[i]?ringFlowers[i]._glowV:null; },
     perch:function(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name){ flyToPerch(PERCHES[i]); return true; } } return false; },
     perchPoint:function(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name) return { x:PERCHES[i].x/100*innerWidth, y:PERCHES[i].y/100*innerHeight }; } return null; },
     restName:function(){ return restName; }
