@@ -14,6 +14,9 @@
   .cap p{margin:0;color:#9aa3b5;font-style:italic;font-size:14px;}
   .hud{position:fixed;left:18px;bottom:16px;color:#9aa3b5;font-size:14px;z-index:6;}
   .hud a{color:#f2d492;}
+  .sizeTog{position:fixed;right:18px;bottom:14px;z-index:7;display:flex;border:1px solid #3a4560;border-radius:999px;overflow:hidden;background:rgba(8,12,24,.78);}
+  .sizeTog button{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#9aa3b5;font-family:inherit;font-size:13px;line-height:1;padding:7px 13px;cursor:pointer;}
+  .sizeTog button.on{background:#26355c;color:#e9e2cf;}
 </style></head><body>
 <div id="sky"></div><canvas id="stars"></canvas>
 <div class="ph" style="left:16%;top:29%;font-size:17px;opacity:.13">let&rsquo;s play</div>
@@ -22,8 +25,8 @@
 <div class="ph" style="left:23%;top:73%;font-size:15px;opacity:.10">what&rsquo;s a pocket?</div>
 <div class="ph" style="left:42%;top:11%;font-size:16px;opacity:.12;animation-delay:-8s">help my kid love music</div>
 <div class="ph" style="left:83%;top:52%;font-size:15px;opacity:.10;animation-delay:-5s">music for our wedding</div>
-<div class="cap"><h1>Monarch — Specimen, granular</h1><p>the same specimen drawing, with a granular scale texture inside the wings and the vein edges softened &middot; at zoom it reads as a scaly surface, not flat vector</p></div>
-<div id="bfly" style="width:380px"><svg viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg" aria-label="Monarch butterfly">
+<div class="cap"><h1>Monarch — Specimen, granular</h1><p>the same specimen drawing, with a granular scale texture inside the wings and the vein edges softened &middot; at zoom it reads as a scaly surface, not flat vector &middot; shown at its actual size, 62px &mdash; toggle for up close</p></div>
+<div id="bfly" style="width:62px"><svg viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg" aria-label="Monarch butterfly">
 <defs>
 <linearGradient id="moG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#dc5f07"/><stop offset=".5" stop-color="#f07c12"/><stop offset="1" stop-color="#f9971f"/></linearGradient>
 <linearGradient id="moH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e98a1e"/><stop offset=".55" stop-color="#f4a83e"/><stop offset="1" stop-color="#f8c26a"/></linearGradient>
@@ -141,6 +144,7 @@
 </g>
 </g>
 </svg></div>
+<div class="sizeTog" role="group" aria-label="Butterfly size"><button id="szA" class="on" type="button">Actual size</button><button id="szC" type="button">Up close</button></div>
 <div class="hud"><a href="butterfly-versions.html">&larr; all nine versions</a> &middot; it follows your cursor or finger &middot; let it rest, and it settles</div>
 <script>
   var cv=document.getElementById('stars'),cx=cv.getContext('2d'),W,H,stars=[];
@@ -149,6 +153,11 @@
   var tx=innerWidth/2,ty=innerHeight/2,x=tx,y=ty,vx=0;
   addEventListener('pointermove',function(e){tx=e.clientX;ty=e.clientY;});
   var bf=document.getElementById('bfly'),wings=document.querySelectorAll('.wSide'),sheen=document.querySelectorAll('.sheenPath');
+  var ACTUAL=62,CLOSEUP=380,curW=ACTUAL,tgtW=ACTUAL;
+  var szA=document.getElementById('szA'),szC=document.getElementById('szC');
+  function setSize(w){tgtW=w;szA.className=(w===ACTUAL?'on':'');szC.className=(w===CLOSEUP?'on':'');}
+  szA.addEventListener('click',function(){setSize(ACTUAL);});
+  szC.addEventListener('click',function(){setSize(CLOSEUP);});
   // behaviorEngineV2: ONE continuous wing angle, computed every frame.
   // FLYING (pointer moving): short randomized bursts of beats, then glides, wings open.
   // ALIGHTED (pointer still ~0.9s): long stillness, rare slow flaps at irregular intervals, now and then a quick double flutter.
@@ -199,7 +208,8 @@
     for(var i2=0;i2<wings.length;i2++)wings[i2].style.transform='scaleX('+angle.toFixed(3)+')';
     var so=0.15+0.85*(1-angle);if(so<0.05)so=0.05;if(so>0.95)so=0.95;
     for(var j=0;j<sheen.length;j++)sheen[j].style.opacity=so.toFixed(3);
-    bf.style.transform='translate('+(x-190)+'px,'+(y-171+bob)+'px) rotate('+tilt.toFixed(1)+'deg)';
+    curW+=(tgtW-curW)*Math.min(1,dt*5);if(Math.abs(tgtW-curW)<0.4)curW=tgtW;bf.style.width=curW.toFixed(1)+'px';
+    bf.style.transform='translate('+(x-curW*0.5)+'px,'+(y-curW*0.45+bob)+'px) rotate('+tilt.toFixed(1)+'deg)';
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);

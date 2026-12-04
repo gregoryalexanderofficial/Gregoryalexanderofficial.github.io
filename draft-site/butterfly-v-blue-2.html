@@ -15,6 +15,9 @@
   .cap p{margin:0;color:#9aa3b5;font-style:italic;font-size:14px;}
   .hud{position:fixed;left:18px;bottom:16px;color:#9aa3b5;font-size:14px;z-index:6;}
   .hud a{color:#f2d492;}
+  .sizeTog{position:fixed;right:18px;bottom:14px;z-index:7;display:flex;border:1px solid #3a4560;border-radius:999px;overflow:hidden;background:rgba(8,12,24,.78);}
+  .sizeTog button{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#9aa3b5;font-family:inherit;font-size:13px;line-height:1;padding:7px 13px;cursor:pointer;}
+  .sizeTog button.on{background:#26355c;color:#e9e2cf;}
 </style></head><body>
 <div id="sky"></div><canvas id="stars"></canvas>
 <div class="ph" style="left:16%;top:29%;font-size:17px;opacity:.13">let&rsquo;s play</div>
@@ -23,8 +26,8 @@
 <div class="ph" style="left:23%;top:73%;font-size:15px;opacity:.10">what&rsquo;s a pocket?</div>
 <div class="ph" style="left:42%;top:11%;font-size:16px;opacity:.12;animation-delay:-8s">help my kid love music</div>
 <div class="ph" style="left:83%;top:52%;font-size:15px;opacity:.10;animation-delay:-5s">music for our wedding</div>
-<div class="cap"><h1>Silvery blue — Zoom grade</h1><p>built to hold up at zoom: granular scale texture inside the wings, veins redrawn subtler &mdash; branching, tapering, slightly curved &mdash; a fringe of varied-length hairs, and slight asymmetries between the two sides</p></div>
-<div id="bfly" style="width:380px"><svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" aria-label="Silvery blue butterfly">
+<div class="cap"><h1>Silvery blue — Zoom grade</h1><p>built to hold up at zoom: granular scale texture inside the wings, veins redrawn subtler &mdash; branching, tapering, slightly curved &mdash; a fringe of varied-length hairs, and slight asymmetries between the two sides &middot; shown at its actual size, 96px &mdash; toggle for up close</p></div>
+<div id="bfly" style="width:96px"><svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" aria-label="Silvery blue butterfly">
 <defs>
 <radialGradient id="pbG" cx=".08" cy=".42" r="1.15"><stop offset="0" stop-color="#c6cff0"/><stop offset=".3" stop-color="#9690d8"/><stop offset=".6" stop-color="#6a58c2"/><stop offset=".85" stop-color="#513fa6"/><stop offset="1" stop-color="#42308e"/></radialGradient>
 <clipPath id="pbFC"><path d="M61,42 C76,28 94,20 108,22 Q115,24 113,33 C110,42 105,48 99,52 C88,55 74,55 64,52 C62,49 61,46 61,42 Z"/></clipPath>
@@ -60,6 +63,7 @@
 <g fill="#c9d2f2" opacity=".85"><circle cx="59" cy="46" r=".5"/><circle cx="61.2" cy="47" r=".5"/><circle cx="59.4" cy="50" r=".5"/><circle cx="61" cy="52.5" r=".45"/></g>
 </g>
 </svg></div>
+<div class="sizeTog" role="group" aria-label="Butterfly size"><button id="szA" class="on" type="button">Actual size</button><button id="szC" type="button">Up close</button></div>
 <div class="hud"><a href="butterfly-versions.html">&larr; all nine versions</a> &middot; it follows your cursor or finger &middot; let it rest, and it settles</div>
 <script>
   var cv=document.getElementById('stars'),cx=cv.getContext('2d'),W,H,stars=[];
@@ -68,6 +72,11 @@
   var tx=innerWidth/2,ty=innerHeight/2,x=tx,y=ty,vx=0;
   addEventListener('pointermove',function(e){tx=e.clientX;ty=e.clientY;});
   var bf=document.getElementById('bfly'),foreW=document.querySelectorAll('.wFore'),hindW=document.querySelectorAll('.wHind'),sheen=document.querySelectorAll('.sheenPath');
+  var ACTUAL=96,CLOSEUP=380,curW=ACTUAL,tgtW=ACTUAL;
+  var szA=document.getElementById('szA'),szC=document.getElementById('szC');
+  function setSize(w){tgtW=w;szA.className=(w===ACTUAL?'on':'');szC.className=(w===CLOSEUP?'on':'');}
+  szA.addEventListener('click',function(){setSize(ACTUAL);});
+  szC.addEventListener('click',function(){setSize(CLOSEUP);});
   // coupled flight (biology retune): fore and hindwing beat as one unit per side, as a real butterfly's do.
   // The hindwing base is locked to the forewing angle; all that remains is a breath of lag (~4% of the beat)
   // plus a trailing flex — a slight skew and scaleY driven by flap velocity, felt at the trailing edge.
@@ -129,7 +138,8 @@
     for(var i3=0;i3<hindW.length;i3++)hindW[i3].style.transform='scaleX('+hA.toFixed(3)+') scaleY('+hSy.toFixed(3)+') skewY('+hSk.toFixed(2)+'deg)';
     var so=0.15+0.85*(1-angle);if(so<0.05)so=0.05;if(so>0.95)so=0.95;
     for(var j=0;j<sheen.length;j++)sheen[j].style.opacity=so.toFixed(3);
-    bf.style.transform='translate('+(x-190)+'px,'+(y-158+bob)+'px) rotate('+tilt.toFixed(1)+'deg)';
+    curW+=(tgtW-curW)*Math.min(1,dt*5);if(Math.abs(tgtW-curW)<0.4)curW=tgtW;bf.style.width=curW.toFixed(1)+'px';
+    bf.style.transform='translate('+(x-curW*0.5)+'px,'+(y-curW*0.4158+bob)+'px) rotate('+tilt.toFixed(1)+'deg)';
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
