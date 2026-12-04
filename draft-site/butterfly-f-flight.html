@@ -112,7 +112,7 @@
   <h3>What the research says a butterfly is doing up there</h3>
   <ul>
     <li><strong>Burst and glide is the signature.</strong> Butterflies are the only insects that regularly flap-glide: a burst of beats that buys height, then a glide with the wings held open that spends it, so the path is a shallow sawtooth rather than a level line.</li>
-    <li><strong>The two halves of the beat do different work.</strong> The downstroke carries weight support. The upstroke, ending in a flexible clap of the wings above the back, carries thrust. A butterfly is not a small aeroplane; it is a pulsed, drag-based flier.</li>
+    <li><strong>The two halves of the beat do different work.</strong> The downstroke carries weight support. The upstroke, ending in a flexible clap of the wings above the back, carries thrust, and delivers it at the fling as the clapped wings spring apart. A butterfly is not a small aeroplane; it is a pulsed, drag-based flier.</li>
     <li><strong>The body pitches ahead of the wings.</strong> Body pitch swings through every beat and leads the wing phase by roughly a third of a right angle. The folk picture of the body simply rising on the downstroke is not what the measurements show.</li>
     <li><strong>The drift has four stacked causes.</strong> Force arrives in pulses on an airframe that is intrinsically unstable without constant correction; the flap-glide cycle adds its sawtooth; behaviour switches between two modes, directed flight (fast, fairly straight) and searching flight (slow, looping); and the wind is the same size as the butterfly's own airspeed, so being moved is a first-order fact, not a perturbation.</li>
   </ul>
@@ -121,21 +121,26 @@
     <tr><th style="width:24%">Finding</th><th style="width:33%">In the literature</th><th>On this page</th></tr>
     <tr><td>Wingbeat rate</td><td>Monarch about 9 to 10 beats per second; morpho about 7; painted lady 20. For the small blues (Glaucopsyche, Polyommatus) no published rate exists at all; the nearest lycaenid measurement is a hairstreak at 20, and the often-quoted range for blues is inference, not measurement.</td><td>The lanes beat at 2.3 to 3.4 times per second. At true rates the wings would blur at cursor size, so the page slows the beat until it can be read, and keeps the relationships between flight modes rather than the raw numbers.</td></tr>
     <tr><td>How a beat answers need</td><td>Amplitude and body angle do the work; frequency changes least. Stroke amplitude rises 30 to 40 percent to climb or accelerate.</td><td>Stroke depth now swings from 0.66 to 1.22 and drives the force itself, while frequency moves only between 0.90 and 1.12 times the base rate. Climbing reads as deeper beats first, faster beats second.</td></tr>
-    <tr><td>Force split per beat</td><td>Downstroke gives 59 to 74 percent of net force, mostly weight support. Upstroke gives only about 8 percent of weight support but carries the thrust, and its closing clap is worth about 22 percent more impulse when the wings are flexible.</td><td>The downstroke pulse carries the lift; the upstroke carries the forward thrust with a small lift share, plus the clap bonus when the need is high. Across a whole beat the split lands near 65 to 35.</td></tr>
+    <tr><td>Force split per beat</td><td>Downstroke gives 59 to 74 percent of net force, mostly weight support. Upstroke gives only about 8 percent of weight support but carries the thrust, and its closing clap is worth about 22 percent more impulse when the wings are flexible.</td><td>The downstroke pulse carries the lift, with a small forward share, and the upstroke keeps a small lift share. The thrust itself is no longer spread across the upstroke: it fires in one pulse at the fling, the moment the clapped wings spring open, scaled by how full the clap was and carrying the clap bonus inside it. Across a whole beat the split lands near 65 to 35.</td></tr>
+    <tr><td>The clap and the fling</td><td>At the top of the upstroke the wings meet above the back, hold a breath, and fling apart; with flexible, cupped wings the clap is worth about 22 percent more impulse (Johansson and Henningsson 2021), and the fling, opening back through the stroke's own wake, is where the thrust lands. Hard beats clap fully (take-off, climbing); easy beats barely meet.</td><td>The wings on this page now visibly converge over the back at the top of every upstroke: tips meeting on hard beats (take-off, a climb, the first beats of a flight to the box), approaching without touching in easy cruise, and absent in a glide, where the wings stay held open. The opening runs about twice as fast as the closing, and the thrust pulse fires at that opening.</td></tr>
     <tr><td>Glide share</td><td>About 20 percent of flight time for a cabbage white in local flight; canopy morphos near 50 percent; migrating monarchs soar 80 percent or more, which is a different behaviour (riding rising air) and is not used here.</td><td>Glides are scheduled, not automatic: a descent must be sustained, a burst of about 2.4 seconds of beats must be paid first, and each glide is capped (0.6 seconds, longer under magical gravity). Short drops are flapped. Across a long descent the glide share lands near a fifth.</td></tr>
     <tr><td>Glide sink</td><td>Glide ratio about 4 to 1 (monarch) to 5.5 to 1 (morpho), so sink is forward speed divided by that ratio.</td><td>Sink is capped per lane: 60 pixels per second under Earth rules, 24 under magical gravity, the screen equivalent of a fixed glide ratio at these speeds.</td></tr>
-    <tr><td>Body pitch</td><td>Pitch swings 15 to 30 degrees peak to peak through the beat and leads the wing phase by about 36 to 60 degrees.</td><td>A gentle rotation of the whole butterfly, plus or minus 5 to 6 degrees, leading the wing phase by about 45 degrees. Smaller than life, because the full swing at cursor size would read as wobbling; the phase relationship, which is the finding, is kept.</td></tr>
-    <tr><td>Body bob</td><td>No measured per-beat bob amplitude exists in the literature. Anyone who gives you one is modelling.</td><td>The bob here (2.3 to 4.4 pixels by lane, read off the downstroke) is a modelling choice and is stated as one. The larger rise and fall across a flight is the burst-and-glide sawtooth, which is real.</td></tr>
+    <tr><td>Body pitch</td><td>Pitch swings 15 to 30 degrees peak to peak through the beat and leads the wing phase by about 36 to 60 degrees.</td><td>A rotation of the whole butterfly, plus or minus 9 to 10 degrees by lane (18 to 20 degrees peak to peak), leading the wing phase by about 45 degrees. An earlier, gentler version at plus or minus 6 degrees proved too small to see at cursor size when the rendered page was frame-checked, so the swing was raised into the measured range; the phase relationship, which is the deeper finding, is kept throughout.</td></tr>
+    <tr><td>Body bob</td><td>No measured per-beat bob amplitude exists in the literature. Anyone who gives you one is modelling.</td><td>The bob here (4.6 to 7.5 pixels by lane, read off the downstroke) is a modelling choice and is stated as one; it was raised from an earlier 2.3 to 4.4 pixels after frame tracking showed the smaller values sat below what the eye can catch at this size. The larger rise and fall across a flight is the burst-and-glide sawtooth, which is real.</td></tr>
     <tr><td>Landing flare</td><td>No measured flare profile for a flower landing exists. The honest model is assembled: approach near 1.5 metres per second, body rising toward the hover posture (60 to 90 degrees) over the last fraction of a second.</td><td>The flare here slows the approach, deepens and slows the stroke, and settles the butterfly onto the edge of the box. An assembled model, labelled as such.</td></tr>
     <tr><td>Cruise speed</td><td>About 1.5 metres per second for local flight; directed transit can reach 3 to 5.</td><td>Lane top speeds of 390 to 540 pixels per second stand in for local cruise at this field's scale.</td></tr>
     <tr><td>The wander</td><td>Heading noise is correlated in time, not jitter: wide while searching (20 to 40 degrees), narrow while directed (5 to 10 degrees). Whole directed trips come out about 0.65 straight.</td><td>The Lollygagger's steering bias is built from slow sine waves, wide far from the target and gone near it, so trips meander and overshoot gently while landings stay exact.</td></tr>
   </table>
+  <h3>What the page does not yet do</h3>
+  <ul>
+    <li><strong>The abdomen counter-swing.</strong> In the research, the abdomen swings at the wingbeat frequency roughly opposite in phase to the wings (about 180 degrees out of phase), and that motion helps stabilise the flight. It is not modelled here: the butterfly is drawn with a single-piece body, so the abdomen cannot yet swing against the stroke. A known gap, recorded rather than smoothed over.</li>
+  </ul>
   <h3>The ontology layer: what a butterfly is, held as design conscience</h3>
-  <p>The same research pass asked the older question, what a butterfly is, as a being. Six principles came back. Three are already at work on this page; three are kept here as conscience for the design still to come.</p>
+  <p>The same research pass asked the older question, what a butterfly is, as a being. Six principles came back. Two are honoured outright on this page, one is partly honoured, and three are kept here as conscience for the design still to come.</p>
   <ul>
     <li><strong>Lightness means being moved.</strong> <span class="st">Honoured.</span> Gravity, glide, drift and overshoot act on every physics lane. The butterfly proposes; the medium disposes of part of every intention. In the Quantum lane the medium itself is uncertain, which is the field's own theme stated as flight.</li>
     <li><strong>Knowledge arrives by contact.</strong> <span class="st">Honoured in the alight.</span> Nothing is known from a distance here: every chosen phrase must be travelled to, arrived at, and settled on, body set down on the edge of the box, before anything else happens. A real butterfly decides about a leaf by standing on it and tasting with its feet; the alight is this page's version of that discipline.</li>
-    <li><strong>A finite, deliberate arrival.</strong> <span class="st">Partly honoured.</span> Arrivals on this page are events with a flare, a settle and a rest, not teleportation. A full finite arc (emergence, a brief prime, accumulating wear) belongs to the principle of the short wearing life, and is future conscience below.</li>
+    <li><strong>A finite, deliberate arrival.</strong> <span class="st">Partly honoured.</span> Arrivals on this page are events with a flare, a settle and a rest, not teleportation. The other half of the principle, a finite arc of emergence, a brief prime and accumulating wear across one short life, is not attempted on this page.</li>
     <li><strong>One life, two beings.</strong> <span class="st">Future conscience.</span> Caterpillar and butterfly share almost nothing (body, diet, senses, world) and are one life; identity lies between the forms. Nothing on this page shows an origin yet. When the site takes up where the butterfly comes from, the change will be drawn as a state change, not a growth, and something will visibly carry across the break, because biologically something does.</li>
     <li><strong>Render the butterfly's world, not ours.</strong> <span class="st">Future conscience.</span> Its salient world is scent at range, ultraviolet signs on flowers, sun position, warmth and wind. The phrases here still light in human terms. A field signed the way the butterfly senses it is a design still to come.</li>
     <li><strong>Weather is a gate, not a nuisance.</strong> <span class="st">Future conscience.</span> Below its thermal threshold a butterfly cannot fly at all; it basks and shivers first. This field has no cold or rain yet. When weather comes to the site, it will gate flight rather than decorate it.</li>
@@ -209,6 +214,7 @@
     return { x: innerWidth/2 - w/2 + w*0.68, y: innerHeight/2 - h/2 - 4 };
   }
   function startFlight(){
+    flyStart=performance.now();
     var c=boxPerch();
     if(lane==='control'){
       flight={ sx:bx, sy:by, tx:c.x, ty:c.y, start:performance.now(), dur:1500 };
@@ -255,13 +261,13 @@
   var LANES={
     control:{ cap:'The control: position is eased from here to there, and the wings flap on top of the motion \u2014 decoration, not cause.' },
     physicist:{ cap:'Earth rules: gravity pulls, each downstroke pays for lift, descents are spent gliding, and the landing flares slow and deep.',
-      grav:300, lift:1180, thrust:300, drag:1.15, gain:3.6, maxSpd:540, baseFreq:3.4, bobAmp:2.3, sinkCap:60, pitchAmp:6, glideBurst:2.4, glideMax:0.6 },
+      grav:300, lift:1180, thrust:300, drag:1.15, gain:3.6, maxSpd:540, baseFreq:3.4, bobAmp:4.6, sinkCap:60, pitchAmp:10, glideBurst:2.4, glideMax:0.6 },
     lollygagger:{ cap:'The same physics with a wandering mind: the path meanders, overshoots a little, corrects lazily, and arrives when it arrives.',
-      grav:300, lift:1180, thrust:280, drag:0.95, gain:2.1, maxSpd:390, baseFreq:3.1, bobAmp:2.7, sinkCap:60, pitchAmp:6, glideBurst:2.4, glideMax:0.6 },
+      grav:300, lift:1180, thrust:280, drag:0.95, gain:2.1, maxSpd:390, baseFreq:3.1, bobAmp:5.2, sinkCap:60, pitchAmp:10, glideBurst:2.4, glideMax:0.6 },
     magical:{ cap:'Gravity at a third strength and lift to spare: everything floats, climbs are easy, and descents are long shallow sails.',
-      grav:100, lift:430, thrust:210, drag:0.6, gain:3.0, maxSpd:430, baseFreq:2.3, bobAmp:4.4, sinkCap:24, pitchAmp:5, glideBurst:2.0, glideMax:1.05 },
+      grav:100, lift:430, thrust:210, drag:0.6, gain:3.0, maxSpd:430, baseFreq:2.3, bobAmp:7.5, sinkCap:24, pitchAmp:9, glideBurst:2.0, glideMax:1.05 },
     quantum:{ cap:'Far off, it drifts in small uncertain kicks; near the target the kicks die out, the form sharpens, and it resolves into a precise landing.',
-      grav:240, lift:980, thrust:270, drag:1.0, gain:3.3, maxSpd:500, baseFreq:3.2, bobAmp:2.5, sinkCap:55, pitchAmp:6, glideBurst:2.4, glideMax:0.6 }
+      grav:240, lift:980, thrust:270, drag:1.0, gain:3.3, maxSpd:500, baseFreq:3.2, bobAmp:5.0, sinkCap:55, pitchAmp:10, glideBurst:2.4, glideMax:0.6 }
   };
   var lane='control';
   laneCap.textContent=LANES.control.cap;
@@ -272,6 +278,23 @@
      a sustained-descent clock, and the body pitch, which the research
      finds leading the wing phase */
   var flapTime=0, glideTime=0, descendTime=0, pitchRot=0, pitchBlend=0;
+  /* the clap: how fully the wings converge at the top of the upstroke
+     (clapAmt, graded by demand and eased toward its target), the shaped
+     convergence within the current beat (clapProf), and the two moments
+     that earn a full clap regardless of demand — take-off, and the
+     first beats of a flight to the box */
+  var clapAmt=0, clapProf=0, flyStart=-99999, takeoffUntil=-99999, lastMode='follow';
+  function clapProfile(f){
+    /* the shape of the clap across one beat (f = cycle fraction, 0 at
+       the start of the downstroke): the wings close over the last
+       stretch of the upstroke, hold a breath at the top, then fling
+       open in about half the closing time — the asymmetric peel of
+       the real stroke, slow to meet and fast to part */
+    if(f>=0.80&&f<0.95){ var t=(f-0.80)/0.15; return t*t*(3-2*t); }
+    if(f>=0.95||f<0.05) return 1;
+    if(f>=0.05&&f<0.13){ var t2=(f-0.05)/0.08; return 1-(t2*t2*(3-2*t2)); }
+    return 0;
+  }
   function setLane(name){
     var wasSim = lane!=='control', isSim = name!=='control';
     lane=name;
@@ -298,12 +321,16 @@
     var gx, gy;
     if(mode==='fly'||mode==='rest'){ var c=boxPerch(); gx=c.x; gy=c.y; } else { gx=tx; gy=ty; }
     var dx=gx-bx, dy=gy-by, dist=Math.sqrt(dx*dx+dy*dy);
+    /* leaving the perch is a take-off: it earns a moment of full clap */
+    if(lastMode==='rest'&&mode!=='rest'){ takeoffUntil=now+1100; }
+    lastMode=mode;
     /* arrival at the perch: settle into the resting drift */
     if(mode==='fly'&&dist<7&&Math.sqrt(vx*vx+vy*vy)<85){
       mode='rest'; bx=gx; by=gy; vx=0; vy=0; bf.classList.add('rest');
     }
     if(mode==='rest'){
       /* held on the perch: a slow, deep wing drift, bob read off the phase */
+      clapProf=0;
       phase+=2*Math.PI*0.85*dt;
       wingPos=Math.sin(phase)*0.92;
       var rbob=-2.6*Math.pow(Math.max(0,Math.sin(phase-0.5)),1.2);
@@ -349,13 +376,20 @@
     if(dvy<0){ need=clamp((vy-dvy)/260,0,1); }
     var accelNeed=clamp(Math.sqrt(Math.pow(dvx-vx,2)+Math.pow(dvy-vy,2))/300,0,1);
     need=Math.max(need, accelNeed*0.7);
+    /* a sustained climb is hard work in itself, not only the moment of
+       falling behind it: while the desired motion is upward at speed,
+       demand stays high, so climbing beats keep their depth and their
+       full clap instead of relaxing once the climb is established */
+    if(dvy<0){ need=Math.max(need, clamp(-dvy/300,0,1)); }
     var freq=P.baseFreq*(0.90+0.22*need), depth=0.66+0.56*need;
     if(mode==='fly'&&dist<110){ freq*=0.85; depth=1.26; }  /* the flare: slow, deep */
     var ampFactor=depth;
-    var dsCurve=0, usCurve=0;
+    var dsCurve=0, usCurve=0, flingCurve=0;
     if(gliding){
-      /* wings held open: the phase eases to the open position, no beats,
-         and glide lift caps the sink instead of paying for climb */
+      /* wings held open: the phase eases to the open position, no beats
+         and no clap, and glide lift caps the sink instead of paying
+         for climb */
+      clapProf=0;
       wingPos+=((-0.72)-wingPos)*Math.min(1,dt*7);
       if(vy>P.sinkCap){ vy+=(P.sinkCap-vy)*Math.min(1,dt*3.2); }
     } else {
@@ -366,6 +400,22 @@
          roughly 65 to 35 across the whole beat */
       dsCurve=Math.pow(Math.max(0,Math.sin(phase)),1.5);
       usCurve=Math.pow(Math.max(0,-Math.sin(phase)),1.5);
+      /* the clap, graded by demand: full convergence on take-off, on a
+         climb or hard acceleration, and on the first beats of a flight
+         to the box; a soft near-clap, tips approaching without meeting,
+         in easy cruise. clapAmt eases toward its target over a few
+         beats so the grading never pops mid-stroke */
+      var clapTarget=clamp(0.35+0.75*need,0,1);
+      if(now<takeoffUntil||(mode==='fly'&&now-flyStart<1200)) clapTarget=1;
+      clapAmt+=(clapTarget-clapAmt)*Math.min(1,dt*5);
+      var cycFrac=(phase%(2*Math.PI))/(2*Math.PI); if(cycFrac<0) cycFrac+=1;
+      clapProf=clapProfile(cycFrac)*clapAmt;
+      /* the fling: the upstroke's thrust is delivered in one pulse as
+         the clapped wings spring open, just past the top of the
+         stroke — not spread across the upstroke. The pulse's area is
+         scaled to roughly the impulse the spread pulse used to give */
+      var u2=cycFrac*2*Math.PI;
+      flingCurve = u2<1.15 ? Math.exp(-Math.pow((u2-0.30)/0.32,2)) : 0;
     }
     /* forces: steering, gravity, the wingbeat's impulses, drag */
     var ax=(dvx-vx)*P.gain, ay=(dvy-vy)*P.gain;
@@ -374,10 +424,11 @@
       ay-=P.lift*ampFactor*(dsCurve+0.12*usCurve);
       var dl=Math.sqrt(dvx*dvx+dvy*dvy);
       if(dl>1){
-        /* downstroke adds a little forward push; the upstroke does the
-           thrust work, with the flexible clap bonus (plus 22 percent
-           impulse in the research) when the need is high */
-        var th=P.thrust*ampFactor*(0.45*dsCurve+usCurve*(1+0.22*need));
+        /* downstroke adds a little forward push; the rest of the thrust
+           arrives at the fling, scaled by how full the clap was, with
+           the flexible clap bonus (plus 22 percent impulse in the
+           research) folded into the same pulse */
+        var th=P.thrust*ampFactor*(0.45*dsCurve+2.6*flingCurve*(0.30+0.70*clapAmt)*(1+0.22*clapAmt));
         ax+=dvx/dl*th; ay+=dvy/dl*th;
       }
     }
@@ -423,7 +474,11 @@
   }
   function setWingsFromPhase(){
     var ang=32.5+21.5*clamp(wingPos,-1.15,1.15);
-    ang=clamp(ang,8,58);
+    /* at the clap the wings fold up over the back past the ordinary
+       raised position, toward vertical, until the tips meet (a full
+       clap) or nearly meet (a soft one) */
+    ang+=(86-ang)*clapProf;
+    ang=clamp(ang,8,88);
     wL.style.transform='perspective(95px) rotateY('+ang.toFixed(1)+'deg)';
     wR.style.transform='perspective(95px) rotateY('+(-ang).toFixed(1)+'deg)';
   }
