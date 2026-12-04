@@ -513,7 +513,7 @@
     <li><strong>A memory of effort.</strong> A small integral term remembers the recent vertical error, so a steady hover finds its own depth and settles there instead of hunting around it. That settled depth is different in every world, and nobody programmed it: it is where the force balance landed. Force balance is the whole law: lift must equal weight, L = W = mg, so the lift each beat must supply scales directly with gravity &mdash; and each beat&rsquo;s force scales with the density of the air it bites and with the square of the stroke&rsquo;s depth and rate.</li>
     <li><strong>Glides are earned, and their sink is derived.</strong> A glide opens when the butterfly&rsquo;s own trajectory has genuinely been descending (a leaky clock: brief upward jitters decay it slowly rather than erasing it, so a hand that truly leads it downward is answered with glides), after a burst of beats has been paid. In the glide the wing is a wing again: lift and drag from the air it moves through, lift-to-drag about 4 to 1 as in the literature, so the sink is whatever the force balance gives &mdash; slow where gravity is light or air is thick, fast in thin air, and no glide at all in vacuum. Nothing about the sink is set by hand, per world or otherwise.</li>
     <li><strong>Destinations come in three kinds, and the behaviour honours the difference.</strong> <em>Constellations and named stars</em> are the sky&rsquo;s content: click one and the box opens with what is known about it &mdash; and the box is a surface, so the butterfly flies to it and lands on its edge, the way it lands on the field&rsquo;s box when a word is clicked there. <em>Empty sky</em> is a point with no surface and nothing to say: clicking it sends the butterfly to that region, where it flutters and holds station &mdash; a go-and-flutter destination, never a perch. <em>Perches</em> &mdash; the flower heads and grass tips among the wildflowers at the base, and the craggy rim above &mdash; have a face of their own to land on. Travel is subject to the world: in thin air a destination may be strained for and missed, and in no air it cannot be attempted at all. Nothing rescues it. It settles where the physics leaves it, and the gauges say so.</li>
-    <li><strong>Alighting is a flare-and-grab, as the animal does it.</strong> On final approach a real butterfly flares, reaches, and its legs catch; it does not precision-hover into place. So here: within about 18 pixels of the perch point and slower than about 260 pixels a second, the legs catch &mdash; the velocity dies over about a tenth of a second with a small settle dip, and it is at rest. A fall past a perch is caught the same way, if it is close enough and slow enough; too fast or too wide, it misses, and the fall continues. An earlier build of this page demanded a precision window &mdash; within 9 pixels, slower than 95 pixels a second &mdash; and Titan exposed it: in air four and a half times as thick as ours, the smallest beat is a shove, the window could never be passed through, and the butterfly orbited its destinations forever, arriving nowhere. The grab replaced the window because the grab is what landing is. The last stretch of any approach is flown powered, never glided &mdash; a landing butterfly flaps and flares its way in &mdash; so inside about 160 pixels of a perch no glide may begin.</li>
+    <li><strong>Alighting is a flare-and-grab, as the animal does it.</strong> On final approach a real butterfly flares, reaches, and its legs catch; it does not precision-hover into place. So here: within about 18 pixels of the perch point and slower than about 260 pixels a second, the legs catch &mdash; the velocity dies as the grab takes it &mdash; and then, over about two-thirds of a second, the animal <em>settles</em> onto the perch: the last of the offset eases away on a damped curve with no overshoot, the body dips a little as its weight comes onto the legs and recovers as they take it, the wings crossfade into the rest posture, and only then is it at rest. It does not pop into its sitting position; it arrives in it. A fall past a perch is caught the same way, if it is close enough and slow enough; too fast or too wide, it misses, and the fall continues. An earlier build of this page demanded a precision window &mdash; within 9 pixels, slower than 95 pixels a second &mdash; and Titan exposed it: in air four and a half times as thick as ours, the smallest beat is a shove, the window could never be passed through, and the butterfly orbited its destinations forever, arriving nowhere. The grab replaced the window because the grab is what landing is. The last stretch of any approach is flown powered, never glided &mdash; a landing butterfly flaps and flares its way in &mdash; so inside about 160 pixels of a perch no glide may begin.</li>
     <li><strong>The hover is a small orbit, on purpose.</strong></li> A pulsed flier on an unstable airframe cannot hold a mathematically still hover. Near a still point of light the controller&rsquo;s soft zone lets it settle into a small slow circuit instead of stop-start chatter. This is a modelling expectation from the control structure, labelled as one, not a measured constant of the animal.</li>
   </ul>
   <h3>Behaviour: rest, and volition</h3>
@@ -1065,6 +1065,11 @@
   var clapAmt=0, clapProf=0, takeoffUntil=-99999, lastMode='follow';
   var grounded=false, foldAmt=0, bankSm=0;
   var catchT=-1, catchX=0, catchY=0, restSince=0, restPerch=null, holdSince=0, lastDist=0;
+  /* the settle: the post-catch transition onto a perch (see the
+     catch branch in simStep), and the previous frame's rendered
+     bob/bank, captured at the catch so the settle can blend from
+     exactly what the eye was seeing */
+  var SETTLE_T=0.65, prevBob=0, prevBank=0, catchBob=0, catchBank=0;
   var lastInteract=performance.now(), wanderOn=true, wanderActive=false, wanderLeg=0, wanderStart=0, wanderNext=0, wanderHome=null;
   /* the 2.0 body and the second geometry: abdomen undulation and
      legs are renderings keyed to the flight states (forces never
@@ -1106,27 +1111,56 @@
     lastMode=mode;
     if(mode!=='fly') catchT=-1;
     if(mode==='fly'&&catchT<0&&dist<18&&Math.sqrt(vx*vx+vy*vy)<260){
-      catchT=0; catchX=bx; catchY=by;
+      catchT=0; catchX=bx; catchY=by; catchBob=prevBob; catchBank=prevBank;
     }
     if(mode==='fly'&&catchT>=0){
-      /* the flare-and-grab: on final approach the animal flares,
-         reaches, and its legs catch — the velocity dies over about
-         120ms with a small settle dip, and it is at rest. The same
-         catch takes a fall past the perch, if the fall is close
-         enough and slow enough; otherwise it misses, honestly. */
-      catchT+=dt/0.12;
-      var cp2=Math.min(1,catchT), ce2=cp2*cp2*(3-2*cp2);
-      bx=catchX+(gx-catchX)*ce2;
-      by=catchY+(gy-catchY)*ce2+Math.sin(cp2*Math.PI)*3;
-      vx=0; vy=0; clapProf=0; gliding=false;
-      wingPos+=((-0.85)-wingPos)*Math.min(1,dt*10);
-      pitchRot*=Math.exp(-6*dt);
-      if(cp2>=1){
+      /* the flare-and-grab, and then the settle. The grab itself is
+         quick — on final approach the animal flares, reaches, and
+         its legs catch, and the velocity dies as the grab takes it.
+         But the animal does not pop into its sitting position. Over
+         the next ~0.65s it settles onto the perch: the offset between
+         where the legs caught and the perch point eases away on a
+         critically damped curve (no overshoot, no bounce), the body
+         dips a few pixels as its weight comes onto the legs and
+         recovers as they take it, the legs finish extending while the
+         body is still arriving — they plant first — the wings
+         crossfade into the rest posture and the species fold begins,
+         the pitch unwinds, and the flight bob/bank blend into the
+         rest sway on the same curve, so that when rest begins
+         nothing changes hands. The same catch takes a fall past the
+         perch, if the fall is close enough and slow enough;
+         otherwise it misses, honestly. */
+      catchT+=dt/SETTLE_T;
+      var su=Math.min(1,catchT);
+      /* critically damped approach (1-(1+5u)e^-5u), normalised so
+         it ends exactly on the perch */
+      var se=(1-(1+5*su)*Math.exp(-5*su))/0.95957;
+      if(su>=1) se=1;
+      var dip=3.2*Math.sin(Math.PI*su);
+      bx=catchX+(gx-catchX)*se;
+      by=catchY+(gy-catchY)*se+dip;
+      vx=0; vy=0; gliding=false;
+      clapProf*=Math.exp(-4*dt);
+      /* the wings crossfade into the rest posture from the catch
+         on: toward the plain bask the rest branch holds (its slow
+         shift cycle starts from zero as rest begins, so the target
+         is continuous across the handoff), and the fold begins now,
+         at the catch, not after arrival */
+      wingPos+=((-0.60)-wingPos)*Math.min(1,dt*3.2);
+      foldAmt+=(RESTFOLD-foldAmt)*Math.min(1,dt*1.8);
+      pitchRot*=Math.exp(-dt/0.15);
+      altA+=(0.92-altA)*Math.min(1,dt*2);
+      var rbobS=-1.1+0.4*Math.sin((now-t0)/2400);
+      var rbankS=Math.sin((now-t0)/1500)*2.5;
+      var bobS=catchBob+(rbobS-catchBob)*se;
+      var bankS=catchBank+(rbankS-catchBank)*se;
+      if(su>=1){
         mode='rest'; bx=gx; by=gy; restPos={x:gx,y:gy}; restName=flyDestName;
-        restPerch=(flyDest&&flyDest.perchObj)?flyDest.perchObj:null; restSince=now; catchT=-1;
+        restPerch=(flyDest&&flyDest.perchObj)?flyDest.perchObj:null; restSince=now; catchT=-1; pitchRot=0;
         if(wanderActive&&(wanderLeg===1||wanderLeg===3)){ wanderActive=false; wanderLeg=0; wanderNext=now+50000+Math.random()*40000; }
+        return { bob:rbobS, bank:rbankS, pitch:0 };
       }
-      return { bob:0, bank:bankSm, pitch:pitchRot };
+      return { bob:bobS, bank:bankS, pitch:pitchRot };
     }
     if(mode==='goal'&&dist<10&&Math.sqrt(vx*vx+vy*vy)<95){ mode='hold'; holdSince=now; }
     if(mode==='rest'){
@@ -1441,6 +1475,7 @@
     ptr.style.transform='translate('+px+'px,'+py+'px)';
     wanderTick(now);
     var r=simStep(dt,now);
+    prevBob=r.bob; prevBank=r.bank;
     refreshShim();
     setWings(now, dt);
     /* the depth axis made visible: scale and faintness */
@@ -1462,7 +1497,9 @@
     var legT=0;
     if(mode==='rest'||catchT>=0) legT=1;
     else if(mode==='fly') legT=clamp(1.25-lastDist/130,0,1);
-    legExt+=(legT-legExt)*Math.min(1,dt*5);
+    /* during the settle the legs extend faster than the body
+       arrives: they plant first, and the body comes to rest on them */
+    legExt+=(legT-legExt)*Math.min(1,dt*((catchT>=0)?9:5));
     if(legsOn) drawLegs(legExt);
     legsG.style.display=legsOn?'':'none';
     updateGlow(now);
