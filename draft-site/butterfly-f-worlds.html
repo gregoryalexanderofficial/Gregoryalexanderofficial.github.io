@@ -127,6 +127,14 @@
   #mapPanel .st{font-style:italic;color:#f2d68c;}
   #mapPanel .src{color:#79839a;font-size:12.5px;font-style:italic;}
   @media (max-width:900px){ #tele{display:none;} }
+  /* the panel's bottom:64px assumes the one-row switcher of a wide
+     screen; when the switcher wraps (two rows, then three), the panel
+     would sit on top of its buttons and four of the five world presets
+     become untappable (measured at 390px). Lift the panel clear of the
+     wrapped switcher — only where the viewport is tall enough that the
+     panel's own top stays on screen. */
+  @media (max-width:1000px) and (min-height:600px){ #envPanel{ bottom:100px; } }
+  @media (max-width:700px) and (min-height:640px){ #envPanel{ bottom:140px; } }
 </style></head><body>
 <div id="sky"></div><canvas id="stars"></canvas>
 <div id="fieldWrap"></div>
@@ -1026,6 +1034,7 @@
     flowersOn=this.checked;
     lastInteract=performance.now(); cancelWander();
     if(!flowersOn&&mode==='rest'&&restPerch&&(restPerch.kind==='flower'||restPerch.kind==='grass')){ mode='follow'; restPerch=null; }
+    if(!flowersOn&&mode==='fly'&&flyDest&&flyDest.perchObj&&(flyDest.perchObj.kind==='flower'||flyDest.perchObj.kind==='grass')){ mode='follow'; flyDest=null; if(wanderActive){ wanderActive=false; wanderLeg=0; wanderHome=null; } }
     buildPerches(); buildRing();
   });
   function flyToPerch(p){
@@ -1208,12 +1217,14 @@
        animal is still rising — spare lift is spent coasting. The
        last stretch of an approach to a perch is never glided:
        inside ~160px in fly mode no glide may begin, because a
-       landing is flapped and flared in, not coasted into */
+       landing is flapped and flared in, not coasted into — and a
+       glide begun further out ends at that same line, so the last
+       stretch is powered in fact, not only in intention */
     var condDesc=(gravMode==='radial') ? (va<vaDes-0.06 && dist>85) : (vy>30 && dvy>5 && dist>85);
     descentMeter=clamp(descentMeter+(condDesc?dt:-0.45*dt),0,2);
     if(gliding){
       glideTime+=dt;
-      if(glideTime>GLIDECAP || dist<70 || rhoRel<0.03 || (gravMode==='radial' ? (va>vaDes+0.02) : (vy<5))){ gliding=false; flapTime=0; }
+      if(glideTime>GLIDECAP || dist<70 || (mode==='fly'&&dist<160) || rhoRel<0.03 || (gravMode==='radial' ? (va>vaDes+0.02) : (vy<5))){ gliding=false; flapTime=0; }
     } else {
       flapTime+=dt;
       if(rhoRel>=0.03 && flapTime>=2.2 && descentMeter>0.45 && (mode!=='fly'||dist>160)){ gliding=true; glideKind='descent'; glideTime=0; }
@@ -1564,6 +1575,7 @@
     setLegs:function(b){ legsOn=b; document.getElementById('legsToggle').checked=b; },
     setFlowers:function(b){ flowersOn=b; document.getElementById('flowersToggle').checked=b;
       if(!flowersOn&&mode==='rest'&&restPerch&&(restPerch.kind==='flower'||restPerch.kind==='grass')){ mode='follow'; restPerch=null; }
+      if(!flowersOn&&mode==='fly'&&flyDest&&flyDest.perchObj&&(flyDest.perchObj.kind==='flower'||flyDest.perchObj.kind==='grass')){ mode='follow'; flyDest=null; if(wanderActive){ wanderActive=false; wanderLeg=0; wanderHome=null; } }
       buildPerches(); buildRing(); },
     flowerGlow:function(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name) return (PERCHES[i]._glowV==null?null:PERCHES[i]._glowV); } return null; },
     ringCount:function(){ return ringFlowers.length; },
