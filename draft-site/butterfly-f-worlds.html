@@ -67,6 +67,7 @@
      in the sheet; no ground line is drawn anywhere */
   #baseBand{position:fixed;left:0;right:0;bottom:0;height:54px;z-index:1;pointer-events:none;
     background:linear-gradient(180deg,rgba(2,3,8,0) 0%,rgba(2,3,8,.30) 55%,rgba(2,3,8,.62) 100%);}
+  #baseLine{position:fixed;left:0;right:0;bottom:0;height:0;border-top:1px solid rgba(242,214,140,.30);z-index:2;pointer-events:none;}
   #perchSvg{position:fixed;inset:0;z-index:3;pointer-events:none;}
   #perchSvg .sil{fill:#05070f;}
   #perchSvg .silLine{fill:none;stroke:#05070f;stroke-linecap:round;}
@@ -112,6 +113,7 @@
 <div id="fieldWrap"></div>
 <svg id="skyPts" aria-hidden="true"></svg>
 <div id="baseBand"></div>
+<div id="baseLine"></div>
 <svg id="perchSvg" aria-hidden="true"></svg>
 <div id="goalMark"><span id="goalName"></span></div>
 <div class="cap"><h1>The flight laboratory &mdash; one butterfly, many worlds</h1>
@@ -223,7 +225,7 @@
   <ul>
     <li><strong>The abdomen counter-swing</strong> is still not modelled: the body is drawn in one piece, so the abdomen cannot swing against the stroke. Carried over from the flight page, recorded rather than smoothed over.</li>
     <li><strong>Body pitch</strong> is applied as the research directs (&plusmn;10 degrees, leading the wings by about 46 degrees of phase), but at cursor size its visible signature is chiefly in the sweep of the wing tips, because the rotation turns about the body&rsquo;s own centre. The same honest caveat as the flight page.</li>
-    <li><strong>The vantage.</strong> The viewer here is not a person lying anywhere; the viewer is a point of awareness, and the frame&rsquo;s vertical axis is near and far, not up and down a landscape. The top of the frame is the far cosmos, with the cliffs and rim above the awareness field; the bottom is the near field, where awareness is nestled into wildflowers. The soft band at the base is those flowers &mdash; near, soft, at the bottom edge of perception &mdash; not a ground plane running to a horizon, and no horizon is drawn anywhere. The treatment is kept deliberately thin, a few silhouettes at the edges and mostly darkness: the phrases own this frame, and wherever the two would compete, the phrases win and the treatment shrinks. A butterfly that cannot fly does not fall to a floor; it sinks toward the near field and comes to rest among the flowers at the base.</li>
+    <li><strong>The vantage.</strong> The viewer here is not a person lying anywhere; the viewer is a point of awareness, and the frame&rsquo;s vertical axis is near and far, not up and down a landscape. The top of the frame is the far cosmos, with the cliffs and rim above the awareness field; the bottom is the near field, where awareness is nestled into wildflowers. The soft band at the base is those flowers &mdash; near, soft, at the bottom edge of perception &mdash; not a ground plane running to a horizon, and no horizon is drawn anywhere. Restraint about such treatments is the field&rsquo;s rule, where pillars and word clusters need protecting; the laboratory&rsquo;s license is demonstration &mdash; the surfaces here are drawn to be read and landed on, the thin line at the base and the flower heads plain against the sky, because the lab shows outright what the field will only allude to. The one restraint that carries over: the lab&rsquo;s own phrases and controls keep their space, and no silhouette covers them. A butterfly that cannot fly does not fall to a floor; it sinks toward the near field and comes to rest among the flowers at the base.</li>
   </ul>
   <p class="src">Flight mechanics and the homeostasis mapping draw on the same sourced research pass as the flight-philosophies page (Le Roy et al. 2021; Bode-Oke and Dong 2020; Johansson and Henningsson 2021; Dudley 1990), plus Altshuler et al. 2005 (honeybees in heliox) and Gau et al. 2021 (hawkmoth stroke-to-stroke modulation). Planetary gravities are measured values; densities are as labelled in the table.</p>
 </div>
@@ -490,17 +492,25 @@
     PERCHES.forEach(function(p){
       var x=p.x/100*Wd, y=p.y/100*Hd;
       if(p.kind==='flower'){
-        el('path',{ d:'M '+(x-16)+' '+Hd+' Q '+(x-8)+' '+(y+34)+' '+x+' '+(y+9), 'class':'silLine', 'stroke-width':4 });
-        el('path',{ d:'M '+(x+12)+' '+Hd+' Q '+(x+4)+' '+(y+40)+' '+(x+2)+' '+(y+10), 'class':'silLine', 'stroke-width':2.5 });
-        for(var a=0;a<5;a++){ var an=a/5*Math.PI*2;
-          el('circle',{ cx:(x+Math.cos(an)*6.5).toFixed(1), cy:(y+Math.sin(an)*6.5).toFixed(1), r:5.2, 'class':'sil' }); }
-        el('circle',{ cx:x, cy:y, r:6.4, 'class':'sil' });
-        el('path',{ d:'M '+(x-9)+' '+(y-3)+' A 9.5 9.5 0 0 1 '+(x+9)+' '+(y-3), 'class':'rim' });
+        /* the laboratory demonstrates: a flower drawn to be read as a
+           perchable structure — a stem rising from the base edge, the
+           head in profile against the stars, just enough rim light
+           on its upper edge to separate it from the sky */
+        el('path',{ d:'M '+(x-20)+' '+Hd+' Q '+(x-10)+' '+(y+40)+' '+x+' '+(y+11), 'class':'silLine', 'stroke-width':5 });
+        el('path',{ d:'M '+(x+16)+' '+Hd+' Q '+(x+6)+' '+(y+52)+' '+(x+4)+' '+(y+13), 'class':'silLine', 'stroke-width':3 });
+        el('path',{ d:'M '+(x-9)+' '+(y+44)+' q -13 -3 -18 -13 q 12 -2 18 5 q 2 5 0 8 Z', 'class':'sil' });
+        el('circle',{ cx:(x+7), cy:(y+30), r:4.6, 'class':'sil' });
+        for(var a=0;a<6;a++){ var an=a/6*Math.PI*2+0.3;
+          el('circle',{ cx:(x+Math.cos(an)*10.5).toFixed(1), cy:(y+Math.sin(an)*10.5).toFixed(1), r:8, 'class':'sil' }); }
+        el('circle',{ cx:x, cy:y, r:10.5, 'class':'sil' });
+        el('path',{ d:'M '+(x-14)+' '+(y-4)+' A 14.5 14.5 0 0 1 '+(x+14)+' '+(y-4), 'class':'rim', 'stroke':'rgba(190,205,240,.30)' });
       } else if(p.kind==='grass'){
-        el('path',{ d:'M '+(x-12)+' '+Hd+' Q '+(x-5)+' '+(y+26)+' '+x+' '+(y+2), 'class':'silLine', 'stroke-width':3.4 });
-        el('path',{ d:'M '+(x+11)+' '+Hd+' Q '+(x+13)+' '+(y+34)+' '+(x+7)+' '+(y+18), 'class':'silLine', 'stroke-width':2.6 });
-        el('path',{ d:'M '+(x-22)+' '+Hd+' Q '+(x-16)+' '+(y+38)+' '+(x-9)+' '+(y+15), 'class':'silLine', 'stroke-width':2.6 });
-        el('path',{ d:'M '+(x+24)+' '+Hd+' Q '+(x+18)+' '+(y+44)+' '+(x+15)+' '+(y+26), 'class':'silLine', 'stroke-width':2.2 });
+        el('path',{ d:'M '+(x-12)+' '+Hd+' Q '+(x-5)+' '+(y+26)+' '+x+' '+(y+2), 'class':'silLine', 'stroke-width':3.6 });
+        el('path',{ d:'M '+(x+11)+' '+Hd+' Q '+(x+13)+' '+(y+34)+' '+(x+7)+' '+(y+18), 'class':'silLine', 'stroke-width':2.8 });
+        el('path',{ d:'M '+(x-22)+' '+Hd+' Q '+(x-16)+' '+(y+38)+' '+(x-9)+' '+(y+15), 'class':'silLine', 'stroke-width':2.8 });
+        el('path',{ d:'M '+(x+24)+' '+Hd+' Q '+(x+18)+' '+(y+44)+' '+(x+15)+' '+(y+26), 'class':'silLine', 'stroke-width':2.4 });
+        el('path',{ d:'M '+(x-3)+' '+Hd+' Q '+(x-1)+' '+(y+30)+' '+(x-4)+' '+(y+9), 'class':'silLine', 'stroke-width':2.2 });
+        el('path',{ d:'M '+(x+19)+' '+Hd+' Q '+(x+22)+' '+(y+40)+' '+(x+13)+' '+(y+24), 'class':'silLine', 'stroke-width':2 });
       } else {
         /* the rim hangs from the top of the frame: the cliffs sit
            above the awareness field, and the perch point is the
