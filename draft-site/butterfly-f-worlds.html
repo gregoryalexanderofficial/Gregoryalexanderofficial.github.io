@@ -28,6 +28,10 @@
   #bfly .pskin img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;}
   #bfly .pskin .wL,#bfly .pskin .wR{transform-box:border-box;}
   #bfly .pskin .shim{mix-blend-mode:screen;}
+  /* the 3D body's overlay: a transparent WebGL canvas above the
+     2D world (and above the box, as the butterfly has always
+     rendered in front of it), never taking the pointer */
+  #gl3d{position:fixed;inset:0;z-index:95;pointer-events:none;display:none;}
   /* the pointer: a point of light leads */
   #ptr{position:fixed;left:0;top:0;z-index:120;pointer-events:none;will-change:transform;opacity:0;transition:opacity .3s ease;}
   #ptr.on{opacity:1;}
@@ -451,6 +455,7 @@
 <circle cx="49.51" cy="42" r="0.41" fill="#c9d2f2" opacity=".85"/>
 <circle cx="50.81" cy="44.03" r="0.36" fill="#c9d2f2" opacity=".85"/></g>
 </svg><div class="skin pskin" data-skin="monarch-photo" style="display:none"><img class="wL" style="transform-origin:50% 33.45%" src="assets/photo-monarch-l.png" alt=""><img class="wR" style="transform-origin:50% 33.45%" src="assets/photo-monarch-r.png" alt=""><img src="assets/photo-monarch-b.png" alt="Monarch butterfly specimen photograph"></div><div class="skin pskin" data-skin="morpho-photo" style="display:none"><img class="wL" style="transform-origin:50% 43.42%" src="assets/photo-morpho-l.png" alt=""><img class="wR" style="transform-origin:50% 43.42%" src="assets/photo-morpho-r.png" alt=""><img src="assets/photo-morpho-b.png" alt="Blue morpho butterfly specimen photograph"></div><div class="skin pskin" data-skin="morpho-shimmer" style="display:none"><img class="wL" style="transform-origin:50% 43.42%" src="assets/photo-morpho-l.png" alt=""><img class="shim shimL" style="transform-origin:50% 43.42%" src="assets/photo-morpho-l.png" alt=""><img class="wR" style="transform-origin:50% 43.42%" src="assets/photo-morpho-r.png" alt=""><img class="shim shimR" style="transform-origin:50% 43.42%" src="assets/photo-morpho-r.png" alt=""><img src="assets/photo-morpho-b.png" alt="Blue morpho butterfly specimen photograph with iridescent shimmer"></div><div class="skin pskin" data-skin="blue-ai" style="display:none"><img class="wL" style="transform-origin:50% 31.78%" src="assets/photo-blueai2-l.png" alt=""><img class="wR" style="transform-origin:50% 31.78%" src="assets/photo-blueai2-r.png" alt=""><img src="assets/photo-blueai2-b.png" alt="Silvery blue butterfly, AI-generated rendering, anatomically corrected"></div></div>
+<canvas id="gl3d" aria-hidden="true"></canvas>
 <div id="ptr"><div class="f-light"></div></div>
 <div id="noAir">No air. The wings have nothing to bite, so flight is impossible here: the butterfly sinks toward the near field and comes to rest among the wildflowers at the base, low and close. This is honest, not a bug. Ease a whisper of air into the density dial and watch the depth gauge &mdash; there is a threshold where flight comes back.</div>
 <div id="tele" aria-label="Telemetry">
@@ -497,6 +502,12 @@
       <button type="button" data-skin-btn="blue-drawn">Drawing</button>
       <button type="button" data-skin-btn="blue-ai">AI photograph</button>
     </div></div>
+  <div class="gravRow"><span class="gravLab">the body &mdash; rendering</span>
+    <div class="gBtns">
+      <button type="button" data-body3="2d" class="on">2D</button>
+      <button type="button" data-body3="3d">3D &mdash; current iteration</button>
+    </div></div>
+  <p id="body3Note" style="display:none;margin:2px 0 0;font-size:11.5px;color:#8b93a7;font-style:italic;">the 3D body exists for the monarch so far &mdash; this species stays 2D</p>
   <label for="gSlider">gravity <b><span id="gVal">1.00</span> &times; Earth</b></label>
   <input type="range" id="gSlider" min="0.05" max="1.5" step="0.005" value="1">
   <label for="rhoSlider">air density <b><span id="rhoVal">1.00</span> &times; Earth</b></label>
@@ -526,6 +537,7 @@
 <div id="mapPanel" role="dialog" aria-label="What the laboratory knows">
   <h2>What the laboratory knows</h2>
   <p>This page is a laboratory, not a feature. The flight-philosophies page asked how a butterfly should fly; this one asks what happens when the world changes around the same animal. The butterfly here is never told a wingbeat. It is given wings, gravity, and air, and a simple nervous system: sense how you are falling short, and trim the stroke. Everything else &mdash; how deep it beats on Titan, whether it can fly on Mars at all &mdash; is its own answer.</p>
+  <p>This laboratory pursues one butterfly truth across every body and medium, the way an actor pursues truth in a role. Every model here carries all the data we have &mdash; the flight, and also preference, instinct, self-soothing, priorities, coping under each world&rsquo;s conditions &mdash; and the aim above all is to let the emergent complexity of true responsiveness appear, invited by the machinery, never scripted. Where the data is thin or inferred, the page says so.</p>
   <h3>Homeostasis: how the animal flies here</h3>
   <ul>
     <li><strong>Steering only asks; the wings answer.</strong> Steering produces a desired velocity, the way intention produces a direction. It exerts no force of its own. All force comes from the wings, from gravity, and from the air &mdash; so no world can be cheated by an invisible hand.</li>
@@ -572,6 +584,8 @@
     <li><strong>Silvery blue:</strong> the <strong>drawing</strong> (primary) &mdash; the cosmic-amped drawing with its third-density fringe, Greg&rsquo;s favourite of this species &mdash; and the <strong>AI photograph</strong>: an AI-generated rendering, anatomically corrected against <i>Glaucopsyche lygdamus</i> references. It is not a photograph of a real animal, and it is labelled so wherever it appears.</li>
     <li><strong>What the skins do not share:</strong> the segmented abdomen and the legs are drawn work. They articulate on the drawn skins only; the photographic bodies are the photographs&rsquo; own, and the laboratory does not paint drawn anatomy over them. A photographic wing rides the same hinge, phase and clap signals as a drawing&rsquo;s, as far as the layered cuts honestly allow &mdash; a photographic wing is one piece per side, so the drawn wings&rsquo; separate hindwing flex has no counterpart there.</li>
   </ul>
+  <h3>The body, in 3D &mdash; current iteration</h3>
+  <p>The panel&rsquo;s rendering toggle offers the laboratory a second body: the WebGL expedition&rsquo;s monarch, built in true 3D (its photographic and drawn profiles, the same two the expedition page switches between), laid over this page&rsquo;s 2D world on a transparent canvas. It is a puppet, not a second animal: the laboratory&rsquo;s own simulation drives it, frame by frame &mdash; position, wing phase and depth, pitch, bank, fold, rest and flight all read from the one sim &mdash; so every mechanic on this page (the worlds, both gravities, the grab, the settle, tenacity, the summons sequence, volition) behaves identically in 3D mode, because nothing about the animal has changed except the body it is rendered in. The camera here is locked straight-on at a framing matched to the 2D animal&rsquo;s size; there is no orbit in this mode &mdash; orbiting belongs to the workshop page. The 3D body exists for the monarch so far; with the toggle on, the other species stay 2D, and the panel says so rather than letting the difference pass silently. Two honesties of the overlay: it always renders above the 2D world, as the butterfly has always rendered in front of the box, so perching in 3D mode is alignment with the perch point; and the puppet does not yaw &mdash; the laboratory&rsquo;s animal never turns its back to the viewer, and neither does its 3D body here.</p>
   <h3>Two gravities</h3>
   <ul>
     <li><strong>Down the screen (the stage).</strong> The default geometry is inherited from the side view: gravity pulls toward the bottom of the frame, the wildflowers wait at the base, and a butterfly that cannot fly sinks toward the near field and rests among them. It is a stage convention, and the sheet names it as one.</li>
@@ -605,6 +619,7 @@
   </ul>
   <p class="src">Flight mechanics and the homeostasis mapping draw on the same sourced research pass as the flight-philosophies page (Le Roy et al. 2021; Bode-Oke and Dong 2020; Johansson and Henningsson 2021; Dudley 1990), plus Altshuler et al. 2005 (honeybees in heliox) and Gau et al. 2021 (hawkmoth stroke-to-stroke modulation). Planetary gravities are measured values; densities are as labelled in the table.</p>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
   'use strict';
   /* starfield, as on the gallery demos */
@@ -1694,6 +1709,7 @@
     if(legsG) legsG.style.display=legsOn?'':'none';
     updateGlow(now);
     renderBfly(bx,by,r.bob,r.bank,r.pitch);
+    driveBody3(dt,now,r);
     /* telemetry sampling */
     glideSamples.push([now, gliding?dt:0, dt]);
     while(glideSamples.length&&glideSamples[0][0]<now-20000) glideSamples.shift();
@@ -1878,6 +1894,569 @@
   skBtns.forEach(function(b){ b.addEventListener('click',function(){ setSkin(b.getAttribute('data-skin-btn')); }); });
   setSkin('monarch-photo');
 
+
+  /* ============ the 3D body: the expedition's body, puppeted ============
+     The laboratory's world stays 2D. This module builds the WebGL
+     expedition's monarch body (ported whole from
+     butterfly-webgl.html: geometry, textures, articulation) on a
+     transparent overlay canvas and drives it as a puppet of THIS
+     page's simulation: every frame the lab animal's own state —
+     position, wing phase and depth, pitch, bank, fold, rest and
+     flight — is fed into the 3D body. One brain: every mechanic
+     (worlds, both gravities, the grab, the settle, tenacity, the
+     summons sequence, volition) behaves identically in 3D mode
+     because it is literally the same sim rendering a different
+     body. The camera is locked straight-on at a fixed framing
+     (PXU3 screen px per world unit, the camera distance scaling
+     with the viewport height so the match holds at any size);
+     there is no orbit here — orbiting belongs to the workshop
+     page. The puppet does not yaw: the laboratory's animal never
+     turns its back to the viewer, and neither does its 3D body.
+     The 3D body exists for the monarch (its photographic and
+     drawn profiles); other species stay 2D while it is on. */
+  var body3On=false, body3Ready=false, articulate3=null, setProfile3=null, projectPx3=null;
+  var PXU3=15.51;   /* screen px per world unit at the stage plane; the camera distance below is derived from it, so position and size both land on the 2D animal's own measure (full span 59.7 px, the photographic skin's span) */
+  var canvas3=document.getElementById('gl3d');
+  var renderer3=null, scene3=null, camera3=null;
+  function sizeCamera3(){
+    if(!camera3) return;
+    camera3.aspect=innerWidth/innerHeight;
+    camera3.position.set(0,0,innerHeight*0.0840);
+    camera3.lookAt(0,0,0);
+    camera3.updateProjectionMatrix();
+    if(renderer3) renderer3.setSize(innerWidth,innerHeight);
+  }
+  if(typeof THREE!=='undefined'){
+    try{
+      renderer3=new THREE.WebGLRenderer({canvas:canvas3, antialias:true, alpha:true});
+      renderer3.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+      scene3=new THREE.Scene();
+      scene3.add(new THREE.AmbientLight(0x8fa3cc,0.55));
+      var key3=new THREE.DirectionalLight(0xfff1cf,0.85); key3.position.set(6,9,8); scene3.add(key3);
+      var rim3=new THREE.DirectionalLight(0x7e9bff,0.35); rim3.position.set(-8,3,-6); scene3.add(rim3);
+      camera3=new THREE.PerspectiveCamera(42, innerWidth/innerHeight, 0.1, 300);
+      sizeCamera3();
+      /* ==== the body itself, ported from butterfly-webgl.html ==== */
+var TEX_BOX={ x:112, y:30, w:128, h:172 };   /* the wing's box in the drawing's own coordinates */
+var TEX_SCALE=10;
+var FORE_SIL='M126,96 C148,66 178,46 206,38 C218,35 226,36 229,42 C233,54 230,74 222,94 C218,104 212,110 204,115 C182,124 158,129 140,129 C132,129 127,124 126,116 C125,108 125,102 126,96 Z';
+var HIND_SIL='M127,112 C146,112 168,114 186,120 Q197.2,124.3 200.0,132.0 Q211.0,138.0 213.0,144.0 Q220.4,152.6 219.0,159.0 Q220.0,167.0 213.0,171.0 Q209.4,177.9 199.0,179.0 Q191.3,184.9 179.0,183.0 Q169.1,186.5 158.0,181.0 Q148.6,181.3 142.0,173.0 C134,166 129,146 127,134 C126.5,128 126.8,120 127,112 Z';
+var FORE_INNER='M134,100 C152,74 178,56 198,49 C206,47 210,48 211,52 C203,70 199,87 192,101 C179,118 157,125 142,125 C136,120 133,114 133,107 C133,104 133.5,102 134,100 Z';
+var HIND_INNER='M136,119 C152,119 168,121 184,127 Q191.8,131.8 193.0,139.0 Q202.0,144.7 204.0,150.0 Q209.8,156.5 209.0,161.0 Q209.1,167.2 203.0,170.0 Q199.6,175.4 191.0,176.0 Q184.2,180.6 174.0,179.0 Q165.7,181.5 157.0,177.0 Q149.7,176.3 145.0,169.0 C139,159 136,142 136,119 Z';
+var WING_DEFS=`<defs>
+<linearGradient id="moG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#dc5f07"/><stop offset=".5" stop-color="#f07c12"/><stop offset="1" stop-color="#f9971f"/></linearGradient>
+<linearGradient id="moH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e98a1e"/><stop offset=".55" stop-color="#f4a83e"/><stop offset="1" stop-color="#f8c26a"/></linearGradient>
+</defs>`;
+var WING_ART=`<g class="wSide" id="mwR">
+<path d="M127,112 C146,112 168,114 186,120 Q197.2,124.3 200.0,132.0 Q211.0,138.0 213.0,144.0 Q220.4,152.6 219.0,159.0 Q220.0,167.0 213.0,171.0 Q209.4,177.9 199.0,179.0 Q191.3,184.9 179.0,183.0 Q169.1,186.5 158.0,181.0 Q148.6,181.3 142.0,173.0 C134,166 129,146 127,134 C126.5,128 126.8,120 127,112 Z" fill="#17110b"/>
+<path d="M136,119 C152,119 168,121 184,127 Q191.8,131.8 193.0,139.0 Q202.0,144.7 204.0,150.0 Q209.8,156.5 209.0,161.0 Q209.1,167.2 203.0,170.0 Q199.6,175.4 191.0,176.0 Q184.2,180.6 174.0,179.0 Q165.7,181.5 157.0,177.0 Q149.7,176.3 145.0,169.0 C139,159 136,142 136,119 Z" fill="url(#moH)"/>
+<g stroke="#1a120b" fill="none" stroke-linecap="round">
+<path d="M137,128 C138.5,129.5 140,130.5 141.5,131.5" stroke-width="2.8"/>
+<path d="M141,126 C152,125 164,126 172,130 C173.5,134 172.5,138 169,141 C158,140.5 148,136.5 141.5,132 C140.3,130 140.2,128 141,126 Z" stroke-width="2.6"/>
+<path d="M170,129.5 C176,127.5 181,127 188,128.5" stroke-width="2.6"/>
+<path d="M172,133 C179,135 187,137.5 195.5,140.5" stroke-width="2.8"/>
+<path d="M172,137 C183,141 194,146 206,152" stroke-width="2.8"/>
+<path d="M169,141 C182,148 196,155 210.5,162.5" stroke-width="2.8"/>
+<path d="M164,142 C176,152 189,162 203.5,171.5" stroke-width="2.6"/>
+<path d="M156.7,139 C156.4,139.7 155.6,140.4 156,141 C166,154 178,166 191.5,177.5" stroke-width="2.6"/>
+<path d="M149,136.2 C148.6,136.9 147.7,137.7 148,138.5 C154,152 162,166 173.5,180.5" stroke-width="2.4"/>
+<path d="M143,133 C142.7,133.5 141.9,133.9 142,134.5 C144,148 149,163 156.5,178.5" stroke-width="2.4"/>
+<path d="M187.1,144.9 C187.4,145.1 187.7,145.3 188,145.5 C192,148 196,150.5 200,153.5 C202.3,155.3 203.1,156.6 202.7,158.5" stroke-width="1.9" opacity=".85"/>
+<path d="M183.5,157 C181.5,161 181.5,164.5 182.5,168.5 C182.6,169.2 182.7,169.6 182.8,169.9" stroke-width="1.8" opacity=".85"/>
+<path d="M146.5,149 C149,150.5 151.5,151.5 154,152.5" stroke-width="1.8" opacity=".85"/>
+</g>
+<path d="M127,112 C135,113 140,119 139.5,129 C139,138 131,138 129,130 C127,123 126.5,117 127,112 Z" fill="#17110b"/>
+<path d="M126,96 C148,66 178,46 206,38 C218,35 226,36 229,42 C233,54 230,74 222,94 C218,104 212,110 204,115 C182,124 158,129 140,129 C132,129 127,124 126,116 C125,108 125,102 126,96 Z" fill="#17110b"/>
+<path d="M134,100 C152,74 178,56 198,49 C206,47 210,48 211,52 C203,70 199,87 192,101 C179,118 157,125 142,125 C136,120 133,114 133,107 C133,104 133.5,102 134,100 Z" fill="url(#moG)"/>
+<g stroke="#1a120b" fill="none" stroke-linecap="round">
+<path d="M133.5,110.5 C135,111 136.3,111.6 137.6,112.2" stroke-width="3.4"/>
+<path d="M137.5,109 C152,93 167,81 182.5,71.5 C184.5,76 184.8,80.5 183,85 C168,94.5 153,105 139.5,115 C137.5,113 137,111 137.5,109 Z" stroke-width="2.7"/>
+<path d="M176,76 C177.3,80 177.6,84 177,88" stroke-width="2.2"/>
+<path d="M160,86.5 C174,73 189,61 202.5,52.5 C203.4,51.9 203,56 203.9,55.4" stroke-width="2.6"/>
+<path d="M182.5,72.5 C191,64 199,57.5 208.5,53 C209.1,52.7 209.5,54.3 210.1,54" stroke-width="2.8"/>
+<path d="M184,78 C191,71 197,65.5 204.5,61 C205.2,60.6 206.1,62.6 206.8,62.1" stroke-width="2.6"/>
+<path d="M183.5,84 C190,85.5 195.5,88 199.5,90.5" stroke-width="2.6"/>
+<path d="M179,89.5 C184.5,93.5 188.5,97.5 192.5,102" stroke-width="2.6"/>
+<path d="M169.9,93.5 C170.3,94.2 170.6,94.9 171,95.5 C175.5,102 178,108.5 178.5,117.5" stroke-width="2.5"/>
+<path d="M159.9,100.4 C160.2,100.9 160.7,101.4 161,102 C164.5,108 166.5,114 166.5,122" stroke-width="2.4"/>
+<path d="M151,108 C153.5,113 154,118 152,124.5" stroke-width="2.3"/>
+<path d="M142.5,113 C143.5,117 143.8,120.5 142.5,125" stroke-width="2.2"/>
+<path d="M139.5,115 C140.5,118.5 141.3,121.5 141.8,124.5" stroke-width="2.1"/>
+<path d="M188.5,76 C189.5,79.5 190,82.5 190.5,85.5" stroke-width="1.8" opacity=".85"/>
+<path d="M189,99.5 C186,103 183,106.5 180.5,110 C179.6,111.3 178.9,112.1 178.4,112.9" stroke-width="1.8" opacity=".85"/>
+</g>
+<path d="M126,96 C135,100 139,108 137,121 C135,129 127,127 126,116 C125,108 125,101 126,96 Z" fill="#17110b"/>
+<ellipse cx="214" cy="43" rx="10" ry="3.6" transform="rotate(30 214 43)" fill="#f07c12"/>
+<g fill="#f3e9d2" opacity=".95"><ellipse cx="208.9" cy="107.1" rx="1.64" ry="1.03" transform="rotate(-45 208.9 107.1)"/><ellipse cx="215.9" cy="98.1" rx="2.37" ry="1.49" transform="rotate(-62 215.9 98.1)"/><ellipse cx="223.9" cy="76.7" rx="2.58" ry="1.63" transform="rotate(-76 223.9 76.7)"/><ellipse cx="226.3" cy="65.4" rx="2.26" ry="1.42" transform="rotate(-83 226.3 65.4)"/><ellipse cx="224.6" cy="42.8" rx="1.83" ry="1.15" transform="rotate(-130 224.6 42.8)"/><ellipse cx="214.0" cy="39.2" rx="2.48" ry="1.56" transform="rotate(179 214.0 39.2)"/><ellipse cx="191.3" cy="45.5" rx="2.37" ry="1.49" transform="rotate(158 191.3 45.5)"/><ellipse cx="180.7" cy="50.7" rx="1.64" ry="1.03" transform="rotate(153 180.7 50.7)"/><ellipse cx="145.7" cy="79.0" rx="1.92" ry="1.21" transform="rotate(136 145.7 79.0)"/><ellipse cx="139.2" cy="86.3" rx="2.28" ry="1.44" transform="rotate(132 139.2 86.3)"/><ellipse cx="202.8" cy="104.8" rx="1.64" ry="1.03" transform="rotate(-47 202.8 104.8)"/><ellipse cx="210.3" cy="94.7" rx="1.14" ry="0.72" transform="rotate(-67 210.3 94.7)"/><ellipse cx="219.0" cy="70.7" rx="1.26" ry="0.8" transform="rotate(-81 219.0 70.7)"/><ellipse cx="220.7" cy="57.8" rx="1.52" ry="0.96" transform="rotate(-93 220.7 57.8)"/><ellipse cx="204.2" cy="44.8" rx="1.58" ry="0.99" transform="rotate(172 204.2 44.8)"/><ellipse cx="191.1" cy="49.2" rx="1.08" ry="0.68" transform="rotate(160 191.1 49.2)"/><ellipse cx="146.3" cy="89.3" rx="1.39" ry="0.87" transform="rotate(133 146.3 89.3)"/><ellipse cx="140.7" cy="93.8" rx="1.26" ry="0.8" transform="rotate(128 140.7 93.8)"/><ellipse cx="195.2" cy="131.4" rx="2.19" ry="1.38" transform="rotate(65 195.2 131.4)"/><ellipse cx="204.4" cy="137.8" rx="1.49" ry="0.94" transform="rotate(42 204.4 137.8)"/><ellipse cx="215.1" cy="157.2" rx="1.67" ry="1.05" transform="rotate(101 215.1 157.2)"/><ellipse cx="211.7" cy="167.3" rx="2.28" ry="1.44" transform="rotate(140 211.7 167.3)"/><ellipse cx="192.7" cy="177.9" rx="1.93" ry="1.22" transform="rotate(154 192.7 177.9)"/><ellipse cx="181.8" cy="179.6" rx="1.76" ry="1.1" transform="rotate(-178 181.8 179.6)"/><ellipse cx="160.3" cy="177.8" rx="1.84" ry="1.16" transform="rotate(-157 160.3 177.8)"/><ellipse cx="150.0" cy="174.8" rx="2.19" ry="1.38" transform="rotate(-151 150.0 174.8)"/><ellipse cx="190.7" cy="134.1" rx="1.53" ry="0.97" transform="rotate(30 190.7 134.1)"/><ellipse cx="201.3" cy="140.8" rx="1.05" ry="0.66" transform="rotate(57 201.3 140.8)"/><ellipse cx="208.1" cy="162.2" rx="1.16" ry="0.73" transform="rotate(123 208.1 162.2)"/><ellipse cx="199.4" cy="169.8" rx="1.6" ry="1" transform="rotate(151 199.4 169.8)"/><ellipse cx="176.8" cy="173.4" rx="1.35" ry="0.85" transform="rotate(-174 176.8 173.4)"/><ellipse cx="166.0" cy="173.5" rx="1.23" ry="0.77" transform="rotate(-171 166.0 173.5)"/></g>
+</g>`;
+function texUV(x,y){ return [ (x-TEX_BOX.x)/TEX_BOX.w, 1-(y-TEX_BOX.y)/TEX_BOX.h ]; }
+function paintSilhouette(ctx, ventral){
+  ctx.save(); ctx.translate(-TEX_BOX.x*TEX_SCALE,-TEX_BOX.y*TEX_SCALE); ctx.scale(TEX_SCALE,TEX_SCALE);
+  ctx.fillStyle=ventral?'#2e2015':'#17110b';
+  ctx.fill(new Path2D(FORE_SIL)); ctx.fill(new Path2D(HIND_SIL));
+  var g=ctx.createLinearGradient(120,190,230,40);
+  if(ventral){ g.addColorStop(0,'#8a6742'); g.addColorStop(1,'#a37c4c'); }
+  else { g.addColorStop(0,'#dc5f07'); g.addColorStop(0.5,'#f07c12'); g.addColorStop(1,'#f9971f'); }
+  ctx.fillStyle=g;
+  ctx.fill(new Path2D(FORE_INNER)); ctx.fill(new Path2D(HIND_INNER));
+  ctx.restore();
+}
+var wingCanvasD=document.createElement('canvas'); wingCanvasD.width=TEX_BOX.w*TEX_SCALE; wingCanvasD.height=TEX_BOX.h*TEX_SCALE;
+var wingCanvasV=document.createElement('canvas'); wingCanvasV.width=wingCanvasD.width; wingCanvasV.height=wingCanvasD.height;
+paintSilhouette(wingCanvasD.getContext('2d'), false);
+paintSilhouette(wingCanvasV.getContext('2d'), true);
+var wingTexD=new THREE.CanvasTexture(wingCanvasD); wingTexD.anisotropy=4;
+var wingTexV=new THREE.CanvasTexture(wingCanvasV); wingTexV.anisotropy=4;
+(function rasterizeSpecimen(){
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+TEX_BOX.x+' '+TEX_BOX.y+' '+TEX_BOX.w+' '+TEX_BOX.h+'" width="'+wingCanvasD.width+'" height="'+wingCanvasD.height+'">'+WING_DEFS+WING_ART+'</svg>';
+  var img=new Image();
+  img.onload=function(){
+    var dctx=wingCanvasD.getContext('2d');
+    dctx.clearRect(0,0,wingCanvasD.width,wingCanvasD.height);
+    dctx.drawImage(img,0,0,wingCanvasD.width,wingCanvasD.height);
+    wingTexD.needsUpdate=true;
+    var vctx=wingCanvasV.getContext('2d');
+    vctx.clearRect(0,0,wingCanvasV.width,wingCanvasV.height);
+    vctx.filter='saturate(0.52) brightness(0.80) sepia(0.38)';
+    vctx.drawImage(wingCanvasD,0,0);
+    vctx.filter='none';
+    vctx.fillStyle='rgba(46,32,21,0.16)'; vctx.fillRect(0,0,wingCanvasV.width,wingCanvasV.height);
+    wingTexV.needsUpdate=true;
+    window.__texLive=true;
+  };
+  img.onerror=function(){ window.__texLive=false; };
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+})();
+/* ================= wing geometry from the drawing =================
+   The wing surfaces are built FROM the specimen's silhouettes:
+   each silhouette path is sampled in the browser, and the
+   surface is a fan of rings running from the wing's base point
+   out to the sampled outline — so the silhouette the geometry
+   presents IS the drawing's silhouette, and every vertex's UV
+   is its drawing coordinate in the shared texture above. The
+   fore/hind division is the drawing's own: two fans from near
+   one root, the hind a breath behind and a hair lower, its
+   leading edge tucked under the forewing's trailing edge, the
+   way the drawing overlaps them. The surface is NOT flat: each
+   ring bows toward the dorsal side, a shaped surface in space,
+   not a card. */
+var WING_SCALE=0.0205;   /* drawing units -> world units */
+function sampleOutline(d, n){
+  var p=document.createElementNS('http://www.w3.org/2000/svg','path');
+  p.setAttribute('d', d);
+  var L=p.getTotalLength(), pts=[];
+  for(var i=0;i<n;i++){ var q=p.getPointAtLength(L*i/n); pts.push([q.x,q.y]); }
+  return pts;
+}
+function fanPanelGeo(outline, base, f0, f1, sign, zOff, pivot, scale, uvFn){
+  var RINGS=3, posA=[], uvA=[], idxA=[];
+  var SC=scale||WING_SCALE, UVF=uvFn||texUV;
+  var rows=[];
+  for(var r=0;r<=RINGS;r++){
+    var f=f0+(f1-f0)*r/RINGS;
+    var row=[];
+    for(var i=0;i<outline.length;i++){
+      var px=base[0]+(outline[i][0]-base[0])*f;
+      var py=base[1]+(outline[i][1]-base[1])*f;
+      var z=Math.sin(Math.PI*f)*0.055 + zOff;
+      row.push(posA.length/3);
+      posA.push(sign*(px-pivot[0])*SC, (pivot[1]-py)*SC, z);
+      var uv=UVF(px,py); uvA.push(uv[0],uv[1]);
+    }
+    rows.push(row);
+  }
+  var N=outline.length;
+  for(var r2=0;r2<RINGS;r2++){
+    for(var i2=0;i2<N;i2++){
+      var iN=(i2+1)%N;
+      var a=rows[r2][i2], b=rows[r2][iN], c=rows[r2+1][i2], d2=rows[r2+1][iN];
+      if(sign>0) idxA.push(a,b,c, b,d2,c); else idxA.push(a,c,b, b,c,d2);
+    }
+  }
+  var g=new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(posA,3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvA,2));
+  g.setIndex(idxA); g.computeVertexNormals();
+  return g;
+}
+/* ================= the species profile =================
+   The animal is a self-contained profile: body geometry, wing
+   pattern, and its parameter row travel together, and the engine
+   reads the profile — monarch numbers are not scattered through
+   the code. This page ships the monarch's profile; the morpho
+   and the blue will later drop into the same engine bringing
+   their own data (their spans, their rates, their glide ratios,
+   their patterns) intact. */
+var BODY3={
+  id:'monarch', name:'Monarch — Danaus plexippus',
+  split:0.46,              /* the cup hinge's place along each wing fan, as a fraction of the base-to-tip ray */
+  foreBase:[138,110], hindBase:[138,122],   /* the wings' roots in the drawing's own coordinates */
+  baseRate:3.3,            /* Hz as rendered — slowed from the real rate so the stroke can be read, as on the laboratory page */
+  realRate:[9,10],         /* Hz, the animal itself */
+  ampDeg:52,               /* rendered half-amplitude at depth 1: a full stroke of about 104 degrees */
+  strokeAmpReal:[103,124], /* degrees, the measured monarch stroke amplitude the row above is drawn from */
+  glideRatio:4,            /* lift-to-drag in glide, from the literature */
+  abdomenSwingDeg:11,      /* the abdomen's undulation cap, degrees x depth, ~180 degrees out of phase with the wings */
+  behaviour:'The reference animal of the northern summer: a flap-glider that pays for height in bursts and spends it in coasts, clapping fully only when the beat is hard — take-off, a climb, a landing flare.'
+};
+function wingMatD(tex){
+  return new THREE.MeshStandardMaterial({map:tex, side:THREE.FrontSide, roughness:0.85, metalness:0.0, emissive:0x38160a, emissiveIntensity:0.13});
+}
+function wingMatV(tex){
+  return new THREE.MeshStandardMaterial({map:tex, side:THREE.BackSide, roughness:0.92, metalness:0.0, emissive:0x201409, emissiveIntensity:0.13});
+}
+/* one panel, two faces: the same surface carries the dorsal
+   drawing on its front and the muted ventral on its back, so
+   whichever side the geometry presents is the side the animal
+   would show */
+function makeFanPanel(outline, base, f0, f1, sign, zOff, pivot){
+  var g=fanPanelGeo(outline, base, f0, f1, sign, zOff, pivot);
+  var grp=new THREE.Group();
+  grp.add(new THREE.Mesh(g, wingMatD(wingTexD)));
+  grp.add(new THREE.Mesh(g, wingMatV(wingTexV)));
+  return grp;
+}
+
+var bfly=new THREE.Group();          /* position + bob */
+var yawG=new THREE.Group();          /* heading, in the flight plane */
+var pitchG=new THREE.Group();        /* the body's true pitch rotation */
+var rollG=new THREE.Group();         /* banking, about the forward axis */
+bfly.add(yawG); yawG.add(pitchG); pitchG.add(rollG); scene3.add(bfly);
+var bodyMat=new THREE.MeshStandardMaterial({color:0x2b1e12, roughness:0.95, emissive:0x140b04});
+var darkMat=new THREE.MeshStandardMaterial({color:0x1d130b, roughness:0.95, emissive:0x0a0502});
+var thorax=new THREE.Mesh(new THREE.SphereGeometry(0.30,18,14), bodyMat);
+thorax.scale.set(0.78,1.9,0.85); rollG.add(thorax);
+var head=new THREE.Mesh(new THREE.SphereGeometry(0.145,14,12), darkMat);
+head.position.set(0,0.60,0.02); rollG.add(head);
+[-1,1].forEach(function(s){
+  var eye=new THREE.Mesh(new THREE.SphereGeometry(0.075,10,8), new THREE.MeshStandardMaterial({color:0x0d0a08, roughness:0.35}));
+  eye.position.set(0.10*s,0.63,0.09); rollG.add(eye);
+  var pts=[new THREE.Vector3(0.05*s,0.70,0.06), new THREE.Vector3(0.16*s,0.92,0.22), new THREE.Vector3(0.30*s,1.02,0.30)];
+  var ant=new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(pts[0],pts[1],pts[2]),8,0.014,5), darkMat);
+  rollG.add(ant);
+  var club=new THREE.Mesh(new THREE.SphereGeometry(0.042,8,8), darkMat);
+  club.position.copy(pts[2]); rollG.add(club);
+});
+/* the abdomen: a separate segment on its own hinge */
+var abdomenG=new THREE.Group(); abdomenG.position.set(0,-0.48,0); rollG.add(abdomenG);
+var abdomen=new THREE.Mesh(new THREE.SphereGeometry(0.24,14,12), bodyMat);
+abdomen.scale.set(0.68,2.6,0.80); abdomen.position.set(0,-0.52,0); abdomenG.add(abdomen);
+for(var seg=0;seg<4;seg++){
+  var ring=new THREE.Mesh(new THREE.TorusGeometry((0.215-seg*0.018)*0.72,0.010,6,18), darkMat);
+  ring.rotation.x=Math.PI/2; ring.position.set(0,-0.28-seg*0.26,0); ring.scale.set(1,1,1.6); abdomenG.add(ring);
+}
+/* legs: four working, two brushy forelegs — each a hip group with
+   two segments, posed by one reach parameter */
+var LEGS=[];
+function buildLeg(side, hipY, hipX, brush){
+  var hip=new THREE.Group(); hip.position.set(hipX*side,hipY,-0.16); rollG.add(hip);
+  var upper=new THREE.Mesh(new THREE.CylinderGeometry(0.020,0.015,0.36,5), darkMat);
+  upper.position.y=-0.18; hip.add(upper);
+  var knee=new THREE.Group(); knee.position.y=-0.36; hip.add(knee);
+  var lower=new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.008,brush?0.20:0.42,5), darkMat);
+  lower.position.y=brush?-0.10:-0.21; knee.add(lower);
+  var L={hip:hip,knee:knee,side:side,brush:brush};
+  LEGS.push(L); return L;
+}
+buildLeg( 1, 0.30,0.13,true);  buildLeg(-1, 0.30,0.13,true);
+buildLeg( 1, 0.02,0.17,false); buildLeg(-1, 0.02,0.17,false);
+buildLeg( 1,-0.28,0.16,false); buildLeg(-1,-0.28,0.16,false);
+function poseLegs(e){
+  LEGS.forEach(function(L){
+    var s=L.side;
+    if(L.brush){
+      L.hip.rotation.set(-0.5-0.5*e, 0, s*(0.5-0.25*e));
+      L.knee.rotation.set(1.5-0.9*e, 0, 0);
+    } else {
+      L.hip.rotation.set(-0.25-0.95*e, 0, s*(0.55-0.30*e));
+      L.knee.rotation.set(1.9-1.35*e, 0, 0);
+    }
+  });
+}
+/* wings: fore and hind per side, each a fan from the specimen
+   drawing, split into two hinged panels at the profile's split
+   fraction so the cup can fold the outer wing at the clap */
+var OUTLINE_FORE=sampleOutline(FORE_SIL, 56);
+var OUTLINE_HIND=sampleOutline(HIND_SIL, 56);
+
+var PHOTO_OUTLINE_R=[[1082.8,27.2],[1046.7,38.6],[1011.1,52.5],[977.3,70.1],[944.2,89.0],[912.1,109.7],[880.7,131.3],[851.0,155.2],[822.5,180.7],[794.1,206.1],[767.3,233.3],[740.7,260.7],[714.3,288.2],[691.1,318.5],[667.8,348.8],[644.6,379.0],[629.6,386.9],[616.4,357.2],[602.0,364.5],[602.0,402.6],[602.0,440.8],[602.0,479.0],[602.0,517.1],[602.0,555.3],[602.0,593.5],[602.0,631.7],[602.0,669.8],[602.0,708.0],[602.2,746.0],[626.1,728.2],[621.6,695.6],[630.0,660.1],[640.8,640.2],[656.9,674.6],[670.2,710.4],[684.1,745.9],[702.2,779.5],[726.4,808.2],[761.6,823.0],[799.3,827.9],[835.5,820.7],[867.0,809.0],[901.3,796.6],[932.8,781.0],[959.7,754.1],[991.5,736.6],[1006.9,701.7],[1028.2,671.2],[1035.6,634.6],[1043.5,598.7],[1038.1,561.3],[1015.9,530.2],[991.0,502.0],[958.8,481.6],[924.2,465.4],[919.8,455.0],[957.9,452.6],[996.0,450.1],[1030.6,435.4],[1047.2,403.1],[1056.4,367.8],[1069.0,333.3],[1078.0,297.7],[1091.7,263.4],[1102.5,230.5],[1121.2,199.0],[1144.4,169.6],[1160.0,137.8],[1170.4,102.9],[1171.8,64.7],[1155.6,31.6],[1120.0,22.0]];
+var PHOTO_BASE_R=[655,430];
+var PHOTO_OUTLINE_L=[[32.2,48.6],[23.7,83.7],[27.8,120.5],[44.5,151.8],[61.3,183.1],[80.7,214.2],[97.5,246.6],[107.3,280.7],[119.9,315.7],[129.8,351.1],[144.6,385.7],[155.1,422.0],[179.6,448.9],[215.1,459.5],[252.7,463.0],[267.0,469.8],[233.7,487.7],[203.6,510.4],[180.6,540.1],[161.9,572.9],[156.5,610.3],[164.0,645.6],[172.0,681.3],[192.8,711.7],[213.0,743.4],[243.1,762.7],[272.4,782.4],[302.1,802.8],[337.8,808.3],[371.4,815.4],[406.7,823.9],[444.4,821.8],[475.3,800.7],[496.6,770.1],[512.8,735.9],[529.1,701.8],[545.4,667.7],[561.7,633.6],[573.1,625.9],[575.8,663.5],[574.7,700.6],[590.9,733.5],[602.0,724.9],[602.0,687.1],[602.0,649.3],[602.0,611.5],[602.0,573.7],[602.0,535.9],[602.0,498.1],[602.0,460.3],[602.0,422.4],[602.0,384.6],[595.8,348.7],[584.0,355.3],[573.1,382.0],[545.6,361.0],[522.3,331.2],[497.8,302.4],[472.4,274.4],[446.7,246.7],[420.0,220.0],[393.0,193.5],[364.2,168.9],[335.5,144.4],[304.4,123.0],[272.4,102.8],[240.2,83.1],[206.4,66.2],[172.2,50.1],[136.2,38.5],[99.8,29.6],[62.0,28.0]];
+var PHOTO_BASE_L=[541,430];
+var PHOTO_W=1200, PHOTO_H=851;
+var PHOTO_SCALE=0.0036;   /* photo px -> world units: the photo animal spans the same ~3.9 units as the drawn one */
+var PHOTO_SPLIT=0.46;     /* the cup hinge's place along the base-to-tip ray, as in the drawn profile */
+function photoUV(x,y){ return [ x/PHOTO_W, 1-y/PHOTO_H ]; }
+function loadLayerCanvas(src, cb){
+  var img=new Image();
+  img.onload=function(){
+    var c=document.createElement('canvas'); c.width=PHOTO_W; c.height=PHOTO_H;
+    c.getContext('2d').drawImage(img,0,0,PHOTO_W,PHOTO_H); cb(c);
+  };
+  img.onerror=function(){ cb(null); };
+  img.src=src;
+}
+var photoTex={};
+['r','l'].forEach(function(side){
+  var dCan=document.createElement('canvas'); dCan.width=PHOTO_W; dCan.height=PHOTO_H;
+  var vCan=document.createElement('canvas'); vCan.width=PHOTO_W; vCan.height=PHOTO_H;
+  var dT=new THREE.CanvasTexture(dCan); dT.anisotropy=4;
+  var vT=new THREE.CanvasTexture(vCan); vT.anisotropy=4;
+  photoTex[side]={d:dT, v:vT};
+  loadLayerCanvas('assets/photo-monarch-'+side+'.png', function(c){
+    if(!c) return;
+    var x=dCan.getContext('2d');
+    x.clearRect(0,0,PHOTO_W,PHOTO_H); x.drawImage(c,0,0); dT.needsUpdate=true;
+    /* provisional underside: a muted derivation, replaced the
+       moment the true ventral photograph lands */
+    var vx=vCan.getContext('2d');
+    vx.clearRect(0,0,PHOTO_W,PHOTO_H);
+    vx.filter='saturate(0.5) brightness(0.82) sepia(0.35)'; vx.drawImage(c,0,0); vx.filter='none';
+    vT.needsUpdate=true; window.__photoTexLive=true;
+    loadLayerCanvas('assets/photo-monarch-ventral-'+side+'.png', function(vc){
+      if(!vc) return;
+      vx.clearRect(0,0,PHOTO_W,PHOTO_H); vx.drawImage(vc,0,0); vT.needsUpdate=true;
+      window.__ventralPhotoLive=true;
+    });
+  });
+});
+function ensureDorsalUp(g){
+  g.computeVertexNormals();
+  var n=g.getAttribute('normal'), sum=0, i;
+  for(i=0;i<n.count;i++) sum+=n.getZ(i);
+  if(sum<0){
+    var idx=g.getIndex().array;
+    for(i=0;i<idx.length;i+=3){ var t=idx[i+1]; idx[i+1]=idx[i+2]; idx[i+2]=t; }
+    g.getIndex().needsUpdate=true; g.computeVertexNormals();
+  }
+}
+function photoWingMat(tex, isVentral){
+  var m=new THREE.MeshStandardMaterial({map:tex, side:isVentral?THREE.BackSide:THREE.FrontSide,
+    roughness:0.92, metalness:0.0, alphaTest:0.15,
+    emissive:0x2c2c2c, emissiveMap:tex, emissiveIntensity:0.42});
+  return m;
+}
+function makePhotoPanel(outline, base, f0, f1, pivot, texD, texV){
+  var g=fanPanelGeo(outline, base, f0, f1, 1, 0.02, pivot, PHOTO_SCALE, photoUV);
+  ensureDorsalUp(g);
+  var grp=new THREE.Group();
+  grp.add(new THREE.Mesh(g, photoWingMat(texD,false)));
+  grp.add(new THREE.Mesh(g, photoWingMat(texV,true)));
+  return grp;
+}
+function buildPhotoFan(outline, base, texD, texV){
+  var hinge=new THREE.Group();
+  var far=farthestPt(outline, base);
+  var pivot=[ base[0]+(far[0]-base[0])*PHOTO_SPLIT, base[1]+(far[1]-base[1])*PHOTO_SPLIT ];
+  hinge.add(makePhotoPanel(outline, base, 0, PHOTO_SPLIT, base, texD, texV));
+  var outerG=new THREE.Group();
+  outerG.position.set((pivot[0]-base[0])*PHOTO_SCALE, (base[1]-pivot[1])*PHOTO_SCALE, 0);
+  hinge.add(outerG);
+  outerG.add(makePhotoPanel(outline, base, PHOTO_SPLIT, 1, pivot, texD, texV));
+  var tip=new THREE.Object3D();
+  tip.position.set((far[0]-pivot[0])*PHOTO_SCALE, (pivot[1]-far[1])*PHOTO_SCALE, 0.02);
+  outerG.add(tip);
+  return { hinge:hinge, outerG:outerG, tip:tip };
+}
+function buildPhotoWingSide(sign){
+  var side=new THREE.Group(); rollG.add(side);
+  var outline=sign>0?PHOTO_OUTLINE_R:PHOTO_OUTLINE_L;
+  var base=sign>0?PHOTO_BASE_R:PHOTO_BASE_L;
+  var tex=sign>0?photoTex.r:photoTex.l;
+  var fan=buildPhotoFan(outline, base, tex.d, tex.v);
+  fan.hinge.position.set(0.10*sign, 0.28, 0.08);
+  side.add(fan.hinge);
+  /* the photo's layers are separated by side, not fore/hind:
+     the hind interface is an empty group, and the one coupled
+     surface carries the whole side's stroke */
+  return { side:side, foreHinge:fan.hinge, foreOuterG:fan.outerG, foreTip:fan.tip,
+           hindHinge:new THREE.Group(), hindOuterG:new THREE.Group() };
+}
+function farthestPt(outline, base){
+  var best=null, bd=-1;
+  for(var i=0;i<outline.length;i++){
+    var dx=outline[i][0]-base[0], dy=outline[i][1]-base[1], d=dx*dx+dy*dy;
+    if(d>bd){ bd=d; best=outline[i]; }
+  }
+  return best;
+}
+function buildFanWing(side, outline, base, sign, zOff){
+  var S=BODY3;
+  var hinge=new THREE.Group(); side.add(hinge);
+  var far=farthestPt(outline, base);
+  var pivot=[ base[0]+(far[0]-base[0])*S.split, base[1]+(far[1]-base[1])*S.split ];
+  hinge.add(makeFanPanel(outline, base, 0, S.split, sign, zOff, base));
+  var outerG=new THREE.Group();
+  outerG.position.set(sign*(pivot[0]-base[0])*WING_SCALE, (base[1]-pivot[1])*WING_SCALE, 0);
+  hinge.add(outerG);
+  outerG.add(makeFanPanel(outline, base, S.split, 1, sign, zOff, pivot));
+  var tip=new THREE.Object3D();
+  tip.position.set(sign*(far[0]-pivot[0])*WING_SCALE, (pivot[1]-far[1])*WING_SCALE, zOff);
+  outerG.add(tip);
+  return { hinge:hinge, outerG:outerG, tip:tip };
+}
+function buildWingSide(sign){
+  var S=BODY3;
+  var side=new THREE.Group(); rollG.add(side);
+  var fore=buildFanWing(side, OUTLINE_FORE, S.foreBase, sign, 0);
+  fore.hinge.position.set(0.10*sign,0.30,0.10);
+  var hind=buildFanWing(side, OUTLINE_HIND, S.hindBase, sign, -0.02);
+  hind.hinge.position.set(0.09*sign,0.30-(S.hindBase[1]-S.foreBase[1])*WING_SCALE,0.05);
+  return { side:side, foreHinge:fore.hinge, foreOuterG:fore.outerG, foreTip:fore.tip, hindHinge:hind.hinge, hindOuterG:hind.outerG };
+}
+/* (the ribbon panel builder that used to stand here is gone:
+   wing surfaces are now fans built from the specimen's own
+   silhouettes — see fanPanelGeo above the species profile) */
+/* ================= profiles: bodies trying on the mechanic ====
+   Every butterfly should be able to try on the 3D mechanic:
+   a profile is a body (geometry + pattern + body fit) over the
+   one shared species row and the one shared brain. Two monarch
+   bodies are aboard — the photographic animal (the default)
+   and the drawn specimen — and the switcher below swaps them
+   live, mid-flight included. */
+var PROFILES={
+  photo:{ id:'monarch-photo', name:'Monarch — the photograph',
+    build:function(){ return { R:buildPhotoWingSide(1), L:buildPhotoWingSide(-1) }; },
+    fitBody:function(){
+      thorax.scale.set(0.70,1.7,0.78); abdomen.scale.set(0.60,2.6,0.74);
+      bodyMat.color.set(0x241708);
+    } },
+  drawn:{ id:'monarch-drawn', name:'Monarch — the drawn specimen',
+    build:function(){ return { R:buildWingSide(1), L:buildWingSide(-1) }; },
+    fitBody:function(){
+      thorax.scale.set(0.78,1.9,0.85); abdomen.scale.set(0.68,2.6,0.80);
+      bodyMat.color.set(0x2b1e12);
+    } }
+};
+var wingR=null, wingL=null, activeProfile='';
+function disposeWingGroup(gr){
+  gr.traverse(function(o){ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); });
+}
+function setProfile(id){
+  var P=PROFILES[id]; if(!P||id===activeProfile&&wingR) return;
+  if(wingR){ rollG.remove(wingR.side); rollG.remove(wingL.side); disposeWingGroup(wingR.side); disposeWingGroup(wingL.side); }
+  var w=P.build(); wingR=w.R; wingL=w.L;
+  activeProfile=id;
+  BODY3.id=P.id; BODY3.name=P.name;
+  P.fitBody();
+  var btns=document.querySelectorAll('#profileSwitcher button');
+  btns.forEach(function(b){ b.className=(b.getAttribute('data-profile')===id?'on':''); });
+  thetaSm=null; if(typeof thetaHist!=='undefined') thetaHist.length=0;
+}
+
+var thetaHist=[], restBlend=0, legExtSm=0, yawSm=0, thetaSm=null;
+var lastClapGap=-1, lastClapGapPx=-1, beatMinGap=1e9, beatMinGapPx=1e9;
+var _tv1=new THREE.Vector3(), _tv2=new THREE.Vector3();
+function projectPx(obj){
+  obj.getWorldPosition(_tv1); _tv1.project(camera3);
+  return { x:(_tv1.x*0.5+0.5)*window.innerWidth, y:(-_tv1.y*0.5+0.5)*window.innerHeight };
+}
+function articulate(dt, now, S){
+  /* wing elevation, degrees */
+  var theta;
+  if(S.glidePose){ theta=13+Math.sin(now/700)*1.5; }
+  else { theta=S.wingPos*BODY3.ampDeg + S.clapProf*74 + restBlend*24; }
+  theta=theta*(1-S.foldAmt)+93*S.foldAmt;
+  if(thetaSm===null) thetaSm=theta;
+  var cupDeg=(S.clapProf*22 + Math.max(0,Math.sin(S.phase))*4)*(1-S.foldAmt) + S.foldAmt*6;
+  /* hindwing flex: it samples the stroke a breath in the past */
+  thetaHist.push([now,theta]);
+  while(thetaHist.length>2&&thetaHist[0][0]<now-400) thetaHist.shift();
+  var lagTheta=theta, tt2=now-30;
+  for(var hi=0;hi<thetaHist.length-1;hi++){
+    if(thetaHist[hi][0]<=tt2&&thetaHist[hi+1][0]>=tt2){
+      var hf=(tt2-thetaHist[hi][0])/Math.max(1,thetaHist[hi+1][0]-thetaHist[hi][0]);
+      lagTheta=thetaHist[hi][1]+(thetaHist[hi+1][1]-thetaHist[hi][1])*hf; break;
+    }
+  }
+  var thR=theta*Math.PI/180, thH=lagTheta*0.94-3, cupR=cupDeg*Math.PI/180;
+  wingR.foreHinge.rotation.y=-thR;            wingL.foreHinge.rotation.y=thR;
+  wingR.foreOuterG.rotation.y=-cupR;          wingL.foreOuterG.rotation.y=cupR;
+  wingR.foreOuterG.rotation.x=-cupR*0.18;     wingL.foreOuterG.rotation.x=-cupR*0.18;
+  var thHR=thH*Math.PI/180, cupHR=cupR*0.85;
+  wingR.hindHinge.rotation.y=-thHR;           wingL.hindHinge.rotation.y=thHR;
+  wingR.hindOuterG.rotation.y=-cupHR;         wingL.hindOuterG.rotation.y=cupHR;
+  wingR.hindOuterG.rotation.x=-cupHR*0.18;    wingL.hindOuterG.rotation.x=-cupHR*0.18;
+  /* the body in space: pitch is a true rotation of the whole
+     animal, and the abdomen — hinged inside the pitched body —
+     undulates against the stroke, composing with the pitch
+     instead of replacing it */
+  pitchG.rotation.x=S.pitch*Math.PI/180 + restBlend*0.28;
+  rollG.rotation.y=S.bank*Math.PI/180*0.7;
+  var abdDeg;
+  if(S.abdPhase!==null&&S.abdPhase!==undefined) abdDeg=Math.sin(S.abdPhase)*BODY3.abdomenSwingDeg*clamp(S.abdDepth,0.3,1.2);
+  else abdDeg=Math.sin(now/2400)*1.5;
+  abdomenG.rotation.x=abdDeg*Math.PI/180;
+  abdomenG.rotation.y=Math.sin(S.phase||0)*0.05;
+  legExtSm+=((S.legExt||0)-legExtSm)*Math.min(1,dt*6);
+  poseLegs(legExtSm);
+  /* heading: face the travel direction in the flight plane */
+  var aT=S.yawTarget;
+  if(aT!==null&&aT!==undefined){
+    var dd=((aT-yawSm+Math.PI*3)%(Math.PI*2))-Math.PI;
+    yawSm+=dd*Math.min(1,dt*4);
+  }
+  yawG.rotation.z=yawSm;
+  bfly.position.set(S.px3, S.py3, S.pz3);
+  /* the wingtip gap, measured on the geometry itself */
+  scene3.updateMatrixWorld();
+  wingR.foreTip.getWorldPosition(_tv1); wingL.foreTip.getWorldPosition(_tv2);
+  var gap=_tv1.distanceTo(_tv2);
+  var pR=projectPx(wingR.foreTip), pL=projectPx(wingL.foreTip);
+  var gapPx=Math.sqrt(Math.pow(pR.x-pL.x,2)+Math.pow(pR.y-pL.y,2));
+  if(gap<beatMinGap){ beatMinGap=gap; beatMinGapPx=gapPx; }
+  window.__gapNow=gap; window.__gapNowPx=gapPx;
+  return gap;
+}
+
+      articulate3=articulate; setProfile3=setProfile; projectPx3=projectPx;
+      body3Ready=true;
+    }catch(e3){ body3Ready=false; }
+  }
+  window.addEventListener('resize', sizeCamera3);
+  function body3Effective(){ return body3On&&body3Ready&&speciesKey==='monarch'; }
+  function driveBody3(dt, now, r){
+    /* the loop's first synchronous pass runs before this module's
+       own assignments (the module sits later in the script): stand
+       aside until the canvas handle exists */
+    if(!canvas3) return;
+    var eff=body3Effective();
+    canvas3.style.display=eff?'block':'none';
+    bf.style.visibility=eff?'hidden':'';
+    var note=document.getElementById('body3Note');
+    if(note) note.style.display=(body3On&&body3Ready&&speciesKey!=='monarch')?'':'none';
+    if(!eff) return;
+    var want=(skinKey==='monarch-drawn')?'drawn':'photo';
+    if(setProfile3&&BODY3.id!==PROFILES[want].id) setProfile3(want);
+    restBlend+=(((mode==='rest')?1:0)-restBlend)*Math.min(1,dt*3);
+    var S3={ wingPos:wingPos, clapProf:clapProf, foldAmt:foldAmt, pitch:r.pitch, bank:r.bank,
+      legExt:legExt, phase:phase, abdPhase:phase, abdDepth:beatDepth,
+      px3:(bx-innerWidth/2)/PXU3, py3:(innerHeight/2-by)/PXU3 + r.bob/PXU3*1.5, pz3:0,
+      yawTarget:null, glidePose:gliding };
+    articulate3(dt, now, S3);
+    bfly.scale.setScalar(gravMode==='radial'?rScale:1);
+    canvas3.style.opacity=(gravMode==='radial')?(0.55+0.43*altA).toFixed(3):'';
+    renderer3.render(scene3,camera3);
+  }
+  function setBody3(on){
+    if(on&&!body3Ready){
+      var b3=document.querySelector('[data-body3="3d"]');
+      if(b3) b3.textContent='3D — library unavailable';
+      return false;
+    }
+    body3On=!!on;
+    document.querySelectorAll('[data-body3]').forEach(function(b){ b.className=(b.getAttribute('data-body3')===(body3On?'3d':'2d')?'on':''); });
+    lastInteract=performance.now();
+    return true;
+  }
+  document.querySelectorAll('[data-body3]').forEach(function(b){ b.addEventListener('click',function(){ setBody3(b.getAttribute('data-body3')==='3d'); }); });
+  function spread3Px(){
+    if(!body3Ready||!wingR||!projectPx3) return null;
+    scene3.updateMatrixWorld();
+    var pa=projectPx3(wingR.foreTip), pb=projectPx3(wingL.foreTip);
+    return Math.abs(pa.x-pb.x);
+  }
+
   /* a handle for the laboratory's own measurements */
   window.__lab={
     state:function(){ return { bx:bx, by:by, vx:vx, vy:vy, depthCmd:depthCmd, beatDepth:beatDepth,
@@ -1897,6 +2476,9 @@
     setSpecies:function(k){ return setSpecies(k); },
     skin:function(){ return skinKey; },
     setSkin:function(k){ return setSkin(k); },
+    setBody3:function(b){ return setBody3(b); },
+    body3:function(){ return { on:body3On, ready:body3Ready, effective:body3Effective() }; },
+    spread3:function(){ return spread3Px(); },
     setWorld:function(g,r){ setWorld(g,r,'custom','Custom world',CUSTOM_LESSON,false); },
     aim:function(x,y){ aim(x,y); },
     openSky:function(name){ return openSkyCard(name); },
