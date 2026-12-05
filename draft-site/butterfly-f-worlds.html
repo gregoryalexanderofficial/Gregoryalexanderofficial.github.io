@@ -567,7 +567,7 @@
   <input type="range" id="gSlider" min="0.05" max="1.5" step="0.005" value="1">
   <label for="rhoSlider">air density <b><span id="rhoVal">1.00</span> &times; Earth</b></label>
   <input type="range" id="rhoSlider" min="0" max="5" step="0.005" value="1">
-  <button type="button" id="modeBtn" disabled>following the light &mdash; click the sky to set a goal</button>
+  <button type="button" id="modeBtn" disabled>following the light &mdash; click a thing to summon it; click the sky to recommend</button>
   <label class="wanderRow" for="wanderToggle"><input type="checkbox" id="wanderToggle" checked> let it wander, when nothing is asked of it</label>
   <label class="wanderRow" for="wallToggle"><input type="checkbox" id="wallToggle" checked> fourth wall &mdash; the butterfly may notice the menus</label>
   <label for="throttleSlider">the autonomy throttle &mdash; be still this long, and its time becomes its own <b><span id="throttleVal">7</span>s</b></label>
@@ -611,7 +611,7 @@
     <li><strong>Depth first, rate second.</strong> The controller compares the desired velocity with the actual one, vertical error first, and answers by deepening or shallowing the stroke across a wide range (0.04 to 1.30 — the floor is nearly no stroke at all, because shallowing is how the animal descends: on Titan even a modest stroke out-lifts its weight, and an earlier floor of 0.15 left it hovering above its perch, unable to come down the last stretch). In radial geometry the same comparison is read on the depth axis &mdash; falling short means receding &mdash; and the same answer is given. The beat rate moves only a little (0.88 to 1.15 of base). This is the animal&rsquo;s own order of operations: bees put into thin helium air held their wingbeat frequency nearly constant and raised stroke amplitude by about half (Altshuler et al. 2005); hawkmoths correcting a perturbation modulated amplitude and frequency stroke to stroke, each deviation a correction doing a job (Gau et al. 2021). Irregular beats on this page come from that same place &mdash; the instantaneous correction demand &mdash; never from a random number.</li>
     <li><strong>A memory of effort.</strong> A small integral term remembers the recent vertical error, so a steady hover finds its own depth and settles there instead of hunting around it. That settled depth is different in every world, and nobody programmed it: it is where the force balance landed. Force balance is the whole law: lift must equal weight, L = W = mg, so the lift each beat must supply scales directly with gravity &mdash; and each beat&rsquo;s force scales with the density of the air it bites and with the square of the stroke&rsquo;s depth and rate.</li>
     <li><strong>Glides are earned, and their sink is derived.</strong> A glide opens when the butterfly&rsquo;s own trajectory has genuinely been descending (a leaky clock: brief upward jitters decay it slowly rather than erasing it, so a hand that truly leads it downward is answered with glides), after a burst of beats has been paid. In the glide the wing is a wing again: lift and drag from the air it moves through, lift-to-drag about 4 to 1 as in the literature, so the sink is whatever the force balance gives &mdash; slow where gravity is light or air is thick, fast in thin air, and no glide at all in vacuum. Nothing about the sink is set by hand, per world or otherwise.</li>
-    <li><strong>Destinations come in three kinds, and the behaviour honours the difference.</strong> <em>Constellations and named stars</em> are the sky&rsquo;s content: click one and the box opens with what is known about it &mdash; but a constellation is a point, not a surface, and the butterfly does not land on it. A click is a summons, and a summons is answered directly: the butterfly flies to the constellation, acknowledges it with a brief flutter there, and then comes and joins you at the box, landing on its edge (see <em>Attendance</em>, below). <em>Empty sky</em> is a point with no surface and nothing to say: clicking it sends the butterfly to that region, where it flutters and holds station &mdash; a go-and-flutter destination, never a perch. <em>Perches</em> &mdash; the flower heads and grass tips among the wildflowers at the base, and the craggy rim above &mdash; have a face of their own to land on. Travel is subject to the world: in thin air a destination may be strained for and missed, and in no air it cannot be attempted at all. Nothing rescues it. It settles where the physics leaves it, and the gauges say so.</li>
+    <li><strong>Destinations come in three kinds, and the behaviour honours the difference.</strong> <em>Constellations and named stars</em> are the sky&rsquo;s content: click one and the box opens with what is known about it &mdash; but a constellation is a point, not a surface, and the butterfly does not land on it. A click is a summons, and a summons is answered directly: the butterfly flies to the constellation, acknowledges it with a brief flutter there, and then comes and joins you at the box, landing on its edge (see <em>Attendance</em>, below). <em>Empty sky</em> is a point with no surface and nothing to say: clicking it sets no destination at all &mdash; it is a recommendation, not a summons (see <em>The recommendation</em>, below), and never a perch. <em>Perches</em> &mdash; the flower heads and grass tips among the wildflowers at the base, and the craggy rim above &mdash; have a face of their own to land on. Travel is subject to the world: in thin air a destination may be strained for and missed, and in no air it cannot be attempted at all. Nothing rescues it. It settles where the physics leaves it, and the gauges say so.</li>
     <li><strong>Alighting is a flare-and-grab, as the animal does it.</strong> On final approach a real butterfly flares, reaches, and its legs catch; it does not precision-hover into place. So here: within about 18 pixels of the perch point and slower than about 260 pixels a second, the legs catch &mdash; the velocity dies as the grab takes it &mdash; and then, over about two-thirds of a second, the animal <em>settles</em> onto the perch: the last of the offset eases away on a damped curve with no overshoot, the body dips a little as its weight comes onto the legs and recovers as they take it, the wings crossfade into the rest posture, and only then is it at rest. It does not pop into its sitting position; it arrives in it. A fall past a perch is caught the same way, if it is close enough and slow enough; too fast or too wide, it misses, and the fall continues. An earlier build of this page demanded a precision window &mdash; within 9 pixels, slower than 95 pixels a second &mdash; and Titan exposed it: in air four and a half times as thick as ours, the smallest beat is a shove, the window could never be passed through, and the butterfly orbited its destinations forever, arriving nowhere. The grab replaced the window because the grab is what landing is. The last stretch of any approach is flown powered, never glided &mdash; a landing butterfly flaps and flares its way in &mdash; so inside about 160 pixels of a perch no glide may begin.</li>
     <li><strong>The hover is a small orbit, on purpose.</strong></li> A pulsed flier on an unstable airframe cannot hold a mathematically still hover. Near a still point of light the controller&rsquo;s soft zone lets it settle into a small slow circuit instead of stop-start chatter. This is a modelling expectation from the control structure, labelled as one, not a measured constant of the animal.</li>
   </ul>
@@ -620,15 +620,16 @@
     <li><strong>A constellation is never landable.</strong> A flower head, a grass tip, the craggy rim, the edge of the sky&rsquo;s card &mdash; surfaces, and the grab belongs to them. A constellation or a star is a point with nothing to stand on. Clicking one still opens the box, exactly as before &mdash; and the butterfly answers the click in three movements: a directed flight to the point, a brief acknowledgment flutter at it, and a directed flight to the open box, where it lands on the edge and stays while you read (perch tenacity governs from there). This sequence is Greg&rsquo;s ruling of Dec 5. It replaces the earlier build, in which the click&rsquo;s whole answer was open-ended attendance and a sit on the box came only by a slow volition &mdash; measured on the live page at 41 to 145 seconds from click to sit, the wait that prompted the ruling.</li>
     <li><strong>The transit is directed.</strong> The flight literature this laboratory is built on separates directed flight &mdash; about 0.65 straight on the straightness measure &mdash; from looping search, about 1.59. A flight answering a click is flown in the directed mode: the wandering steering bias is suppressed, the animal steers for the point itself, and its flutter and glide texture &mdash; earned by the same rules as everywhere else, in the attending species&rsquo; own character &mdash; is untouched. Purposeful, not a drone&rsquo;s beeline: the pulses, the bob, and the occasional earned glide are all still in it.</li>
     <li><strong>The acknowledgment, in numbers (design values).</strong> On reaching the point, the animal flutters at it for a length drawn per click between two and five seconds, flown as the patrol pattern at small scale: tight circuits of roughly thirty pixels, a few seconds a circuit, the axis slowly precessing, a steering bias of slow composed sines &mdash; the flight page&rsquo;s Lollygagger lane, borrowed &mdash; bending the desired heading so the flutter meanders instead of tracing a geometric figure. Then, if the box is still open, it leaves for the box. If the box has been closed meanwhile, the summons is simply over, and the light has the animal again. The same homeostatic controller flies it all; no new physics was added, and there is no rest state and no grab anywhere in the sequence at the point, ever.</li>
+    <li><strong>The recommendation: a point at the empty sky.</strong> A click on a thing &mdash; a flower, a constellation, the box &mdash; is a summons, and is answered directly, as above. A click on the empty sky is a different speech act: it is pointing. <em>Look over here.</em> The butterfly registers it, and goes on with what it was doing: it finishes the moment it is in &mdash; a bask easing off, a glide running out, a beat of one to three seconds that is temperament, not lag &mdash; and then, if nothing more binding has claimed it, it ambles over in its own character &mdash; for any real distance, by way of a point of its own, well off the direct line &mdash; the wandering steering unsuppressed, not to the point clicked but to its neighbourhood, a region a few hundred pixels wide, and loiters there a while &mdash; ten to twenty seconds, scoping out the view with you &mdash; before the recommendation is spent and ordinary life resumes. A summons outranks it absolutely and discards it on the spot; a newer point replaces an older one; unanswered, it fades after about forty-five seconds. It never dislodges a rest: a perched animal receives it the way it receives weather, and if its own eventual leaving happens to bend toward the pointed-at sky, that bending is the whole of a recommendation&rsquo;s power over a perch. And it does not end the animal&rsquo;s own time: pointed at while the time is its own, the recommendation is planted inside that time, to be bent toward there or outlived there &mdash; while a click on a thing, as ever, calls it back to service at once. The asymmetry is deliberate, and it is the point: what is on display in the distinction is the animal&rsquo;s agreements &mdash; what it treats as binding, what it treats as a friend pointing, and how it shows up for each. This is Greg&rsquo;s ruling of Dec 5, refining what a plain sky click had been before it: a goal flight that meandered incidentally, its looseness an accident of the steering. The meander is now the meaning.</li>
     <li><strong>The patrol survives &mdash; as unsummoned behaviour.</strong> The wide looping circuits &mdash; eleven seconds a circuit, radius breathing between about 35 and 90 pixels &mdash; are how a real butterfly holds an area, and they remain this animal&rsquo;s way when it is on its own business: the acknowledgment itself is that pattern flown small and brief, and its self-issued holds are kept as loose circuits around a point, never a pin. What the ruling changed is only what a click buys: a summons is answered, an acknowledgment made, and a joining follows &mdash; the patrol is no longer the click&rsquo;s answer.</li>
   </ul>
   <h3>Behaviour: rest, and volition</h3>
   <ul>
     <li><strong>Rest is a posture, not a freeze.</strong> On a perch the wings ease into a bask &mdash; held open, settling &mdash; and every few seconds the animal makes one slow, partial adjustment, opening and closing a little, the way a resting butterfly shifts on its flower and re-settles. Modelled behaviour, labelled as such; nothing about the flight physics changes for it.</li>
-    <li><strong>Volition, and perch tenacity.</strong> A perched butterfly <em>stays</em> perched. Moving the light &mdash; however fast, even straight over the animal &mdash; never dislodges it; only a click summons it somewhere new. Its own volition works on a dwell: each stay draws a fresh window of roughly five to ten seconds, and at the window&rsquo;s end the animal chooses &mdash; about half the time it simply stays, and the window renews, so some stays run long. When it does go, the favoured outcome is a short local flutter and a return to the same perch; a wider wander to another perch is the less likely road. While an information box is open, a butterfly sitting on it keeps its volition local to the box &mdash; a flutter around it, then back onto its edge. Unperched, its flights of its own begin when its own time comes &mdash; the throttle, next &mdash; rather than by the older fixed wait of about twenty seconds, which this rule replaces. Any click or change of world interrupts a volition flight instantly, and the whole behaviour can be switched off in the panel (&ldquo;let it wander&rdquo;). A spontaneous flight is a self-issued goal riding on the same controller; no new physics was added for it.</li>
+    <li><strong>Volition, and perch tenacity.</strong> A perched butterfly <em>stays</em> perched. Moving the light &mdash; however fast, even straight over the animal &mdash; never dislodges it; only a click on a thing summons it somewhere new, and a point at the empty sky is a recommendation, which never dislodges a rest at all. Its own volition works on a dwell: each stay draws a fresh window of roughly five to ten seconds, and at the window&rsquo;s end the animal chooses &mdash; about half the time it simply stays, and the window renews, so some stays run long. When it does go, the favoured outcome is a short local flutter and a return to the same perch; a wider wander to another perch is the less likely road. While an information box is open, a butterfly sitting on it keeps its volition local to the box &mdash; a flutter around it, then back onto its edge. Unperched, its flights of its own begin when its own time comes &mdash; the throttle, next &mdash; rather than by the older fixed wait of about twenty seconds, which this rule replaces. Any summons, or a change of world, interrupts a volition flight instantly; a point at the empty sky does not &mdash; it is registered, and answered in the animal&rsquo;s own tempo (see <em>The recommendation</em>, above)., and the whole behaviour can be switched off in the panel (&ldquo;let it wander&rdquo;). A spontaneous flight is a self-issued goal riding on the same controller; no new physics was added for it.</li>
     <li><strong>Its own time, and the throttle.</strong> The laboratory keeps a second clock, and it is the visitor&rsquo;s, not the animal&rsquo;s: it measures how long you have been still. Still means still &mdash; no movement of the light, no click or tap, no key, no hand on the panel&rsquo;s dials; any of those is engagement, and any of them resets the clock. When the stillness has lasted the length set on the panel&rsquo;s autonomy throttle &mdash; Greg&rsquo;s proposal was five to ten seconds; the dial runs from three to twenty and stands at seven &mdash; the animal&rsquo;s time becomes its own, and it leaves your service from wherever it is free to leave: from following, from holding station, from a perch it chose itself. A summons finishes first: its own time never takes the animal out of a constellation sequence, out of a flight a click set going, or off a perch a click put it on &mdash; it begins only where nothing you asked is still owed. While the time is its own, it draws on the repertoire it already has &mdash; self-chosen flights from perch to perch, the dwell and its choices on each stay, the bask, the short local flutter and the return &mdash; and it goes on choosing until you engage again. The first movement of the light ends its own time at once: mid-flight it retargets to you, and off a perch of its own choosing it departs in earnest &mdash; a real takeoff, not a vanishing &mdash; and comes back to the light. The panel says whose time it is, so the handover can be watched happening. Greg names three kinds of time (Dec 5): service, in the sky, when the light is yours and the animal attends; hiatus, while you are in the menus &mdash; the animal on the clock but resting nearby, curious about adjustments to its own world, like an actor on set between takes; and its own time, only when you truly leave. The panel&rsquo;s line reads all three. A small purple bloom marks the moment the time becomes its own &mdash; an experiment, just for fun. One honesty, in the sheet&rsquo;s keeping: the vocabulary of its own time is still being gathered. What is here is the repertoire the animal already had, given a new trigger and a freer hand &mdash; what else a butterfly does with time of its own, the wide patrol among it, is Greg&rsquo;s question, still open, and has not been pre-empted by this build.</li>
     <li><strong>The drawers.</strong> The laboratory&rsquo;s three panels &mdash; the telemetry at the left, the dials at the right, the worlds along the bottom &mdash; live shelved off their edges, so the sky is whole and nothing stands in it. Bring the light to the very edge of the screen, or touch the small tab that waits there, and the panel slides out over the sky; the sky itself never moves. Move away and it shelves itself again after a short grace, or shelve it at once with its close button or the Esc key; a panel can be pinned open with its pin, and a pinned panel stays until it is unpinned or closed. Working the panels is engagement, like any other: the stillness clock does not run while a panel is in use. The light, meanwhile, is not part of the sky&rsquo;s painting: it is a separate mechanism riding on its own layer, and it lives in two realms. In the sky it is the cursor, and the butterfly follows it; over a menu it hands over &mdash; the ordinary arrow appears and does the choosing, and the light rides along dimmed and softened, a companion rather than the working pointer, while the butterfly goes on following its place in the sky undisturbed.</li>
-    <li><strong>The fourth wall: menus are surfaces, not occlusions.</strong> A panel that is out is a surface in the room, and the butterfly is never behind one: if its flight crosses an open panel, it crosses <em>on</em> the panel, as it crosses the sky&rsquo;s card &mdash; the surface is part of its world while it is out, and gone from its world when it shelves. Whether the butterfly may <em>notice</em> the menus is a separate question, and it has a switch: the dials panel&rsquo;s &ldquo;fourth wall &mdash; the butterfly may notice the menus&rdquo;, on unless it is switched off. The switch governs awareness only; the never-behind rule is not its to give or take away. With awareness on, if your light dwells on an open menu for a few seconds &mdash; about two and a half &mdash; the butterfly comes to it and investigates: it holds its usual station near your hand, on the menu&rsquo;s surface. And while it is there examining the menu, the menu stays: an investigating presence holds an unpinned panel out, and only when the investigation ends and the butterfly departs does the panel&rsquo;s ordinary shelving resume. Its following is a wide, soft orbit, so the panel is held while your light stays at the menu, wherever the orbit swings the animal; the investigation ends when your light has gone and the butterfly has left the surface. Its attendance there is not inspection only: it is endorsement &mdash; the animal lending its resonance to what you are perusing, an &ldquo;I love this; check this out&rdquo; beside your reading. A quick pass, or a hand busy with the dials, it politely does not chase. Landing is another matter, and it has a doctrine: <em>perching requires ground that won&rsquo;t move.</em> A pinned panel&rsquo;s top edge is a perch, of the same kind as a flower or the box &mdash; the pin is what gives the animal its temporary certainty &mdash; and the animal may choose it in its own time or in its dwell, land on it with the same flare, grab and settle, and stay under the same tenacity. Unpinned ground it will cross and examine, but it will not trust with a landing, however long the panel has been out. In a long stay on a pinned edge it may sometimes walk a little way along it &mdash; and the walk is modelled, not measured, because no step-level quantity has ever been measured in a walking butterfly: no one has published a butterfly&rsquo;s step frequency, stride or speed, and this page will not pretend otherwise. What is built here stands on the order&rsquo;s own evidence where the order has spoken, on examined analogy where it hasn&rsquo;t, and says which is which. The pattern: diagonal pairs stepping around antiphase &mdash; left mid with right hind, then right mid with left hind &mdash; the pan-insect phase pattern with the forelegs deleted, loosened with a little phase jitter, for the one measured moth&rsquo;s mid and hind legs range from synchrony to alternation rather than keeping a metronome. The monarch and the morpho walk on four legs only; their forelegs are brush-like instruments that never step (the silvery blue&rsquo;s forelegs are whole, and it walks on all six). A leg cycles about one and a quarter times a second (inferred, from the speed and stride); the feet stay planted about three-quarters of each cycle; purposeful lepidopteran walking is measured &mdash; in a moth, <em>Bombyx</em> &mdash; at 0.4 to 0.7 body-lengths a second, and this amble sits at the floor of that range. The walk comes in bouts of a few steps, and the stops between bouts are at least half of it: standing is when the tasting happens. It walks with its wings folded upright &mdash; the grayling walked so, wings almost completely folded &mdash; and returns to its species&rsquo; resting posture when the walk is done. &mdash; but tasting has a gradient (measured in a butterfly): the fore- and mid-tarsi taste, the hind tarsi do not, so the hind steps are pure steps and the sampling is led from the front and middle of the animal. Each step is eased on its own and the jerk is left in &mdash; Tinbergen, watching a grayling walk, called it a &ldquo;curiously jerky movement&rdquo;, and the jerk is a documented feature, not a defect to be smoothed away. And every leaving &mdash; from the edge, from a flower, from the box, from the ground itself &mdash; begins the way a butterfly&rsquo;s leaving is measured to begin (<em>Pieris</em>, at a thousand frames a second): the legs extend and lift the body before the wings&rsquo; first downstroke &mdash; the push first, then the flight. That sequence is not a menu courtesy; it is the departure structure of the whole simulation, one shared state, so the drawn skins and the three-dimensional puppet leave every perch the same way. Under the doctrine sits a duty, an invariant rather than a choice: if a rest on an unpinned menu ever happens anyway, by whatever path, the menu waits for it &mdash; its shelving is suspended, pinned or not, for exactly as long as the butterfly sits there. The menu never moves under a landed butterfly. Asking a menu it sits on to close asks the butterfly to leave first: it departs, on a natural takeoff, and only then does the panel move. A click on the sky is the same call in service dress: it summons the animal back, the animal answers &mdash; unhurried, in its own character &mdash; and only after it has gone may an unpinned menu resume its shelving; a pinned one simply stays, being pinned. It is never startled; the leaving is always its idea. With awareness off, none of this happens: the butterfly waits at the menu&rsquo;s nearest border, holding station on the sky side, until your light comes back to the sky &mdash; but it still never passes behind the panel. The fourth wall is Greg&rsquo;s idea (Dec 5); the switch is there because an awareness that could not be declined would be a demand, and this one can.</li>
+    <li><strong>The fourth wall: menus are surfaces, not occlusions.</strong> A panel that is out is a surface in the room, and the butterfly is never behind one: if its flight crosses an open panel, it crosses <em>on</em> the panel, as it crosses the sky&rsquo;s card &mdash; the surface is part of its world while it is out, and gone from its world when it shelves. Whether the butterfly may <em>notice</em> the menus is a separate question, and it has a switch: the dials panel&rsquo;s &ldquo;fourth wall &mdash; the butterfly may notice the menus&rdquo;, on unless it is switched off. The switch governs awareness only; the never-behind rule is not its to give or take away. With awareness on, if your light dwells on an open menu for a few seconds &mdash; about two and a half &mdash; the butterfly comes to it and investigates: it holds its usual station near your hand, on the menu&rsquo;s surface. And while it is there examining the menu, the menu stays: an investigating presence holds an unpinned panel out, and only when the investigation ends and the butterfly departs does the panel&rsquo;s ordinary shelving resume. Its following is a wide, soft orbit, so the panel is held while your light stays at the menu, wherever the orbit swings the animal; the investigation ends when your light has gone and the butterfly has left the surface. Its attendance there is not inspection only: it is endorsement &mdash; the animal lending its resonance to what you are perusing, an &ldquo;I love this; check this out&rdquo; beside your reading. A quick pass, or a hand busy with the dials, it politely does not chase. Landing is another matter, and it has a doctrine: <em>perching requires ground that won&rsquo;t move.</em> A pinned panel&rsquo;s top edge is a perch, of the same kind as a flower or the box &mdash; the pin is what gives the animal its temporary certainty &mdash; and the animal may choose it in its own time or in its dwell, land on it with the same flare, grab and settle, and stay under the same tenacity. Unpinned ground it will cross and examine, but it will not trust with a landing, however long the panel has been out. In a long stay on a pinned edge it may sometimes walk a little way along it &mdash; and the walk is modelled, not measured, because no step-level quantity has ever been measured in a walking butterfly: no one has published a butterfly&rsquo;s step frequency, stride or speed, and this page will not pretend otherwise. What is built here stands on the order&rsquo;s own evidence where the order has spoken, on examined analogy where it hasn&rsquo;t, and says which is which. The pattern: diagonal pairs stepping around antiphase &mdash; left mid with right hind, then right mid with left hind &mdash; the pan-insect phase pattern with the forelegs deleted, loosened with a little phase jitter, for the one measured moth&rsquo;s mid and hind legs range from synchrony to alternation rather than keeping a metronome. The monarch and the morpho walk on four legs only; their forelegs are brush-like instruments that never step (the silvery blue&rsquo;s forelegs are whole, and it walks on all six). A leg cycles about one and a quarter times a second (inferred, from the speed and stride); the feet stay planted about three-quarters of each cycle; purposeful lepidopteran walking is measured &mdash; in a moth, <em>Bombyx</em> &mdash; at 0.4 to 0.7 body-lengths a second, and this amble sits at the floor of that range. The walk comes in bouts of a few steps, and the stops between bouts are at least half of it: standing is when the tasting happens. It walks with its wings folded upright &mdash; the grayling walked so, wings almost completely folded &mdash; and returns to its species&rsquo; resting posture when the walk is done. &mdash; but tasting has a gradient (measured in a butterfly): the fore- and mid-tarsi taste, the hind tarsi do not, so the hind steps are pure steps and the sampling is led from the front and middle of the animal. Each step is eased on its own and the jerk is left in &mdash; Tinbergen, watching a grayling walk, called it a &ldquo;curiously jerky movement&rdquo;, and the jerk is a documented feature, not a defect to be smoothed away. And every leaving &mdash; from the edge, from a flower, from the box, from the ground itself &mdash; begins the way a butterfly&rsquo;s leaving is measured to begin (<em>Pieris</em>, at a thousand frames a second): the legs extend and lift the body before the wings&rsquo; first downstroke &mdash; the push first, then the flight. That sequence is not a menu courtesy; it is the departure structure of the whole simulation, one shared state, so the drawn skins and the three-dimensional puppet leave every perch the same way. Under the doctrine sits a duty, an invariant rather than a choice: if a rest on an unpinned menu ever happens anyway, by whatever path, the menu waits for it &mdash; its shelving is suspended, pinned or not, for exactly as long as the butterfly sits there. The menu never moves under a landed butterfly. Asking a menu it sits on to close asks the butterfly to leave first: it departs, on a natural takeoff, and only then does the panel move. A click on the sky was once the same call in service dress; under the recommendation ruling (see <em>The recommendation</em>, above) it is gentler than that: the animal notices the pointing, finishes its stay in its own character, and only after it has gone &mdash; a leaving the recommendation may flavour, never force &mdash; may an unpinned menu resume its shelving; a pinned one simply stays, being pinned. It is never startled; the leaving is always its idea. With awareness off, none of this happens: the butterfly waits at the menu&rsquo;s nearest border, holding station on the sky side, until your light comes back to the sky &mdash; but it still never passes behind the panel. The fourth wall is Greg&rsquo;s idea (Dec 5); the switch is there because an awareness that could not be declined would be a demand, and this one can.</li>
   </ul>
   <h3>The worlds</h3>
   <table>
@@ -716,22 +717,36 @@
   var card=document.getElementById('card'), cardTitle=document.getElementById('cardTitle'), cardBody=document.getElementById('cardBody');
   var px=-9999, py=-9999, tx=innerWidth/2, ty=innerHeight/2, bx=tx, by=ty, seen=false, t0=performance.now();
   var mode='follow', flyStart=-99999;
-  function aim(x,y){
+  function aim(x,y,isDown){
     lastInteract=performance.now();
-    noteEngage();
-    /* a volition flight that began at a perch is the animal's own
-       business: the light does not call it back mid-flutter (and
-       never makes it chase — see tenacity in wanderTick). The
-       light still interrupts a wander that began unperched. */
-    if(!wanderFromPerch) cancelWander();
+    if(isDown&&ownThing){
+      /* a press, during its own time: what the press means is
+         decided by the click it becomes. A summons (a click on a
+         thing) ends its own time; a point at the empty sky is a
+         recommendation, and does not. So the handover is deferred
+         until the click resolves — the summons entries and skyTap
+         each settle it, and revokeTick settles a press that became
+         nothing. Volition is likewise left alone until the click
+         declares itself. */
+      pendingRevoke=true; pendingRevokeAt=performance.now();
+      lastEngage=performance.now();
+    } else {
+      noteEngage();
+      /* a volition flight that began at a perch is the animal's own
+         business: the light does not call it back mid-flutter (and
+         never makes it chase — see tenacity in wanderTick). The
+         light still interrupts a wander that began unperched. */
+      if(!wanderFromPerch) cancelWander();
+    }
     px=x; py=y; tx=x; ty=y;
     if(!seen){ bx=x; by=y; vx=0; vy=0; seen=true; }
     bf.classList.add('on'); ptr.classList.add('on');
     /* perch tenacity: movement of the light never dislodges a
        perched animal. The light may roam and illuminate what it
-       likes; a perched butterfly leaves only when a click summons
-       it somewhere new, or when its own volition lifts it (see the
-       dwell in wanderTick). */
+       likes; a perched butterfly leaves only when a click on a
+       thing summons it somewhere new, or when its own volition
+       lifts it (see the dwell in wanderTick). A click on the
+       empty sky is a recommendation, and never summons it off. */
   }
   /* the light is tracked in the capture phase, on the way down, so
      no panel can swallow the pointer. (Drawer-era bug, measured:
@@ -741,8 +756,8 @@
      hovered at the stale target, and over the telemetry panel,
      where the page's cursor:none has no exception, the visitor
      was left with no visible pointer at all.) */
-  addEventListener('pointermove',function(e){ aim(e.clientX,e.clientY); },true);
-  addEventListener('pointerdown',function(e){ aim(e.clientX,e.clientY); },true);
+  addEventListener('pointermove',function(e){ aim(e.clientX,e.clientY,false); },true);
+  addEventListener('pointerdown',function(e){ aim(e.clientX,e.clientY,true); },true);
   /* ============ the two realms of the pointer ============
      Greg's architecture: the light is not part of the sky's
      painting. It is a separate mechanism on its own top layer,
@@ -852,7 +867,8 @@
     var info=skyInfo(key); if(!info) return false;
     closeDrawersSoft();
     lastInteract=performance.now();
-    noteEngage();
+    summonsEngage();
+    sugg=null;
     clearVolition();
     goal=null; goalMark.classList.remove('on'); resetModeBtn();
     cardTitle.textContent=info.t;
@@ -1050,7 +1066,7 @@
   }
   function resetModeBtn(){
     if(goal){ modeBtn.disabled=false; modeBtn.textContent='return to following the light'; }
-    else { modeBtn.disabled=true; modeBtn.textContent='following the light — click the sky to set a goal'; }
+    else { modeBtn.disabled=true; modeBtn.textContent='following the light — click a thing to summon it; click the sky to recommend'; }
   }
   function setGoal(x,y,name){
     attend=null;
@@ -1074,9 +1090,16 @@
   document.getElementById('wallToggle').addEventListener('change',function(){ wallAware=this.checked; if(!wallAware) menuGate=false; noteEngage(); });
   function skyTap(e){
     closeDrawersSoft();
-    if(card.classList.contains('open')) closeCard();
-    clearVolition();
-    setGoal(e.clientX, e.clientY, 'a free point in the sky');
+    /* this click is a recommendation: it settles the deferred
+       press in the recommendation's favour — its own time, if
+       this is its own time, is not ended by a pointing, and no
+       commitment of the animal's is interrupted by one */
+    pendingRevoke=false;
+    /* the card still closes on a sky click, but only when closing
+       it interrupts nothing: not mid-sequence, and not under an
+       animal flying to the box or resting on it */
+    if(card.classList.contains('open')&&mode!=='attend'&&!(mode==='rest'&&restOnBox)&&!(mode==='fly'&&flyDest&&flyDest.box)) closeCard();
+    plantSuggestion(e.clientX, e.clientY);
   }
 
   /* ============ perches: destinations with a surface ============
@@ -1479,6 +1502,10 @@
     }
   }
   function flyToPerch(p,summoned){
+    /* a summons supersedes a recommendation outright, and settles
+       the deferred press: the recommendation is discarded on the
+       spot, and its own time, if this is its own time, ends */
+    if(summoned){ summonsEngage(); sugg=null; }
     if(p&&p.kind==='menu'){
       /* a menu perch is only as real as the menu: if it has been
          shelved or unpinned since the flight was chosen, the
@@ -1547,6 +1574,24 @@
   var attend=null;
   var ACK_MIN=2000, ACK_MAX=5000;
   var attendPVy=0;   /* the circuit point's own vertical speed, set in simStep */
+  /* ============ the recommendation: a point at the empty sky ============
+     A click on a thing is a summons; a click on the empty sky is
+     a recommendation — the visitor pointing: look over here. It
+     is registered, not obeyed: the animal finishes the moment it
+     is in, then ambles to the point's neighbourhood in its own
+     character and loiters there a while, and the suggestion is
+     spent. A summons discards it on the spot; a newer point
+     replaces it; unanswered, it fades. It never dislodges a
+     rest, and it does not end the animal's own time. sugg is
+     null, or { x, y, r, plantedAt, phase, considerAt, loiterEnd,
+     and the loiter circuit's th/prec/ph/dir/revAt }. */
+  var sugg=null;
+  var SUGG_TTL=45000;                 /* an unanswered recommendation fades after ~45 s */
+  var SUGG_RMIN=120, SUGG_RMAX=180;   /* the neighbourhood, not the point */
+  var amblePVy=0;   /* the loiter circuit point's own vertical speed, set in simStep */
+  /* a press during its own time defers its handover until the
+     click it becomes declares itself (see aim) */
+  var pendingRevoke=false, pendingRevokeAt=0;
   /* ============ engagement-idle autonomy: its own time ============
      Greg's proposal (Dec 5): autonomy keyed not on the animal's
      idleness but on the visitor's engagement. lastEngage is reset
@@ -1715,6 +1760,40 @@
       else { var c=boxPerch(); gx=c.x; gy=c.y; }
     }
     else if((mode==='goal'||mode==='hold')&&goal){ gx=goal.x; gy=goal.y; }
+    else if(mode==='amble'&&sugg){
+      /* THE RECOMMENDATION, TAKEN UP. Going: the target is the
+         point, but the steering below keeps the wandering bias —
+         the flight is an amble, not an answer; arrival is judged
+         on the neighbourhood (see suggTick), never on the point.
+         Loitering: the patrol pattern at the neighbourhood's
+         scale — a slow circuit of the area, scoping out the view
+         the visitor pointed at. */
+      if(sugg.phase==='loiter'){
+        sugg.th+=sugg.dir*(2*Math.PI/11)*dt;
+        sugg.prec+=(2*Math.PI/75)*dt;
+        if(now>sugg.revAt){ sugg.dir*=-1; sugg.revAt=now+14000+Math.random()*16000; }
+        var lMaj=sugg.r*0.62, lMin=lMaj*0.58;
+        var lct=Math.cos(sugg.th), lst=Math.sin(sugg.th);
+        var lcp=Math.cos(sugg.prec), lsp=Math.sin(sugg.prec);
+        gx=clamp(sugg.x+lcp*lMaj*lct-lsp*lMin*lst, 30, Math.max(31,innerWidth-30));
+        gy=clamp(sugg.y+lsp*lMaj*lct+lcp*lMin*lst, 36, Math.max(37,innerHeight-30));
+        amblePVy=(-lsp*lMaj*lst+lcp*lMin*lct)*sugg.dir*(2*Math.PI/11);
+      } else {
+        /* going, by way of its own point (see suggTick): the
+           current leg's end — the via, until the animal is near
+           it, then the pointed-at point — is steered at through a
+           wandering aim, a slow small circuit around the leg's
+           end, for texture. The detour is the route; the wobble
+           is only its grain. */
+        var tp=(sugg.via&&!sugg.viaDone)?sugg.via:sugg;
+        var sdx2=tp.x-bx, sdy2=tp.y-by, sDist=Math.sqrt(sdx2*sdx2+sdy2*sdy2);
+        var wobR=Math.min(90, sDist*0.35);
+        sugg.th+=sugg.dir*(2*Math.PI/6.5)*dt;
+        gx=clamp(tp.x+Math.cos(sugg.th)*wobR, 30, Math.max(31,innerWidth-30));
+        gy=clamp(tp.y+Math.sin(sugg.th)*wobR*0.8, 36, Math.max(37,innerHeight-30));
+        amblePVy=0;
+      }
+    }
     else { gx=tx; gy=ty;
       /* the fourth wall's gate, on plain following only: while
          the light is inside an open menu, the animal waits at
@@ -1831,17 +1910,23 @@
        inside a small zone around the target so the pulsed controller
        settles into a gentle orbit instead of chattering */
     var spd=Math.min(540, dist*2.1);
+    /* the amble's tempo: a stroll, not a commute — slower than a
+       summons' flight, so the wandering steering has time to
+       speak on the way */
+    if(mode==='amble'&&sugg&&sugg.phase==='going') spd=Math.min(190, dist*1.4);
     var flare=1;
     if(mode==='fly'){ flare=clamp(dist/110,0,1); spd=Math.min(spd, 85+430*flare); }
     if(dist<16){ spd*=0.30+0.70*(dist/16); }
     var dvx=0, dvy=0;
     if(dist>0.5){ dvx=dx/dist*spd; dvy=dy/dist*spd; }
-    if(mode==='attend'&&attend&&attend.phase!=='transit'){
+    if((mode==='attend'&&attend&&attend.phase!=='transit')||(mode==='amble'&&sugg&&sugg.phase==='going')){
       /* the Lollygagger's steering bias, borrowed from the flight
          page: slow composed sines rotating the desired heading, so
          the acknowledgment's flutter meanders instead of tracing
          its ellipse. A transit is never biased: a flight answering
-         a click steers for the point itself. */
+         a click steers for the point itself. The recommendation's
+         amble is biased by the same hand — wandering is its
+         character, where a summons' transit is directness. */
       var wa2=0.35*(Math.sin(now*0.0007)+Math.sin(now*0.00043+1.7))/2;
       var csA=Math.cos(wa2), snA=Math.sin(wa2);
       var rdx2=dvx*csA-dvy*snA, rdy2=dvx*snA+dvy*csA;
@@ -1934,9 +2019,11 @@
        strangle every glide and erase the species' different
        characters. In transit the target IS the anchor, and glides
        are judged as in any directed flight. */
-    var attCircuit=(mode==='attend'&&attend&&attend.phase!=='transit');
-    var aDist=attCircuit?Math.sqrt((bx-attend.x)*(bx-attend.x)+(by-attend.y)*(by-attend.y)):dist;
-    var condDesc=(gravMode==='radial') ? (va<vaDes-0.06 && (attCircuit?aDist>45:dist>85)) : (attCircuit ? (attendPVy>8 && aDist>45) : (vy>30 && dvy>5 && dist>85));
+    var circAnchor=(mode==='attend'&&attend&&attend.phase!=='transit')?attend:((mode==='amble'&&sugg&&sugg.phase==='loiter')?sugg:null);
+    var attCircuit=!!circAnchor;
+    var aDist=attCircuit?Math.sqrt((bx-circAnchor.x)*(bx-circAnchor.x)+(by-circAnchor.y)*(by-circAnchor.y)):dist;
+    var circPVy=(circAnchor&&circAnchor===attend)?attendPVy:amblePVy;
+    var condDesc=(gravMode==='radial') ? (va<vaDes-0.06 && (attCircuit?aDist>45:dist>85)) : (attCircuit ? (circPVy>8 && aDist>45) : (vy>30 && dvy>5 && dist>85));
     descentMeter=clamp(descentMeter+(condDesc?dt:-0.45*dt),0,2);
     if(gliding){
       glideTime+=dt;
@@ -2160,6 +2247,7 @@
     if(mode==='goal'&&goal) return 'travelling to '+goal.name;
     if(mode==='hold'&&goal) return 'holding station — '+goal.name;
     if(mode==='fly') return 'on its way to '+flyDestName;
+    if(mode==='amble'&&sugg) return sugg.phase==='loiter'?'scoping out the view you pointed at':'ambling over to look — a recommendation, in its own tempo';
     if(gliding) return glideKind==='coast' ? 'coasting on spare lift' : 'gliding';
     if(ownThing) return 'on its own time, between choices';
     return 'following the light';
@@ -2167,7 +2255,7 @@
   function updateTele(){
     tWorld.textContent=worldName+' — g '+fmtN(gRel)+', air '+fmtN(rhoRel);
     tGrav.textContent=(gravMode==='radial')?('out into the field — scale '+rScale.toFixed(2)):'down the screen (stage)';
-    tGoal.textContent=goal?goal.name:((mode==='attend'&&attend)?attend.name:((mode==='fly'||mode==='rest')?flyDestName:'the light itself'));
+    tGoal.textContent=goal?goal.name:((mode==='attend'&&attend)?attend.name:((mode==='fly'||mode==='rest')?flyDestName:(sugg?'the empty sky, pointed at':'the light itself')));
     tState.textContent=seen?stateWord():'waiting for the light';
     tDepth.textContent=beatDepth.toFixed(2)+'  (asks '+depthCmd.toFixed(2)+')';
     tRate.textContent=gliding?'0.0 Hz — wings held':(BASE_FREQ*beatFreqRatio).toFixed(1)+' Hz';
@@ -2206,10 +2294,20 @@
     for(var i=0;i<stars.length;i++){ var st=stars[i],tw=st.a*(0.55+0.45*Math.sin(now*.001*st.s+st.p)); cx.beginPath(); cx.arc(st.x,st.y,st.r,0,6.29); cx.fillStyle='rgba(230,238,255,'+tw.toFixed(3)+')'; cx.fill(); }
     ptr.style.transform='translate('+px+'px,'+py+'px)';
     realmTick(now);
+    revokeTick(now);
     engageTick(now);
     wanderTick(now);
+    suggTick(now);
     wallTick(now);
     var r=simStep(dt,now);
+    /* the amble's odometer: the page counts its own path, frame
+       by frame, so the detour can be measured exactly rather
+       than sampled from outside */
+    if(mode==='amble'&&sugg){
+      if(sugg.phase==='going'&&sugg.lastX!==undefined)
+        sugg.pathPx+=Math.sqrt((bx-sugg.lastX)*(bx-sugg.lastX)+(by-sugg.lastY)*(by-sugg.lastY));
+      sugg.lastX=bx; sugg.lastY=by;
+    }
     prevBob=r.bob; prevBank=r.bank;
     refreshShim();
     setWings(now, dt);
@@ -2278,12 +2376,27 @@
   function clearVolition(){
     wanderActive=false; wanderLeg=0; wanderHome=null; wanderHomeBox=false; wanderFromPerch=false;
   }
+  /* a live recommendation flavours a self-chosen departure: the
+     perch nearest the pointed-at sky is favoured — not commanded,
+     favoured, at a chance — because that is the whole of a
+     recommendation's power over the animal's own choices */
+  function suggBiasedPerch(opts){
+    if(sugg&&sugg.phase==='pending'&&Math.random()<0.65){
+      var best=null, bd=Infinity;
+      for(var i=0;i<opts.length;i++){
+        var ddx=opts[i].x/100*innerWidth-sugg.x, ddy=opts[i].y/100*innerHeight-sugg.y, dd=ddx*ddx+ddy*ddy;
+        if(dd<bd){ bd=dd; best=opts[i]; }
+      }
+      if(best) return best;
+    }
+    return opts[Math.floor(Math.random()*opts.length)];
+  }
   function startWander(now){
     wanderActive=true; wanderStart=now; wanderHomeBox=false; wanderFromPerch=false;
     var opts=perchOptions(restPerch);
     if(opts.length){
       wanderLeg=1;
-      flyToPerch(opts[Math.floor(Math.random()*opts.length)]);
+      flyToPerch(suggBiasedPerch(opts));
     } else { wanderActive=false; }
   }
   function startPerchVolition(now){
@@ -2303,14 +2416,19 @@
     var opts=perchOptions(restPerch);
     if(restPerch&&opts.length&&Math.random()<0.38){
       wanderLeg=1; wanderHomeBox=false;
-      flyToPerch(opts[Math.floor(Math.random()*opts.length)]);
+      flyToPerch(suggBiasedPerch(opts));
     } else if(restPerch){
       /* the favoured outcome: out on a short local flutter, hold
          a moment, and home to the same perch */
       wanderLeg=2; wanderHome=restPerch; wanderHomeBox=false;
       var ang3=Math.random()*Math.PI*2, rad3=180+Math.random()*140;
+      /* a live recommendation flavours the flutter's direction:
+         the notion leans toward the pointed-at sky, loosely —
+         a lean, not a steering */
+      var suggLive=(sugg&&sugg.phase==='pending');
+      if(suggLive) ang3=Math.atan2(sugg.y-by,sugg.x-bx)+(Math.random()-0.5)*1.7;
       var gx3=clamp(bx+Math.cos(ang3)*rad3,40,Math.max(41,innerWidth-40));
-      var gy3=clamp(by-70-Math.random()*130,60,Math.max(61,innerHeight-170));
+      var gy3=suggLive?clamp(by+Math.sin(ang3)*rad3,60,Math.max(61,innerHeight-170)):clamp(by-70-Math.random()*130,60,Math.max(61,innerHeight-170));
       setGoal(gx3,gy3,'a notion of its own');
     } else { wanderActive=false; }
   }
@@ -2418,7 +2536,8 @@
   function exitOwnThing(){
     if(!ownThing) return;
     ownThing=false; ownSince=0;
-    if(mode==='rest'&&!restSummoned){
+    if(mode==='amble'){ sugg=null; mode='follow'; }
+    else if(mode==='rest'&&!restSummoned){
       clearVolition();
       restPerch=null; restOnBox=false;
       mode='follow';
@@ -2429,6 +2548,115 @@
   function noteEngage(){
     lastEngage=performance.now();
     if(ownThing) exitOwnThing();
+  }
+  /* a summons settles the deferred press at once: the handover
+     out of its own time happens, as it always has for a click on
+     a thing — the deferral exists only so that a point at the
+     empty sky does not have to mean it */
+  function summonsEngage(){
+    pendingRevoke=false;
+    lastEngage=performance.now();
+    if(ownThing) exitOwnThing();
+  }
+  /* a press that became nothing — a press on the card, a press
+     released off everything — is engagement after all; the
+     deferral is brief, and this is its resolution */
+  function revokeTick(now){
+    if(pendingRevoke&&now-pendingRevokeAt>700){ pendingRevoke=false; if(ownThing) exitOwnThing(); }
+  }
+  function plantSuggestion(x,y){
+    sugg={ x:x, y:y, r:SUGG_RMIN+Math.random()*(SUGG_RMAX-SUGG_RMIN),
+      plantedAt:performance.now(), phase:'pending', considerAt:0, loiterEnd:0,
+      th:Math.random()*6.283, prec:Math.random()*6.283, ph:Math.random()*6.283,
+      dir:Math.random()<0.5?-1:1, revAt:0 };
+    /* a newer point replaces an older one, even mid-amble: the
+       animal sets the old errand down, returns to following, and
+       the beat runs again for the new one */
+    if(mode==='amble') mode='follow';
+  }
+  /* ============ the recommendation: the machine ============
+     Once a frame the suggestion is considered. It is taken up
+     only from the free states — plain following, or the animal's
+     own hold in a wandering (the hold is a pause in its own
+     business; when the beat ends there, the homing leg is set
+     down in the suggestion's favour) — and only after a beat of
+     one to three seconds spent in that free state: the finish of
+     the current moment, which reads as temperament, not lag.
+     Commitments — a summons in any phase, a flight, a rest — are
+     never interrupted; the suggestion waits under them, and
+     under a rest it can do no more than flavour the leaving when
+     the leaving comes (see the volition choices). */
+  function suggTick(now){
+    if(!sugg) return;
+    if(sugg.phase==='pending'&&now-sugg.plantedAt>SUGG_TTL){ sugg=null; return; }
+    if(mode==='amble'){
+      if(sugg.phase==='going'){
+        var sdx=sugg.x-bx, sdy=sugg.y-by;
+        /* the via is passed, not landed on: near enough is past */
+        if(sugg.via&&!sugg.viaDone){
+          var vdx=sugg.via.x-bx, vdy=sugg.via.y-by;
+          if(Math.sqrt(vdx*vdx+vdy*vdy)<80) sugg.viaDone=true;
+        }
+        /* arrival is the neighbourhood, never the point; and the
+           going is bounded — half a minute of ambling without
+           reaching the area is itself an arrival of a kind, and
+           the loiter's circuit, drawn around the point, gathers
+           the animal in from wherever the bound finds it */
+        if(Math.sqrt(sdx*sdx+sdy*sdy)<sugg.r||now-sugg.plantedAt>30000){
+          sugg.phase='loiter';
+          sugg.loiterEnd=now+10000+Math.random()*10000;
+          sugg.revAt=now+14000+Math.random()*16000;
+        }
+      } else if(sugg.phase==='loiter'&&now>=sugg.loiterEnd){
+        sugg=null; mode='follow';
+        /* under its own time, its life resumes at its own pace —
+           not on the recommendation's heels */
+        if(ownThing) wanderNext=now+6000+Math.random()*6000;
+      }
+      return;
+    }
+    if(sugg.phase!=='pending') return;
+    /* a commitment — a summons in any phase, a flight, a rest, a
+       goal that is not its own — restarts the beat: the moment it
+       was finishing was replaced, not paused. A graze of the
+       ground or a frame of not-yet-seen only pauses it: the beat
+       is measured in the animal's free time, and a butterfly that
+       brushes the wildflowers while following has not been
+       claimed by anything */
+    var committed=(mode==='attend'||mode==='fly'||mode==='rest'||mode==='goal'||(mode==='hold'&&!wanderActive));
+    if(committed){ sugg.considerAt=0; return; }
+    if(!seen||grounded) return;
+    var free=(mode==='follow')||(mode==='hold'&&wanderActive);
+    if(!free){ sugg.considerAt=0; return; }
+    if(!sugg.considerAt){ sugg.considerAt=now+1000+Math.random()*2000; return; }
+    if(now<sugg.considerAt||!canFly()) return;
+    if(wanderActive) clearVolition();
+    /* the amble's route: for any real distance, the animal does
+       not take the direct line — it routes by way of a point of
+       its own, well off the line (two-fifths to three-fifths of
+       the journey, to a side), and flies the two legs in its
+       wandering character. A detour is what an amble IS; a
+       perturbed straight line measured 1.05–1.30 against the
+       summons' 1.07, which is a direct flight in all but name */
+    sugg.via=null; sugg.viaDone=false;
+    var d0=Math.sqrt((sugg.x-bx)*(sugg.x-bx)+(sugg.y-by)*(sugg.y-by));
+    if(d0>240){
+      /* the side is chosen for the room it has: a detour whose
+         point falls outside the stage gets clamped back onto
+         the direct line and stops being a detour at all
+         (measured: a floor-side via on a low diagonal read 1.02) */
+      var latF=0.42+Math.random()*0.16, mx=bx+(sugg.x-bx)*0.5, my=by+(sugg.y-by)*0.5;
+      var pxn=-(sugg.y-by)/d0, pyn=(sugg.x-bx)/d0;
+      var mkVia=function(s){ return { x:mx+pxn*latF*d0*s, y:my+pyn*latF*d0*s }; };
+      var inStage=function(p){ return p.x>=40&&p.x<=innerWidth-40&&p.y>=50&&p.y<=innerHeight-120; };
+      var s0=Math.random()<0.5?-1:1, vA=mkVia(s0), vB=mkVia(-s0);
+      var vPick=inStage(vA)?vA:(inStage(vB)?vB:vA);
+      sugg.via={ x:clamp(vPick.x,40,Math.max(41,innerWidth-40)),
+                 y:clamp(vPick.y,50,Math.max(51,innerHeight-120)) };
+    }
+    sugg.phase='going';
+    sugg.pathPx=0; sugg.sx=bx; sugg.sy=by; sugg.lastX=bx; sugg.lastY=by;
+    mode='amble';
   }
   /* ============ the fourth wall: the gate and the lift ============
      wallTick keeps the awareness state: which open menu the light
@@ -2515,7 +2743,7 @@
     }
   }
   addEventListener('wheel',noteEngage,{passive:true});
-  addEventListener('touchstart',noteEngage,{passive:true});
+  addEventListener('touchstart',function(){ if(ownThing){ pendingRevoke=true; pendingRevokeAt=performance.now(); lastEngage=performance.now(); } else noteEngage(); },{passive:true});
   document.getElementById('envPanel').addEventListener('input',noteEngage);
   var throttleSlider=document.getElementById('throttleSlider'), throttleVal=document.getElementById('throttleVal');
   throttleSlider.addEventListener('input',function(){
@@ -3312,6 +3540,7 @@ function articulate(dt, now, S){
       attendPhase:(mode==='attend'&&attend)?attend.phase:null,
       attendAckMs:(mode==='attend'&&attend&&attend.phase==='ack')?Math.max(0,Math.round(attend.ackEnd-performance.now())):null,
       attendAnchor:(mode==='attend'&&attend)?{x:Math.round(attend.x),y:Math.round(attend.y)}:null,
+      sugg:sugg?{ x:Math.round(sugg.x), y:Math.round(sugg.y), r:Math.round(sugg.r), phase:sugg.phase, ageMs:Math.round(performance.now()-sugg.plantedAt), considerInMs:sugg.considerAt?Math.max(0,Math.round(sugg.considerAt-performance.now())):null, loiterMs:sugg.phase==='loiter'?Math.max(0,Math.round(sugg.loiterEnd-performance.now())):null, pathPx:sugg.pathPx!==undefined?Math.round(sugg.pathPx):null, dispPx:sugg.sx!==undefined?Math.round(Math.sqrt((bx-sugg.sx)*(bx-sugg.sx)+(by-sugg.sy)*(by-sugg.sy))):null, viaDone:!!sugg.viaDone }:null,
       skin:skinKey,
       sinPhase:Math.sin(phase), flowersOn:flowersOn, abdomenOn:abdomenOn, legsOn:legsOn,
       farRest:(gravMode==='radial'&&altA<=0.001&&!canFly()) }; },
