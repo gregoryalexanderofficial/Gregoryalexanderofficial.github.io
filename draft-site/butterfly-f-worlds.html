@@ -179,8 +179,12 @@
   .drawerCtl button.on{background:#4a3f14;color:#f6e7bd;border-color:rgba(242,214,140,.6);}
   .switcher .dwBtn{font-size:11px;padding:11px 7px;color:#79839a;}
   .switcher .dwBtn.on{background:#4a3f14;color:#f6e7bd;}
-  /* the whose-time whisper: readable with every panel shelved */
-  #ownWhisper{position:fixed;right:14px;bottom:12px;z-index:60;pointer-events:none;font-style:italic;font-size:11.5px;letter-spacing:.03em;color:rgba(201,207,221,.55);}
+  /* the auric burst: a small purple halo that blooms at the animal
+     the moment its time becomes its own. A DOM layer at z 100 —
+     above the 2D animal (90) and the 3D overlay (95), below the
+     drawers (108) — so it reads in both body modes. */
+  #auricBurst{position:fixed;left:0;top:0;width:180px;height:180px;margin:-90px 0 0 -90px;border-radius:50%;pointer-events:none;z-index:100;opacity:0;
+    background:radial-gradient(circle,rgba(190,150,255,0) 0%,rgba(178,132,255,.34) 42%,rgba(150,100,255,.15) 62%,rgba(150,100,255,0) 72%);}
   /* on narrow screens the telemetry drawer returns (as a drawer,
      not a fixture) and no drawer exceeds ~85% of the width */
   @media (max-width:900px){ #tele{display:block;width:min(252px,85vw);} }
@@ -493,6 +497,7 @@
 <circle cx="50.81" cy="44.03" r="0.36" fill="#c9d2f2" opacity=".85"/></g>
 </svg><div class="skin pskin" data-skin="monarch-photo" style="display:none"><img class="wL" style="transform-origin:50% 33.45%" src="assets/photo-monarch-l.png" alt=""><img class="wR" style="transform-origin:50% 33.45%" src="assets/photo-monarch-r.png" alt=""><img src="assets/photo-monarch-b.png" alt="Monarch butterfly specimen photograph"></div><div class="skin pskin" data-skin="morpho-photo" style="display:none"><img class="wL" style="transform-origin:50% 43.42%" src="assets/photo-morpho-l.png" alt=""><img class="wR" style="transform-origin:50% 43.42%" src="assets/photo-morpho-r.png" alt=""><img src="assets/photo-morpho-b.png" alt="Blue morpho butterfly specimen photograph"></div><div class="skin pskin" data-skin="morpho-shimmer" style="display:none"><img class="wL" style="transform-origin:50% 43.42%" src="assets/photo-morpho-l.png" alt=""><img class="shim shimL" style="transform-origin:50% 43.42%" src="assets/photo-morpho-l.png" alt=""><img class="wR" style="transform-origin:50% 43.42%" src="assets/photo-morpho-r.png" alt=""><img class="shim shimR" style="transform-origin:50% 43.42%" src="assets/photo-morpho-r.png" alt=""><img src="assets/photo-morpho-b.png" alt="Blue morpho butterfly specimen photograph with iridescent shimmer"></div><div class="skin pskin" data-skin="blue-ai" style="display:none"><img class="wL" style="transform-origin:50% 31.78%" src="assets/photo-blueai2-l.png" alt=""><img class="wR" style="transform-origin:50% 31.78%" src="assets/photo-blueai2-r.png" alt=""><img src="assets/photo-blueai2-b.png" alt="Silvery blue butterfly, AI-generated rendering, anatomically corrected"></div></div>
 <canvas id="gl3d" aria-hidden="true"></canvas>
+<div id="auricBurst" aria-hidden="true"></div>
 <div id="ptr"><div class="f-light"></div></div>
 <div id="noAir">No air. The wings have nothing to bite, so flight is impossible here: the butterfly sinks toward the near field and comes to rest among the wildflowers at the base, low and close. This is honest, not a bug. Ease a whisper of air into the density dial and watch the depth gauge &mdash; there is a threshold where flight comes back.</div>
 <div id="tele" aria-label="Telemetry">
@@ -583,7 +588,6 @@
 <button type="button" class="edgetab" id="tabL" data-tab="tele">telemetry</button>
 <button type="button" class="edgetab" id="tabR" data-tab="env">dials</button>
 <button type="button" class="edgetab" id="tabB" data-tab="world">worlds &#9650;</button>
-<div id="ownWhisper">in your service</div>
 <button id="mapBtn" type="button">What the laboratory knows</button>
 <div id="mapPanel" role="dialog" aria-label="What the laboratory knows">
   <h2>What the laboratory knows</h2>
@@ -610,8 +614,8 @@
   <ul>
     <li><strong>Rest is a posture, not a freeze.</strong> On a perch the wings ease into a bask &mdash; held open, settling &mdash; and every few seconds the animal makes one slow, partial adjustment, opening and closing a little, the way a resting butterfly shifts on its flower and re-settles. Modelled behaviour, labelled as such; nothing about the flight physics changes for it.</li>
     <li><strong>Volition, and perch tenacity.</strong> A perched butterfly <em>stays</em> perched. Moving the light &mdash; however fast, even straight over the animal &mdash; never dislodges it; only a click summons it somewhere new. Its own volition works on a dwell: each stay draws a fresh window of roughly five to ten seconds, and at the window&rsquo;s end the animal chooses &mdash; about half the time it simply stays, and the window renews, so some stays run long. When it does go, the favoured outcome is a short local flutter and a return to the same perch; a wider wander to another perch is the less likely road. While an information box is open, a butterfly sitting on it keeps its volition local to the box &mdash; a flutter around it, then back onto its edge. Unperched, its flights of its own begin when its own time comes &mdash; the throttle, next &mdash; rather than by the older fixed wait of about twenty seconds, which this rule replaces. Any click or change of world interrupts a volition flight instantly, and the whole behaviour can be switched off in the panel (&ldquo;let it wander&rdquo;). A spontaneous flight is a self-issued goal riding on the same controller; no new physics was added for it.</li>
-    <li><strong>Its own time, and the throttle.</strong> The laboratory keeps a second clock, and it is the visitor&rsquo;s, not the animal&rsquo;s: it measures how long you have been still. Still means still &mdash; no movement of the light, no click or tap, no key, no hand on the panel&rsquo;s dials; any of those is engagement, and any of them resets the clock. When the stillness has lasted the length set on the panel&rsquo;s autonomy throttle &mdash; Greg&rsquo;s proposal was five to ten seconds; the dial runs from three to twenty and stands at seven &mdash; the animal&rsquo;s time becomes its own, and it leaves your service from wherever it is free to leave: from following, from holding station, from a perch it chose itself. A summons finishes first: its own time never takes the animal out of a constellation sequence, out of a flight a click set going, or off a perch a click put it on &mdash; it begins only where nothing you asked is still owed. While the time is its own, it draws on the repertoire it already has &mdash; self-chosen flights from perch to perch, the dwell and its choices on each stay, the bask, the short local flutter and the return &mdash; and it goes on choosing until you engage again. The first movement of the light ends its own time at once: mid-flight it retargets to you, and off a perch of its own choosing it departs in earnest &mdash; a real takeoff, not a vanishing &mdash; and comes back to the light. The panel says whose time it is, so the handover can be watched happening. One honesty, in the sheet&rsquo;s keeping: the vocabulary of its own time is still being gathered. What is here is the repertoire the animal already had, given a new trigger and a freer hand &mdash; what else a butterfly does with time of its own, the wide patrol among it, is Greg&rsquo;s question, still open, and has not been pre-empted by this build.</li>
-    <li><strong>The drawers.</strong> The laboratory&rsquo;s three panels &mdash; the telemetry at the left, the dials at the right, the worlds along the bottom &mdash; live shelved off their edges, so the sky is whole and nothing stands in it. Bring the light to the very edge of the screen, or touch the small tab that waits there, and the panel slides out over the sky; the sky itself never moves. Move away and it shelves itself again after a short grace, or shelve it at once with its close button or the Esc key; a panel can be pinned open with its pin, and a pinned panel stays until it is unpinned or closed. Working the panels is engagement, like any other: the stillness clock does not run while a panel is in use. And because the handover to its own time is easiest to miss with your hands off and the panels away, a whisper of text in the lower corner always says whose time it is.</li>
+    <li><strong>Its own time, and the throttle.</strong> The laboratory keeps a second clock, and it is the visitor&rsquo;s, not the animal&rsquo;s: it measures how long you have been still. Still means still &mdash; no movement of the light, no click or tap, no key, no hand on the panel&rsquo;s dials; any of those is engagement, and any of them resets the clock. When the stillness has lasted the length set on the panel&rsquo;s autonomy throttle &mdash; Greg&rsquo;s proposal was five to ten seconds; the dial runs from three to twenty and stands at seven &mdash; the animal&rsquo;s time becomes its own, and it leaves your service from wherever it is free to leave: from following, from holding station, from a perch it chose itself. A summons finishes first: its own time never takes the animal out of a constellation sequence, out of a flight a click set going, or off a perch a click put it on &mdash; it begins only where nothing you asked is still owed. While the time is its own, it draws on the repertoire it already has &mdash; self-chosen flights from perch to perch, the dwell and its choices on each stay, the bask, the short local flutter and the return &mdash; and it goes on choosing until you engage again. The first movement of the light ends its own time at once: mid-flight it retargets to you, and off a perch of its own choosing it departs in earnest &mdash; a real takeoff, not a vanishing &mdash; and comes back to the light. The panel says whose time it is, so the handover can be watched happening. A small purple bloom marks the moment the time becomes its own &mdash; an experiment, just for fun. One honesty, in the sheet&rsquo;s keeping: the vocabulary of its own time is still being gathered. What is here is the repertoire the animal already had, given a new trigger and a freer hand &mdash; what else a butterfly does with time of its own, the wide patrol among it, is Greg&rsquo;s question, still open, and has not been pre-empted by this build.</li>
+    <li><strong>The drawers.</strong> The laboratory&rsquo;s three panels &mdash; the telemetry at the left, the dials at the right, the worlds along the bottom &mdash; live shelved off their edges, so the sky is whole and nothing stands in it. Bring the light to the very edge of the screen, or touch the small tab that waits there, and the panel slides out over the sky; the sky itself never moves. Move away and it shelves itself again after a short grace, or shelve it at once with its close button or the Esc key; a panel can be pinned open with its pin, and a pinned panel stays until it is unpinned or closed. Working the panels is engagement, like any other: the stillness clock does not run while a panel is in use.</li>
   </ul>
   <h3>The worlds</h3>
   <table>
@@ -1930,6 +1934,24 @@
      continue, now under its own time. While its time is its own,
      wanderTick's dwell machinery and this layer's follow-branch
      keep it choosing; nothing here adds a behaviour. */
+  /* the auric burst: fired on the false-to-true edge of ownThing,
+     and nowhere else — not on the return to service, not on load.
+     engageTick is the only place that edge happens (the wander
+     toggle hands time back, and hands it over only through this
+     same gate), so the bloom is tied to the flag itself. It is a
+     DOM halo above both body renderings, centred on the animal. */
+  var auricEl=document.getElementById('auricBurst'), auricAnim=null, auricLast=0;
+  function auricBurst(){
+    if(!auricEl) return;
+    auricLast=performance.now();
+    auricEl.style.left=bx+'px'; auricEl.style.top=by+'px';
+    if(auricAnim) auricAnim.cancel();
+    auricAnim=auricEl.animate([
+      { transform:'scale(.35)', opacity:0 },
+      { transform:'scale(.85)', opacity:.9, offset:.3 },
+      { transform:'scale(1.6)', opacity:0 }
+    ],{ duration:2000, easing:'ease-out' });
+  }
   function engageTick(now){
     if(ownThing||!wanderOn||!seen||grounded) return;
     if(now-lastEngage<throttleMs) return;
@@ -1937,6 +1959,7 @@
     if(mode==='rest'&&restSummoned) return;
     if(mode==='hold'&&!wanderActive) clearGoal();
     ownThing=true; ownSince=now;
+    auricBurst();
     if(mode==='follow'&&canFly()&&!card.classList.contains('open')) startWander(now);
   }
   /* the handover back: the first engagement ends its own time at
@@ -2605,8 +2628,6 @@ function articulate(dt, now, S){
      its close button and Esc shelve it at once; its pin holds it
      open against the grace. Hovering strips, tabs and panels is
      engagement, like any other use of the page. */
-  var ownWhisperEl=document.getElementById('ownWhisper');
-  setInterval(function(){ if(ownWhisperEl) ownWhisperEl.textContent=ownThing?'its own time':'in your service'; },400);
   var DRAWERS={
     tele:{ el:document.getElementById('tele'), open:false, pinned:false, timer:null },
     env:{ el:document.getElementById('envPanel'), open:false, pinned:false, timer:null },
@@ -2725,7 +2746,8 @@ function articulate(dt, now, S){
     openDrawer:function(n){ openDrawer(n); },
     closeDrawer:function(n){ closeDrawer(n,true); },
     closeDrawers:function(){ closeAllDrawers(); },
-    whisper:function(){ return ownWhisperEl?ownWhisperEl.textContent:null; },
+    burstAge:function(){ return auricLast?Math.round(performance.now()-auricLast):null; },
+    burstState:function(){ return auricAnim?auricAnim.playState:null; },
     perch:function(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name){ clearVolition(); flyToPerch(PERCHES[i],true); return true; } } return false; },
     perchPoint:function(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name) return { x:PERCHES[i].x/100*innerWidth, y:PERCHES[i].y/100*innerHeight }; } return null; },
     restName:function(){ return restName; }
