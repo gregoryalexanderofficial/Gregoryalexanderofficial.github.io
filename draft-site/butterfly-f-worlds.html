@@ -148,6 +148,43 @@
      panel's own top stays on screen. */
   @media (max-width:1000px) and (min-height:600px){ #envPanel{ bottom:100px; } }
   @media (max-width:700px) and (min-height:640px){ #envPanel{ bottom:140px; } }
+  /* ===== the drawers: the three panels live off their edges =====
+     Each panel overlays the sky when open and slides off its own
+     edge when shelved; the stage itself never moves. Drawers sit
+     at z 108 — above the 3D overlay (95) and the sheet (95), below
+     the pointer light (120) — because the visitor must be able to
+     read the controls. Strips and tabs sit at 109. */
+  #tele,#envPanel{transition:transform .25s ease-out,visibility 0s linear .25s;}
+  .switcher{transition:transform .25s ease-out,visibility 0s linear .25s;}
+  #tele{transform:translateX(calc(-100% - 26px));visibility:hidden;z-index:108;}
+  #envPanel{transform:translateX(calc(100% + 26px));visibility:hidden;z-index:108;max-height:calc(100vh - 96px);overflow-y:auto;}
+  .switcher{transform:translate(-50%,calc(100% + 26px));visibility:hidden;z-index:108;}
+  #tele.open,#envPanel.open{transform:translateX(0);visibility:visible;transition:transform .25s ease-out,visibility 0s;}
+  #tele.open{pointer-events:auto;}
+  .switcher.open{transform:translate(-50%,0);visibility:visible;transition:transform .25s ease-out,visibility 0s;}
+  #tele h2{padding-right:76px;}
+  #envPanel .envName{padding-right:76px;}
+  .hotstrip{position:fixed;z-index:109;background:transparent;}
+  #hotL{left:0;top:0;bottom:0;width:12px;}
+  #hotR{right:0;top:0;bottom:0;width:12px;}
+  #hotB{left:0;right:0;bottom:0;height:12px;}
+  .edgetab{position:fixed;z-index:109;appearance:none;-webkit-appearance:none;background:rgba(8,12,24,.72);border:1px solid rgba(242,214,140,.30);color:#9aa3b5;font-family:inherit;font-size:10.5px;letter-spacing:.08em;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;}
+  .edgetab:hover{color:#f6e7bd;border-color:rgba(242,214,140,.55);}
+  #tabL{left:0;top:50%;transform:translateY(-50%);width:17px;height:78px;border-left:0;border-radius:0 8px 8px 0;writing-mode:vertical-rl;}
+  #tabR{right:0;top:50%;transform:translateY(-50%);width:17px;height:78px;border-right:0;border-radius:8px 0 0 8px;writing-mode:vertical-rl;}
+  #tabB{bottom:0;left:50%;transform:translateX(-50%);height:17px;min-width:118px;border-bottom:0;border-radius:8px 8px 0 0;padding:0 12px;}
+  .drawerCtl{position:absolute;top:8px;right:10px;display:flex;gap:6px;z-index:2;}
+  .drawerCtl button{appearance:none;-webkit-appearance:none;background:transparent;border:1px solid rgba(242,214,140,.30);border-radius:999px;color:#9aa3b5;font-family:inherit;font-size:10.5px;line-height:1;padding:4px 8px;}
+  .drawerCtl button:hover{color:#f6e7bd;}
+  .drawerCtl button.on{background:#4a3f14;color:#f6e7bd;border-color:rgba(242,214,140,.6);}
+  .switcher .dwBtn{font-size:11px;padding:11px 7px;color:#79839a;}
+  .switcher .dwBtn.on{background:#4a3f14;color:#f6e7bd;}
+  /* the whose-time whisper: readable with every panel shelved */
+  #ownWhisper{position:fixed;right:14px;bottom:12px;z-index:60;pointer-events:none;font-style:italic;font-size:11.5px;letter-spacing:.03em;color:rgba(201,207,221,.55);}
+  /* on narrow screens the telemetry drawer returns (as a drawer,
+     not a fixture) and no drawer exceeds ~85% of the width */
+  @media (max-width:900px){ #tele{display:block;width:min(252px,85vw);} }
+  @media (max-width:700px){ #envPanel{width:min(236px,85vw);} }
 </style></head><body>
 <div id="sky"></div><canvas id="stars"></canvas>
 <div id="fieldWrap"></div>
@@ -459,6 +496,7 @@
 <div id="ptr"><div class="f-light"></div></div>
 <div id="noAir">No air. The wings have nothing to bite, so flight is impossible here: the butterfly sinks toward the near field and comes to rest among the wildflowers at the base, low and close. This is honest, not a bug. Ease a whisper of air into the density dial and watch the depth gauge &mdash; there is a threshold where flight comes back.</div>
 <div id="tele" aria-label="Telemetry">
+  <div class="drawerCtl"><button type="button" data-pin="tele" aria-label="Pin the telemetry panel open">pin</button><button type="button" data-close="tele" aria-label="Shelve the telemetry panel">&times;</button></div>
   <h2>TELEMETRY &mdash; the animal, measured live</h2>
   <table>
     <tr><td class="k">world</td><td class="v" id="tWorld">Earth</td></tr>
@@ -484,6 +522,7 @@
 <div class="hint">move slowly &middot; click a constellation, a star, or the empty sky &middot; change the world, and watch it adapt</div>
 <div id="worldCap"></div>
 <div id="envPanel" aria-label="Environment dials">
+  <div class="drawerCtl"><button type="button" data-pin="env" aria-label="Pin the dials panel open">pin</button><button type="button" data-close="env" aria-label="Shelve the dials panel">&times;</button></div>
   <p class="envName" id="envName">Earth</p>
   <div class="gravRow"><span class="gravLab">the body &mdash; one animal, seven skins</span></div>
   <div class="gravRow"><span class="gravLab">Monarch</span>
@@ -534,8 +573,17 @@
   <button type="button" data-world="moon">The Moon</button>
   <button type="button" data-world="titan">Titan</button>
   <button type="button" data-world="magic">Earth air, Moon gravity</button>
+  <button type="button" class="dwBtn" data-pin="world" aria-label="Pin the worlds panel open">pin</button>
+  <button type="button" class="dwBtn" data-close="world" aria-label="Shelve the worlds panel">&times;</button>
 </div>
 <div class="hud"><a href="butterfly-gallery.html">&larr; butterfly gallery</a> &middot; the flight laboratory</div>
+<div class="hotstrip" id="hotL" data-strip="tele"></div>
+<div class="hotstrip" id="hotR" data-strip="env"></div>
+<div class="hotstrip" id="hotB" data-strip="world"></div>
+<button type="button" class="edgetab" id="tabL" data-tab="tele">telemetry</button>
+<button type="button" class="edgetab" id="tabR" data-tab="env">dials</button>
+<button type="button" class="edgetab" id="tabB" data-tab="world">worlds &#9650;</button>
+<div id="ownWhisper">in your service</div>
 <button id="mapBtn" type="button">What the laboratory knows</button>
 <div id="mapPanel" role="dialog" aria-label="What the laboratory knows">
   <h2>What the laboratory knows</h2>
@@ -563,6 +611,7 @@
     <li><strong>Rest is a posture, not a freeze.</strong> On a perch the wings ease into a bask &mdash; held open, settling &mdash; and every few seconds the animal makes one slow, partial adjustment, opening and closing a little, the way a resting butterfly shifts on its flower and re-settles. Modelled behaviour, labelled as such; nothing about the flight physics changes for it.</li>
     <li><strong>Volition, and perch tenacity.</strong> A perched butterfly <em>stays</em> perched. Moving the light &mdash; however fast, even straight over the animal &mdash; never dislodges it; only a click summons it somewhere new. Its own volition works on a dwell: each stay draws a fresh window of roughly five to ten seconds, and at the window&rsquo;s end the animal chooses &mdash; about half the time it simply stays, and the window renews, so some stays run long. When it does go, the favoured outcome is a short local flutter and a return to the same perch; a wider wander to another perch is the less likely road. While an information box is open, a butterfly sitting on it keeps its volition local to the box &mdash; a flutter around it, then back onto its edge. Unperched, its flights of its own begin when its own time comes &mdash; the throttle, next &mdash; rather than by the older fixed wait of about twenty seconds, which this rule replaces. Any click or change of world interrupts a volition flight instantly, and the whole behaviour can be switched off in the panel (&ldquo;let it wander&rdquo;). A spontaneous flight is a self-issued goal riding on the same controller; no new physics was added for it.</li>
     <li><strong>Its own time, and the throttle.</strong> The laboratory keeps a second clock, and it is the visitor&rsquo;s, not the animal&rsquo;s: it measures how long you have been still. Still means still &mdash; no movement of the light, no click or tap, no key, no hand on the panel&rsquo;s dials; any of those is engagement, and any of them resets the clock. When the stillness has lasted the length set on the panel&rsquo;s autonomy throttle &mdash; Greg&rsquo;s proposal was five to ten seconds; the dial runs from three to twenty and stands at seven &mdash; the animal&rsquo;s time becomes its own, and it leaves your service from wherever it is free to leave: from following, from holding station, from a perch it chose itself. A summons finishes first: its own time never takes the animal out of a constellation sequence, out of a flight a click set going, or off a perch a click put it on &mdash; it begins only where nothing you asked is still owed. While the time is its own, it draws on the repertoire it already has &mdash; self-chosen flights from perch to perch, the dwell and its choices on each stay, the bask, the short local flutter and the return &mdash; and it goes on choosing until you engage again. The first movement of the light ends its own time at once: mid-flight it retargets to you, and off a perch of its own choosing it departs in earnest &mdash; a real takeoff, not a vanishing &mdash; and comes back to the light. The panel says whose time it is, so the handover can be watched happening. One honesty, in the sheet&rsquo;s keeping: the vocabulary of its own time is still being gathered. What is here is the repertoire the animal already had, given a new trigger and a freer hand &mdash; what else a butterfly does with time of its own, the wide patrol among it, is Greg&rsquo;s question, still open, and has not been pre-empted by this build.</li>
+    <li><strong>The drawers.</strong> The laboratory&rsquo;s three panels &mdash; the telemetry at the left, the dials at the right, the worlds along the bottom &mdash; live shelved off their edges, so the sky is whole and nothing stands in it. Bring the light to the very edge of the screen, or touch the small tab that waits there, and the panel slides out over the sky; the sky itself never moves. Move away and it shelves itself again after a short grace, or shelve it at once with its close button or the Esc key; a panel can be pinned open with its pin, and a pinned panel stays until it is unpinned or closed. Working the panels is engagement, like any other: the stillness clock does not run while a panel is in use. And because the handover to its own time is easiest to miss with your hands off and the panels away, a whisper of text in the lower corner always says whose time it is.</li>
   </ul>
   <h3>The worlds</h3>
   <table>
@@ -746,6 +795,7 @@
   }
   function openSkyCard(key, ax, ay, groupKey){
     var info=skyInfo(key); if(!info) return false;
+    closeDrawersSoft();
     lastInteract=performance.now();
     noteEngage();
     clearVolition();
@@ -772,7 +822,7 @@
   card.addEventListener('click',function(e){ e.stopPropagation(); });
   wrap.addEventListener('click',function(e){ if(e.target===wrap) skyTap(e); });
   document.getElementById('sky').addEventListener('click',function(e){ skyTap(e); });
-  addEventListener('keydown',function(e){ noteEngage(); if(e.key==='Escape'){ mapPanel.classList.remove('open'); closeCard(); } });
+  addEventListener('keydown',function(e){ noteEngage(); if(e.key==='Escape'){ mapPanel.classList.remove('open'); closeCard(); closeAllDrawers(); } });
   addEventListener('resize',function(){ sizeStars(); if(mode==='rest'){ if(restPos){ bx=restPos.x; by=restPos.y; } else { var c=boxPerch(); bx=c.x; by=c.y; } } });
   /* panels keep the pointer for themselves, so dragging a dial does not drag the butterfly */
   ['envPanel','worldSwitcher','mapPanel','tele'].forEach(function(id){
@@ -812,13 +862,14 @@
     noAir.classList.toggle('open', rho<0.02);
     updateNoAirText();
     var btns=document.querySelectorAll('#worldSwitcher button');
-    btns.forEach(function(b){ b.className=(b.getAttribute('data-world')===key?'on':''); });
+    btns.forEach(function(b){ if(b.getAttribute('data-world')) b.classList.toggle('on',b.getAttribute('data-world')===key); });
     descentMeter=0; if(gliding && rho<0.03){ gliding=false; flapTime=0; }
     if(logIt){ pendingLog={ t:performance.now()+5200, label:name }; }
     updateTele();
   }
   var wBtns=document.querySelectorAll('#worldSwitcher button');
   wBtns.forEach(function(b){
+    if(!b.getAttribute('data-world')) return;
     b.addEventListener('click',function(){
       var w=WORLDS[b.getAttribute('data-world')];
       setWorld(w.g,w.rho,b.getAttribute('data-world'),w.name,w.lesson,true);
@@ -961,6 +1012,7 @@
   modeBtn.addEventListener('click',function(){ clearGoal(); });
   document.getElementById('wanderToggle').addEventListener('change',function(){ wanderOn=this.checked; if(!wanderOn){ exitOwnThing(); cancelWander(); } });
   function skyTap(e){
+    closeDrawersSoft();
     if(card.classList.contains('open')) closeCard();
     clearVolition();
     setGoal(e.clientX, e.clientY, 'a free point in the sky');
@@ -2545,6 +2597,84 @@ function articulate(dt, now, S){
     return Math.abs(pa.x-pb.x);
   }
 
+  /* ============ the drawers: panels that live off their edges ============
+     The three panels overlay the sky when open and shelve off
+     their own edges when closed; the stage never moves. A hot
+     strip at each edge (or its tab, the touch path) slides a
+     panel out; leaving it shelves it again after a short grace;
+     its close button and Esc shelve it at once; its pin holds it
+     open against the grace. Hovering strips, tabs and panels is
+     engagement, like any other use of the page. */
+  var ownWhisperEl=document.getElementById('ownWhisper');
+  setInterval(function(){ if(ownWhisperEl) ownWhisperEl.textContent=ownThing?'its own time':'in your service'; },400);
+  var DRAWERS={
+    tele:{ el:document.getElementById('tele'), open:false, pinned:false, timer:null },
+    env:{ el:document.getElementById('envPanel'), open:false, pinned:false, timer:null },
+    world:{ el:document.getElementById('worldSwitcher'), open:false, pinned:false, timer:null }
+  };
+  function drawerPinBtn(name){
+    document.querySelectorAll('[data-pin="'+name+'"]').forEach(function(b){
+      b.classList.toggle('on',DRAWERS[name].pinned);
+      b.textContent=DRAWERS[name].pinned?'pinned':'pin';
+    });
+  }
+  function openDrawer(name){
+    var d=DRAWERS[name]; if(!d) return;
+    clearTimeout(d.timer); d.open=true; d.el.classList.add('open');
+  }
+  function closeDrawer(name,hard){
+    var d=DRAWERS[name]; if(!d) return;
+    clearTimeout(d.timer);
+    if(hard){ d.pinned=false; drawerPinBtn(name); }
+    d.open=false; d.el.classList.remove('open');
+  }
+  function scheduleDrawerClose(name){
+    var d=DRAWERS[name]; if(!d||d.pinned) return;
+    clearTimeout(d.timer);
+    d.timer=setTimeout(function(){ if(!d.pinned) closeDrawer(name); },700);
+  }
+  function closeDrawersSoft(){ for(var k in DRAWERS){ if(!DRAWERS[k].pinned) closeDrawer(k); } }
+  function closeAllDrawers(){ for(var k in DRAWERS) closeDrawer(k,true); }
+  Object.keys(DRAWERS).forEach(function(name){
+    var d=DRAWERS[name];
+    d.el.addEventListener('pointerenter',function(){ clearTimeout(d.timer); });
+    d.el.addEventListener('pointerleave',function(){ scheduleDrawerClose(name); });
+    d.el.addEventListener('pointermove',function(){ noteEngage(); });
+    d.el.addEventListener('pointerdown',function(){ noteEngage(); });
+  });
+  document.querySelectorAll('[data-strip]').forEach(function(s){
+    var name=s.getAttribute('data-strip');
+    s.addEventListener('pointerenter',function(){ noteEngage(); openDrawer(name); });
+    s.addEventListener('pointerleave',function(){ scheduleDrawerClose(name); });
+    s.addEventListener('pointermove',function(){ noteEngage(); });
+    s.addEventListener('pointerdown',function(){ noteEngage(); });
+  });
+  document.querySelectorAll('[data-tab]').forEach(function(t){
+    var name=t.getAttribute('data-tab');
+    t.addEventListener('click',function(e){
+      e.stopPropagation(); noteEngage();
+      if(DRAWERS[name].open) closeDrawer(name,true); else openDrawer(name);
+    });
+    t.addEventListener('pointermove',function(){ noteEngage(); });
+    t.addEventListener('pointerdown',function(){ noteEngage(); });
+    /* a mouse resting on the tab is at the edge, asking: open.
+       A touch tap must not — its click, which toggles, follows. */
+    t.addEventListener('pointerenter',function(e){ if(e.pointerType==='mouse'){ noteEngage(); openDrawer(name); } });
+    t.addEventListener('pointerleave',function(){ scheduleDrawerClose(name); });
+  });
+  document.querySelectorAll('[data-pin]').forEach(function(b){
+    var name=b.getAttribute('data-pin');
+    b.addEventListener('click',function(e){
+      e.stopPropagation(); noteEngage();
+      var d=DRAWERS[name]; d.pinned=!d.pinned; drawerPinBtn(name);
+      if(d.pinned) openDrawer(name); else scheduleDrawerClose(name);
+    });
+  });
+  document.querySelectorAll('[data-close]').forEach(function(b){
+    var name=b.getAttribute('data-close');
+    b.addEventListener('click',function(e){ e.stopPropagation(); noteEngage(); closeDrawer(name,true); });
+  });
+
   /* a handle for the laboratory's own measurements */
   window.__lab={
     state:function(){ return { bx:bx, by:by, vx:vx, vy:vy, depthCmd:depthCmd, beatDepth:beatDepth,
@@ -2591,6 +2721,11 @@ function articulate(dt, now, S){
     setThrottle:function(sec){ var v=Math.max(3,Math.min(20,Math.round(sec))); throttleMs=v*1000; throttleSlider.value=v; throttleVal.textContent=v; return throttleMs; },
     engageAge:function(ms){ lastEngage=performance.now()-ms; },
     engage:function(){ noteEngage(); },
+    drawers:function(){ var o={}; for(var k in DRAWERS) o[k]={open:DRAWERS[k].open,pinned:DRAWERS[k].pinned}; return o; },
+    openDrawer:function(n){ openDrawer(n); },
+    closeDrawer:function(n){ closeDrawer(n,true); },
+    closeDrawers:function(){ closeAllDrawers(); },
+    whisper:function(){ return ownWhisperEl?ownWhisperEl.textContent:null; },
     perch:function(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name){ clearVolition(); flyToPerch(PERCHES[i],true); return true; } } return false; },
     perchPoint:function(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name) return { x:PERCHES[i].x/100*innerWidth, y:PERCHES[i].y/100*innerHeight }; } return null; },
     restName:function(){ return restName; }
