@@ -122,6 +122,7 @@
     <li>The forces are the laboratory&rsquo;s lumped model, unchanged: this is 3D <em>rendering</em> truth, not computational fluid dynamics. The air is still and uniform; there is no wind and no weather.</li>
     <li>The 3D animal is built as a <strong>species profile</strong>: body, wing pattern, and its parameter row &mdash; the monarch&rsquo;s stroke amplitude of 103&ndash;124 degrees, its base rate, its glide ratio of about 4 &mdash; travel together in one object, and the engine reads the profile instead of scattering monarch numbers through the code. Two monarch bodies are aboard (the photograph and the drawing, switchable below left); the morpho and the blue will drop into the same engine later, bringing their own data with them.</li>
     <li>The flight volume is a shallow stage in front of the camera, and the geometry is the laboratory&rsquo;s stage geometry (down the screen is down). The radial geometry lives on the laboratory page, not here.</li>
+    <li><strong>The flower&rsquo;s depth is honest.</strong> The animal&rsquo;s wandering depth used to carry it through the flower head&rsquo;s own volume, and the seat&rsquo;s glow — a disc nearly twice the petal ring&rsquo;s width, with nothing visible at its edges — veiled any pass behind the seat plane, so the flower hid the animal across a shape larger than itself. Both are repaired: the glow now hugs the head it belongs to, and near the flower the flight&rsquo;s depth eases to a floor clear in front of the head, so passes by the flower are consistently in front of it, and passes behind it happen only on the far transits, occluded by the head itself.</li>
   </ul>
 </div>
 <div id="loadErr"></div>
@@ -241,8 +242,14 @@ var flower=new THREE.Group();
   }
   var heart=new THREE.Mesh(new THREE.SphereGeometry(0.19,12,10), new THREE.MeshStandardMaterial({color:0xc9a44a, roughness:0.6, emissive:0x33240a}));
   heart.scale.set(1,0.7,1); heart.position.set(0,0.10,0); headG.add(heart);
-  var glow=glowSprite('rgba(190,160,255,0.55)','rgba(120,90,220,0.12)');
-  glow.position.copy(seat); glow.scale.set(3.4,3.4,1); flower.add(glow);
+  /* the seat's glow, sized to the head it belongs to: the petal
+     ring spans about 1.9 units, and the glow hugs it. An earlier
+     3.4-unit disc — nearly twice the ring, with nothing visible at
+     its edges — veiled any pass behind the seat plane across its
+     whole width, an occluder with no visible surface, which is
+     what made near-flower passes read as false depth. */
+  var glow=glowSprite('rgba(190,160,255,0.38)','rgba(120,90,220,0.10)');
+  glow.position.copy(seat); glow.scale.set(1.9,1.9,1); flower.add(glow);
 })();
 scene.add(flower);
 
@@ -1131,7 +1138,23 @@ function frame(){
   var tz;
   if(mode==='goal'||mode==='hold') tz=-1.4;
   else if(mode==='fly'||mode==='rest'||grounded) tz=0.6;
-  else tz=1.2*Math.sin(now*0.00016)+0.7*Math.sin(now*0.000043+1.7);
+  else {
+    tz=1.2*Math.sin(now*0.00016)+0.7*Math.sin(now*0.000043+1.7);
+    /* depth respect for the flower: the free depth wander used to
+       carry the animal through the head's own volume (its front
+       surface reaches z ~ 1.1 at the axis) and flipped its
+       in-front/behind relation mid-pass. Near the flower the
+       wander's target is eased up to a floor of 1.55 — clear in
+       front of the whole head — fading in across the last stretch
+       so there is no depth pop at the boundary. Passes near the
+       flower are therefore consistently in front of it; passes
+       behind it happen only on the far transits (goal/hold, at a
+       steady depth behind the head's back surface), where the
+       occlusion is the head itself. */
+    var dFl=Math.sqrt(Math.pow(bx-PERCH.x,2)+Math.pow(by-PERCH.y,2));
+    var wFl=clamp((230-dFl)/90,0,1);
+    if(wFl>0) tz=tz+(Math.max(tz,1.55)-tz)*wFl;
+  }
   depthZ+=(tz-depthZ)*Math.min(1,dt*1.2);
   var sp2=Math.sqrt(vx*vx+vy*vy);
   var yawT=null;
@@ -1168,7 +1191,15 @@ window.__gl={
   setProfile:setProfile,
   profile:function(){ return activeProfile; },
   flyToPerch:flyToPerch,
-  setCam:function(az,el,d){ camAz=az; camEl=el; if(d) camDist=d; }
+  setCam:function(az,el,d){ camAz=az; camEl=el; if(d) camDist=d; },
+  /* diagnostics for the flower-occlusion question: read and pin
+     the flight depth, and reach the flower group, so pass-bys can
+     be staged at known depths and the glow isolated. */
+  depthZ:function(){ return depthZ; },
+  setDepthZ:function(z){ depthZ=z; },
+  sendTo:function(x,y){ tx=x; ty=y; },
+  project:function(x,y,z){ var v=new THREE.Vector3(wX(x),wY(y),z); v.project(camera); return { x:Math.round((v.x*0.5+0.5)*window.innerWidth), y:Math.round((0.5-v.y*0.5)*window.innerHeight) }; },
+  flower:flower
 };
 frame();
 })();
