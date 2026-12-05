@@ -514,6 +514,9 @@
   <input type="range" id="rhoSlider" min="0" max="5" step="0.005" value="1">
   <button type="button" id="modeBtn" disabled>following the light &mdash; click the sky to set a goal</button>
   <label class="wanderRow" for="wanderToggle"><input type="checkbox" id="wanderToggle" checked> let it wander, when nothing is asked of it</label>
+  <label for="throttleSlider">the autonomy throttle &mdash; be still this long, and its time becomes its own <b><span id="throttleVal">7</span>s</b></label>
+  <input type="range" id="throttleSlider" min="3" max="20" step="1" value="7">
+  <p id="ownLine" style="margin:8px 0 2px;font-size:12.5px;color:#9aa3b5;">whose time it is: <b id="ownState" style="color:#f2d492;font-weight:normal;">yours &mdash; it is in your service</b></p>
   <div class="gravRow">
     <span class="gravLab">gravity falls</span>
     <div class="gBtns">
@@ -558,7 +561,8 @@
   <h3>Behaviour: rest, and volition</h3>
   <ul>
     <li><strong>Rest is a posture, not a freeze.</strong> On a perch the wings ease into a bask &mdash; held open, settling &mdash; and every few seconds the animal makes one slow, partial adjustment, opening and closing a little, the way a resting butterfly shifts on its flower and re-settles. Modelled behaviour, labelled as such; nothing about the flight physics changes for it.</li>
-    <li><strong>Volition, and perch tenacity.</strong> A perched butterfly <em>stays</em> perched. Moving the light &mdash; however fast, even straight over the animal &mdash; never dislodges it; only a click summons it somewhere new. Its own volition works on a dwell: each stay draws a fresh window of roughly five to ten seconds, and at the window&rsquo;s end the animal chooses &mdash; about half the time it simply stays, and the window renews, so some stays run long. When it does go, the favoured outcome is a short local flutter and a return to the same perch; a wider wander to another perch is the less likely road. While an information box is open, a butterfly sitting on it keeps its volition local to the box &mdash; a flutter around it, then back onto its edge. Unperched, the older rule stands: if the light has been still and nothing asked of it for about twenty seconds, it may take a short flight of its own. Any click or change of world interrupts a volition flight instantly, and the whole behaviour can be switched off in the panel (&ldquo;let it wander&rdquo;). A spontaneous flight is a self-issued goal riding on the same controller; no new physics was added for it.</li>
+    <li><strong>Volition, and perch tenacity.</strong> A perched butterfly <em>stays</em> perched. Moving the light &mdash; however fast, even straight over the animal &mdash; never dislodges it; only a click summons it somewhere new. Its own volition works on a dwell: each stay draws a fresh window of roughly five to ten seconds, and at the window&rsquo;s end the animal chooses &mdash; about half the time it simply stays, and the window renews, so some stays run long. When it does go, the favoured outcome is a short local flutter and a return to the same perch; a wider wander to another perch is the less likely road. While an information box is open, a butterfly sitting on it keeps its volition local to the box &mdash; a flutter around it, then back onto its edge. Unperched, its flights of its own begin when its own time comes &mdash; the throttle, next &mdash; rather than by the older fixed wait of about twenty seconds, which this rule replaces. Any click or change of world interrupts a volition flight instantly, and the whole behaviour can be switched off in the panel (&ldquo;let it wander&rdquo;). A spontaneous flight is a self-issued goal riding on the same controller; no new physics was added for it.</li>
+    <li><strong>Its own time, and the throttle.</strong> The laboratory keeps a second clock, and it is the visitor&rsquo;s, not the animal&rsquo;s: it measures how long you have been still. Still means still &mdash; no movement of the light, no click or tap, no key, no hand on the panel&rsquo;s dials; any of those is engagement, and any of them resets the clock. When the stillness has lasted the length set on the panel&rsquo;s autonomy throttle &mdash; Greg&rsquo;s proposal was five to ten seconds; the dial runs from three to twenty and stands at seven &mdash; the animal&rsquo;s time becomes its own, and it leaves your service from wherever it is free to leave: from following, from holding station, from a perch it chose itself. A summons finishes first: its own time never takes the animal out of a constellation sequence, out of a flight a click set going, or off a perch a click put it on &mdash; it begins only where nothing you asked is still owed. While the time is its own, it draws on the repertoire it already has &mdash; self-chosen flights from perch to perch, the dwell and its choices on each stay, the bask, the short local flutter and the return &mdash; and it goes on choosing until you engage again. The first movement of the light ends its own time at once: mid-flight it retargets to you, and off a perch of its own choosing it departs in earnest &mdash; a real takeoff, not a vanishing &mdash; and comes back to the light. The panel says whose time it is, so the handover can be watched happening. One honesty, in the sheet&rsquo;s keeping: the vocabulary of its own time is still being gathered. What is here is the repertoire the animal already had, given a new trigger and a freer hand &mdash; what else a butterfly does with time of its own, the wide patrol among it, is Greg&rsquo;s question, still open, and has not been pre-empted by this build.</li>
   </ul>
   <h3>The worlds</h3>
   <table>
@@ -648,6 +652,7 @@
   var mode='follow', flyStart=-99999;
   function aim(x,y){
     lastInteract=performance.now();
+    noteEngage();
     /* a volition flight that began at a perch is the animal's own
        business: the light does not call it back mid-flutter (and
        never makes it chase — see tenacity in wanderTick). The
@@ -671,7 +676,7 @@
        the anchor 4px above the edge line so the edge passes under the thorax */
     return { x: innerWidth/2 - w/2 + w*0.68, y: innerHeight/2 - h/2 - 4 };
   }
-  function startFlight(){ flyStart=performance.now(); flyDest={box:true}; flyDestName='the box'; restPos=null; mode='fly'; }
+  function startFlight(summoned){ flyStart=performance.now(); flightSummoned=!!summoned; flyDest={box:true}; flyDestName='the box'; restPos=null; mode='fly'; }
   var SKY_INFO={
     "Ursa Major \u2014 the Plough":{ t:"Ursa Major \u2014 the Plough", b:"The Great Bear, and the most familiar shape in the northern sky: the seven bright stars of the Plough \u2014 the Big Dipper \u2014 are its hindquarters and tail. Dubhe and Merak, at the front of the bowl, are the Pointers: a line through them leads straight to Polaris. Mizar, in the middle of the handle, keeps a fainter companion, Alcor; telling the two apart was a traditional test of eyesight." },
     "Cassiopeia \u2014 the W":{ t:"Cassiopeia \u2014 the W", b:"The vain queen of Greek myth, set among the stars as a W \u2014 an M when the season turns her. Her five bright stars wheel around the pole opposite the Plough, so when one shape is low the other is high, and one of them is almost always in the sky. In the myth, Cassiopeia boasted of her beauty and was placed in the heavens as a lesson, spending half of every night upside down." },
@@ -742,6 +747,7 @@
   function openSkyCard(key, ax, ay, groupKey){
     var info=skyInfo(key); if(!info) return false;
     lastInteract=performance.now();
+    noteEngage();
     clearVolition();
     goal=null; goalMark.classList.remove('on'); resetModeBtn();
     cardTitle.textContent=info.t;
@@ -766,7 +772,7 @@
   card.addEventListener('click',function(e){ e.stopPropagation(); });
   wrap.addEventListener('click',function(e){ if(e.target===wrap) skyTap(e); });
   document.getElementById('sky').addEventListener('click',function(e){ skyTap(e); });
-  addEventListener('keydown',function(e){ if(e.key==='Escape'){ mapPanel.classList.remove('open'); closeCard(); } });
+  addEventListener('keydown',function(e){ noteEngage(); if(e.key==='Escape'){ mapPanel.classList.remove('open'); closeCard(); } });
   addEventListener('resize',function(){ sizeStars(); if(mode==='rest'){ if(restPos){ bx=restPos.x; by=restPos.y; } else { var c=boxPerch(); bx=c.x; by=c.y; } } });
   /* panels keep the pointer for themselves, so dragging a dial does not drag the butterfly */
   ['envPanel','worldSwitcher','mapPanel','tele'].forEach(function(id){
@@ -953,7 +959,7 @@
     resetModeBtn();
   }
   modeBtn.addEventListener('click',function(){ clearGoal(); });
-  document.getElementById('wanderToggle').addEventListener('change',function(){ wanderOn=this.checked; if(!wanderOn) cancelWander(); });
+  document.getElementById('wanderToggle').addEventListener('change',function(){ wanderOn=this.checked; if(!wanderOn){ exitOwnThing(); cancelWander(); } });
   function skyTap(e){
     if(card.classList.contains('open')) closeCard();
     clearVolition();
@@ -1038,7 +1044,7 @@
       }
       var t=el('text',{ x:x, y:y+26, 'class':'pName', 'text-anchor':'middle' }); t.textContent=p.n;
       var h=el('circle',{ cx:x, cy:y, r:16, 'class':'pHit' });
-      h.addEventListener('click',function(e){ e.stopPropagation(); clearVolition(); flyToPerch(p); });
+      h.addEventListener('click',function(e){ e.stopPropagation(); clearVolition(); flyToPerch(p,true); });
     });
   }
   buildPerches();
@@ -1078,7 +1084,7 @@
       rel('circle',{ cx:x, cy:y, r:5.6, 'class':'rSil' }, g);
       rel('path',{ d:'M '+(x-8)+' '+(y-3)+' A 9.5 9.5 0 0 1 '+(x+8)+' '+(y-3), 'class':'rRim' }, g);
       var h=rel('circle',{ cx:x, cy:y, r:17, 'class':'rHit' }, g);
-      h.addEventListener('click',function(e){ e.stopPropagation(); clearVolition(); flyToPerch(rf); });
+      h.addEventListener('click',function(e){ e.stopPropagation(); clearVolition(); flyToPerch(rf,true); });
       ringFlowers.push(rf);
     });
   }
@@ -1136,8 +1142,9 @@
     if(!flowersOn&&mode==='fly'&&flyDest&&flyDest.perchObj&&(flyDest.perchObj.kind==='flower'||flyDest.perchObj.kind==='grass')){ mode='follow'; flyDest=null; if(wanderActive){ wanderActive=false; wanderLeg=0; wanderHome=null; } }
     buildPerches(); buildRing();
   });
-  function flyToPerch(p){
+  function flyToPerch(p,summoned){
     attend=null;
+    flightSummoned=!!summoned;
     lastInteract=performance.now();
     closeCard();
     goal=null; goalMark.classList.remove('on'); resetModeBtn();
@@ -1177,6 +1184,12 @@
      window renews) or go. restOnBox marks a sit on the open box,
      whose volition is kept local to the box. */
   var DWELL_MIN=5000, DWELL_MAX=10000, dwellEnd=0, restOnBox=false;
+  /* whose errand a flight is on: a click's (summoned) or the
+     animal's own (volition). Recorded when the flight is issued,
+     and remembered by the rest it lands in — the autonomy layer
+     below reads it to know which perches are the animal's own
+     choices and which a summons put it on. */
+  var flightSummoned=false, restSummoned=false;
   /* attendance: a constellation or a star is a point, and points
      are attended, not landed on — see startAttend, the circuit in
      simStep, and the phase machine in wanderTick. A summons is
@@ -1186,6 +1199,21 @@
   var attend=null;
   var ACK_MIN=2000, ACK_MAX=5000;
   var attendPVy=0;   /* the circuit point's own vertical speed, set in simStep */
+  /* ============ engagement-idle autonomy: its own time ============
+     Greg's proposal (Dec 5): autonomy keyed not on the animal's
+     idleness but on the visitor's engagement. lastEngage is reset
+     by any engagement — pointer movement or press anywhere on the
+     page (the panel's dials included), taps, keys, the wheel. When
+     the stillness outlasts the throttle (the panel's dial, 3–20s,
+     standing at 7), the animal's time becomes its own: it leaves
+     service from the states it is free to leave — following,
+     holding station, its own choices — and chooses from the
+     repertoire it already has, flown by the volition machinery
+     below; no new animal was built for this, only a new trigger
+     and a freer hand. A summons finishes first: mid-sequence,
+     mid-summoned-flight, and perched-by-a-click are not taken
+     over. The first engagement ends its own time at once. */
+  var lastEngage=performance.now(), throttleMs=7000, ownThing=false, ownSince=0;
   /* the 2.0 body and the second geometry: abdomen undulation and
      legs are renderings keyed to the flight states (forces never
      read them); radial gravity moves the contest to a depth axis —
@@ -1313,6 +1341,7 @@
         mode='rest'; bx=gx; by=gy; restPos={x:gx,y:gy}; restName=flyDestName;
         restPerch=(flyDest&&flyDest.perchObj)?flyDest.perchObj:null; restSince=now; catchT=-1; pitchRot=0;
         restOnBox=!!(flyDest&&flyDest.box);
+        restSummoned=flightSummoned;
         dwellEnd=now+DWELL_MIN+Math.random()*(DWELL_MAX-DWELL_MIN);
         if(wanderActive&&(wanderLeg===1||wanderLeg===3)){ wanderActive=false; wanderLeg=0; wanderHomeBox=false; wanderFromPerch=false; wanderNext=now+50000+Math.random()*40000; }
         return { bob:rbobS, bank:rbankS, pitch:0 };
@@ -1619,7 +1648,8 @@
   var tWorld=document.getElementById('tWorld'), tGrav=document.getElementById('tGrav'), tState=document.getElementById('tState'),
       tDepth=document.getElementById('tDepth'), tRate=document.getElementById('tRate'),
       tGlide=document.getElementById('tGlide'), tSink=document.getElementById('tSink'),
-      tSat=document.getElementById('tSat'), worldLogEl=document.getElementById('worldLog');
+      tSat=document.getElementById('tSat'), worldLogEl=document.getElementById('worldLog'),
+      ownStateEl=document.getElementById('ownState');
   var glideSamples=[], depthSamples=[], logStarted=false;
   function glideShare(){
     if(!glideSamples.length) return 0;
@@ -1636,6 +1666,7 @@
     if(mode==='hold'&&goal) return 'holding station — '+goal.name;
     if(mode==='fly') return 'on its way to '+flyDestName;
     if(gliding) return glideKind==='coast' ? 'coasting on spare lift' : 'gliding';
+    if(ownThing) return 'on its own time, between choices';
     return 'following the light';
   }
   function updateTele(){
@@ -1650,6 +1681,7 @@
     var sat = depthCmd>=DEPTH_MAX-0.005 ? 'at depth limit' : (depthCmd<=DEPTH_MIN+0.005 ? 'at depth floor' : 'within authority');
     tSat.textContent=sat;
     tSat.className='v'+(sat==='within authority'?'':' sat');
+    if(ownStateEl) ownStateEl.textContent=ownThing?'its own \u2014 it is doing its own thing':'yours \u2014 it is in your service';
   }
   function takeLogSnapshot(label){
     var sum=0,n=0;
@@ -1678,6 +1710,7 @@
     cx.clearRect(0,0,W,H);
     for(var i=0;i<stars.length;i++){ var st=stars[i],tw=st.a*(0.55+0.45*Math.sin(now*.001*st.s+st.p)); cx.beginPath(); cx.arc(st.x,st.y,st.r,0,6.29); cx.fillStyle='rgba(230,238,255,'+tw.toFixed(3)+')'; cx.fill(); }
     ptr.style.transform='translate('+px+'px,'+py+'px)';
+    engageTick(now);
     wanderTick(now);
     var r=simStep(dt,now);
     prevBob=r.bob; prevBank=r.bank;
@@ -1809,7 +1842,7 @@
         if(Math.sqrt(adx2*adx2+ady2*ady2)<60){ attend.phase='ack'; attend.ackEnd=now+ACK_MIN+Math.random()*(ACK_MAX-ACK_MIN); }
       } else if(now>=attend.ackEnd){
         if(card.classList.contains('open')){
-          if(canFly()){ attend=null; startFlight(); }
+          if(canFly()){ attend=null; startFlight(true); }
           else attend.ackEnd=now+1500;
         } else { attend=null; mode='follow'; }
       }
@@ -1826,10 +1859,65 @@
       return;
     }
     if(mode!=='follow') return;
+    if(!ownThing) return;
     if(card.classList.contains('open')) return;
     if(!canFly()) return;
-    if(now-lastInteract>20000&&now>=wanderNext) startWander(now);
+    if(now>=wanderNext) startWander(now);
   }
+  /* ============ its own time: the engagement layer ============
+     The trigger and the handover for the autonomy state declared
+     above. Entry is judged here, once a frame, against the
+     commitment boundary: a summons in motion (attendance, any
+     flight already under way, travel toward a clicked point)
+     finishes first, and a perch a click put the animal on is not
+     taken from that click by the clock. From the free states the
+     takeover is immediate: following hands over by starting a
+     self-chosen flight on the spot; holding station at a clicked
+     point is released and the same flight follows; its own
+     states — a perch it chose, a flutter of its own — simply
+     continue, now under its own time. While its time is its own,
+     wanderTick's dwell machinery and this layer's follow-branch
+     keep it choosing; nothing here adds a behaviour. */
+  function engageTick(now){
+    if(ownThing||!wanderOn||!seen||grounded) return;
+    if(now-lastEngage<throttleMs) return;
+    if(mode==='attend'||mode==='fly'||mode==='goal') return;
+    if(mode==='rest'&&restSummoned) return;
+    if(mode==='hold'&&!wanderActive) clearGoal();
+    ownThing=true; ownSince=now;
+    if(mode==='follow'&&canFly()&&!card.classList.contains('open')) startWander(now);
+  }
+  /* the handover back: the first engagement ends its own time at
+     once. Off a perch of its own choosing the departure is real —
+     the mode change is the takeoff: simStep sees the rest end and
+     sets the takeoff clap, and the fold and bask ease back out in
+     the render; nothing teleports. Mid-flight, its errand is
+     cancelled and the light has it again. A perch a summons owns
+     cannot be under its own time, so it is never departed here. */
+  function exitOwnThing(){
+    if(!ownThing) return;
+    ownThing=false; ownSince=0;
+    if(mode==='rest'&&!restSummoned){
+      clearVolition();
+      restPerch=null; restOnBox=false;
+      mode='follow';
+    } else if(wanderActive){
+      cancelWander();
+    }
+  }
+  function noteEngage(){
+    lastEngage=performance.now();
+    if(ownThing) exitOwnThing();
+  }
+  addEventListener('wheel',noteEngage,{passive:true});
+  addEventListener('touchstart',noteEngage,{passive:true});
+  document.getElementById('envPanel').addEventListener('input',noteEngage);
+  var throttleSlider=document.getElementById('throttleSlider'), throttleVal=document.getElementById('throttleVal');
+  throttleSlider.addEventListener('input',function(){
+    throttleMs=(+this.value)*1000;
+    throttleVal.textContent=this.value;
+    noteEngage();
+  });
   /* ============ species and skins: one animal, seven skins ============
      A species is a profile that travels with it: display size,
      base beat rate, glide coefficient, rendered stroke swing,
@@ -2463,6 +2551,7 @@ function articulate(dt, now, S){
       rateHz:BASE_FREQ*beatFreqRatio, gliding:gliding, glideKind:glideKind, grounded:grounded,
       foldAmt:foldAmt, mode:mode, g:gRel, rho:rhoRel, depthInt:depthInt, demand:demand,
       glideShare:glideShare(), floorY:floorY(), canFly:canFly(), maxMeanLift:maxMeanLift(), catching:catchT>=0, wanderActive:wanderActive, wanderOn:wanderOn, idleMs:Math.round(performance.now()-lastInteract),
+      ownThing:ownThing, ownMs:ownThing?Math.round(performance.now()-ownSince):0, engageIdleMs:Math.round(performance.now()-lastEngage), throttleMs:throttleMs, restSummoned:restSummoned,
       gravMode:gravMode, altA:altA, va:va, rScale:rScale, abdAng:abdAng, legExt:legExt,
       dwellMs:(mode==='rest')?Math.max(0,Math.round(dwellEnd-performance.now())):null, restOnBox:restOnBox,
       attendName:(mode==='attend'&&attend)?attend.name:null,
@@ -2499,7 +2588,10 @@ function articulate(dt, now, S){
     flowerGlow:function(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name) return (PERCHES[i]._glowV==null?null:PERCHES[i]._glowV); } return null; },
     ringCount:function(){ return ringFlowers.length; },
     ringGlow:function(i){ return ringFlowers[i]?ringFlowers[i]._glowV:null; },
-    perch:function(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name){ clearVolition(); flyToPerch(PERCHES[i]); return true; } } return false; },
+    setThrottle:function(sec){ var v=Math.max(3,Math.min(20,Math.round(sec))); throttleMs=v*1000; throttleSlider.value=v; throttleVal.textContent=v; return throttleMs; },
+    engageAge:function(ms){ lastEngage=performance.now()-ms; },
+    engage:function(){ noteEngage(); },
+    perch:function(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name){ clearVolition(); flyToPerch(PERCHES[i],true); return true; } } return false; },
     perchPoint:function(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name) return { x:PERCHES[i].x/100*innerWidth, y:PERCHES[i].y/100*innerHeight }; } return null; },
     restName:function(){ return restName; }
   };
