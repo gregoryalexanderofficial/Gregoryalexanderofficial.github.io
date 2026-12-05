@@ -19,6 +19,15 @@
   #bfly .abd{transform-box:view-box;transform-origin:50px 46px;}
   #bfly .wR{transform-box:view-box;transform-origin:50px 42px;}
   #bfly .hindIn{transform-box:view-box;transform-origin:50px 42px;}
+  /* the photographic skins: layered specimen photographs stacked
+     in a div over the svg, sized and seated by setSkin so each
+     frame's thorax anchor lands on the animal's body point. The
+     wing layers take the same transforms as the drawn wings; their
+     origins are the frame's own body axis, set inline per skin. */
+  #bfly .pskin{position:absolute;left:0;top:0;pointer-events:none;}
+  #bfly .pskin img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;}
+  #bfly .pskin .wL,#bfly .pskin .wR{transform-box:border-box;}
+  #bfly .pskin .shim{mix-blend-mode:screen;}
   /* the pointer: a point of light leads */
   #ptr{position:fixed;left:0;top:0;z-index:120;pointer-events:none;will-change:transform;opacity:0;transition:opacity .3s ease;}
   #ptr.on{opacity:1;}
@@ -147,7 +156,7 @@
 <div class="cap"><h1>The flight laboratory &mdash; one butterfly, many worlds</h1>
 <p>a laboratory for butterfly flight itself, deliberately apart from the field of possibilities &middot; one butterfly, never told how to fly: it senses how it is falling short and trims its own stroke, the way the animal does &middot; gravity and air are the only dials &mdash; change the world, and the animal, not the animator, answers &middot; what it learns here will later set the field butterfly&rsquo;s parameters &middot; the sky&rsquo;s landmarks are the content now: click a constellation or a star, and the box will tell you about it &mdash; and give the butterfly a place to land</p></div>
 <div id="bfly"><svg viewBox="0 0 100 84" aria-hidden="true">
-<g class="skin" data-skin="monarch"><defs><linearGradient id="moG" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#dc5f07"/><stop offset=".5" stop-color="#f07c12"/><stop offset="1" stop-color="#f9971f"/></linearGradient><linearGradient id="moH" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e98a1e"/><stop offset=".55" stop-color="#f4a83e"/><stop offset="1" stop-color="#f8c26a"/></linearGradient><g id="moFore"><path d="M47.08,43.67 C43.75,44.08 41.67,46.58 41.87,50.75 C42.08,54.5 45.42,54.5 46.25,51.17 C47.08,48.25 47.29,45.75 47.08,43.67 Z" fill="#17110b"/>
+<g class="skin" data-skin="monarch-drawn"><defs><linearGradient id="moG" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#dc5f07"/><stop offset=".5" stop-color="#f07c12"/><stop offset="1" stop-color="#f9971f"/></linearGradient><linearGradient id="moH" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e98a1e"/><stop offset=".55" stop-color="#f4a83e"/><stop offset="1" stop-color="#f8c26a"/></linearGradient><g id="moFore"><path d="M47.08,43.67 C43.75,44.08 41.67,46.58 41.87,50.75 C42.08,54.5 45.42,54.5 46.25,51.17 C47.08,48.25 47.29,45.75 47.08,43.67 Z" fill="#17110b"/>
 <path d="M47.5,37 C38.33,24.5 25.83,16.16 14.16,12.83 C9.16,11.58 5.83,12 4.58,14.5 C2.91,19.5 4.16,27.83 7.5,36.17 C9.16,40.33 11.66,42.83 15,44.92 C24.16,48.67 34.17,50.75 41.67,50.75 C45,50.75 47.08,48.67 47.5,45.33 C47.92,42 47.92,39.5 47.5,37 Z" fill="#17110b"/>
 <path d="M44.17,38.67 C36.67,27.83 25.83,20.33 17.5,17.41 C14.16,16.58 12.5,17 12.08,18.66 C15.41,26.17 17.08,33.25 20,39.08 C25.41,46.17 34.58,49.08 40.83,49.08 C43.33,47 44.58,44.5 44.58,41.58 C44.58,40.33 44.37,39.5 44.17,38.67 Z" fill="url(#moG)"/>
 <path d="M44.37,43.04 C43.75,43.25 43.21,43.5 42.67,43.75" fill="none" stroke="#1a120b" stroke-linecap="round" stroke-width="1.417"/>
@@ -259,7 +268,7 @@
 <circle cx="49.37" cy="73.67" r="0.28" fill="#e6dbc4" opacity=".55"/>
 <circle cx="50.85" cy="73.96" r="0.28" fill="#0a0603" opacity=".38"/>
 <circle cx="50.63" cy="73.67" r="0.28" fill="#e6dbc4" opacity=".55"/></g>
-<g class="skin" data-skin="morpho" style="display:none"><defs><radialGradient id="mxG" cx=".94" cy=".46" r="1.18"><stop offset="0" stop-color="#1e3c9f"/><stop offset=".28" stop-color="#2f74d8"/><stop offset=".55" stop-color="#4fabf0"/><stop offset=".8" stop-color="#9fd8f7"/><stop offset="1" stop-color="#74bce9"/></radialGradient><linearGradient id="mxS" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".55" stop-color="#ffffff" stop-opacity="0"/></linearGradient><clipPath id="mxFoC"><path d="M49.15,36.9 L48.23,35.15 L47.25,33.45 L46.21,31.78 L45.11,30.16 L43.96,28.57 L42.76,27.04 L41.51,25.55 L40.21,24.11 L38.88,22.72 L37.51,21.37 L36.1,20.08 L34.67,18.85 L33.21,17.67 L31.73,16.54 L30.23,15.48 L28.71,14.47 L27.18,13.53 L25.65,12.64 L24.1,11.83 L22.56,11.07 L21.02,10.38 L19.48,9.76 L17.95,9.22 L16.43,8.74 L14.93,8.33 L13.45,8 L12.87,7.91 L12.31,7.84 L11.76,7.8 L11.24,7.77 L10.73,7.76 L10.24,7.77 L9.76,7.81 L9.31,7.86 L8.87,7.93 L8.45,8.03 L8.04,8.14 L7.66,8.27 L7.29,8.42 L6.94,8.6 L6.6,8.79 L6.29,9.01 L5.99,9.24 L5.71,9.49 L5.45,9.77 L5.2,10.06 L4.97,10.38 L4.76,10.71 L4.57,11.07 L4.4,11.44 L4.24,11.84 L4.1,12.25 L4.01,12.64 L3.93,13.03 L3.86,13.43 L3.81,13.82 L3.77,14.21 L3.74,14.6 L3.72,15 L3.72,15.39 L3.73,15.78 L3.75,16.17 L3.78,16.57 L3.83,16.96 L3.89,17.35 L3.96,17.74 L4.04,18.13 L4.14,18.53 L4.25,18.92 L4.37,19.31 L4.51,19.7 L4.65,20.1 L4.81,20.49 L4.99,20.88 L5.17,21.27 L5.37,21.67 L5.58,22.06 L5.8,22.45 L5.68,22.84 L5.57,23.23 L5.47,23.62 L5.39,24.01 L5.32,24.4 L5.26,24.78 L5.22,25.17 L5.2,25.55 L5.18,25.93 L5.18,26.31 L5.2,26.69 L5.23,27.07 L5.27,27.44 L5.32,27.82 L5.39,28.19 L5.48,28.57 L5.58,28.94 L5.69,29.31 L5.81,29.68 L5.95,30.04 L6.1,30.41 L6.27,30.78 L6.45,31.14 L6.64,31.5 L6.85,31.86 L7.08,32.23 L7.02,32.58 L6.98,32.93 L6.95,33.28 L6.94,33.62 L6.95,33.96 L6.98,34.29 L7.02,34.62 L7.08,34.94 L7.15,35.26 L7.24,35.57 L7.34,35.88 L7.47,36.18 L7.61,36.48 L7.76,36.77 L7.93,37.05 L8.12,37.34 L8.33,37.61 L8.55,37.88 L8.78,38.15 L9.04,38.41 L9.31,38.67 L9.59,38.92 L9.89,39.17 L10.21,39.41 L10.55,39.64 L10.9,39.88 L11.39,40.16 L11.87,40.44 L12.35,40.71 L12.83,40.97 L13.3,41.22 L13.76,41.46 L14.22,41.7 L14.68,41.93 L15.13,42.15 L15.57,42.37 L16,42.59 L16.43,42.8 L16.85,43.01 L17.26,43.22 L17.67,43.42 L18.07,43.63 L18.45,43.84 L18.83,44.04 L19.2,44.25 L19.57,44.46 L19.92,44.68 L20.26,44.9 L20.59,45.12 L20.91,45.35 L21.23,45.58 L21.53,45.82 L48.7,46.03 Z"/></clipPath><clipPath id="mxHiC"><path d="M21.53,45.82 L21.18,46.02 L20.84,46.22 L20.5,46.41 L20.16,46.61 L19.82,46.81 L19.48,47.01 L19.15,47.21 L18.82,47.42 L18.49,47.63 L18.16,47.83 L17.85,48.05 L17.53,48.26 L17.22,48.48 L16.92,48.7 L16.62,48.93 L16.33,49.16 L16.05,49.4 L15.77,49.64 L15.5,49.88 L15.24,50.13 L14.99,50.39 L14.75,50.66 L14.51,50.92 L14.29,51.2 L14.08,51.48 L13.88,51.77 L13.69,52.13 L13.52,52.49 L13.36,52.85 L13.22,53.21 L13.1,53.57 L12.99,53.93 L12.9,54.29 L12.83,54.65 L12.77,55.01 L12.73,55.37 L12.71,55.73 L12.7,56.09 L12.71,56.45 L12.73,56.81 L12.77,57.17 L12.83,57.53 L12.9,57.89 L12.99,58.25 L13.1,58.61 L13.22,58.97 L13.36,59.33 L13.52,59.69 L13.69,60.05 L13.88,60.41 L14.08,60.77 L14.3,61.12 L14.15,61.55 L14.02,61.97 L13.91,62.38 L13.83,62.79 L13.77,63.2 L13.73,63.61 L13.71,64.01 L13.72,64.4 L13.75,64.8 L13.8,65.19 L13.87,65.57 L13.97,65.95 L14.09,66.33 L14.23,66.71 L14.39,67.08 L14.58,67.44 L14.79,67.8 L15.02,68.16 L15.28,68.52 L15.56,68.87 L15.86,69.22 L16.18,69.56 L16.53,69.9 L16.9,70.24 L17.29,70.57 L17.7,70.9 L17.87,71.32 L18.06,71.73 L18.27,72.12 L18.49,72.51 L18.74,72.88 L19,73.25 L19.28,73.6 L19.57,73.94 L19.88,74.27 L20.21,74.58 L20.56,74.89 L20.93,75.19 L21.31,75.47 L21.71,75.74 L22.13,76 L22.57,76.25 L23.02,76.49 L23.49,76.72 L23.98,76.93 L24.49,77.14 L25.01,77.33 L25.56,77.51 L26.12,77.68 L26.69,77.84 L27.29,77.99 L27.9,78.12 L28.55,78.25 L29.19,78.35 L29.82,78.43 L30.44,78.5 L31.06,78.54 L31.66,78.57 L32.26,78.58 L32.85,78.57 L33.43,78.54 L34,78.49 L34.56,78.42 L35.11,78.34 L35.66,78.23 L36.19,78.11 L36.72,77.96 L37.23,77.8 L37.74,77.62 L38.24,77.42 L38.73,77.21 L39.22,76.97 L39.69,76.71 L40.15,76.44 L40.61,76.14 L41.06,75.83 L41.5,75.5 L41.93,75.15 L42.36,74.44 L42.78,73.69 L43.18,72.9 L43.57,72.07 L43.94,71.2 L44.3,70.3 L44.65,69.37 L44.98,68.41 L45.29,67.42 L45.59,66.41 L45.88,65.37 L46.15,64.32 L46.41,63.25 L46.65,62.16 L46.88,61.07 L47.09,59.96 L47.3,58.84 L47.48,57.72 L47.65,56.59 L47.81,55.46 L47.96,54.33 L48.09,53.21 L48.2,52.09 L48.31,50.98 L48.39,49.89 L48.47,48.8 L48.52,48.22 L48.57,47.65 L48.61,47.1 L48.65,46.56 L48.7,46.03 Z"/></clipPath><g id="mxAll"><path d="M49.15,36.9 C41.5,21.6 26.2,10.55 13.45,8 Q5.8,6.72 4.1,12.25 Q2.83,17.35 5.8,22.45 Q4.1,27.55 7.08,32.23 Q6.23,36.9 10.9,39.88 C15.15,42.42 18.98,43.7 21.53,45.82 C18.55,47.52 15.58,49.23 13.88,51.77 Q11.33,56.45 14.3,61.12 Q12.17,66.65 17.7,70.9 Q19.83,76.42 27.9,78.12 Q36.4,79.83 41.93,75.15 C45.75,69.2 47.88,58.15 48.47,48.8 C48.9,43.7 49.15,40.3 49.15,36.9 Z" fill="#2b1622"/>
+<g class="skin" data-skin="morpho-drawn" style="display:none"><defs><radialGradient id="mxG" cx=".94" cy=".46" r="1.18"><stop offset="0" stop-color="#1e3c9f"/><stop offset=".28" stop-color="#2f74d8"/><stop offset=".55" stop-color="#4fabf0"/><stop offset=".8" stop-color="#9fd8f7"/><stop offset="1" stop-color="#74bce9"/></radialGradient><linearGradient id="mxS" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".55" stop-color="#ffffff" stop-opacity="0"/></linearGradient><clipPath id="mxFoC"><path d="M49.15,36.9 L48.23,35.15 L47.25,33.45 L46.21,31.78 L45.11,30.16 L43.96,28.57 L42.76,27.04 L41.51,25.55 L40.21,24.11 L38.88,22.72 L37.51,21.37 L36.1,20.08 L34.67,18.85 L33.21,17.67 L31.73,16.54 L30.23,15.48 L28.71,14.47 L27.18,13.53 L25.65,12.64 L24.1,11.83 L22.56,11.07 L21.02,10.38 L19.48,9.76 L17.95,9.22 L16.43,8.74 L14.93,8.33 L13.45,8 L12.87,7.91 L12.31,7.84 L11.76,7.8 L11.24,7.77 L10.73,7.76 L10.24,7.77 L9.76,7.81 L9.31,7.86 L8.87,7.93 L8.45,8.03 L8.04,8.14 L7.66,8.27 L7.29,8.42 L6.94,8.6 L6.6,8.79 L6.29,9.01 L5.99,9.24 L5.71,9.49 L5.45,9.77 L5.2,10.06 L4.97,10.38 L4.76,10.71 L4.57,11.07 L4.4,11.44 L4.24,11.84 L4.1,12.25 L4.01,12.64 L3.93,13.03 L3.86,13.43 L3.81,13.82 L3.77,14.21 L3.74,14.6 L3.72,15 L3.72,15.39 L3.73,15.78 L3.75,16.17 L3.78,16.57 L3.83,16.96 L3.89,17.35 L3.96,17.74 L4.04,18.13 L4.14,18.53 L4.25,18.92 L4.37,19.31 L4.51,19.7 L4.65,20.1 L4.81,20.49 L4.99,20.88 L5.17,21.27 L5.37,21.67 L5.58,22.06 L5.8,22.45 L5.68,22.84 L5.57,23.23 L5.47,23.62 L5.39,24.01 L5.32,24.4 L5.26,24.78 L5.22,25.17 L5.2,25.55 L5.18,25.93 L5.18,26.31 L5.2,26.69 L5.23,27.07 L5.27,27.44 L5.32,27.82 L5.39,28.19 L5.48,28.57 L5.58,28.94 L5.69,29.31 L5.81,29.68 L5.95,30.04 L6.1,30.41 L6.27,30.78 L6.45,31.14 L6.64,31.5 L6.85,31.86 L7.08,32.23 L7.02,32.58 L6.98,32.93 L6.95,33.28 L6.94,33.62 L6.95,33.96 L6.98,34.29 L7.02,34.62 L7.08,34.94 L7.15,35.26 L7.24,35.57 L7.34,35.88 L7.47,36.18 L7.61,36.48 L7.76,36.77 L7.93,37.05 L8.12,37.34 L8.33,37.61 L8.55,37.88 L8.78,38.15 L9.04,38.41 L9.31,38.67 L9.59,38.92 L9.89,39.17 L10.21,39.41 L10.55,39.64 L10.9,39.88 L11.39,40.16 L11.87,40.44 L12.35,40.71 L12.83,40.97 L13.3,41.22 L13.76,41.46 L14.22,41.7 L14.68,41.93 L15.13,42.15 L15.57,42.37 L16,42.59 L16.43,42.8 L16.85,43.01 L17.26,43.22 L17.67,43.42 L18.07,43.63 L18.45,43.84 L18.83,44.04 L19.2,44.25 L19.57,44.46 L19.92,44.68 L20.26,44.9 L20.59,45.12 L20.91,45.35 L21.23,45.58 L21.53,45.82 L48.7,46.03 Z"/></clipPath><clipPath id="mxHiC"><path d="M21.53,45.82 L21.18,46.02 L20.84,46.22 L20.5,46.41 L20.16,46.61 L19.82,46.81 L19.48,47.01 L19.15,47.21 L18.82,47.42 L18.49,47.63 L18.16,47.83 L17.85,48.05 L17.53,48.26 L17.22,48.48 L16.92,48.7 L16.62,48.93 L16.33,49.16 L16.05,49.4 L15.77,49.64 L15.5,49.88 L15.24,50.13 L14.99,50.39 L14.75,50.66 L14.51,50.92 L14.29,51.2 L14.08,51.48 L13.88,51.77 L13.69,52.13 L13.52,52.49 L13.36,52.85 L13.22,53.21 L13.1,53.57 L12.99,53.93 L12.9,54.29 L12.83,54.65 L12.77,55.01 L12.73,55.37 L12.71,55.73 L12.7,56.09 L12.71,56.45 L12.73,56.81 L12.77,57.17 L12.83,57.53 L12.9,57.89 L12.99,58.25 L13.1,58.61 L13.22,58.97 L13.36,59.33 L13.52,59.69 L13.69,60.05 L13.88,60.41 L14.08,60.77 L14.3,61.12 L14.15,61.55 L14.02,61.97 L13.91,62.38 L13.83,62.79 L13.77,63.2 L13.73,63.61 L13.71,64.01 L13.72,64.4 L13.75,64.8 L13.8,65.19 L13.87,65.57 L13.97,65.95 L14.09,66.33 L14.23,66.71 L14.39,67.08 L14.58,67.44 L14.79,67.8 L15.02,68.16 L15.28,68.52 L15.56,68.87 L15.86,69.22 L16.18,69.56 L16.53,69.9 L16.9,70.24 L17.29,70.57 L17.7,70.9 L17.87,71.32 L18.06,71.73 L18.27,72.12 L18.49,72.51 L18.74,72.88 L19,73.25 L19.28,73.6 L19.57,73.94 L19.88,74.27 L20.21,74.58 L20.56,74.89 L20.93,75.19 L21.31,75.47 L21.71,75.74 L22.13,76 L22.57,76.25 L23.02,76.49 L23.49,76.72 L23.98,76.93 L24.49,77.14 L25.01,77.33 L25.56,77.51 L26.12,77.68 L26.69,77.84 L27.29,77.99 L27.9,78.12 L28.55,78.25 L29.19,78.35 L29.82,78.43 L30.44,78.5 L31.06,78.54 L31.66,78.57 L32.26,78.58 L32.85,78.57 L33.43,78.54 L34,78.49 L34.56,78.42 L35.11,78.34 L35.66,78.23 L36.19,78.11 L36.72,77.96 L37.23,77.8 L37.74,77.62 L38.24,77.42 L38.73,77.21 L39.22,76.97 L39.69,76.71 L40.15,76.44 L40.61,76.14 L41.06,75.83 L41.5,75.5 L41.93,75.15 L42.36,74.44 L42.78,73.69 L43.18,72.9 L43.57,72.07 L43.94,71.2 L44.3,70.3 L44.65,69.37 L44.98,68.41 L45.29,67.42 L45.59,66.41 L45.88,65.37 L46.15,64.32 L46.41,63.25 L46.65,62.16 L46.88,61.07 L47.09,59.96 L47.3,58.84 L47.48,57.72 L47.65,56.59 L47.81,55.46 L47.96,54.33 L48.09,53.21 L48.2,52.09 L48.31,50.98 L48.39,49.89 L48.47,48.8 L48.52,48.22 L48.57,47.65 L48.61,47.1 L48.65,46.56 L48.7,46.03 Z"/></clipPath><g id="mxAll"><path d="M49.15,36.9 C41.5,21.6 26.2,10.55 13.45,8 Q5.8,6.72 4.1,12.25 Q2.83,17.35 5.8,22.45 Q4.1,27.55 7.08,32.23 Q6.23,36.9 10.9,39.88 C15.15,42.42 18.98,43.7 21.53,45.82 C18.55,47.52 15.58,49.23 13.88,51.77 Q11.33,56.45 14.3,61.12 Q12.17,66.65 17.7,70.9 Q19.83,76.42 27.9,78.12 Q36.4,79.83 41.93,75.15 C45.75,69.2 47.88,58.15 48.47,48.8 C48.9,43.7 49.15,40.3 49.15,36.9 Z" fill="#2b1622"/>
 <path d="M49.01,37.23 C41.86,22.93 27.55,12.59 15.63,10.21 Q8.48,9.02 6.89,14.18 Q5.7,18.95 8.48,23.72 Q6.89,28.49 9.67,32.86 Q8.88,37.23 13.25,40.01 C17.22,42.4 20.8,43.59 23.18,45.58 C20.4,47.17 17.62,48.76 16.03,51.14 Q13.65,55.51 16.43,59.88 Q14.44,65.05 19.61,69.02 Q21.59,74.19 29.14,75.78 Q37.09,77.37 42.26,73 C45.83,67.43 47.82,57.1 48.38,48.36 C48.77,43.59 49.01,40.41 49.01,37.23 Z" fill="url(#mxG)"/>
 <path d="M49.15,36.9 C41.5,21.6 26.2,10.55 13.45,8 Q5.8,6.72 4.1,12.25 Q2.83,17.35 5.8,22.45 Q4.1,27.55 7.08,32.23 Q6.23,36.9 10.9,39.88 C15.15,42.42 18.98,43.7 21.53,45.82 C18.55,47.52 15.58,49.23 13.88,51.77 Q11.33,56.45 14.3,61.12 Q12.17,66.65 17.7,70.9 Q19.83,76.42 27.9,78.12 Q36.4,79.83 41.93,75.15 C45.75,69.2 47.88,58.15 48.47,48.8 C48.9,43.7 49.15,40.3 49.15,36.9 Z" fill="url(#mxS)"/>
 <path d="M48.81,47.1 C48.05,56.45 46.18,67.5 41.5,75.58 C44.9,66.65 46.94,56.45 48.13,48.38 Z" fill="#1c0f18" opacity=".9" clip-path="url(#mxClip)"/>
@@ -355,7 +364,7 @@
 <circle cx="26.62" cy="75.75" r="0.36" fill="#f7efdd" opacity=".88" clip-path="url(#mxClip)"/>
 <circle cx="30.2" cy="76.51" r="0.39" fill="#f7efdd" opacity=".88" clip-path="url(#mxClip)"/>
 <path d="M10.48,8.68 Q5.8,6.98 4.1,11.82 Q7.5,10.72 10.48,8.68 Z" fill="#f7efdd" opacity=".85" clip-path="url(#mxClip)"/></g></defs><g class="wL"><g clip-path="url(#mxFoC)"><use href="#mxAll"/></g><g class="hindIn"><g clip-path="url(#mxHiC)"><use href="#mxAll"/></g></g></g><g class="wR"><g transform="translate(100,0) scale(-1,1)"><g clip-path="url(#mxFoC)"><use href="#mxAll"/></g><g class="hindIn"><g clip-path="url(#mxHiC)"><use href="#mxAll"/></g></g></g></g><path d="M48.73,31.8 C45.75,25.85 42.35,21.6 38.1,18.62" stroke="#241a12" stroke-width="0.85" fill="none" stroke-linecap="round"/><path d="M51.27,31.8 C54.25,25.85 57.65,21.6 61.9,18.62" stroke="#241a12" stroke-width="0.85" fill="none" stroke-linecap="round"/><circle cx="37.7" cy="18.2" r="0.85" fill="#241a12"/><circle cx="62.3" cy="18.2" r="0.85" fill="#241a12"/><g class="legs" stroke="#1a120c" stroke-width="1.25" fill="none" stroke-linecap="round"><path data-leg="FL" d=""/><path data-leg="FR" d=""/><path data-leg="RL" d=""/><path data-leg="RR" d=""/><path data-leg="BL" stroke-width="0.9" d=""/><path data-leg="BR" stroke-width="0.9" d=""/></g><ellipse cx="50" cy="41.15" rx="5.27" ry="2.89" transform="rotate(90 50 41.15)" fill="#241a12"/><g class="abd"><path d="M50,44.55 C48.81,52.2 48.81,58.15 50,64.95 C51.19,58.15 51.19,52.2 50,44.55 Z" fill="#241a12"/></g><circle cx="50" cy="33.92" r="2.29" fill="#241a12"/></g>
-<g class="skin" data-skin="blue" style="display:none"><defs><radialGradient id="pbG" cx=".92" cy=".42" r="1.15"><stop offset="0" stop-color="#c6cff0"/><stop offset=".3" stop-color="#9690d8"/><stop offset=".6" stop-color="#6a58c2"/><stop offset=".85" stop-color="#513fa6"/><stop offset="1" stop-color="#42308e"/></radialGradient><linearGradient id="pbX" gradientUnits="userSpaceOnUse" x1="53.2" y1="1.5" x2="3" y2="1.5"><stop offset="0" stop-color="#8a5ff0" stop-opacity="0"/><stop offset=".38" stop-color="#8a5ff0" stop-opacity=".5"/><stop offset=".58" stop-color="#4f8fe8" stop-opacity=".55"/><stop offset=".78" stop-color="#a5e6ff" stop-opacity=".45"/><stop offset="1" stop-color="#a5e6ff" stop-opacity="0"/></linearGradient><clipPath id="pbFC"><path d="M49.19,35.52 C37.04,24.18 22.46,17.7 11.12,19.32 Q5.45,20.94 7.07,28.23 C9.5,35.52 13.55,40.38 18.41,43.62 C27.32,46.05 38.66,46.05 46.76,43.62 C48.38,41.19 49.19,38.76 49.19,35.52 Z"/></clipPath><clipPath id="pbHC"><path d="M48.38,45.24 C37.04,46.05 24.08,47.67 16.79,51.72 C12.74,56.58 15.17,64.68 22.46,71.16 Q25.7,76.02 33.8,76.43 Q41.9,76.83 45.14,71.97 C47.57,63.06 48.38,53.34 48.38,45.24 Z"/></clipPath><g id="blFore"><path d="M49.19,35.52 C37.04,24.18 22.46,17.7 11.12,19.32 Q5.45,20.94 7.07,28.23 C9.5,35.52 13.55,40.38 18.41,43.62 C27.32,46.05 38.66,46.05 46.76,43.62 C48.38,41.19 49.19,38.76 49.19,35.52 Z" fill="#472239"/>
+<g class="skin" data-skin="blue-drawn" style="display:none"><defs><radialGradient id="pbG" cx=".92" cy=".42" r="1.15"><stop offset="0" stop-color="#c6cff0"/><stop offset=".3" stop-color="#9690d8"/><stop offset=".6" stop-color="#6a58c2"/><stop offset=".85" stop-color="#513fa6"/><stop offset="1" stop-color="#42308e"/></radialGradient><linearGradient id="pbX" gradientUnits="userSpaceOnUse" x1="53.2" y1="1.5" x2="3" y2="1.5"><stop offset="0" stop-color="#8a5ff0" stop-opacity="0"/><stop offset=".38" stop-color="#8a5ff0" stop-opacity=".5"/><stop offset=".58" stop-color="#4f8fe8" stop-opacity=".55"/><stop offset=".78" stop-color="#a5e6ff" stop-opacity=".45"/><stop offset="1" stop-color="#a5e6ff" stop-opacity="0"/></linearGradient><clipPath id="pbFC"><path d="M49.19,35.52 C37.04,24.18 22.46,17.7 11.12,19.32 Q5.45,20.94 7.07,28.23 C9.5,35.52 13.55,40.38 18.41,43.62 C27.32,46.05 38.66,46.05 46.76,43.62 C48.38,41.19 49.19,38.76 49.19,35.52 Z"/></clipPath><clipPath id="pbHC"><path d="M48.38,45.24 C37.04,46.05 24.08,47.67 16.79,51.72 C12.74,56.58 15.17,64.68 22.46,71.16 Q25.7,76.02 33.8,76.43 Q41.9,76.83 45.14,71.97 C47.57,63.06 48.38,53.34 48.38,45.24 Z"/></clipPath><g id="blFore"><path d="M49.19,35.52 C37.04,24.18 22.46,17.7 11.12,19.32 Q5.45,20.94 7.07,28.23 C9.5,35.52 13.55,40.38 18.41,43.62 C27.32,46.05 38.66,46.05 46.76,43.62 C48.38,41.19 49.19,38.76 49.19,35.52 Z" fill="#472239"/>
 <path d="M49.13,35.8 C37.83,25.26 24.27,19.23 13.73,20.74 Q8.46,22.24 9.96,29.02 C12.22,35.8 15.99,40.32 20.51,43.34 C28.79,45.6 39.34,45.6 46.87,43.34 C48.38,41.08 49.13,38.82 49.13,35.8 Z" fill="url(#pbG)"/>
 <path d="M49.19,35.52 C37.04,24.18 22.46,17.7 11.12,19.32 Q5.45,20.94 7.07,28.23 C9.5,35.52 13.55,40.38 18.41,43.62 C27.32,46.05 38.66,46.05 46.76,43.62 C48.38,41.19 49.19,38.76 49.19,35.52 Z" fill="url(#pbX)" style="mix-blend-mode:screen"/>
 <path d="M18.41,20.54 C13.55,18.92 8.69,20.94 7.47,24.59 C11.93,24.59 16.38,22.96 18.41,20.54 Z" fill="#8a4a30" opacity=".55" clip-path="url(#pbFC)"/>
@@ -441,7 +450,7 @@
 <circle cx="50.97" cy="39.57" r="0.41" fill="#c9d2f2" opacity=".85"/>
 <circle cx="49.51" cy="42" r="0.41" fill="#c9d2f2" opacity=".85"/>
 <circle cx="50.81" cy="44.03" r="0.36" fill="#c9d2f2" opacity=".85"/></g>
-</svg></div>
+</svg><div class="skin pskin" data-skin="monarch-photo" style="display:none"><img class="wL" style="transform-origin:50% 33.45%" src="assets/photo-monarch-l.png" alt=""><img class="wR" style="transform-origin:50% 33.45%" src="assets/photo-monarch-r.png" alt=""><img src="assets/photo-monarch-b.png" alt="Monarch butterfly specimen photograph"></div><div class="skin pskin" data-skin="morpho-photo" style="display:none"><img class="wL" style="transform-origin:50% 43.42%" src="assets/photo-morpho-l.png" alt=""><img class="wR" style="transform-origin:50% 43.42%" src="assets/photo-morpho-r.png" alt=""><img src="assets/photo-morpho-b.png" alt="Blue morpho butterfly specimen photograph"></div><div class="skin pskin" data-skin="morpho-shimmer" style="display:none"><img class="wL" style="transform-origin:50% 43.42%" src="assets/photo-morpho-l.png" alt=""><img class="shim shimL" style="transform-origin:50% 43.42%" src="assets/photo-morpho-l.png" alt=""><img class="wR" style="transform-origin:50% 43.42%" src="assets/photo-morpho-r.png" alt=""><img class="shim shimR" style="transform-origin:50% 43.42%" src="assets/photo-morpho-r.png" alt=""><img src="assets/photo-morpho-b.png" alt="Blue morpho butterfly specimen photograph with iridescent shimmer"></div><div class="skin pskin" data-skin="blue-ai" style="display:none"><img class="wL" style="transform-origin:50% 31.78%" src="assets/photo-blueai2-l.png" alt=""><img class="wR" style="transform-origin:50% 31.78%" src="assets/photo-blueai2-r.png" alt=""><img src="assets/photo-blueai2-b.png" alt="Silvery blue butterfly, AI-generated rendering, anatomically corrected"></div></div>
 <div id="ptr"><div class="f-light"></div></div>
 <div id="noAir">No air. The wings have nothing to bite, so flight is impossible here: the butterfly sinks toward the near field and comes to rest among the wildflowers at the base, low and close. This is honest, not a bug. Ease a whisper of air into the density dial and watch the depth gauge &mdash; there is a threshold where flight comes back.</div>
 <div id="tele" aria-label="Telemetry">
@@ -471,11 +480,22 @@
 <div id="worldCap"></div>
 <div id="envPanel" aria-label="Environment dials">
   <p class="envName" id="envName">Earth</p>
-  <div class="gravRow"><span class="gravLab">the body &mdash; one animal, three species</span>
+  <div class="gravRow"><span class="gravLab">the body &mdash; one animal, seven skins</span></div>
+  <div class="gravRow"><span class="gravLab">Monarch</span>
     <div class="gBtns">
-      <button type="button" data-species="monarch" class="on">Monarch</button>
-      <button type="button" data-species="morpho">Blue morpho</button>
-      <button type="button" data-species="blue">Silvery blue</button>
+      <button type="button" data-skin-btn="monarch-photo" class="on">Photograph</button>
+      <button type="button" data-skin-btn="monarch-drawn">Drawing</button>
+    </div></div>
+  <div class="gravRow"><span class="gravLab">Blue morpho</span>
+    <div class="gBtns">
+      <button type="button" data-skin-btn="morpho-photo">Photograph</button>
+      <button type="button" data-skin-btn="morpho-shimmer">Photograph + shimmer</button>
+      <button type="button" data-skin-btn="morpho-drawn">Drawing</button>
+    </div></div>
+  <div class="gravRow"><span class="gravLab">Silvery blue</span>
+    <div class="gBtns">
+      <button type="button" data-skin-btn="blue-drawn">Drawing</button>
+      <button type="button" data-skin-btn="blue-ai">AI photograph</button>
     </div></div>
   <label for="gSlider">gravity <b><span id="gVal">1.00</span> &times; Earth</b></label>
   <input type="range" id="gSlider" min="0.05" max="1.5" step="0.005" value="1">
@@ -538,12 +558,19 @@
     <tr><td>Earth air, Moon gravity</td><td>0.165</td><td>1.00</td><td>The magical premise isolated: one variable moved, everything else honest.</td><td class="src">Constructed &mdash; no such place; that is the point.</td></tr>
   </table>
   <p>Presets set only these two numbers. Lift, thrust, the controller&rsquo;s gains, and the base beat rate are the same in every world. The sliders set the same two numbers directly, for worlds with no names. The panel also treats the world&rsquo;s furniture as a parameter: the flowers and grass can be switched absent entirely, leaving a sky-only world whose clicks there are empty sky. And the direction gravity falls is itself a world choice &mdash; the next section is about that.</p>
-  <h3>Species: one animal, three bodies</h3>
-  <p>The engine does not change with the body. Steering, the homeostatic controller, the grab, the repertoire of rest and wandering &mdash; all of it is the one animal. What a species brings is a body (its drawing, ported from the gallery&rsquo;s specimen pages) and a profile: a row of numbers and behaviour notes that travels with the species, each entry only as good as its source. Where the record is silent, the profile says so, plainly, rather than inventing a behaviour to fill the row. The order of the work is Greg&rsquo;s, and it is fixed: ascertain and fine-tune the truth of each species first; liberation and transformation come later, as conscious departures.</p>
+  <h3>Species: one animal, seven skins</h3>
+  <p>The engine does not change with the body. Steering, the homeostatic controller, the grab, the repertoire of rest and wandering &mdash; all of it is the one animal. What a species brings is a body (drawn or photographed, ported from the gallery&rsquo;s pages) and a profile: a row of numbers and behaviour notes that travels with the species, each entry only as good as its source. Where the record is silent, the profile says so, plainly, rather than inventing a behaviour to fill the row. The order of the work is Greg&rsquo;s, and it is fixed: ascertain and fine-tune the truth of each species first; liberation and transformation come later, as conscious departures.</p>
   <ul>
     <li><strong>Monarch</strong> (<i>Danaus plexippus</i>) &mdash; the reference body. Shown at 62px; base beat 3.3 per second on this page&rsquo;s slowed scale (measured 9&ndash;10 in the laboratory &mdash; Bode-Oke &amp; Dong 2020). Stroke amplitude 103&ndash;124&deg;, measured, carried here in the rendered swing of the wings. Glide ratio 3.5&ndash;4 to 1 (Gibo &amp; Pallett 1979), flown as 4. The clap is a documented butterfly mechanism, strongest at take-off; the flexible cupped clap&rsquo;s bonus (about +22% impulse) was measured in a fellow nymphalid, the silver-washed fritillary (Johansson &amp; Henningsson 2021). At rest it basks open, the modelled rest of the flight page. Its ontology, in brief: a summer adult lives two to six weeks, but the migratory generation lives six to nine months and crosses a continent, soaring more than 80% of the way on rising air &mdash; thermal soaring, not local flight, and the laboratory does not use it: locally, the monarch flap-glides like its cousins.</li>
     <li><strong>Blue morpho</strong> (<i>Morpho peleides</i>) &mdash; shown at 72px; base beat 2.9 per second page scale. Its record is thinner and the profile keeps the flags on it: the 6.9 Hz rate and the 80&deg; stroke come from a single CFD lineage by way of a secondary summary &mdash; <span class="st">approximate</span> &mdash; and the page&rsquo;s smaller swing follows the 80&deg;. The glide is measured at genus level: L/D 5.18&ndash;5.62 (Le Roy et al. 2021), flown here as 5.4, and its glides are allowed to run longer, in the genus&rsquo;s flap-glide character; the canopy species spend about half their wild time gliding, while <i>peleides</i> itself is an understory species and would glide less &mdash; <span class="st">modelled, not measured for this species</span>. At rest the morpho folds its wings upright and shows the brown, camouflaged underside: the blue is only the flying self. This page draws the dorsal side only, so the fold is real and the brown is not shown &mdash; a named gap, kin to the ventral question in the perspective inquiry. No clap measurement exists for <i>Morpho</i>; it flies the family&rsquo;s clap, flagged here rather than hidden.</li>
     <li><strong>Silvery blue</strong> (<i>Glaucopsyche lygdamus</i>) &mdash; Greg&rsquo;s favourite of the drawings, and the least measured animal in the laboratory. Shown at 96px, the gallery&rsquo;s standard for this species, drawn larger so its fringe can be read &mdash; the fringe is the gallery drawing&rsquo;s own, at its third density: fine pale hairs along the wing edges, over the cosmic iridescence of the amped drawing. <span class="st">No measured wingbeat exists for this species or its close kin</span>: the only direct lycaenid number in the literature is a hairstreak relative at 20 Hz, and the blue&rsquo;s inferred real range of 15&ndash;25 Hz &mdash; 4.2 per second on the page&rsquo;s scale &mdash; is <span class="st">inference from size scaling, flagged wherever it appears, including the telemetry panel</span>. Its stroke amplitude is unmeasured (family pattern suggests 100&ndash;120&deg;; it flies the monarch&rsquo;s swing as a placeholder), its glide ratio is unmeasured (it flies 4, flagged), and its rest behaviour is not in our sources (it flies the shared bask, flagged). What is known: the adult lives only a few days, and the male&rsquo;s blue upper side covers a pale, finely spotted underside.</li>
+  </ul>
+  <p>Each species can be worn more than one way. The panel&rsquo;s body toggle offers seven skins, grouped by species; the profile &mdash; the numbers, the rest posture, the glide character &mdash; belongs to the species and does not change with the skin. The first skin named for each species is its primary, the one Greg&rsquo;s enthusiasm settled on, and the one the page loads or a species&rsquo; name summons:</p>
+  <ul>
+    <li><strong>Monarch:</strong> the <strong>photograph</strong> (primary) &mdash; a real museum specimen, cut into wing and body layers as on the gallery&rsquo;s photographic page (Didier Descouens, Mus&eacute;um de Toulouse, CC BY-SA 4.0) &mdash; and the <strong>drawing</strong>, the project&rsquo;s closed-vein specimen.</li>
+    <li><strong>Blue morpho:</strong> the <strong>photograph</strong> (primary; Anaxibia, Wikimedia Commons, CC BY-SA 4.0), the <strong>photograph with iridescent shimmer</strong> &mdash; the same photograph under the gallery shimmer page&rsquo;s added sheen: hue-rotated, screen-blended copies of the wing layers whose strength and hue travel with the stroke and the bank; an added effect, not part of the specimen &mdash; and the <strong>drawing</strong>.</li>
+    <li><strong>Silvery blue:</strong> the <strong>drawing</strong> (primary) &mdash; the cosmic-amped drawing with its third-density fringe, Greg&rsquo;s favourite of this species &mdash; and the <strong>AI photograph</strong>: an AI-generated rendering, anatomically corrected against <i>Glaucopsyche lygdamus</i> references. It is not a photograph of a real animal, and it is labelled so wherever it appears.</li>
+    <li><strong>What the skins do not share:</strong> the segmented abdomen and the legs are drawn work. They articulate on the drawn skins only; the photographic bodies are the photographs&rsquo; own, and the laboratory does not paint drawn anatomy over them. A photographic wing rides the same hinge, phase and clap signals as a drawing&rsquo;s, as far as the layered cuts honestly allow &mdash; a photographic wing is one piece per side, so the drawn wings&rsquo; separate hindwing flex has no counterpart there.</li>
   </ul>
   <h3>Two gravities</h3>
   <ul>
@@ -588,13 +615,14 @@
   function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
   /* shared shell state */
   var ptr=document.getElementById('ptr'), bf=document.getElementById('bfly');
-  var speciesKey='monarch';
-  var wL=null, wR=null, hindIns=[], abdG=null, legsG=null, legEls={};
+  var speciesKey='monarch', skinKey='monarch-photo';
+  var wL=null, wR=null, hindIns=[], abdG=null, legsG=null, legEls={}, shimL=null, shimR=null;
   function bindSkinRefs(){
-    var skin=bf.querySelector('.skin[data-skin="'+speciesKey+'"]');
+    var skin=bf.querySelector('.skin[data-skin="'+skinKey+'"]');
     wL=skin.querySelector('.wL'); wR=skin.querySelector('.wR');
     hindIns=skin.querySelectorAll('.hindIn');
     abdG=skin.querySelector('.abd'); legsG=skin.querySelector('.legs');
+    shimL=skin.querySelector('.shimL'); shimR=skin.querySelector('.shimR');
     legEls={};
     var ps=skin.querySelectorAll('[data-leg]');
     for(var li2=0;li2<ps.length;li2++) legEls[ps[li2].getAttribute('data-leg')]=ps[li2];
@@ -1513,6 +1541,21 @@
     ang=clamp(ang,8,88);
     wL.style.transform='perspective(95px) rotateY('+ang.toFixed(1)+'deg)';
     wR.style.transform='perspective(95px) rotateY('+(-ang).toFixed(1)+'deg)';
+    /* the shimmer skin's added sheen: hue-rotated, screen-blended
+       copies of the wing layers riding the same transform, their
+       strength and hue travelling with the stroke's foreshortening
+       and the bank — the gallery shimmer page's treatment, mapped
+       onto this page's angle. Only the shimmer skin carries the
+       layers; elsewhere these refs are null. */
+    if(shimL&&shimR){
+      shimL.style.transform=wL.style.transform;
+      shimR.style.transform=wR.style.transform;
+      var shF=clamp((ang-8)/80,0,1);
+      var shOp=clamp(0.08+0.30*shF+0.08*clamp(Math.abs(prevBank)/25,0,1),0,0.42);
+      var shFilt='hue-rotate('+(shF*110-40+prevBank*1.2).toFixed(1)+'deg) saturate(1.55) brightness(1.28)';
+      shimL.style.opacity=shOp.toFixed(3); shimR.style.opacity=shOp.toFixed(3);
+      shimL.style.filter=shFilt; shimR.style.filter=shFilt;
+    }
     angHist.push([now,ang]);
     while(angHist.length>2&&angHist[0][0]<now-400)angHist.shift();
     var lag=ang, tt2=now-30;
@@ -1639,7 +1682,7 @@
     var abdEnvT=(abdomenOn&&!gliding&&!grounded&&!farRestNow&&mode!=='rest')?clamp(beatDepth,0.1,1.15):0;
     abdEnv+=(abdEnvT-abdEnv)*Math.min(1,dt*6);
     abdAng=-11*Math.sin(phase)*abdEnv;
-    abdG.style.transform='rotate('+abdAng.toFixed(2)+'deg)';
+    if(abdG) abdG.style.transform='rotate('+abdAng.toFixed(2)+'deg)';
     /* the legs ride the flight states: tucked, reaching, gripping */
     var legT=0;
     if(mode==='rest'||catchT>=0) legT=1;
@@ -1647,8 +1690,8 @@
     /* during the settle the legs extend faster than the body
        arrives: they plant first, and the body comes to rest on them */
     legExt+=(legT-legExt)*Math.min(1,dt*((catchT>=0)?9:5));
-    if(legsOn) drawLegs(legExt);
-    legsG.style.display=legsOn?'':'none';
+    if(legsOn&&legsG) drawLegs(legExt);
+    if(legsG) legsG.style.display=legsOn?'':'none';
     updateGlow(now);
     renderBfly(bx,by,r.bob,r.bank,r.pitch);
     /* telemetry sampling */
@@ -1771,22 +1814,43 @@
     if(!canFly()) return;
     if(now-lastInteract>20000&&now>=wanderNext) startWander(now);
   }
-  /* ============ species: one animal, three bodies ============
-     A species is a body (its skin, drawn in the svg above) and a
-     profile that travels with it: display size, base beat rate,
-     glide coefficient, rendered stroke swing, clap propensity,
-     glide length, and its rest posture. The engine reads the
-     profile; it is otherwise the same animal in every body. Each
-     number is only as good as its source — the silvery blue's row
-     is inference, and says so in the sheet and the telemetry. */
+  /* ============ species and skins: one animal, seven skins ============
+     A species is a profile that travels with it: display size,
+     base beat rate, glide coefficient, rendered stroke swing,
+     clap propensity, glide length, and its rest posture. A skin
+     is a body the species can be worn in — drawn or photographed —
+     and the profile belongs to the species, never to the skin:
+     the engine reads the profile and is otherwise the same animal
+     in every body. Each number is only as good as its source —
+     the silvery blue's row is inference, and says so in the sheet
+     and the telemetry. The photographic skins are layered specimen
+     photographs (wing layers and body, as cut for the gallery's
+     photographic pages) seated so each frame's thorax anchor lands
+     on the animal's body point; their wings ride the same hinge,
+     phase and clap signals as the drawings'. The segmented
+     abdomen and the legs are drawn work and exist on the drawn
+     skins only — bindSkinRefs finds no .abd/.legs in a photographic
+     skin, and the render loop's guards leave them unarticulated
+     rather than painting drawn anatomy over a photograph. */
   var SPECIES={
     monarch:{ name:'Monarch', size:62, freq:3.3, klg:0.0068, amp:1.00, clap:1.0, glideCap:1.4, restFold:0 },
     morpho:{ name:'Blue morpho', size:72, freq:2.9, klg:0.00918, amp:0.71, clap:1.0, glideCap:2.4, restFold:1 },
     blue:{ name:'Silvery blue', size:96, freq:4.2, klg:0.0068, amp:1.00, clap:1.0, glideCap:1.4, restFold:0 }
   };
-  function setSpecies(key){
-    var sp=SPECIES[key]; if(!sp) return false;
-    speciesKey=key;
+  var SKINS={
+    'monarch-photo':{ species:'monarch', label:'Monarch — photograph', fw:1200, fh:851, ay:0.3345 },
+    'monarch-drawn':{ species:'monarch', label:'Monarch — drawing' },
+    'morpho-photo':{ species:'morpho', label:'Blue morpho — photograph', fw:1200, fh:1094, ay:0.4342 },
+    'morpho-shimmer':{ species:'morpho', label:'Blue morpho — photograph + shimmer', fw:1200, fh:1094, ay:0.4342 },
+    'morpho-drawn':{ species:'morpho', label:'Blue morpho — drawing' },
+    'blue-drawn':{ species:'blue', label:'Silvery blue — drawing' },
+    'blue-ai':{ species:'blue', label:'Silvery blue — AI photograph', fw:1100, fh:800, ay:0.3178 }
+  };
+  var PRIMARY_SKIN={ monarch:'monarch-photo', morpho:'morpho-photo', blue:'blue-drawn' };
+  function setSkin(key){
+    var sk=SKINS[key]; if(!sk) return false;
+    skinKey=key; speciesKey=sk.species;
+    var sp=SPECIES[speciesKey];
     var skins=bf.querySelectorAll('.skin');
     for(var si=0;si<skins.length;si++) skins[si].style.display=(skins[si].getAttribute('data-skin')===key)?'':'none';
     bindSkinRefs();
@@ -1795,17 +1859,24 @@
     bf.style.width=S+'px'; bf.style.height=(S*52/62)+'px';
     bf.style.marginLeft=(-S/2)+'px'; bf.style.marginTop=(-23*S/62)+'px';
     bf.style.transformOrigin=(S/2)+'px '+(26*S/62)+'px';
-    var sbtns=document.querySelectorAll('[data-species]');
-    sbtns.forEach(function(b){ b.className=(b.getAttribute('data-species')===key?'on':''); });
+    if(sk.fw){
+      var el=bf.querySelector('.skin[data-skin="'+key+'"]');
+      var ph=S*sk.fh/sk.fw;
+      el.style.width=S+'px'; el.style.height=ph+'px';
+      el.style.top=((S*52/62)/2-sk.ay*ph)+'px';
+    }
+    var sbtns=document.querySelectorAll('[data-skin-btn]');
+    sbtns.forEach(function(b){ b.className=(b.getAttribute('data-skin-btn')===key?'on':''); });
     var ts=document.getElementById('tSpecies');
-    if(ts) ts.textContent=sp.name+(key==='blue'?' — inferred row':'');
+    if(ts) ts.textContent=sk.label+(speciesKey==='blue'?' — inferred row':'');
     lastInteract=performance.now();
     updateTele();
     return true;
   }
-  var spBtns=document.querySelectorAll('[data-species]');
-  spBtns.forEach(function(b){ b.addEventListener('click',function(){ setSpecies(b.getAttribute('data-species')); }); });
-  setSpecies('monarch');
+  function setSpecies(key){ return setSkin(PRIMARY_SKIN[key]||'monarch-photo'); }
+  var skBtns=document.querySelectorAll('[data-skin-btn]');
+  skBtns.forEach(function(b){ b.addEventListener('click',function(){ setSkin(b.getAttribute('data-skin-btn')); }); });
+  setSkin('monarch-photo');
 
   /* a handle for the laboratory's own measurements */
   window.__lab={
@@ -1819,10 +1890,13 @@
       attendPhase:(mode==='attend'&&attend)?attend.phase:null,
       attendAckMs:(mode==='attend'&&attend&&attend.phase==='ack')?Math.max(0,Math.round(attend.ackEnd-performance.now())):null,
       attendAnchor:(mode==='attend'&&attend)?{x:Math.round(attend.x),y:Math.round(attend.y)}:null,
+      skin:skinKey,
       sinPhase:Math.sin(phase), flowersOn:flowersOn, abdomenOn:abdomenOn, legsOn:legsOn,
       farRest:(gravMode==='radial'&&altA<=0.001&&!canFly()) }; },
     species:function(){ return speciesKey; },
     setSpecies:function(k){ return setSpecies(k); },
+    skin:function(){ return skinKey; },
+    setSkin:function(k){ return setSkin(k); },
     setWorld:function(g,r){ setWorld(g,r,'custom','Custom world',CUSTOM_LESSON,false); },
     aim:function(x,y){ aim(x,y); },
     openSky:function(name){ return openSkyCard(name); },
