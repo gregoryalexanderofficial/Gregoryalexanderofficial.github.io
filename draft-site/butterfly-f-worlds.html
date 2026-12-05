@@ -720,8 +720,16 @@
        it somewhere new, or when its own volition lifts it (see the
        dwell in wanderTick). */
   }
-  addEventListener('pointermove',function(e){ aim(e.clientX,e.clientY); });
-  addEventListener('pointerdown',function(e){ aim(e.clientX,e.clientY); });
+  /* the light is tracked in the capture phase, on the way down, so
+     no panel can swallow the pointer. (Drawer-era bug, measured:
+     the fixture-era block below stopped pointer events at the
+     panels, so this listener never fired while the pointer was
+     over one — the light froze at the panel's edge, the animal
+     hovered at the stale target, and over the telemetry panel,
+     where the page's cursor:none has no exception, the visitor
+     was left with no visible pointer at all.) */
+  addEventListener('pointermove',function(e){ aim(e.clientX,e.clientY); },true);
+  addEventListener('pointerdown',function(e){ aim(e.clientX,e.clientY); },true);
   document.addEventListener('mouseleave',function(){ bf.classList.remove('on'); ptr.classList.remove('on'); });
   function boxPerch(){
     var w=card.offsetWidth, h=card.offsetHeight;
@@ -828,12 +836,16 @@
   document.getElementById('sky').addEventListener('click',function(e){ skyTap(e); });
   addEventListener('keydown',function(e){ noteEngage(); if(e.key==='Escape'){ mapPanel.classList.remove('open'); closeCard(); closeAllDrawers(); } });
   addEventListener('resize',function(){ sizeStars(); if(mode==='rest'){ if(restPos){ bx=restPos.x; by=restPos.y; } else { var c=boxPerch(); bx=c.x; by=c.y; } } });
-  /* panels keep the pointer for themselves, so dragging a dial does not drag the butterfly */
-  ['envPanel','worldSwitcher','mapPanel','tele'].forEach(function(id){
-    var n=document.getElementById(id);
-    n.addEventListener('pointermove',function(e){ e.stopPropagation(); });
-    n.addEventListener('pointerdown',function(e){ e.stopPropagation(); });
-  });
+  /* panels no longer keep the pointer for themselves. When the
+     panels were fixed fixtures this block stopped their pointer
+     events reaching the window listener, so working a panel did
+     not steer the animal; as drawers over a living sky it froze
+     the light at every panel edge (41% of sampled frames on a
+     telemetry crossing, the light teleporting up to ~300px on
+     exit). Tracking now rides the capture phase (see aim), the
+     light stays continuous across the whole window, and the
+     animal may pass behind an open drawer — drawers overlay the
+     world by design. */
 
   /* ============ the worlds ============
      Two numbers describe a world: gravity g and air density rho, each
@@ -2629,10 +2641,32 @@ function articulate(dt, now, S){
      open against the grace. Hovering strips, tabs and panels is
      engagement, like any other use of the page. */
   var DRAWERS={
-    tele:{ el:document.getElementById('tele'), open:false, pinned:false, timer:null },
-    env:{ el:document.getElementById('envPanel'), open:false, pinned:false, timer:null },
-    world:{ el:document.getElementById('worldSwitcher'), open:false, pinned:false, timer:null }
+    tele:{ el:document.getElementById('tele'), strip:document.querySelector('[data-strip="tele"]'), tab:document.querySelector('[data-tab="tele"]'), open:false, pinned:false, timer:null },
+    env:{ el:document.getElementById('envPanel'), strip:document.querySelector('[data-strip="env"]'), tab:document.querySelector('[data-tab="env"]'), open:false, pinned:false, timer:null },
+    world:{ el:document.getElementById('worldSwitcher'), strip:document.querySelector('[data-strip="world"]'), tab:document.querySelector('[data-tab="world"]'), open:false, pinned:false, timer:null }
   };
+  /* one hover group per drawer: strip, tab and panel — plus the
+     few pixels of bare stage between the strip's inner edge and
+     the panel's edge, which belong to the group too. (Measured
+     bug: the strip is 12px wide and the side panels sit 18px off
+     their edge, so a pointer hovering in that dead band was in
+     neither element; the grace ran out and the drawer closed
+     around a nearly stationary pointer, then reopened when it
+     nudged into the strip — open, close, open, close.) The grace
+     therefore re-tests the pointer's true position, which the
+     capture-phase tracker keeps current everywhere, and only
+     expires once the pointer has left the whole group. */
+  function inRect(r,x,y){ return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom; }
+  function pointerInGroup(name){
+    var d=DRAWERS[name]; if(!d||px<-9000) return false;
+    var pr=d.el.getBoundingClientRect();
+    if(inRect(pr,px,py)) return true;
+    if(d.strip&&inRect(d.strip.getBoundingClientRect(),px,py)) return true;
+    if(d.tab&&inRect(d.tab.getBoundingClientRect(),px,py)) return true;
+    if(name==='tele'){ var s1=d.strip.getBoundingClientRect(); return px>=s1.right&&px<=pr.left&&py>=pr.top&&py<=pr.bottom; }
+    if(name==='env'){ var s2=d.strip.getBoundingClientRect(); return px>=pr.right&&px<=s2.left&&py>=pr.top&&py<=pr.bottom; }
+    var s3=d.strip.getBoundingClientRect(); return py>=pr.bottom&&py<=s3.top&&px>=pr.left&&px<=pr.right;
+  }
   function drawerPinBtn(name){
     document.querySelectorAll('[data-pin="'+name+'"]').forEach(function(b){
       b.classList.toggle('on',DRAWERS[name].pinned);
@@ -2652,7 +2686,11 @@ function articulate(dt, now, S){
   function scheduleDrawerClose(name){
     var d=DRAWERS[name]; if(!d||d.pinned) return;
     clearTimeout(d.timer);
-    d.timer=setTimeout(function(){ if(!d.pinned) closeDrawer(name); },700);
+    d.timer=setTimeout(function(){
+      if(d.pinned||!d.open) return;
+      if(pointerInGroup(name)){ scheduleDrawerClose(name); return; }
+      closeDrawer(name);
+    },700);
   }
   function closeDrawersSoft(){ for(var k in DRAWERS){ if(!DRAWERS[k].pinned) closeDrawer(k); } }
   function closeAllDrawers(){ for(var k in DRAWERS) closeDrawer(k,true); }
