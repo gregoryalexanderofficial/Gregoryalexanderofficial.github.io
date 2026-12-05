@@ -35,6 +35,11 @@
   /* the pointer: a point of light leads */
   #ptr{position:fixed;left:0;top:0;z-index:120;pointer-events:none;will-change:transform;opacity:0;transition:opacity .3s ease;}
   #ptr.on{opacity:1;}
+  /* menu realm: the light is a companion there, not the working
+     pointer — dimmed and softened while the arrow chooses */
+  #ptr.on.quiet{opacity:.38;}
+  #ptr .f-light{transition:transform .25s ease,filter .25s ease;}
+  #ptr.quiet .f-light{transform:scale(.75);filter:saturate(.7) brightness(.92);}
   .f-light{width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;
     background:radial-gradient(circle,rgba(255,248,220,1) 0,rgba(255,240,196,.85) 4px,rgba(255,236,180,.38) 11px,rgba(255,236,180,.10) 20px,rgba(255,236,180,0) 24px);}
   /* the worlds switcher */
@@ -45,7 +50,13 @@
   #worldCap{position:fixed;left:0;right:0;bottom:66px;text-align:center;color:#c9cfdd;font-style:italic;font-size:14px;z-index:6;pointer-events:none;padding:0 18px;}
   /* the environment panel: the two dials */
   #envPanel{position:fixed;right:18px;bottom:64px;width:236px;z-index:76;background:rgba(8,12,24,.88);border:1px solid rgba(242,214,140,.35);border-radius:12px;padding:12px 14px 10px;color:#c9cfdd;}
-  #envPanel,#envPanel *{cursor:auto!important;}
+  /* the menu realm (Greg's two-realm design): over any menu the
+     ordinary arrow appears and does the choosing, while the light
+     rides along quieted — see #ptr.quiet. Until now only the dials
+     panel had the arrow; the telemetry and the worlds switcher
+     hid it, which is part of why the light's old freeze read as
+     disappearance there. */
+  #envPanel,#envPanel *,#tele,#tele *,#worldSwitcher,#worldSwitcher *,#mapPanel,#mapPanel *,#mapBtn,.hotstrip,.edgetab{cursor:auto!important;}
   #envPanel .envName{font-size:13.5px;color:#f6e7bd;margin:0 0 8px;}
   #envPanel label{display:block;font-size:12px;color:#9aa3b5;margin:8px 0 2px;}
   #envPanel label b{color:#e9e2cf;font-weight:normal;float:right;font-size:12.5px;}
@@ -615,7 +626,7 @@
     <li><strong>Rest is a posture, not a freeze.</strong> On a perch the wings ease into a bask &mdash; held open, settling &mdash; and every few seconds the animal makes one slow, partial adjustment, opening and closing a little, the way a resting butterfly shifts on its flower and re-settles. Modelled behaviour, labelled as such; nothing about the flight physics changes for it.</li>
     <li><strong>Volition, and perch tenacity.</strong> A perched butterfly <em>stays</em> perched. Moving the light &mdash; however fast, even straight over the animal &mdash; never dislodges it; only a click summons it somewhere new. Its own volition works on a dwell: each stay draws a fresh window of roughly five to ten seconds, and at the window&rsquo;s end the animal chooses &mdash; about half the time it simply stays, and the window renews, so some stays run long. When it does go, the favoured outcome is a short local flutter and a return to the same perch; a wider wander to another perch is the less likely road. While an information box is open, a butterfly sitting on it keeps its volition local to the box &mdash; a flutter around it, then back onto its edge. Unperched, its flights of its own begin when its own time comes &mdash; the throttle, next &mdash; rather than by the older fixed wait of about twenty seconds, which this rule replaces. Any click or change of world interrupts a volition flight instantly, and the whole behaviour can be switched off in the panel (&ldquo;let it wander&rdquo;). A spontaneous flight is a self-issued goal riding on the same controller; no new physics was added for it.</li>
     <li><strong>Its own time, and the throttle.</strong> The laboratory keeps a second clock, and it is the visitor&rsquo;s, not the animal&rsquo;s: it measures how long you have been still. Still means still &mdash; no movement of the light, no click or tap, no key, no hand on the panel&rsquo;s dials; any of those is engagement, and any of them resets the clock. When the stillness has lasted the length set on the panel&rsquo;s autonomy throttle &mdash; Greg&rsquo;s proposal was five to ten seconds; the dial runs from three to twenty and stands at seven &mdash; the animal&rsquo;s time becomes its own, and it leaves your service from wherever it is free to leave: from following, from holding station, from a perch it chose itself. A summons finishes first: its own time never takes the animal out of a constellation sequence, out of a flight a click set going, or off a perch a click put it on &mdash; it begins only where nothing you asked is still owed. While the time is its own, it draws on the repertoire it already has &mdash; self-chosen flights from perch to perch, the dwell and its choices on each stay, the bask, the short local flutter and the return &mdash; and it goes on choosing until you engage again. The first movement of the light ends its own time at once: mid-flight it retargets to you, and off a perch of its own choosing it departs in earnest &mdash; a real takeoff, not a vanishing &mdash; and comes back to the light. The panel says whose time it is, so the handover can be watched happening. A small purple bloom marks the moment the time becomes its own &mdash; an experiment, just for fun. One honesty, in the sheet&rsquo;s keeping: the vocabulary of its own time is still being gathered. What is here is the repertoire the animal already had, given a new trigger and a freer hand &mdash; what else a butterfly does with time of its own, the wide patrol among it, is Greg&rsquo;s question, still open, and has not been pre-empted by this build.</li>
-    <li><strong>The drawers.</strong> The laboratory&rsquo;s three panels &mdash; the telemetry at the left, the dials at the right, the worlds along the bottom &mdash; live shelved off their edges, so the sky is whole and nothing stands in it. Bring the light to the very edge of the screen, or touch the small tab that waits there, and the panel slides out over the sky; the sky itself never moves. Move away and it shelves itself again after a short grace, or shelve it at once with its close button or the Esc key; a panel can be pinned open with its pin, and a pinned panel stays until it is unpinned or closed. Working the panels is engagement, like any other: the stillness clock does not run while a panel is in use.</li>
+    <li><strong>The drawers.</strong> The laboratory&rsquo;s three panels &mdash; the telemetry at the left, the dials at the right, the worlds along the bottom &mdash; live shelved off their edges, so the sky is whole and nothing stands in it. Bring the light to the very edge of the screen, or touch the small tab that waits there, and the panel slides out over the sky; the sky itself never moves. Move away and it shelves itself again after a short grace, or shelve it at once with its close button or the Esc key; a panel can be pinned open with its pin, and a pinned panel stays until it is unpinned or closed. Working the panels is engagement, like any other: the stillness clock does not run while a panel is in use. The light, meanwhile, is not part of the sky&rsquo;s painting: it is a separate mechanism riding on its own layer, and it lives in two realms. In the sky it is the cursor, and the butterfly follows it; over a menu it hands over &mdash; the ordinary arrow appears and does the choosing, and the light rides along dimmed and softened, a companion rather than the working pointer, while the butterfly goes on following its place in the sky undisturbed.</li>
   </ul>
   <h3>The worlds</h3>
   <table>
@@ -730,6 +741,36 @@
      was left with no visible pointer at all.) */
   addEventListener('pointermove',function(e){ aim(e.clientX,e.clientY); },true);
   addEventListener('pointerdown',function(e){ aim(e.clientX,e.clientY); },true);
+  /* ============ the two realms of the pointer ============
+     Greg's architecture: the light is not part of the sky's
+     painting. It is a separate mechanism on its own top layer,
+     tracked at window level, and it lives in two realms. In the
+     sky it IS the cursor — the native arrow is hidden — and the
+     animal follows it. Over a menu (any drawer, the map panel)
+     it hands over: the ordinary arrow appears and does the
+     choosing (see the cursor rules in the CSS), and the light
+     rides along dimmed and softened, a companion rather than the
+     working pointer. The animal keeps following the light's
+     stage coordinates across the boundary, so its flight stays
+     continuous while the visitor works a menu. The handover is
+     a single state, set from pointer boundary events and
+     reconciled against the element actually under the light, so
+     a drawer sliding under a stationary pointer (a tab click,
+     an Esc) cannot leave the realms out of step. */
+  var MENU_SEL='#tele,#envPanel,#worldSwitcher,#mapPanel,#mapBtn,.hotstrip,.edgetab';
+  var realmMenu=false;
+  function setRealm(menu){
+    if(menu===realmMenu) return; realmMenu=menu;
+    ptr.classList.toggle('quiet',menu);
+  }
+  function inMenu(node){ return !!(node&&node.closest&&node.closest(MENU_SEL)); }
+  document.addEventListener('pointerover',function(e){ if(inMenu(e.target)) setRealm(true); });
+  document.addEventListener('pointerout',function(e){ if(inMenu(e.target)&&!inMenu(e.relatedTarget)) setRealm(false); });
+  var realmCheckT=0;
+  function realmTick(now){
+    if(now-realmCheckT<200||px<-9000) return; realmCheckT=now;
+    setRealm(inMenu(document.elementFromPoint(px,py)));
+  }
   document.addEventListener('mouseleave',function(){ bf.classList.remove('on'); ptr.classList.remove('on'); });
   function boxPerch(){
     var w=card.offsetWidth, h=card.offsetHeight;
@@ -1778,6 +1819,7 @@
     cx.clearRect(0,0,W,H);
     for(var i=0;i<stars.length;i++){ var st=stars[i],tw=st.a*(0.55+0.45*Math.sin(now*.001*st.s+st.p)); cx.beginPath(); cx.arc(st.x,st.y,st.r,0,6.29); cx.fillStyle='rgba(230,238,255,'+tw.toFixed(3)+')'; cx.fill(); }
     ptr.style.transform='translate('+px+'px,'+py+'px)';
+    realmTick(now);
     engageTick(now);
     wanderTick(now);
     var r=simStep(dt,now);
