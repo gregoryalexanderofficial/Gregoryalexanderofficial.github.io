@@ -89,7 +89,14 @@
   #skyPts g.shim .cDot{animation:shimPulse 1.7s ease-in-out infinite;}
   @keyframes shimPulse{0%,100%{opacity:.72}50%{opacity:1}}
   #skyPts .cName{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:11px;fill:#93a5cc;opacity:.6;transition:opacity .45s ease;}
-  #skyPts .sName{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:10px;fill:#7e90b8;opacity:.5;}
+  #skyPts .sName{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:10px;fill:#7e90b8;opacity:0;transition:opacity .3s ease;}
+  #skyPts .sName.show{opacity:.9;}
+  #skyPts g.shim .sName{opacity:.5;}
+  #skyPts .cometRing{fill:none;stroke:rgba(185,215,255,.8);stroke-width:1.1;animation:shimPulse 2.8s ease-in-out infinite;}
+  #skyPts .cometDot{fill:#dceaff;}
+  #skyPts .cometTail{stroke:rgba(160,195,255,.4);stroke-width:1;fill:none;}
+  #skyPts g.cometG.lit .cometRing{stroke:rgba(225,240,255,1);}
+  #skyPts .cometName{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:10px;fill:#8fa8d8;opacity:.6;}
   /* the base: a soft dark band suggesting the wildflowers of the near field
      immediately around the viewer — an approximation, named as one
      in the sheet; no ground line is drawn anywhere */
@@ -123,7 +130,7 @@
   #ringSvg .rRim{fill:none;stroke:rgba(190,205,240,.40);stroke-width:1;}
   #ringSvg .rHit{fill:transparent;pointer-events:all;}
   /* the field's pop-up box, as on the real field */
-  #card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.86);width:min(480px,calc(100vw - 32px));
+  #card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.86);width:min(480px,calc(100vw - 32px));box-sizing:border-box;
     background:rgba(13,18,34,.97);border:1px solid rgba(242,214,140,.45);border-radius:14px;padding:20px 22px 16px;z-index:80;
     opacity:0;pointer-events:none;transition:opacity .38s ease,transform .38s cubic-bezier(.22,1.36,.36,1),box-shadow .38s ease;
     box-shadow:0 0 0 0 rgba(242,214,140,0),0 18px 50px rgba(0,0,0,.55);}
@@ -131,6 +138,7 @@
     box-shadow:0 0 90px 14px rgba(242,214,140,.20),0 18px 50px rgba(0,0,0,.55);}
   #card h3{font-size:19px;font-weight:normal;color:#f2d68c;margin:0 0 8px;padding-right:26px;text-decoration:underline dotted rgba(242,214,140,.65);text-underline-offset:4px;}
   #card p{font-size:14.5px;line-height:1.55;color:#ddd8ca;margin:0;}
+  #cardBody{white-space:pre-line;}
   #card .tag{margin-top:13px;font-size:12px;font-style:italic;color:#79839a;}
   #cardClose{position:absolute;top:9px;right:13px;background:none;border:none;color:#98a2b8;font-size:19px;line-height:1;padding:2px 4px;}
   #cardClose:hover{color:#f2d68c;}
@@ -617,6 +625,7 @@
   </ul>
   <h3>Attendance: points are attended, surfaces are landed on</h3>
   <ul>
+    <li><strong>The chart is a true chart.</strong> The sky on this plate is drawn as a pole-centered chart of the northern cap, Polaris at its center, oriented as the sky stood over Austin on the evening of December 5, 2026, at half past eight. Distances from Polaris are true everywhere on it &mdash; follow the Pointers and they really land on the pole star &mdash; and the figures keep their true shapes as far as the chart&rsquo;s geometry allows, widening a little around the pole toward the rim. Seven figures stand on it: the two bears, Cassiopeia and Cepheus the royal pair, Draco coiled between the bears, Cygnus and Lyra together in the northwest, and Altair alone at the rim where it truly sits, eighty-one degrees from the pole. Every star the chart draws carries its own card, and every figure carries its card. One dot at the right rim is not a star: it is 3I/ATLAS, a comet visiting from another star&rsquo;s system, far too faint for any eye tonight &mdash; the dot is a knowing, not a sighting, and its card is dated, because the comet travels. And one absence is also the truth: no planet stands in this sky in December 2026. Jupiter is in Leo tonight, rising in the east around ten, the brightest thing in the late sky &mdash; named here in words, because the chart does not draw what is not there.</li>
     <li><strong>A constellation is never landable.</strong> A flower head, a grass tip, the craggy rim, the edge of the sky&rsquo;s card &mdash; surfaces, and the grab belongs to them. A constellation or a star is a point with nothing to stand on. Clicking one still opens the box, exactly as before &mdash; and the butterfly answers the click in three movements: a directed flight to the point, a brief acknowledgment flutter at it, and a directed flight to the open box, where it lands on the edge and stays while you read (perch tenacity governs from there). This sequence is Greg&rsquo;s ruling of Dec 5. It replaces the earlier build, in which the click&rsquo;s whole answer was open-ended attendance and a sit on the box came only by a slow volition &mdash; measured on the live page at 41 to 145 seconds from click to sit, the wait that prompted the ruling.</li>
     <li><strong>The transit is directed.</strong> The flight literature this laboratory is built on separates directed flight &mdash; about 0.65 straight on the straightness measure &mdash; from looping search, about 1.59. A flight answering a click is flown in the directed mode: the wandering steering bias is suppressed, the animal steers for the point itself, and its flutter and glide texture &mdash; earned by the same rules as everywhere else, in the attending species&rsquo; own character &mdash; is untouched. Purposeful, not a drone&rsquo;s beeline: the pulses, the bob, and the occasional earned glide are all still in it.</li>
     <li><strong>The acknowledgment, in numbers (design values).</strong> On reaching the point, the animal flutters at it for a length drawn per click between two and five seconds, flown as the patrol pattern at small scale: tight circuits of roughly thirty pixels, a few seconds a circuit, the axis slowly precessing, a steering bias of slow composed sines &mdash; the flight page&rsquo;s Lollygagger lane, borrowed &mdash; bending the desired heading so the flutter meanders instead of tracing a geometric figure. Then, if the box is still open, it leaves for the box. If the box has been closed meanwhile, the summons is simply over, and the light has the animal again. The same homeostatic controller flies it all; no new physics was added, and there is no rest state and no grab anywhere in the sequence at the point, ever.</li>
@@ -796,35 +805,67 @@
     return { x: innerWidth/2 - w/2 + w*0.68, y: innerHeight/2 - h/2 - 4 };
   }
   function startFlight(summoned){ flyStart=performance.now(); flightSummoned=!!summoned; flyDest={box:true}; flyDestName='the box'; restPos=null; mode='fly'; }
+  /* ===== 3I/ATLAS — the visitor's card, kept apart on purpose =====
+     This entry is dated and will go stale: the comet travels.
+     When its status is refreshed, edit ONLY this block (and
+     COMET_3I_POS beside the sky data below): the dot's place on
+     the plate and this card are the whole of its presence here. */
+  var COMET_3I_CARD={
+    t:"3I/ATLAS \u2014 the visitor",
+    b:"Status as of December 5, 2026.\n\nA comet from another star's system, the third interstellar object ever seen passing through ours. Tonight it stands in Gemini: about 13.2 AU from Earth, some 1.97 billion kilometers, its light nearly two hours old when it arrives. It is moving at about 59 kilometers per second relative to the Sun on a path bent too little by the Sun's gravity ever to return. No eye and no backyard telescope can see it now: it shines near magnitude 25, ten million times too faint. This dot is not a sighting. It is a knowing.\n\nIt was found on July 1, 2025, by the ATLAS survey in Chile, coming from the direction of the galactic center. It passed Mars in October 2025, rounded the Sun, passed Earth at a respectful 1.8 AU that December, and swung by Jupiter in March 2026. Telescopes listened for any sign of technology and heard only a comet. In late 2025 the Webb telescope tasted its breath and found methane, the first methane ever detected on an interstellar object, buried ice older than our solar system, exhaling as the Sun warmed it. It is leaving now, and it will not come back."
+  };
   var SKY_INFO={
-    "Ursa Major \u2014 the Plough":{ t:"Ursa Major \u2014 the Plough", b:"The Great Bear, and the most familiar shape in the northern sky: the seven bright stars of the Plough \u2014 the Big Dipper \u2014 are its hindquarters and tail. Dubhe and Merak, at the front of the bowl, are the Pointers: a line through them leads straight to Polaris. Mizar, in the middle of the handle, keeps a fainter companion, Alcor; telling the two apart was a traditional test of eyesight." },
-    "Cassiopeia \u2014 the W":{ t:"Cassiopeia \u2014 the W", b:"The vain queen of Greek myth, set among the stars as a W \u2014 an M when the season turns her. Her five bright stars wheel around the pole opposite the Plough, so when one shape is low the other is high, and one of them is almost always in the sky. In the myth, Cassiopeia boasted of her beauty and was placed in the heavens as a lesson, spending half of every night upside down." },
-    "Cygnus \u2014 the Swan":{ t:"Cygnus \u2014 the Swan", b:"The Swan, flying down the Milky Way, and the same shape as the Northern Cross. Deneb marks the tail \u2014 the name is Arabic for 'the tail' \u2014 Sadr is the heart, and Albireo the beak. With Vega in Lyra and Altair in Aquila, Deneb forms the Summer Triangle, the great signpost of the warm months. Albireo, through even a small telescope, splits into one of the sky's prettiest pairs: a gold star and a blue one." },
-    "Lyra \u2014 the Lyre":{ t:"Lyra \u2014 the Lyre", b:"The little lyre of Orpheus, carried up into the sky. Vega, its brightest star, is among the most brilliant in the night, about 25 light-years away \u2014 and some 12,000 years ago it stood where Polaris stands now: the pole star of the Stone Age. Between Sheliak and Sulafat, too faint for the eye alone, lies the Ring Nebula, the shed shell of a dying star." },
-    "Alkaid":{ t:"Alkaid", b:"The star at the very end of the Plough's handle, the last of its seven. The name comes from an Arabic phrase meaning 'the leader'." },
-    "Mizar":{ t:"Mizar", b:"The middle star of the Plough's handle. Look closely and a fainter star, Alcor, rides beside it; separating the pair was a test of eyesight for centuries. Mizar itself is a double star through a telescope." },
-    "Alioth":{ t:"Alioth", b:"The handle star nearest the bowl of the Plough, and of the three handle stars the closest to us \u2014 about 83 light-years away." },
-    "Megrez":{ t:"Megrez", b:"The faintest of the Plough's seven stars, sitting where the handle joins the bowl." },
-    "Dubhe":{ t:"Dubhe", b:"One of the two Pointer stars: extend the line through Dubhe and Merak and it finds Polaris. Dubhe is an orange giant, and the second-brightest of the seven." },
-    "Merak":{ t:"Merak", b:"The other Pointer, at the front corner of the Plough's bowl. Together with Dubhe it aims the eye at the pole." },
-    "Phecda":{ t:"Phecda", b:"A star of the Plough's bowl, at the corner where the bowl meets the side of the handle." },
-    "Segin":{ t:"Segin", b:"The faintest of Cassiopeia's five W stars, at the western end of the shape." },
-    "Ruchbah":{ t:"Ruchbah", b:"One of the five stars of Cassiopeia's W, second from its western end." },
-    "Gamma@Cassiopeia":{ t:"Gamma Cassiopeiae", b:"The middle star of the W \u2014 and an unpredictable one. Gamma Cassiopeiae is an eruptive variable star; in the 1930s it brightened without warning until it outshone its neighbours, then faded back." },
-    "Schedar":{ t:"Schedar", b:"The brightest star of Cassiopeia's W, an orange giant. Its name comes from an Arabic word for 'the breast' \u2014 the queen's, in the old figure." },
-    "Caph":{ t:"Caph", b:"The westernmost star of Cassiopeia's W: a white star, somewhat hotter and larger than the Sun." },
-    "Deneb":{ t:"Deneb", b:"The tail of the Swan, and one of the most luminous stars known \u2014 a white supergiant shining with the light of tens of thousands of suns. It lies some 2,600 light-years away, though the distance is hard to pin down, so the light reaching us left it well over two thousand years ago. With Vega and Altair it forms the Summer Triangle." },
-    "Sadr":{ t:"Sadr", b:"The heart of the Swan, where the wings cross the body \u2014 the name is Arabic for 'the breast'. It sits in a rich, cloudy stretch of the Milky Way." },
-    "Albireo":{ t:"Albireo", b:"The Swan's beak, and one of the sky's best-loved double stars: through a small telescope it splits into a gold star and a smaller blue-green one, side by side." },
-    "Epsilon@Cygnus":{ t:"Epsilon Cygni \u2014 Gienah", b:"Also called Gienah, 'the wing': one of the stars that mark the Swan's outstretched wings, an orange giant some 72 light-years away." },
-    "Delta@Cygnus":{ t:"Delta Cygni", b:"A star of the Swan's other wing. Through a telescope it proves to be a close pair of stars, with a third, fainter companion besides." },
-    "Vega":{ t:"Vega", b:"The brightest star in Lyra and the fifth-brightest in the whole night sky, only about 25 light-years away. For centuries its brightness anchored the magnitude scale as zero. Some 12,000 years ago the Earth's axis pointed near it, and in about 12,000 years more it will be the pole star again. With Deneb and Altair it forms the Summer Triangle." },
-    "Zeta@Lyra":{ t:"Zeta Lyrae", b:"A modest double star in the little parallelogram of the Lyre, separable in binoculars." },
-    "Sheliak":{ t:"Sheliak \u2014 Beta Lyrae", b:"An eclipsing binary: two stars so close that each passes in front of the other, and the combined light dips and recovers every 12.9 days. The pair are near enough to be pulling matter off one another." },
-    "Sulafat":{ t:"Sulafat \u2014 Gamma Lyrae", b:"A blue giant in the Lyre. Between Sulafat and Sheliak, invisible to the naked eye, floats the Ring Nebula." },
-    "Delta@Lyra":{ t:"Delta Lyrae", b:"A red giant in the Lyre \u2014 quietly one of the reddest bright stars in this part of the sky." },
-    "Polaris":{ t:"Polaris", b:"The North Star, at the end of the handle of the Little Dipper, in Ursa Minor. It stands almost exactly over the Earth's north pole, so the whole sky appears to wheel around it while it barely moves \u2014 the fixed point travellers have steered by for centuries. It is a yellow supergiant, and a gentle variable: a Cepheid, swelling and easing on a cycle of about four days." },
-    "Altair":{ t:"Altair", b:"The brightest star of Aquila, the Eagle, and one of our near neighbours, about 17 light-years away. It spins astonishingly fast \u2014 once in about nine hours \u2014 so it is visibly squashed, wider across its equator than from pole to pole. With Vega and Deneb it completes the Summer Triangle." }
+    "Ursa Major \u2014 the Great Bear":{ t:"Ursa Major \u2014 the Great Bear", b:"The Great Bear. Its seven brightest stars form the Plough, or Big Dipper: a bowl of four and a handle of three. Five of the seven were born together and still travel together through the galaxy; the two end stars, Dubhe and Alkaid, are strangers passing through the pattern. Follow the bowl's two front stars, Merak and Dubhe, the Pointers, five times their own gap, and you land on Polaris.\n\nAncient note: In India these seven are the Saptarishi, the Seven Sages of the Vedas, and a whole calendar was once reckoned by their slow circuit. Their Arabic names describe a bear's body: Dubhe is the bear's back, Merak its loins, Phecda its thigh, Megrez the root of its tail.\n\nCutting edge: In May 2023 a star exploded in the Pinwheel Galaxy, which lies in this constellation near the handle's end: supernova SN 2023ixf, the closest supernova of the decade, about 21 million light-years away, caught within a day of its first light." },
+    "Cassiopeia \u2014 the W":{ t:"Cassiopeia \u2014 the W", b:"The vain queen of Ethiopia, set in the sky in a W of five bright stars, circling the pole forever without setting. Her constellation holds the richest stretch of the northern Milky Way on this plate.\n\nAncient note: In Greek myth Cassiopeia boasted of her beauty against the sea nymphs, and the royal family's whole story is written around her: her husband Cepheus beside her on this plate, her daughter Andromeda chained below the square of Pegasus, far south of this chart. In 1572 a new star blazed in Cassiopeia, Tycho Brahe's supernova, brighter than Venus, and helped break the old idea of an unchanging heaven.\n\nCutting edge: Cassiopeia A, the wreck of a star that exploded about 11,000 light-years away, its light reaching Earth only some 340 years ago, is the most studied supernova remnant in the sky. In 2023 the Webb telescope imaged it and revealed a strange green loop astronomers named the Green Monster; in 2024, Webb and Chandra together showed it is the blast wave striking gas the star shed before it died." },
+    "Cygnus \u2014 the Swan":{ t:"Cygnus \u2014 the Swan", b:"The Swan, flying down the Milky Way, its long cross of stars also called the Northern Cross. Deneb marks the tail, Albireo the beak, Sadr the heart. Its wings are uneven: the wing toward Lyra reaches nearly twice as far as the other.\n\nAncient note: The star names are an Arabic anatomy lesson: Deneb means the tail, Sadr the chest or breast, Gienah the wing. Delta Cygni belonged to an old Arabic asterism called al-Fawaris, the Riders.\n\nCutting edge: Cygnus stands in the most scrutinized patch of the northern sky: NASA's Kepler mission stared at the Cygnus-Lyra border for four years and found thousands of planets there. The swan's stars are also the pole's future: Deneb will be the nearest bright star to the pole around the year 9800, and Delta Cygni a truer pole star around 11,250." },
+    "Lyra \u2014 the Lyre":{ t:"Lyra \u2014 the Lyre", b:"Orpheus's lyre, a small parallelogram hanging from brilliant Vega, fifth brightest star in Earth's sky. Small as it is, Lyra holds one of the most photographed objects in astronomy.\n\nAncient note: Vega and Altair, on opposite sides of the Milky Way, are the Weaver Girl and the Cowherd of Chinese legend, parted lovers who may meet one night a year, on the seventh night of the seventh month, when magpies bridge the river of stars. The festival is Qixi, celebrated for over two thousand years. Vega's own name is Arabic: al-nasr al-waqi, the falling eagle.\n\nCutting edge: The Ring Nebula, a dead sun's shed shell, lies between Sheliak and Sulafat in this little figure. Webb imaged it in 2023 in unprecedented detail, and in 2025 astronomers found a dusty disk around its central star. Gaia puts the Ring at about 2,570 light-years." },
+    "Ursa Minor \u2014 the Little Bear":{ t:"Ursa Minor \u2014 the Little Bear", b:"The Little Bear, the Little Dipper: seven stars curling around the pole itself, with Polaris at the tail's tip. It is the still point of the northern sky; everything else on this plate wheels around it.\n\nAncient note: The Phoenicians steered by this constellation, which the Greeks called Cynosura, the Dog's Tail, and thought the finer guide; the Greeks steered by the Great Bear, the Phoenicians by the Little, and Thales is said to have brought the practice to Greece around 600 BC. The word cynosure, a guiding principle, descends from it. Polaris itself is Dhruva in the Vishnu Purana: the immovable, the fixed.\n\nCutting edge: The pole was not always Polaris's. From about 1700 BC to 300 AD the twin stars Kochab and Pherkad, the bowl's front pair in this figure, stood nearest the pole together, and sailors called such pairs the Guardians of the Pole." },
+    "Cepheus \u2014 the King":{ t:"Cepheus \u2014 the King", b:"Cepheus, king of Ethiopia, husband of Cassiopeia, a house-shaped figure standing beside his queen near the pole. Modest to the eye, this constellation quietly holds the most important kind of star in modern astronomy.\n\nAncient note: His stars carry Arabic names of a working sky: Errai is the shepherd, Alderamin the right arm, Alfirk the flock. A king drawn among shepherd's tools.\n\nCutting edge: Delta Cephei, in this figure, is the prototype of the Cepheid variables, stars that swell and shrink in a rhythm tied exactly to their true brightness. Henrietta Leavitt's law of that rhythm, read from Cepheids, became the measuring rod that sized the Milky Way and revealed other galaxies. Every distance ladder in cosmology still starts on this star's rung." },
+    "Draco \u2014 the Dragon":{ t:"Draco \u2014 the Dragon", b:"Draco, the dragon, the longest coil in the northern sky, winding between the two bears around the pole, its four-star head a small lopsided diamond near Vega.\n\nAncient note: This is Ladon, the hundred-headed dragon who guarded the golden apples of the Hesperides and never slept, until Heracles came for them on his eleventh labour. Hera set the dragon in the sky in grief and gratitude, coiled around the pole, on guard forever.\n\nCutting edge: Draco's faint star Thuban, in the coil, was the pole star of the ancient world: about 4,700 years ago Earth's axis pointed at it, and the pyramid builders of Egypt steered by it. In 2019 NASA's TESS telescope found that Thuban is an eclipsing pair, two stars crossing every 51.4 days, hiding in plain sight for five thousand years of watching." },
+    "Dubhe":{ t:"Dubhe", b:"Dubhe, the front top star of the bowl and one of the two Pointers. Magnitude 1.79, an orange giant (K0 III) about 123 light-years away. Its Arabic name means the bear's back. In India it is the sage Kratu. Dubhe is one of the Dipper's two strangers: unlike the five middle stars, it was not born with the group and is only passing through the pattern." },
+    "Merak":{ t:"Merak", b:"Merak, the other Pointer, the bowl's front lower star. Magnitude 2.37, a white main-sequence star (A1 V) about 79 light-years away, one of the five Dipper stars born together in the same cloud. Its Arabic name means the loins of the bear; in India it is the sage Pulaha. The line from Merak through Dubhe, extended fivefold, finds Polaris." },
+    "Phecda":{ t:"Phecda", b:"Phecda, the bowl's rear lower star, where bowl meets handle. Magnitude 2.44, a white star (A0 V) about 84 light-years away, and a member of the Dipper's traveling family of five. Arabic: the thigh of the bear. In India, the sage Pulastya." },
+    "Megrez":{ t:"Megrez", b:"Megrez, the faintest of the seven, the bowl's rear top star at the handle's root. Magnitude 3.31, a white star (A3 V) about 81 light-years away. Its Arabic name means the root of the tail, which is exactly where it sits. In India, the sage Atri." },
+    "Alioth":{ t:"Alioth", b:"Alioth, first star of the handle. Magnitude 1.77, the brightest of the seven, a white star (A1 Vp) about 83 light-years away, gently peculiar in its chemistry. In India it is the sage Angiras. Alioth is a suspected slow variable of the Alpha2 Canum Venaticorum kind, its brightness breathing almost imperceptibly as it turns." },
+    "Mizar":{ t:"Mizar and Alcor", b:"Mizar, the handle's middle star, magnitude 2.27, about 83 light-years away, with its famous companion Alcor, magnitude 4.01, riding just beside it: the Horse and Rider, the sky's oldest eyesight test. In India they are the sage Vasishtha and his wife Arundhati, still shown to newlyweds as an emblem of closeness. Count the stars here carefully: Mizar is four suns in two close pairs, and in 2009 astronomers found Alcor has a hidden red dwarf of its own. Six stars burn where the eye sees two." },
+    "Alkaid":{ t:"Alkaid", b:"Alkaid, the handle's end. Magnitude 1.86, a hot blue-white star (B3 V) about 104 light-years away, the Dipper's second stranger, moving against the family current. Its Arabic name, al-qaid, means the leader. In India it is Marichi, first of the seven sages in the old ordering. In December evenings Alkaid is the last of the seven to rise, near midnight: the leader arrives late." },
+    "Caph":{ t:"Caph", b:"Caph, the W's western end, the first of the five to greet the evening. Magnitude 2.27, a yellow-white giant (F2 III) about 55 light-years away, one of the nearest bright stars on this plate. Its Arabic name means the hand, the henna-stained hand of the seated woman." },
+    "Schedar":{ t:"Schedar", b:"Schedar, the W's brightest dip. Magnitude 2.24, an orange giant (K0 III) about 228 light-years away. Its Arabic name means the breast of the queen. Schedar is a slow, slight variable, brightening and dimming by a few hundredths over years, a giant's long breathing." },
+    "Gamma@Cassiopeia":{ t:"Gamma Cassiopeiae", b:"Gamma Cassiopeiae, the W's center star, has no traditional proper name of its own, a rarity for so bright a star; its modern Chinese name, Tiansi, was adopted by the International Astronomical Union. Magnitude about 2.4 but restless: a hot blue star (B0.5 IVe) some 550 to 600 light-years away, spinning so fast it throws off rings of gas. In the 1930s it flared to magnitude 1.6, and it remains the prototype of a whole class of eruptive stars named for it." },
+    "Ruchbah":{ t:"Ruchbah", b:"Ruchbah, the W's fourth star. Magnitude 2.68, a white subgiant (A5 IV) about 99 light-years away. Its name is Arabic rukbah, the knee of the seated woman. Ruchbah keeps a small mystery: it was long reported to be an eclipsing binary with a 759-day period and dips of 0.07 magnitude, but careful modern measurements find no variation larger than 0.01 magnitude. Infrared light reveals a debris disk around it, a ring of dust some 88 AU out, the makings or leavings of planets." },
+    "Segin":{ t:"Segin", b:"Segin, the W's eastern end, the faintest of the five. Magnitude 3.38, a blue giant (B3 III) roughly 440 light-years away, the far point of the queen's W." },
+    "Deneb":{ t:"Deneb", b:"Deneb, the Swan's tail and the Summer Triangle's northern corner. Magnitude 1.25, a white supergiant (A2 Ia). It lies somewhere between about 1,400 and 2,600 light-years away; even at the near end of that range it is one of the most luminous stars visible to the naked eye, tens of thousands of suns. Deneb is Arabic for the tail, the tail of the hen. Around the year 9800 it will stand nearest the north pole of any bright star, a distant and approximate pole star, seven degrees off." },
+    "Sadr":{ t:"Sadr", b:"Sadr, the Swan's heart, where the wings cross the body. Magnitude 2.20, a yellow-white supergiant (F8 Ib) roughly 1,800 light-years away, the distance uncertain. Its name is Arabic for the chest or breast. Sadr sits in a bright, tangled field of Milky Way nebulosity, the heart of the swan glowing inside a cloud." },
+    "Albireo":{ t:"Albireo", b:"Albireo, the Swan's beak, and the most beloved double star in the sky: through any small telescope it splits into gold and sapphire, a topaz giant (K3 II) and a blue companion (B8 V), combined magnitude 3.1. The twist, from Gaia's measurements: the two are probably not a bound pair at all, but a chance alignment of two unrelated stars at different distances, a marriage of line of sight. They remain, bound or not, the sky's favorite pair to show a beginner." },
+    "Epsilon@Cygnus":{ t:"Gienah Cygni", b:"Gienah, the tip of the Swan's long wing, the wing that reaches toward Lyra. Magnitude 2.48, an orange giant (K0 III) only about 73 light-years away, one of the plate's near neighbors. Gienah is Arabic for the wing. The wing it tips is the long one: from Sadr, this side reaches nearly twice as far as the other wing." },
+    "Delta@Cygnus":{ t:"Delta Cygni \u2014 Fawaris", b:"Delta Cygni, the tip of the Swan's short wing, a triple star: a blue-white giant (B9.5 IV) with a close yellow companion and a distant orange third, combined magnitude 2.86, about 165 to 170 light-years away. Its proper name, Fawaris, comes from the Arabic al-Fawaris, the Riders. This modest star has an appointment: around the year 11,250, precession will bring the north pole within three degrees of it, and for at least four centuries Delta Cygni will be Earth's pole star, closer to true north than Deneb ever gets." },
+    "Vega":{ t:"Vega", b:"Vega, the fifth brightest star in Earth's sky, magnitude 0.03, a blue-white star (A0 Va) only 25 light-years away, and for thousands of years astronomy's standard candle: magnitude zero itself was once defined by Vega. It spins so fast, once in about 12 hours, that its equator bulges outward. In Chinese legend Vega is the Weaver Girl, parted from the Cowherd across the Milky Way. Around the year 14,500, precession will make Vega the pole star again, as it was some 12,000 years ago.\n\nCutting edge: In 2024, Hubble and Webb together imaged the disk of dust and rubble around Vega, a face-on disk some 100 billion miles wide, and found it ridiculously smooth, with no sign of the large planets astronomers expected to be sculpting it. The smoothness itself is the mystery." },
+    "Zeta@Lyra":{ t:"Zeta Lyrae", b:"Zeta Lyrae, the parallelogram's upper corner nearest Vega. To the naked eye one star of magnitude about 4.3; in binoculars it is a wide, easy double, two companions that are in fact a true pair, about 156 light-years away, the quiet corner of the lyre." },
+    "Sheliak":{ t:"Sheliak", b:"Sheliak, the lyre's lower western corner. Magnitude about 3.5, but never steady: Sheliak is the prototype of the Beta Lyrae eclipsing binaries, two stars so close they have pulled each other into egg shapes, pouring gas from one to the other, eclipsing every 12.9 days. Through binoculars across a fortnight you can watch it fade and recover. Its name comes through Arabic from the tortoise whose shell, in the old telling, became the first lyre." },
+    "Sulafat":{ t:"Sulafat", b:"Sulafat, the lyre's lower eastern corner, the parallelogram's far anchor. Magnitude 3.25, a blue giant (B9 III) roughly 620 light-years away, the most distant star in Lyra's figure. Its name shares the tortoise root with Sheliak: al-sulhafa, the tortoise. Between Sulafat and Sheliak, though neither card can show it, floats the Ring Nebula." },
+    "Delta@Lyra":{ t:"Delta Lyrae", b:"Delta Lyrae is two stars sharing a name: Delta1, a blue-white star of magnitude 5.56, and Delta2, a red giant of magnitude 4.30, the one this plate draws. Delta2 is a cool red giant (M4 II) that swells and subsides irregularly, a semiregular variable, the lyre's one ember among blue sparks. The pair marks the edge of a sparse open cluster, the Delta Lyrae cluster, a loose family of young stars drifting together." },
+    "Polaris":{ t:"Polaris", b:"Polaris, the North Star, the still point of this whole plate. Magnitude about 1.98, a yellow-white supergiant (F7 Ib) about 447 light-years away, and itself a Cepheid variable, swelling and shrinking every four days, though too gently for the eye to catch. It stands about two-thirds of a degree from the true pole; the sky's whole wheel turns around a point just beside it. The Phoenicians steered by its constellation, Anglo-Saxon sailors called it scip-steorra, the ship-star, and in the Vishnu Purana it is Dhruva, the Immovable, the one fixed thing in a turning world.\n\nCutting edge: In 2024 the CHARA Array in California produced the first images of the surface of a Cepheid variable: Polaris itself, its face mottled with great bright and dark spots that shift over time, a sun's weather seen across 447 light-years. The same work weighed it at 5.1 times the Sun's mass and measured its face at 46 times the Sun's width." },
+    "Altair":{ t:"Altair", b:"Altair, the Eagle's eye and the Summer Triangle's southern corner, the most distant point on this plate from the pole: 81 degrees away, which is why it sits at the rim. Magnitude 0.76, the twelfth brightest star in Earth's sky, a white star (A7 V) only 16.7 light-years away, one of our near neighbors. Altair is Arabic for the flying one, the flying eagle, answering Vega the falling eagle across the Milky Way. In Chinese legend Altair is the Cowherd, and Vega the Weaver Girl he may meet one night a year.\n\nCutting edge: In 2007 Altair became the first ordinary sun-like star whose surface was directly imaged, by the CHARA Array: the picture showed a star squashed by its own spin, whirling once in about eight hours, its equator more than a fifth wider than its poles and its poles hotter and brighter than its equator, gravity darkening seen face-on." },
+    "Kochab":{ t:"Kochab", b:"Kochab, the Little Dipper's front bowl star, and for two thousand years the north's guide: from about 1700 BC to 300 AD Kochab stood closer to the pole than any other bright star, sharing the watch with Pherkad as the twin pole stars of the ancient world. Magnitude 2.08, an orange giant (K4 III) about 131 light-years away, only slightly fainter than Polaris itself. In 2014 astronomers reported a giant planet around it, at least six times Jupiter's mass, circling every 522 days: the ancient world's north star may have a world of its own." },
+    "Pherkad":{ t:"Pherkad", b:"Pherkad, Kochab's partner in the bowl's front wall. Magnitude 3.05, a white bright giant (A3 II-III) roughly 487 light-years away, far behind its partner: the two Guardians of the Pole are a line-of-sight pair, not neighbors. Its name is Arabic for the calf. With Kochab it flanked the pole through the whole age of the pyramids' later kingdoms and the rise of Rome." },
+    "Yildun":{ t:"Yildun", b:"Yildun, the first star of the Little Dipper's handle out from the bowl, the nearest figure star to Polaris on this plate. Magnitude 4.36, a white star (A1 V) about 183 light-years away. Its name is Turkish: yildiz, simply, star. A star named Star, standing closest to the still point." },
+    "Epsilon@Ursa Minor":{ t:"Epsilon Ursae Minoris", b:"Epsilon Ursae Minoris, the handle's middle joint. Magnitude about 4.2, a yellow giant (G5 III) roughly 300 light-years away, and an eclipsing binary: its companion crosses it in a slow rhythm and the light dips, a working joint in the little figure that holds the pole." },
+    "Zeta@Ursa Minor":{ t:"Zeta Ursae Minoris", b:"Zeta Ursae Minoris, the handle's outer joint before the bowl. Magnitude about 4.3, a white star (A3 V) roughly 370 light-years away, one of the seven points of the Little Dipper." },
+    "Eta@Ursa Minor":{ t:"Eta Ursae Minoris", b:"Eta Ursae Minoris, the bowl's quiet rear corner. Magnitude about 4.95, the faintest star in the Little Dipper's figure, a yellow-white star (F5 V) only about 97 light-years away, one of the plate's nearer suns wearing the figure's dimmest place." },
+    "Errai":{ t:"Errai", b:"Errai, Cepheus's shoulder star, magnitude 3.21, an orange subgiant (K1 III-IV) about 45 light-years away, one of the nearest stars on this plate. Its name is Arabic, ar-ra'i, the shepherd. Errai holds a title in exoplanet history: in 1988 a planet was announced around it, the first ever claimed; doubted, it was withdrawn in 1992, then confirmed in 2002. The planet, Tadmor, at least 1.6 times Jupiter's mass on a 2.475-year orbit, was the first exoplanet found, lost, and found again. And Errai has the pole in its future: around the year 3157 it will pass closer to north than Polaris stands now, and hold the closest approach around 4094." },
+    "Delta@Cepheus":{ t:"Delta Cephei", b:"Delta Cephei, the most consequential star on this plate after Polaris. Magnitude swinging between 3.48 and 4.37 every 5.366 days, a supergiant (F5-G1 Ib) about 890 light-years away, measured by the Hubble telescope in 2002 to within 4 percent. Its variability was discovered by John Goodricke in 1784. Delta Cephei is the prototype of the Cepheid variables: stars whose pulse period reveals their true brightness, the relation Henrietta Leavitt found, which let astronomers measure the universe. In 2015, radial-velocity work found it a hidden companion star, a partner unsuspected for two centuries of the closest watching." },
+    "Alderamin":{ t:"Alderamin", b:"Alderamin, Cepheus's brightest star, the house's front corner. Magnitude 2.44, a white star (A8 V) about 49 light-years away, another near neighbor, spinning so fast it is noticeably squashed. Its name is Arabic for the right arm. Precession has plans for it: around the year 7500, Alderamin will be the pole star." },
+    "Alfirk":{ t:"Alfirk", b:"Alfirk, Cepheus's second star, magnitude 3.23, a blue subgiant (B1 IV) roughly 690 light-years away. Its name is Arabic for the flock. Alfirk is the prototype of the Beta Cephei variables, hot stars that ring like bells with periods of a few hours, their light trembling by hundredths of a magnitude: a whole class of pulsating stars carries this quiet star's name." },
+    "Zeta@Cepheus":{ t:"Zeta Cephei", b:"Zeta Cephei, the king's far corner. Magnitude about 3.35, an orange supergiant (K1 IV) roughly 840 light-years away, the most distant star in Cepheus's figure." },
+    "Mu@Cepheus":{ t:"Mu Cephei \u2014 the Garnet Star", b:"Mu Cephei, Herschel's Garnet Star, named for its deep red color, the reddest bright star in the northern sky. A red supergiant (M2 Ia) varying irregularly between about magnitude 3.2 and 5.1, one of the largest stars known, hundreds of times the Sun's width; if it sat where the Sun sits, its surface would reach past Jupiter. It lies somewhere around 2,800 to 3,000 light-years away. It is a star near the end of its life, the kind that ends as a supernova, though on no schedule anyone can name." },
+    "Thuban":{ t:"Thuban", b:"Thuban, the dragon's coil star, magnitude 3.67, a white giant (A0 III) about 270 light-years away. Five thousand years ago this faint star was the pole star of the world: around 2700 BC Earth's axis pointed at Thuban, and Egyptian builders aligned to it; some passages in the pyramids still aim at where Thuban stood. In 2019, NASA's TESS telescope, watching for planets, caught Thuban doing something no one had seen in five millennia of records: eclipsing. It is two stars, crossing every 51.4 days, each eclipse lasting about six hours." },
+    "Eltanin":{ t:"Eltanin", b:"Eltanin, the dragon's eye, the brightest star in Draco despite its Gamma label. Magnitude 2.23, an orange giant (K5 III) about 154 light-years away. Eltanin changed science by accident: in 1725 James Bradley began watching it to measure its parallax, its distance, and instead found its position swaying in a pattern parallax could not explain. By 1729 he had the answer, the aberration of light, the first direct proof that Earth moves around the Sun, and a measure of light's speed against Earth's. The star that refused to give its distance gave the Earth's motion instead. Hipparcos data add a far-future note: in about 1.3 million years Eltanin will swing close by the Sun and may briefly be the brightest star in Earth's sky." },
+    "Rastaban":{ t:"Rastaban", b:"Rastaban, the dragon's other eye, magnitude 2.79, a yellow bright giant (G2 II) roughly 380 light-years away. Its name is Arabic, ra's al-thu'ban, the head of the serpent, a name it once shared confusingly with Eltanin in older star lists. Two eyes, two names, one head: the old catalogs tangled them, and the tangle survives in the names." },
+    "Kuma":{ t:"Kuma", b:"Kuma, the dragon's jaw, a wide double star: two white stars of magnitude about 4.9 each, an easy split in binoculars, roughly 100 light-years away, the gentlest double on this plate." },
+    "Grumium":{ t:"Grumium", b:"Grumium, the dragon's snout, magnitude about 3.75, an orange giant (K2 III) roughly 113 light-years away. Its Latin name means the snout or muzzle in the old glossaries, an oddly humble name for a dragon's nose." },
+    "Eta@Draco":{ t:"Eta Draconis", b:"Eta Draconis, a star of the dragon's body where the coil bends. Magnitude about 2.73, a yellow giant (G8 III) roughly 92 light-years away, one of the nearer stars in Draco's figure." },
+    "Zeta@Draco":{ t:"Zeta Draconis", b:"Zeta Draconis, the coil's far bend toward the bears. Magnitude about 3.17, a blue-white star (B6 V) roughly 340 light-years away, completing the dragon's coil on this plate." },
+    "3I/ATLAS": COMET_3I_CARD
   };
   function skyInfo(key){
     if(!key) return null;
@@ -960,31 +1001,53 @@
   rhoSlider.addEventListener('change',function(){ sliderWorld(true); });
 
   /* ============ the named points of the sky ============
-     The viewer is a point of awareness looking up, so the sky carries
-     a few of its real landmarks: constellations drawn as dots and
-     faint lines, each star a clickable point with a quiet name.
-     Hovering over a constellation — or the butterfly holding
-     station at one — makes it shimmer. Clicking a constellation
-     or a star opens its sky card in the box, and the butterfly lands
-     on the box. Clicking empty sky sets a free goal — a notion, a
-     course, an arrival, a stay. Travel is subject to the world: no
-     hidden help, ever. */
+     The viewer is a point of awareness looking up, and the sky
+     it looks into is a true chart: a pole-centered chart of the
+     northern cap, Polaris at the center, oriented as the sky
+     stood over Austin on the evening of December 5, 2026, at
+     half past eight. Distances from Polaris are true everywhere
+     on it; the figures keep their true shapes as far as the
+     chart's geometry allows, widening a little around the pole
+     toward the rim. Seven figures — the two bears, Cassiopeia,
+     Cepheus, Draco, Cygnus, Lyra — and Altair alone at the rim,
+     and one ringed dot at the right rim that is not a star at
+     all: 3I/ATLAS, in its true direction from the pole.
+     Clicking a star opens the star's own card; clicking a
+     figure's lines, its label, or the inside of its hull opens
+     the figure's card; the butterfly answers either with the
+     attendance sequence and lands on the box. Clicking empty
+     sky is a recommendation, not a summons (below). Travel is
+     subject to the world: no hidden help, ever. */
+  var COMET_3I_POS={ x:88.8, y:45.8 };   /* 3I/ATLAS on the plate — see its card block above SKY_INFO; update the two together */
   var CONST=[
-    { name:'Ursa Major — the Plough', lx:17, ly:22, stars:[
-      {n:'Alkaid',x:7,y:9},{n:'Mizar',x:11.5,y:11.5},{n:'Alioth',x:15.5,y:13},{n:'Megrez',x:20,y:14.5},
-      {n:'Dubhe',x:30,y:13},{n:'Merak',x:26.5,y:15.5},{n:'Phecda',x:21,y:18}],
-      lines:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]] },
-    { name:'Cassiopeia — the W', lx:81, ly:19, stars:[
-      {n:'Segin',x:74.5,y:12},{n:'Ruchbah',x:77.5,y:14.5},{n:'Gamma',x:81,y:11.5},{n:'Schedar',x:84.5,y:14},{n:'Caph',x:88,y:10}],
+    { name:'Ursa Major \u2014 the Great Bear', lx:54, ly:70, stars:[
+      {n:'Dubhe',x:57.5,y:59.6},{n:'Merak',x:59,y:62.1},{n:'Phecda',x:55.6,y:65.2},{n:'Megrez',x:53.4,y:63.8},
+      {n:'Alioth',x:50.4,y:64.7},{n:'Mizar',x:47.9,y:65.2,shoulder:{dx:0.55,dy:-0.5}},{n:'Alkaid',x:45.3,y:67.9}],
+      lines:[[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]] },
+    { name:'Cassiopeia \u2014 the W', lx:50, ly:24, stars:[
+      {n:'Caph',x:46.4,y:29.4},{n:'Schedar',x:48.5,y:27.7},{n:'Gamma',x:49.9,y:29.9},{n:'Ruchbah',x:51.9,y:29.7},{n:'Segin',x:53.5,y:31.9}],
       lines:[[0,1],[1,2],[2,3],[3,4]] },
-    { name:'Cygnus — the Swan', lx:82, ly:60, stars:[
-      {n:'Deneb',x:84,y:32},{n:'Sadr',x:82,y:42},{n:'Albireo',x:80,y:54},{n:'Epsilon',x:75.5,y:38},{n:'Delta',x:88.5,y:40}],
+    { name:'Cygnus \u2014 the Swan', lx:24, ly:44, stars:[
+      {n:'Deneb',x:27.8,y:35.3},{n:'Sadr',x:24.4,y:36.2},{n:'Albireo',x:16.2,y:41.2},{n:'Epsilon',x:22.5,y:32.1},{n:'Delta',x:25.8,y:41}],
       lines:[[0,1],[1,2],[3,1],[1,4]] },
-    { name:'Lyra — the Lyre', lx:13, ly:60, stars:[
-      {n:'Vega',x:13,y:44},{n:'Zeta',x:15.5,y:49},{n:'Sheliak',x:18,y:50.5},{n:'Sulafat',x:18.5,y:54.5},{n:'Delta',x:15.8,y:53}],
-      lines:[[0,1],[1,2],[2,3],[3,4],[4,1]] }
+    { name:'Lyra \u2014 the Lyre', lx:20, ly:52, stars:[
+      {n:'Vega',x:22,y:48.7},{n:'Zeta',x:21.2,y:47.7},{n:'Sheliak',x:18.9,y:47.2},{n:'Sulafat',x:18.5,y:46},{n:'Delta',x:20.8,y:46.5}],
+      lines:[[0,1],[1,2],[2,3],[3,4],[4,1]] },
+    { name:'Ursa Minor \u2014 the Little Bear', lx:44, ly:44, stars:[
+      {n:'Polaris',x:50.2,y:45.6},{n:'Yildun',x:48.3,y:46.7},{n:'Epsilon',x:46.3,y:48.4},{n:'Zeta',x:45.6,y:51},
+      {n:'Eta',x:44,y:51.1},{n:'Kochab',x:45.9,y:53.7},{n:'Pherkad',x:44.2,y:54.1}],
+      lines:[[0,1],[1,2],[2,3],[3,5],[5,6],[6,4],[4,3]] },
+    { name:'Cepheus \u2014 the King', lx:33, ly:30, stars:[
+      {n:'Alderamin',x:37.6,y:37.4},{n:'Alfirk',x:41.5,y:39.5},{n:'Errai',x:47.7,y:39.6},{n:'Delta',x:39.5,y:32.2},
+      {n:'Zeta',x:38.3,y:33},{n:'Mu',x:36.7,y:35.2}],
+      lines:[[0,1],[1,2],[2,3],[3,4],[4,0],[0,5]] },
+    { name:'Draco \u2014 the Dragon', lx:33, ly:61, stars:[
+      {n:'Thuban',x:46,y:59.5},{n:'Zeta',x:38.2,y:52.2},{n:'Eta',x:37.8,y:55.8},{n:'Grumium',x:32.7,y:51.6},
+      {n:'Kuma',x:32.2,y:53},{n:'Rastaban',x:30.8,y:53.8},{n:'Eltanin',x:29.6,y:51.7}],
+      lines:[[3,2],[2,1],[1,0],[6,3],[3,4],[4,5],[5,6]] }
   ];
-  var LONE=[ {n:'Polaris',x:46,y:7.5}, {n:'Altair',x:57,y:80} ];
+  var LONE=[ {n:'Altair',x:6.5,y:35.9} ];
+
   var skySvg=document.getElementById('skyPts');
   var goalMark=document.getElementById('goalMark'), goalNameEl=document.getElementById('goalName');
   var modeBtn=document.getElementById('modeBtn'), tGoal=document.getElementById('tGoal');
@@ -992,40 +1055,55 @@
   var SVGNS='http://www.w3.org/2000/svg';
   var skyGroups=[], hoverKey=null;
   function shortName(n){ var i=n.indexOf(' \u2014 '); return i<0?n:n.slice(0,i); }
-  function skyPoint(parent, sx, sy, name, key, groupKey){
+  /* the flat registry of every clickable point in the sky, in px:
+     figure stars, lone stars, Alcor's courtesy dot, and the comet.
+     Star hit discs all route through it, so overlapping discs are
+     settled by geometry — the nearest centre wins — never by
+     paint order (report §7). */
+  var skyPtsFlat=[];
+  function starDiscR(){ return Math.max(24, Math.min(32, innerWidth*0.03)); }
+  function nearestSkyPoint(x, y){
+    var R=starDiscR(), best=null, bd=R;
+    for(var i=0;i<skyPtsFlat.length;i++){ var p=skyPtsFlat[i];
+      var d=Math.sqrt((p.x-x)*(p.x-x)+(p.y-y)*(p.y-y));
+      if(d<bd){ bd=d; best=p; } }
+    return best;
+  }
+  function skyPoint(parent, sx, sy, name, key, groupKey, opts){
+    opts=opts||{};
+    skyPtsFlat.push({ x:sx, y:sy, name:name, key:key, groupKey:groupKey });
     var halo=document.createElementNS(SVGNS,'circle');
     halo.setAttribute('cx',sx); halo.setAttribute('cy',sy); halo.setAttribute('r',7.5); halo.setAttribute('class','cHalo');
     parent.appendChild(halo);
     var c=document.createElementNS(SVGNS,'circle');
-    c.setAttribute('cx',sx); c.setAttribute('cy',sy); c.setAttribute('r',2.2); c.setAttribute('class','cDot');
+    c.setAttribute('cx',sx); c.setAttribute('cy',sy); c.setAttribute('r',opts.r||2.2); c.setAttribute('class','cDot');
     parent.appendChild(c);
-    var t=document.createElementNS(SVGNS,'text');
-    t.setAttribute('x',sx+7); t.setAttribute('y',sy-5); t.setAttribute('class','sName'); t.textContent=name;
-    parent.appendChild(t);
+    var t=null;
+    if(opts.label!==false){
+      t=document.createElementNS(SVGNS,'text');
+      t.setAttribute('x',sx+7); t.setAttribute('y',sy-5); t.setAttribute('class','sName'); t.textContent=name;
+      parent.appendChild(t);
+    }
     var h=document.createElementNS(SVGNS,'circle');
-    h.setAttribute('cx',sx); h.setAttribute('cy',sy); h.setAttribute('r',15); h.setAttribute('class','cHit');
+    h.setAttribute('cx',sx); h.setAttribute('cy',sy); h.setAttribute('r',starDiscR()); h.setAttribute('class','cHit');
     h.setAttribute('data-name',name); h.setAttribute('data-x',sx); h.setAttribute('data-y',sy);
-    h.addEventListener('click',function(e){ e.stopPropagation(); openSkyCard(key, sx, sy, groupKey); });
-    h.addEventListener('pointerenter',function(){ hoverKey=groupKey; });
-    h.addEventListener('pointerleave',function(){ if(hoverKey===groupKey) hoverKey=null; });
+    h.addEventListener('click',function(e){ e.stopPropagation();
+      var p=nearestSkyPoint(e.clientX, e.clientY);
+      if(p) openSkyCard(p.key, p.x, p.y, p.groupKey);
+      else openSkyCard(key, sx, sy, groupKey);
+    });
+    h.addEventListener('pointerenter',function(){ hoverKey=groupKey; if(t) t.classList.add('show'); });
+    h.addEventListener('pointerleave',function(){ if(hoverKey===groupKey) hoverKey=null; if(t) t.classList.remove('show'); });
     parent.appendChild(h);
   }
   function buildSky(){
     while(skySvg.firstChild) skySvg.removeChild(skySvg.firstChild);
     skySvg.setAttribute('viewBox','0 0 '+innerWidth+' '+innerHeight);
-    skyGroups=[];
+    skyGroups=[]; skyPtsFlat=[];
     CONST.forEach(function(cn){
       var g=document.createElementNS(SVGNS,'g'); g.setAttribute('class','const'); skySvg.appendChild(g);
       var mnx=100,mxx=0,mny=100,mxy=0;
       cn.stars.forEach(function(s){ mnx=Math.min(mnx,s.x); mxx=Math.max(mxx,s.x); mny=Math.min(mny,s.y); mxy=Math.max(mxy,s.y); });
-      var reg=document.createElementNS(SVGNS,'rect');
-      reg.setAttribute('x',(mnx-5)/100*innerWidth); reg.setAttribute('y',(mny-5)/100*innerHeight);
-      reg.setAttribute('width',(mxx-mnx+10)/100*innerWidth); reg.setAttribute('height',(mxy-mny+10)/100*innerHeight);
-      reg.setAttribute('class','cRegion');
-      reg.addEventListener('pointerenter',function(){ hoverKey=cn.name; });
-      reg.addEventListener('pointerleave',function(){ if(hoverKey===cn.name) hoverKey=null; });
-      reg.addEventListener('click',function(e){ e.stopPropagation(); openSkyCard(cn.name, (mnx+mxx)/2/100*innerWidth, (mny+mxy)/2/100*innerHeight, cn.name); });
-      g.appendChild(reg);
       cn.lines.forEach(function(L){
         var a=cn.stars[L[0]], b=cn.stars[L[1]];
         var ln=document.createElementNS(SVGNS,'line');
@@ -1036,14 +1114,118 @@
       var lt=document.createElementNS(SVGNS,'text');
       lt.setAttribute('x',cn.lx/100*innerWidth); lt.setAttribute('y',cn.ly/100*innerHeight);
       lt.setAttribute('class','cName'); lt.textContent=cn.name; g.appendChild(lt);
-      cn.stars.forEach(function(s){ skyPoint(g, s.x/100*innerWidth, s.y/100*innerHeight, s.n, s.n+'@'+shortName(cn.name), cn.name); });
-      skyGroups.push({ key:cn.name, el:g, fx1:mnx-5, fy1:mny-5, fx2:mxx+5, fy2:mxy+5, lone:null, _shim:false });
+      cn.stars.forEach(function(s){
+        var key=s.n+'@'+shortName(cn.name);
+        skyPoint(g, s.x/100*innerWidth, s.y/100*innerHeight, s.n, key, cn.name);
+        if(s.shoulder){
+          /* a courtesy dot for a companion too close to draw at
+             true separation (Alcor beside Mizar): it shares the
+             star's card, and says so in the card's own text */
+          skyPoint(g, (s.x+s.shoulder.dx)/100*innerWidth, (s.y+s.shoulder.dy)/100*innerHeight,
+            'Alcor', key, cn.name, { r:1.3, label:false });
+        }
+      });
+      skyGroups.push({ key:cn.name, el:g, cn:cn, hull:hullOf(cn.stars), fx1:mnx-5, fy1:mny-5, fx2:mxx+5, fy2:mxy+5, lone:null, _shim:false });
     });
     LONE.forEach(function(s){
       var g=document.createElementNS(SVGNS,'g'); g.setAttribute('class','const'); skySvg.appendChild(g);
       skyPoint(g, s.x/100*innerWidth, s.y/100*innerHeight, s.n, s.n, s.n);
       skyGroups.push({ key:s.n, el:g, fx1:0, fy1:0, fx2:0, fy2:0, lone:{fx:s.x, fy:s.y}, _shim:false });
     });
+    /* 3I/ATLAS: not a star and not a figure — a small ringed dot
+       with a whisper of tail, alone at the right rim in its true
+       direction from the pole. A point, like a star: it is
+       attended, never landed on. Its place is COMET_3I_POS and
+       its card is COMET_3I_CARD; the two are updated together. */
+    (function(){
+      var cx=COMET_3I_POS.x/100*innerWidth, cy=COMET_3I_POS.y/100*innerHeight;
+      var g=document.createElementNS(SVGNS,'g'); g.setAttribute('class','cometG'); skySvg.appendChild(g);
+      skyPtsFlat.push({ x:cx, y:cy, name:'3I/ATLAS', key:'3I/ATLAS', groupKey:'3I/ATLAS' });
+      var tail=document.createElementNS(SVGNS,'line');
+      tail.setAttribute('x1',cx-4); tail.setAttribute('y1',cy-2.5);
+      tail.setAttribute('x2',cx-13); tail.setAttribute('y2',cy-6.5);
+      tail.setAttribute('class','cometTail'); g.appendChild(tail);
+      var ring=document.createElementNS(SVGNS,'circle');
+      ring.setAttribute('cx',cx); ring.setAttribute('cy',cy); ring.setAttribute('r',5.5); ring.setAttribute('class','cometRing');
+      g.appendChild(ring);
+      var dot=document.createElementNS(SVGNS,'circle');
+      dot.setAttribute('cx',cx); dot.setAttribute('cy',cy); dot.setAttribute('r',1.7); dot.setAttribute('class','cometDot');
+      g.appendChild(dot);
+      var t=document.createElementNS(SVGNS,'text');
+      t.setAttribute('x',cx+10); t.setAttribute('y',cy-6); t.setAttribute('class','cometName'); t.textContent='3I/ATLAS';
+      g.appendChild(t);
+      var h=document.createElementNS(SVGNS,'circle');
+      h.setAttribute('cx',cx); h.setAttribute('cy',cy); h.setAttribute('r',starDiscR()); h.setAttribute('class','cHit');
+      h.setAttribute('data-name','3I/ATLAS'); h.setAttribute('data-x',cx); h.setAttribute('data-y',cy);
+      h.addEventListener('click',function(e){ e.stopPropagation();
+        var p=nearestSkyPoint(e.clientX, e.clientY);
+        if(p) openSkyCard(p.key, p.x, p.y, p.groupKey);
+        else openSkyCard('3I/ATLAS', cx, cy, '3I/ATLAS');
+      });
+      h.addEventListener('pointerenter',function(){ g.classList.add('lit'); });
+      h.addEventListener('pointerleave',function(){ g.classList.remove('lit'); });
+      g.appendChild(h);
+    })();
+  }
+  /* figure geometry for the two-level sky (report §7): a click
+     that reaches the empty-sky handler but touches a figure —
+     within a few px of its drawn lines, on its label, or inside
+     the hull through its figure points — belongs to the figure.
+     Star discs intercept their own clicks long before this runs,
+     so the point wins at the point and the place wins everywhere
+     else in the figure. Where hulls overlap, the smaller (more
+     specific) figure wins. */
+  function hullOf(pts){
+    var P=pts.slice().sort(function(a,b){ return a.x-b.x||a.y-b.y; });
+    if(P.length<3) return P;
+    function cross(o,a,b){ return (a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x); }
+    var lo=[], hi=[], i;
+    for(i=0;i<P.length;i++){ while(lo.length>=2&&cross(lo[lo.length-2],lo[lo.length-1],P[i])<=0) lo.pop(); lo.push(P[i]); }
+    for(i=P.length-1;i>=0;i--){ while(hi.length>=2&&cross(hi[hi.length-2],hi[hi.length-1],P[i])<=0) hi.pop(); hi.push(P[i]); }
+    lo.pop(); hi.pop(); return lo.concat(hi);
+  }
+  function inHull(x, y, hull){
+    var inside=false, i, j;
+    for(i=0, j=hull.length-1; i<hull.length; j=i++){
+      var xi=hull[i].x, yi=hull[i].y, xj=hull[j].x, yj=hull[j].y;
+      if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi)) inside=!inside;
+    }
+    return inside;
+  }
+  function hullAreaPct(hull){
+    var a=0, i, j;
+    for(i=0, j=hull.length-1; i<hull.length; j=i++) a+=(hull[j].x+hull[i].x)*(hull[j].y-hull[i].y);
+    return Math.abs(a/2);
+  }
+  function segDistPx(px, py, ax, ay, bx, by){
+    var dx=bx-ax, dy=by-ay, L=dx*dx+dy*dy;
+    var t=L?((px-ax)*dx+(py-ay)*dy)/L:0;
+    t=Math.max(0, Math.min(1, t));
+    var ex=ax+t*dx-px, ey=ay+t*dy-py;
+    return Math.sqrt(ex*ex+ey*ey);
+  }
+  function resolveFigureHit(x, y){
+    var xp=x/innerWidth*100, yp=y/innerHeight*100, i, j;
+    var lineHit=null, lineD=7, labelHit=null, hullHit=null, hullArea=1e12;
+    for(i=0;i<skyGroups.length;i++){
+      var g=skyGroups[i];
+      if(g.lone||!g.cn) continue;
+      var cn=g.cn;
+      for(j=0;j<cn.lines.length;j++){
+        var a=cn.stars[cn.lines[j][0]], b=cn.stars[cn.lines[j][1]];
+        var d=segDistPx(x, y, a.x/100*innerWidth, a.y/100*innerHeight, b.x/100*innerWidth, b.y/100*innerHeight);
+        if(d<lineD){ lineD=d; lineHit=g; }
+      }
+      var lx0=cn.lx/100*innerWidth, ly0=cn.ly/100*innerHeight, lw=cn.name.length*6.4;
+      if(x>=lx0-2&&x<=lx0+lw+2&&y>=ly0-12&&y<=ly0+4) labelHit=g;
+      if(g.hull&&g.hull.length>=3&&inHull(xp, yp, g.hull)){
+        var ar=hullAreaPct(g.hull);
+        if(ar<hullArea){ hullArea=ar; hullHit=g; }
+      }
+    }
+    var hit=lineHit||labelHit||hullHit;
+    if(!hit) return null;
+    return { key:hit.key, cx:(hit.fx1+hit.fx2)/2/100*innerWidth, cy:(hit.fy1+hit.fy2)/2/100*innerHeight };
   }
   buildSky();
   addEventListener('resize', buildSky);
@@ -1089,6 +1271,13 @@
   document.getElementById('wanderToggle').addEventListener('change',function(){ wanderOn=this.checked; if(!wanderOn){ exitOwnThing(); cancelWander(); } });
   document.getElementById('wallToggle').addEventListener('change',function(){ wallAware=this.checked; if(!wallAware) menuGate=false; noteEngage(); });
   function skyTap(e){
+    /* a click that touches a figure's lines, label or hull is a
+       summons to the figure, not a pointing at empty sky — the
+       stars' own discs intercept their clicks before this handler
+       ever runs, so what reaches here and touches a figure
+       belongs to the figure (report §7) */
+    var fig=resolveFigureHit(e.clientX, e.clientY);
+    if(fig){ openSkyCard(fig.key, fig.cx, fig.cy, fig.key); return; }
     closeDrawersSoft();
     /* this click is a recommendation: it settles the deferred
        press in the recommendation's favour — its own time, if
@@ -3736,6 +3925,12 @@ function articulate(dt, now, S){
     shim:function(name){ for(var i=0;i<skyGroups.length;i++){ if(skyGroups[i].key===name) return skyGroups[i]._shim; } return false; },
     region:function(name){ for(var i=0;i<skyGroups.length;i++){ if(skyGroups[i].key===name){ var g=skyGroups[i]; return g.lone?{x:g.lone.fx/100*innerWidth,y:g.lone.fy/100*innerHeight}:{x1:g.fx1/100*innerWidth,y1:g.fy1/100*innerHeight,x2:g.fx2/100*innerWidth,y2:g.fy2/100*innerHeight}; } } return null; },
     starHit:function(name){ var hits=skySvg.querySelectorAll('.cHit'); for(var i=0;i<hits.length;i++){ if(hits[i].getAttribute('data-name')===name) return { x:parseFloat(hits[i].getAttribute('data-x')), y:parseFloat(hits[i].getAttribute('data-y')) }; } return null; },
+    skyCast:function(){ var out=CONST.map(function(c){ return { name:c.name, lx:c.lx, ly:c.ly, stars:c.stars.map(function(s){ return { n:s.n, x:s.x, y:s.y }; }) }; });
+      out.push({ name:'(lone)', stars:LONE.map(function(s){ return { n:s.n, x:s.x, y:s.y }; }) }); return out; },
+    cometPos:function(){ return { x:COMET_3I_POS.x, y:COMET_3I_POS.y }; },
+    skyPoints:function(){ return skyPtsFlat.map(function(p){ return { name:p.name, key:p.key, group:p.groupKey, x:Math.round(p.x), y:Math.round(p.y) }; }); },
+    figureHit:function(x,y){ var f=resolveFigureHit(x,y); return f?{ key:f.key, cx:Math.round(f.cx), cy:Math.round(f.cy) }:null; },
+    cardText:function(){ return { title:cardTitle.textContent, body:cardBody.textContent, open:card.classList.contains('open') }; },
     place:function(x,y){ bx=x; by=y; vx=0; vy=0; grounded=false; foldAmt=0; altA=0.95; va=0; seen=true; bf.classList.add('on'); },
     closeCard:function(){ closeCard(); },
     setGrav:function(m){ setGrav(m); },
