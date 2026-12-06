@@ -659,7 +659,7 @@
   <p>The panel&rsquo;s rendering toggle offers the laboratory a second body: the WebGL expedition&rsquo;s monarch, built in true 3D (its photographic and drawn profiles, the same two the expedition page switches between), laid over this page&rsquo;s 2D world on a transparent canvas. It is a puppet, not a second animal: the laboratory&rsquo;s own simulation drives it, frame by frame &mdash; position, wing phase and depth, pitch, bank, fold, rest and flight all read from the one sim &mdash; so every mechanic on this page (the worlds, both gravities, the grab, the settle, tenacity, the summons sequence, volition) behaves identically in 3D mode, because nothing about the animal has changed except the body it is rendered in. The camera here is locked straight-on at a framing matched to the 2D animal&rsquo;s size; there is no orbit in this mode &mdash; orbiting belongs to the workshop page. The 3D body exists for the monarch so far; with the toggle on, the other species stay 2D, and the panel says so rather than letting the difference pass silently. Two honesties of the overlay: it always renders above the 2D world, as the butterfly has always rendered in front of the box, so perching in 3D mode is alignment with the perch point; and the puppet does not yaw &mdash; the laboratory&rsquo;s animal never turns its back to the viewer, and neither does its 3D body here.</p>
   <h3>Two gravities</h3>
   <ul>
-    <li><strong>Down the screen (the stage).</strong> The default geometry is inherited from the side view: gravity pulls toward the bottom of the frame, the wildflowers wait at the base, and a butterfly that cannot fly sinks toward the near field and rests among them. It is a stage convention, and the sheet names it as one.</li>
+    <li><strong>Down the screen (the stage).</strong> The default geometry is inherited from the side view: gravity pulls toward the bottom of the frame, the wildflowers wait at the base, and a butterfly that cannot fly sinks toward the near field and rests among them. It is a stage convention, and the sheet names it as one. A butterfly that <em>can</em> fly does not dwell down there: a touchdown at the lower edge is a touch, not a landing &mdash; it gathers itself for a breath and leaves legs-first, for its perch if it still holds one, else for the nearest true perch or back to the light. The lower edge is a stage direction, not a meadow, and nothing in the animal keeps it.</li>
     <li><strong>Out into the field (radial).</strong> But this page is not a side view: the viewer is a point of awareness looking up and out, and in that frame &ldquo;down&rdquo; is not the bottom of the screen &mdash; it is <em>out</em>, away from awareness, into the field. In radial geometry gravity pulls outward along a depth axis: to fall is to recede, dwindling from near full size (scale about 1.10) to a distant point (about 0.25) among the constellations in its own direction; to fly is to hold or win back nearness against that pull. The same homeostatic controller fights the same force balance, with its error read on the depth axis instead of the vertical &mdash; on Earth the settled stroke depth is the same animal&rsquo;s depth in either geometry. Goals, perches and the box keep their screen positions and the grab works as before; perches are near-plane things, so a landing also returns the butterfly to nearness.</li>
     <li><strong>Rest, in radial geometry, is far, not near.</strong> The wildflowers ring every edge of the frame in this geometry &mdash; awareness&rsquo;s near surround, drawn all around because the near field surrounds a point of awareness on every side. The butterfly departs <em>from</em> that ring; it does not land in it when flight fails. On the Moon in radial geometry it recedes and comes to rest as a faint, distant point among the stars, wings eased shut. (The ring&rsquo;s flowers are still landable when deliberately clicked &mdash; a chosen flight back to nearness, not a fall.)</li>
     <li><strong>The alternative, considered and set aside.</strong> Gravity could have been drawn the other way &mdash; falling as a loom toward the viewer, the butterfly swelling huge at the near plane. That reading was set aside: a butterfly looming at the viewer breaks the dorsal icon this whole site is built on, the spread-winged shape seen from above that every page shares. Recession keeps the icon true at every distance.</li>
@@ -1659,6 +1659,26 @@
      which is driven from this same state — depart identically. */
   var pushT0=0, pushUntil=0;
   var PUSH_MS=300;
+  /* ============ the ground: a place it touches, not a place
+     it keeps (Greg's ruling and amendment, Dec 5) ============
+     Under stage gravity the frame has a lower edge, and a flight
+     can touch it short of its goal. That touch is an episode,
+     not a state: the animal gathers itself for a beat (one to
+     two seconds, drawn per episode), then groundTick reads its
+     state and chooses — no new dice. If it still holds a live
+     errand (a perch flight, an attendance) it departs legs-first
+     and completes the landing. If its goal is spent, the touch
+     is all the ground gets: it departs legs-first to somewhere
+     that IS a place — the nearest genuine perch if it was on
+     its own business, the light if it was not. The ground is
+     never adopted, never dwelt on: it is semantics arising from
+     the stage's parameters, not a meadow with an ontology of
+     its own. (Under radial gravity there is no ground at all,
+     and nothing here applies.) An episode that begins for want
+     of air is the world's, not the animal's: the decision waits
+     for air, however long that takes, and the beat is long past
+     by then, so the return of flight is not delayed. */
+  var groundSince=0, groundBeat=0, groundDecided=false, groundGo=false;
   /* the gait tables, from the walking dossier (Dec 5) as revised
      by its supplement: NO step-level quantity has ever been
      measured in a walking butterfly — these are modelling choices
@@ -1875,7 +1895,7 @@
       var bobS=catchBob+(rbobS-catchBob)*se;
       var bankS=catchBank+(rbankS-catchBank)*se;
       if(su>=1){
-        mode='rest'; bx=gx; by=gy; restPos={x:gx,y:gy}; restName=flyDestName;
+        mode='rest'; grounded=false; bx=gx; by=gy; restPos={x:gx,y:gy}; restName=flyDestName;
         restPerch=(flyDest&&flyDest.perchObj)?flyDest.perchObj:null; restSince=now; catchT=-1; pitchRot=0;
         restOnBox=!!(flyDest&&flyDest.box);
         restSummoned=flightSummoned;
@@ -1968,9 +1988,19 @@
     var farRest=(gravMode==='radial'&&altA<=0.001&&!canFly());
     if(grounded||farRest){
       if(grounded){ by=floorY(); vy=0; vx*=Math.exp(-3*dt); }
-      var gLeave=grounded&&canFly()&&gy<by-50;
+      /* leaving the ground (the episode machine is groundTick's):
+         while an episode is still in its beat, nothing leaves —
+         a touch is gathered through, not bounced off. Once it is
+         decided, three doors stand open: the old one (the target
+         high above), the decision's own word (groundGo), and any
+         purposeful flight under way, which may leave for a target
+         at any height — a grass tip is a place, and it is not far
+         above the floor. Every leaving runs the ground push below:
+         legs extend, the body rises on them, then the wings. */
+      var epOpen=groundSince>0&&!groundDecided;
+      var gLeave=grounded&&canFly()&&!epOpen&&(gy<by-50||groundGo||(groundDecided&&(mode==='fly'||mode==='goal'||mode==='attend')));
       if(gLeave&&!pushUntil){ pushT0=now; pushUntil=now+PUSH_MS; }
-      if(gLeave&&pushUntil&&now>=pushUntil){ grounded=false; takeoffUntil=now+1100; pushUntil=0; }
+      if(gLeave&&pushUntil&&now>=pushUntil){ grounded=false; groundSince=0; groundDecided=false; groundGo=false; takeoffUntil=now+1100; pushUntil=0; vy-=42; }
       else{
         flapTime+=dt;
         if(pushUntil&&now<pushUntil){
@@ -2298,6 +2328,7 @@
     engageTick(now);
     wanderTick(now);
     suggTick(now);
+    groundTick(now);
     wallTick(now);
     var r=simStep(dt,now);
     /* the amble's odometer: the page counts its own path, frame
@@ -2463,7 +2494,12 @@
       }
       return;
     }
-    if(!wanderOn||!seen||grounded) return;
+    if(!wanderOn||!seen) return;
+    /* a grounded animal has no volition to run — except a rest
+       that finds itself on the ground (a gravity switch in a
+       no-air world sets a perched animal down at the base): its
+       dwell is a live exit and must keep running (see groundTick) */
+    if(grounded&&mode!=='rest') return;
     if(mode==='rest'){
       /* the dwell: nothing but the animal's own clock runs here.
          The light may do what it likes; it is not consulted. */
@@ -2517,7 +2553,8 @@
     ],{ duration:2000, easing:'ease-out' });
   }
   function engageTick(now){
-    if(ownThing||!wanderOn||!seen||grounded) return;
+    if(ownThing||!wanderOn||!seen) return;
+    if(grounded&&mode!=='rest') return;
     if(now-lastEngage<throttleMs) return;
     if(mode==='attend'||mode==='fly'||mode==='goal') return;
     if(mode==='rest'&&restSummoned) return;
@@ -2657,6 +2694,68 @@
     sugg.phase='going';
     sugg.pathPx=0; sugg.sx=bx; sugg.sy=by; sugg.lastX=bx; sugg.lastY=by;
     mode='amble';
+  }
+  /* ============ the ground: the episode machine ============
+     Once a frame, the grounded episode is kept. The first frame
+     that finds the animal on the ground opens the episode and
+     draws its beat; while the beat runs, simStep's grounded
+     branch holds every departure (the epOpen gate), whatever is
+     asking — the touch is gathered through. At the beat's end
+     the choice is read off the animal's state, once:
+       — a live errand (mode 'fly': a perch flight, summoned or
+         self-chosen; mode 'attend': a summons being answered)
+         resumes: groundGo sends it legs-first to the perch it
+         still wants, and the ordinary catch completes the
+         landing. This is the never-stuck fix: the old rule asked
+         the target to be fifty pixels above the floor, and a
+         grass tip is not, so a flight that touched down short of
+         one sat in 'fly' mode on the ground forever.
+       — a rest that finds itself grounded (a gravity switch in
+         a no-air world set it down) is left to its dwell, which
+         wanderTick now runs for grounded rests; the decision
+         only marks the episode decided, so the dwell's own
+         departures may leave by the purposeful-flight door.
+       — its own business, goal spent (a wandering): the touch
+         ends the errand, and it departs legs-first to the
+         nearest genuine perch, as a fresh volition flight.
+       — a recommendation taken up (mode 'amble'): the touch is
+         the amble's full stop. The suggestion is spent, and it
+         departs back to the light.
+       — a notion (mode 'goal'/'hold' not under the wander):
+         it resumes the notion, legs-first.
+       — plain following: nothing is decided for it; the light's
+         own rule judges the leaving, as it always has.
+     If the world will not let it fly, no decision is taken: the
+     episode waits for air with the beat already served, so the
+     return of flight is answered at once. Nothing here fences
+     the glide: a flight may still coast down and touch — it
+     simply may not stay. */
+  function nearestPerch(){
+    var opts=perchOptions(restPerch), best=null, bd=Infinity;
+    for(var i=0;i<opts.length;i++){
+      var X=opts[i].x/100*innerWidth-bx, Y=opts[i].y/100*innerHeight-by, d=X*X+Y*Y;
+      if(d<bd){ bd=d; best=opts[i]; }
+    }
+    return best;
+  }
+  function groundTick(now){
+    if(!grounded||gravMode!=='stage'){ groundSince=0; groundDecided=false; groundGo=false; return; }
+    if(groundSince===0){ groundSince=now; groundBeat=1000+Math.random()*1000; groundDecided=false; groundGo=false; return; }
+    if(groundDecided||!canFly()) return;
+    if(now-groundSince<groundBeat) return;
+    groundDecided=true;
+    if(mode==='fly'||mode==='attend'){ groundGo=true; return; }
+    if(mode==='rest') return;
+    if(wanderActive){
+      var np=nearestPerch();
+      if(np){ wanderLeg=1; wanderHome=null; wanderHomeBox=false; flyToPerch(np); }
+      groundGo=true;
+      return;
+    }
+    if(mode==='amble'){ sugg=null; mode='follow'; groundGo=true; return; }
+    if(mode==='goal'||mode==='hold'){ groundGo=true; return; }
+    /* plain following: the light's own rule decides, as it
+       always has — the episode is decided, nothing is forced */
   }
   /* ============ the fourth wall: the gate and the lift ============
      wallTick keeps the awareness state: which open menu the light
@@ -3528,6 +3627,7 @@ function articulate(dt, now, S){
   window.__lab={
     state:function(){ return { bx:bx, by:by, vx:vx, vy:vy, depthCmd:depthCmd, beatDepth:beatDepth,
       rateHz:BASE_FREQ*beatFreqRatio, gliding:gliding, glideKind:glideKind, grounded:grounded,
+      groundMs:groundSince?Math.round(performance.now()-groundSince):null, groundDecided:groundDecided, groundGo:groundGo,
       foldAmt:foldAmt, mode:mode, g:gRel, rho:rhoRel, depthInt:depthInt, demand:demand,
       glideShare:glideShare(), floorY:floorY(), canFly:canFly(), maxMeanLift:maxMeanLift(), catching:catchT>=0, wanderActive:wanderActive, wanderOn:wanderOn, idleMs:Math.round(performance.now()-lastInteract),
       ownThing:ownThing, ownMs:ownThing?Math.round(performance.now()-ownSince):0, engageIdleMs:Math.round(performance.now()-lastEngage), throttleMs:throttleMs, restSummoned:restSummoned,
