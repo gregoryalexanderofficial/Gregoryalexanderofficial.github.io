@@ -611,7 +611,7 @@
     <li><strong>Depth first, rate second.</strong> The controller compares the desired velocity with the actual one, vertical error first, and answers by deepening or shallowing the stroke across a wide range (0.04 to 1.30 — the floor is nearly no stroke at all, because shallowing is how the animal descends: on Titan even a modest stroke out-lifts its weight, and an earlier floor of 0.15 left it hovering above its perch, unable to come down the last stretch). In radial geometry the same comparison is read on the depth axis &mdash; falling short means receding &mdash; and the same answer is given. The beat rate moves only a little (0.88 to 1.15 of base). This is the animal&rsquo;s own order of operations: bees put into thin helium air held their wingbeat frequency nearly constant and raised stroke amplitude by about half (Altshuler et al. 2005); hawkmoths correcting a perturbation modulated amplitude and frequency stroke to stroke, each deviation a correction doing a job (Gau et al. 2021). Irregular beats on this page come from that same place &mdash; the instantaneous correction demand &mdash; never from a random number.</li>
     <li><strong>A memory of effort.</strong> A small integral term remembers the recent vertical error, so a steady hover finds its own depth and settles there instead of hunting around it. That settled depth is different in every world, and nobody programmed it: it is where the force balance landed. Force balance is the whole law: lift must equal weight, L = W = mg, so the lift each beat must supply scales directly with gravity &mdash; and each beat&rsquo;s force scales with the density of the air it bites and with the square of the stroke&rsquo;s depth and rate.</li>
     <li><strong>Glides are earned, and their sink is derived.</strong> A glide opens when the butterfly&rsquo;s own trajectory has genuinely been descending (a leaky clock: brief upward jitters decay it slowly rather than erasing it, so a hand that truly leads it downward is answered with glides), after a burst of beats has been paid. In the glide the wing is a wing again: lift and drag from the air it moves through, lift-to-drag about 4 to 1 as in the literature, so the sink is whatever the force balance gives &mdash; slow where gravity is light or air is thick, fast in thin air, and no glide at all in vacuum. Nothing about the sink is set by hand, per world or otherwise.</li>
-    <li><strong>Destinations come in three kinds, and the behaviour honours the difference.</strong> <em>Constellations and named stars</em> are the sky&rsquo;s content: click one and the box opens with what is known about it &mdash; but a constellation is a point, not a surface, and the butterfly does not land on it. A click is a summons, and a summons is answered directly: the butterfly flies to the constellation, acknowledges it with a brief flutter there, and then comes and joins you at the box, landing on its edge (see <em>Attendance</em>, below). <em>Empty sky</em> is a point with no surface and nothing to say: clicking it sets no destination at all &mdash; it is a recommendation, not a summons (see <em>The recommendation</em>, below), and never a perch. <em>Perches</em> &mdash; the flower heads and grass tips among the wildflowers at the base, and the craggy rim above &mdash; have a face of their own to land on. Travel is subject to the world: in thin air a destination may be strained for and missed, and in no air it cannot be attempted at all. Nothing rescues it. It settles where the physics leaves it, and the gauges say so.</li>
+    <li><strong>Destinations come in three kinds, and the behaviour honours the difference.</strong> <em>Constellations and named stars</em> are the sky&rsquo;s content: click one and the box opens with what is known about it &mdash; but a constellation is a point, not a surface, and the butterfly does not land on it. A click is a summons, and a summons is answered directly: the butterfly flies to the constellation, acknowledges it with a brief flutter there, and then comes and joins you at the box, landing on its edge (see <em>Attendance</em>, below). <em>Empty sky</em> is a point with no surface and nothing to say: clicking it sets no destination at all &mdash; it is a recommendation, not a summons (see <em>The recommendation</em>, below), and never a perch. <em>Perches</em> &mdash; the flower heads and grass tips among the wildflowers at the base, and the craggy rim above &mdash; have a face of their own to land on. The flowers stand at varied heights, sizes and angles around the periphery &mdash; most in the near field at the base, a few tall ones partway up the side edges, as if awareness sat nestled among stems of different reaches, each head tipped a little its own way &mdash; and every one of them is a place the butterfly can go. Travel is subject to the world: in thin air a destination may be strained for and missed, and in no air it cannot be attempted at all. Nothing rescues it. It settles where the physics leaves it, and the gauges say so.</li>
     <li><strong>Alighting is a flare-and-grab, as the animal does it.</strong> On final approach a real butterfly flares, reaches, and its legs catch; it does not precision-hover into place. So here: within about 18 pixels of the perch point and slower than about 260 pixels a second, the legs catch &mdash; the velocity dies as the grab takes it &mdash; and then, over about two-thirds of a second, the animal <em>settles</em> onto the perch: the last of the offset eases away on a damped curve with no overshoot, the body dips a little as its weight comes onto the legs and recovers as they take it, the wings crossfade into the rest posture, and only then is it at rest. It does not pop into its sitting position; it arrives in it. A fall past a perch is caught the same way, if it is close enough and slow enough; too fast or too wide, it misses, and the fall continues. An earlier build of this page demanded a precision window &mdash; within 9 pixels, slower than 95 pixels a second &mdash; and Titan exposed it: in air four and a half times as thick as ours, the smallest beat is a shove, the window could never be passed through, and the butterfly orbited its destinations forever, arriving nowhere. The grab replaced the window because the grab is what landing is. The last stretch of any approach is flown powered, never glided &mdash; a landing butterfly flaps and flares its way in &mdash; so inside about 160 pixels of a perch no glide may begin.</li>
     <li><strong>The hover is a small orbit, on purpose.</strong></li> A pulsed flier on an unstable airframe cannot hold a mathematically still hover. Near a still point of light the controller&rsquo;s soft zone lets it settle into a small slow circuit instead of stop-start chatter. This is a modelling expectation from the control structure, labelled as one, not a measured constant of the animal.</li>
   </ul>
@@ -1109,8 +1109,12 @@
      craggy rim at the corners, all silhouetted dark against the sky.
      The sky card's edge is the same kind of surface, summoned to the middle of the frame when a constellation or a star is clicked. */
   var PERCHES=[
-    { n:'the dark flower, left', x:12, y:87.5, kind:'flower' },
-    { n:'the dark flower, right', x:86, y:85.5, kind:'flower' },
+    { n:'the dark flower, left', x:12, y:87.5, kind:'flower', s:1, t:0 },
+    { n:'the dark flower, right', x:86, y:85.5, kind:'flower', s:1, t:0 },
+    { n:'a flower, mid-left', x:30.5, y:89, kind:'flower', s:0.78, t:-6 },
+    { n:'a flower, mid-right', x:64, y:86.5, kind:'flower', s:1.18, t:5 },
+    { n:'a tall flower, left', x:4.6, y:66, kind:'flower', s:1.28, t:6 },
+    { n:'a tall flower, right', x:94.8, y:68, kind:'flower', s:0.95, t:-7 },
     { n:'a grass tip, left', x:23, y:90.5, kind:'grass' },
     { n:'a grass tip, right', x:75, y:91.5, kind:'grass' },
     { n:'the craggy rim, left', x:3.2, y:15, kind:'rim' },
@@ -1138,28 +1142,45 @@
       el('path',{ d:'M '+bx+' '+Hd+' Q '+(bx+2)+' '+(byy+bh*0.5)+' '+bx+' '+byy, 'class':'silLine', 'stroke-width':1.6, opacity:.75 });
       el('circle',{ cx:bx, cy:byy, r:2.2+((i*5)%2), 'class':'sil', opacity:.75 });
     });
+    var smallStage=Wd<560;
     PERCHES.forEach(function(p){
-      if(!flowersOn&&(p.kind==='flower'||p.kind==='grass')) return;
+      p._off=false;
+      if(p.kind==='flower'||p.kind==='grass'){
+        if(!flowersOn){ p._off=true; return; }
+        /* the smallest flowers bow out on a narrow stage rather
+           than blanket it: not drawn, not offered, not landed on */
+        if(p.kind==='flower'&&smallStage&&(p.s||1)<0.85){ p._off=true; return; }
+      }
       var x=p.x/100*Wd, y=p.y/100*Hd;
-      var pg=null;
+      var pg=null, labDy=26, hitR=16;
       if(p.kind==='flower'||p.kind==='grass'){
         pg=el('g',{}); p._g=pg; p._glowV=0;
-        p._glowEl=el('circle',{ cx:x, cy:y, r:38, fill:'url(#glowGrad)', opacity:0 }, pg);
+        /* the answering glow is sized to the head it serves */
+        p._glowEl=el('circle',{ cx:x, cy:y, r:(p.kind==='flower'?Math.round(38*(p.s||1)):38), fill:'url(#glowGrad)', opacity:0 }, pg);
       }
       function pel(tag, attrs){ return el(tag, attrs, pg||undefined); }
       if(p.kind==='flower'){
         /* the laboratory demonstrates: a flower drawn to be read as a
            perchable structure — a stem rising from the base edge, the
            head in profile against the stars, just enough rim light
-           on its upper edge to separate it from the sky */
-        pel('path',{ d:'M '+(x-20)+' '+Hd+' Q '+(x-10)+' '+(y+40)+' '+x+' '+(y+11), 'class':'silLine', 'stroke-width':5 });
-        pel('path',{ d:'M '+(x+16)+' '+Hd+' Q '+(x+6)+' '+(y+52)+' '+(x+4)+' '+(y+13), 'class':'silLine', 'stroke-width':3 });
-        pel('path',{ d:'M '+(x-9)+' '+(y+44)+' q -13 -3 -18 -13 q 12 -2 18 5 q 2 5 0 8 Z', 'class':'sil' });
-        pel('circle',{ cx:(x+7), cy:(y+30), r:4.6, 'class':'sil' });
+           on its upper edge to separate it from the sky. Each flower
+           stands at its own scale and tilt (Greg, Dec 5): the stems
+           are drawn in stage coordinates, so they always reach the
+           base edge however tall the flower stands, and the head is
+           drawn in its own frame — carried to the perch point,
+           tipped by its tilt, sized by its scale. */
+        var fs=p.s||1, ft=p.t||0;
+        labDy=Math.round(26*Math.max(1,fs)); hitR=Math.round(16*Math.max(1,fs));
+        pel('path',{ d:'M '+(x-20*fs)+' '+Hd+' Q '+(x-10*fs)+' '+(y+40*fs)+' '+x+' '+(y+11*fs), 'class':'silLine', 'stroke-width':(5*fs).toFixed(1) });
+        pel('path',{ d:'M '+(x+16*fs)+' '+Hd+' Q '+(x+6*fs)+' '+(y+52*fs)+' '+(x+4*fs)+' '+(y+13*fs), 'class':'silLine', 'stroke-width':(3*fs).toFixed(1) });
+        var hg=el('g',{ transform:'translate('+x+' '+y+') rotate('+ft+') scale('+fs+')' }, pg);
+        function hel(tag, attrs){ return el(tag, attrs, hg); }
+        hel('path',{ d:'M -9 44 q -13 -3 -18 -13 q 12 -2 18 5 q 2 5 0 8 Z', 'class':'sil' });
+        hel('circle',{ cx:7, cy:30, r:4.6, 'class':'sil' });
         for(var a=0;a<6;a++){ var an=a/6*Math.PI*2+0.3;
-          pel('circle',{ cx:(x+Math.cos(an)*12.5).toFixed(1), cy:(y+Math.sin(an)*12.5).toFixed(1), r:9.5, 'class':'sil' }); }
-        pel('circle',{ cx:x, cy:y, r:12.5, 'class':'sil' });
-        pel('path',{ d:'M '+(x-17)+' '+(y-5)+' A 17.5 17.5 0 0 1 '+(x+17)+' '+(y-5), 'class':'rim', 'stroke':'rgba(205,220,250,.55)', 'stroke-width':1.6 });
+          hel('circle',{ cx:(Math.cos(an)*12.5).toFixed(1), cy:(Math.sin(an)*12.5).toFixed(1), r:9.5, 'class':'sil' }); }
+        hel('circle',{ cx:0, cy:0, r:12.5, 'class':'sil' });
+        hel('path',{ d:'M -17 -5 A 17.5 17.5 0 0 1 17 -5', 'class':'rim', 'stroke':'rgba(205,220,250,.55)', 'stroke-width':1.6 });
       } else if(p.kind==='grass'){
         pel('path',{ d:'M '+(x-12)+' '+Hd+' Q '+(x-5)+' '+(y+26)+' '+x+' '+(y+2), 'class':'silLine', 'stroke-width':3.6 });
         pel('path',{ d:'M '+(x-10.5)+' '+Hd+' Q '+(x-3.5)+' '+(y+26)+' '+(x+1.5)+' '+(y+2), 'class':'rim', 'stroke-width':1.1 });
@@ -1178,10 +1199,16 @@
         el('polygon',{ points:pts, 'class':'sil' });
         el('path',{ d:'M '+(x+dir*38)+' '+(y-26)+' L '+(x+dir*18)+' '+(y-9)+' L '+x+' '+y+' L '+(x-dir*8)+' '+(y-18), 'class':'rim', 'stroke-width':1.2 });
       }
-      var t=el('text',{ x:x, y:y+26, 'class':'pName', 'text-anchor':'middle' }); t.textContent=p.n;
-      var h=el('circle',{ cx:x, cy:y, r:16, 'class':'pHit' });
+      var t=el('text',{ x:x, y:y+labDy, 'class':'pName', 'text-anchor':'middle' }); t.textContent=p.n;
+      var h=el('circle',{ cx:x, cy:y, r:hitR, 'class':'pHit' });
       h.addEventListener('click',function(e){ e.stopPropagation(); clearVolition(); flyToPerch(p,true); });
     });
+    /* a rebuild can make a flower vanish from under the animal —
+       toggled off, or bowed out on a narrowed stage: a rest on it,
+       or a flight aimed at it, is called off to following, exactly
+       as the flowers toggle calls it off */
+    if(restPerch&&(restPerch.kind==='flower'||restPerch.kind==='grass')&&restPerch._off){ mode='follow'; restPerch=null; }
+    if(flyDest&&flyDest.perchObj&&(flyDest.perchObj.kind==='flower'||flyDest.perchObj.kind==='grass')&&flyDest.perchObj._off){ mode='follow'; flyDest=null; if(wanderActive){ wanderActive=false; wanderLeg=0; wanderHome=null; } }
   }
   buildPerches();
   addEventListener('resize', buildPerches);
@@ -1321,6 +1348,7 @@
     var opts=[];
     for(var i=0;i<PERCHES.length;i++){ var p=PERCHES[i];
       if(samePerch(p,exclude)) continue;
+      if(p._off) continue;
       if(!flowersOn&&(p.kind==='flower'||p.kind==='grass')) continue;
       if(pointInOpenDrawer(p.x/100*innerWidth, p.y/100*innerHeight)) continue;
       opts.push(p);
