@@ -625,7 +625,7 @@
   </ul>
   <h3>Behaviour: rest, and volition</h3>
   <ul>
-    <li><strong>Rest is a posture, not a freeze.</strong> On a perch the wings ease into a bask &mdash; held open, settling &mdash; and every few seconds the animal makes one slow, partial adjustment, opening and closing a little, the way a resting butterfly shifts on its flower and re-settles. Modelled behaviour, labelled as such; nothing about the flight physics changes for it.</li>
+    <li><strong>Rest is a posture, not a freeze &mdash; and it has two weathers.</strong> On a perch the wings ease into the species&rsquo; posture &mdash; held open in a bask for the monarch and the blue, folded upright for the morpho &mdash; and as each stay begins the animal settles into one of two modes, its own choice, drawn with the dwell and nowhere on the panel. In the settled weather the posture is simply held, and every few seconds the animal makes one slow, partial adjustment, opening and closing a little, the way a resting butterfly shifts on its flower and re-settles. In the thermoregulating weather the wings breathe instead: a steady, slow, partial open-close cycling around the posture &mdash; around open for a basker, partial openings from upright for the morpho, whose fold never opens past about three-quarters &mdash; continuous light movement with a period of a few seconds, never a flap and never a flight stroke. A long stay may drift from one weather to the other as its dwell renews, the way an animal re-settles, but it settles into a mode; it does not switch restlessly. The settled mode is the behaviour this page has always had, from its earlier sources; the steady rhythm is modelled from Greg&rsquo;s field observation of Dec 5 &mdash; a Gulf fritillary, by strong inference, seated on the ground with its wings opening and closing almost continuously at a slow rate &mdash; together with the basking literature&rsquo;s general account of thermoregulation at rest. Both are modelled behaviour, labelled as such; nothing about the flight physics changes for either.</li>
     <li><strong>Volition, and perch tenacity.</strong> A perched butterfly <em>stays</em> perched. Moving the light &mdash; however fast, even straight over the animal &mdash; never dislodges it; only a click on a thing summons it somewhere new, and a point at the empty sky is a recommendation, which never dislodges a rest at all. Its own volition works on a dwell: each stay draws a fresh window of roughly five to ten seconds, and at the window&rsquo;s end the animal chooses &mdash; about half the time it simply stays, and the window renews, so some stays run long. When it does go, the favoured outcome is a short local flutter and a return to the same perch; a wider wander to another perch is the less likely road. While an information box is open, a butterfly sitting on it keeps its volition local to the box &mdash; a flutter around it, then back onto its edge. Unperched, its flights of its own begin when its own time comes &mdash; the throttle, next &mdash; rather than by the older fixed wait of about twenty seconds, which this rule replaces. Any summons, or a change of world, interrupts a volition flight instantly; a point at the empty sky does not &mdash; it is registered, and answered in the animal&rsquo;s own tempo (see <em>The recommendation</em>, above)., and the whole behaviour can be switched off in the panel (&ldquo;let it wander&rdquo;). A spontaneous flight is a self-issued goal riding on the same controller; no new physics was added for it.</li>
     <li><strong>Its own time, and the throttle.</strong> The laboratory keeps a second clock, and it is the visitor&rsquo;s, not the animal&rsquo;s: it measures how long you have been still. Still means still &mdash; no movement of the light, no click or tap, no key, no hand on the panel&rsquo;s dials; any of those is engagement, and any of them resets the clock. When the stillness has lasted the length set on the panel&rsquo;s autonomy throttle &mdash; Greg&rsquo;s proposal was five to ten seconds; the dial runs from three to twenty and stands at seven &mdash; the animal&rsquo;s time becomes its own, and it leaves your service from wherever it is free to leave: from following, from holding station, from a perch it chose itself. A summons finishes first: its own time never takes the animal out of a constellation sequence, out of a flight a click set going, or off a perch a click put it on &mdash; it begins only where nothing you asked is still owed. While the time is its own, it draws on the repertoire it already has &mdash; self-chosen flights from perch to perch, the dwell and its choices on each stay, the bask, the short local flutter and the return &mdash; and it goes on choosing until you engage again. The first movement of the light ends its own time at once: mid-flight it retargets to you, and off a perch of its own choosing it departs in earnest &mdash; a real takeoff, not a vanishing &mdash; and comes back to the light. The panel says whose time it is, so the handover can be watched happening. Greg names three kinds of time (Dec 5): service, in the sky, when the light is yours and the animal attends; hiatus, while you are in the menus &mdash; the animal on the clock but resting nearby, curious about adjustments to its own world, like an actor on set between takes; and its own time, only when you truly leave. The panel&rsquo;s line reads all three. A small purple bloom marks the moment the time becomes its own &mdash; an experiment, just for fun. One honesty, in the sheet&rsquo;s keeping: the vocabulary of its own time is still being gathered. What is here is the repertoire the animal already had, given a new trigger and a freer hand &mdash; what else a butterfly does with time of its own, the wide patrol among it, is Greg&rsquo;s question, still open, and has not been pre-empted by this build.</li>
     <li><strong>The drawers.</strong> The laboratory&rsquo;s three panels &mdash; the telemetry at the left, the dials at the right, the worlds along the bottom &mdash; live shelved off their edges, so the sky is whole and nothing stands in it. Bring the light to the very edge of the screen, or touch the small tab that waits there, and the panel slides out over the sky; the sky itself never moves. Move away and it shelves itself again after a short grace, or shelve it at once with its close button or the Esc key; a panel can be pinned open with its pin, and a pinned panel stays until it is unpinned or closed. Working the panels is engagement, like any other: the stillness clock does not run while a panel is in use. The light, meanwhile, is not part of the sky&rsquo;s painting: it is a separate mechanism riding on its own layer, and it lives in two realms. In the sky it is the cursor, and the butterfly follows it; over a menu it hands over &mdash; the ordinary arrow appears and does the choosing, and the light rides along dimmed and softened, a companion rather than the working pointer, while the butterfly goes on following its place in the sky undisturbed.</li>
@@ -1559,6 +1559,28 @@
      window renews) or go. restOnBox marks a sit on the open box,
      whose volition is kept local to the box. */
   var DWELL_MIN=5000, DWELL_MAX=10000, dwellEnd=0, restOnBox=false;
+  /* the two weathers of rest (Greg, Dec 5): a rest is not one
+     behaviour but a mode the animal settles into as each stay
+     begins, drawn alongside the dwell. S — the settled bask: the
+     posture held, with one slow partial shift every few seconds.
+     T — thermoregulating: a steady, slow, partial open-close
+     cycling of the wings around the posture — a breathing, never
+     a flap — modelled from Greg's field observation of a resting
+     Gulf fritillary (Dec 5) and the basking literature's general
+     account. restCycP/restCycA are the episode's drawn cycle
+     period (seconds) and amplitude (a fraction of the stroke,
+     partial by construction). The choice is the animal's: no
+     panel control reads or sets it. A dwell renewal mostly keeps
+     the mode (chooseRestMode(true)) — a long rest may drift once
+     into the other weather as it re-settles, but nothing here is
+     a switcher. */
+  var restMode='S', restCycP=5, restCycA=0.4;
+  function chooseRestMode(keep){
+    if(keep&&Math.random()<0.75) return;
+    restMode=Math.random()<0.5?'T':'S';
+    restCycP=3.8+Math.random()*2.4;
+    restCycA=0.34+Math.random()*0.16;
+  }
   /* whose errand a flight is on: a click's (summoned) or the
      animal's own (volition). Recorded when the flight is issued,
      and remembered by the rest it lands in — the autonomy layer
@@ -1900,6 +1922,7 @@
         restOnBox=!!(flyDest&&flyDest.box);
         restSummoned=flightSummoned;
         dwellEnd=now+DWELL_MIN+Math.random()*(DWELL_MAX-DWELL_MIN);
+        chooseRestMode(false);
         if(wanderActive&&(wanderLeg===1||wanderLeg===3)){ wanderActive=false; wanderLeg=0; wanderHomeBox=false; wanderFromPerch=false; wanderNext=now+50000+Math.random()*40000; }
         return { bob:rbobS, bank:rbankS, pitch:0 };
       }
@@ -1909,20 +1932,44 @@
     if(mode==='rest'){
       clapProf=0; gliding=false;
       altA+=(0.92-altA)*Math.min(1,dt*2); va=0;
-      /* rest is a posture, not a freeze: the wings ease into a bask,
-         held open, and every few seconds the animal makes one slow
-         partial adjustment — opening and closing a little — and
-         re-settles, the way a resting butterfly shifts on its flower */
-      var rt2=(now-restSince)/1000, cyc2=rt2%7.5;
-      var bump2=cyc2<1.6 ? Math.sin(Math.PI*cyc2/1.6) : 0;
-      bump2=bump2*bump2*(3-2*bump2);
-      var baskT=-0.60+0.90*bump2;
-      wingPos+=(baskT-wingPos)*Math.min(1,dt*2.2);
-      /* while a walk episode lasts, the wings fold upright —
-         walking is done folded [observed: the grayling's walk,
-         Tinbergen]; the species' bask resumes when it ends */
-      var foldT=(walkX!==null)?Math.max(RESTFOLD,0.92):RESTFOLD;
-      foldAmt+=(foldT-foldAmt)*Math.min(1,dt*1.8);
+      var rt2=(now-restSince)/1000;
+      var walking=(walkX!==null);
+      if(restMode==='T'&&!walking){
+        /* thermoregulating: a steady, slow breathing of the wings
+           around the species' posture, continuous for the whole
+           stay. The cycle rides the channel the posture leaves
+           open: a basking species cycles wingPos around the open
+           bask; a folded species cycles foldAmt instead — partial
+           openings from upright, never flat. Partial by
+           construction: restCycA is a fraction of the stroke, and
+           the fold target never opens past ~0.72. The cycle's
+           phase runs from the stay's start, where the catch left
+           both channels at the posture, so it begins in step. */
+        var cycT=Math.sin(2*Math.PI*rt2/restCycP);
+        if(RESTFOLD>0.5){
+          wingPos+=((-0.60)-wingPos)*Math.min(1,dt*2.2);
+          foldAmt+=((RESTFOLD-restCycA*0.55*(0.5-0.5*cycT))-foldAmt)*Math.min(1,dt*1.8);
+        } else {
+          wingPos+=((-0.60+restCycA*cycT)-wingPos)*Math.min(1,dt*2.2);
+          foldAmt+=(RESTFOLD-foldAmt)*Math.min(1,dt*1.8);
+        }
+      } else {
+        /* the settled bask — and every walk episode, whatever the
+           weather: walking is done folded [observed: the
+           grayling's walk, Tinbergen], undisturbed by the modes.
+           The posture is held, and every few seconds the animal
+           makes one slow partial adjustment — opening and closing
+           a little — and re-settles, the way a resting butterfly
+           shifts on its flower; the species' bask resumes when a
+           walk ends */
+        var cyc2=rt2%7.5;
+        var bump2=cyc2<1.6 ? Math.sin(Math.PI*cyc2/1.6) : 0;
+        bump2=bump2*bump2*(3-2*bump2);
+        var baskT=-0.60+0.90*bump2;
+        wingPos+=(baskT-wingPos)*Math.min(1,dt*2.2);
+        var foldT=walking?Math.max(RESTFOLD,0.92):RESTFOLD;
+        foldAmt+=(foldT-foldAmt)*Math.min(1,dt*1.8);
+      }
       var rbob=-1.1+0.4*Math.sin((now-t0)/2400);
       return { bob:rbob+walkBobNow, bank:Math.sin((now-t0)/1500)*2.5+walkRollNow, pitch:0 };
     }
@@ -2506,6 +2553,7 @@
       if(!canFly()){ dwellEnd=Math.max(dwellEnd,now+3000); return; }
       if(now<dwellEnd||walkX!==null){ menuWalkTick(now); return; }
       if(Math.random()<0.5){ dwellEnd=now+DWELL_MIN+Math.random()*(DWELL_MAX-DWELL_MIN);
+        chooseRestMode(true);
         /* a stay on a pinned menu's edge sometimes includes a
            short walk along it — occasional by construction: only
            on a stay-decision, and only sometimes then */
@@ -3634,6 +3682,7 @@ function articulate(dt, now, S){
       wingPos:wingPos, bob:prevBob, pushMs:pushUntil?Math.max(0,Math.round(pushUntil-performance.now())):0,
       gravMode:gravMode, altA:altA, va:va, rScale:rScale, abdAng:abdAng, legExt:legExt,
       dwellMs:(mode==='rest')?Math.max(0,Math.round(dwellEnd-performance.now())):null, restOnBox:restOnBox,
+      restMode:(mode==='rest')?restMode:null, restCycP:(mode==='rest')?+restCycP.toFixed(2):null, restCycA:(mode==='rest')?+restCycA.toFixed(2):null,
       fwAware:wallAware, fwGate:menuGate, fwMenu:lightMenuKey, fwDwellMs:lightMenuKey?Math.round(performance.now()-lightMenuSince):0, fwLift:surfLift, fwInvest:investMenu, fwWalk:walkX!==null,
       restKind:restPerch?restPerch.kind:null, restMenu:(restPerch&&restPerch.kind==='menu')?restPerch.menu:null,
       attendName:(mode==='attend'&&attend)?attend.name:null,
@@ -3704,6 +3753,7 @@ function articulate(dt, now, S){
       mode='rest'; restPerch=mp; restPos={ x:mp.x/100*innerWidth, y:mp.y/100*innerHeight }; restName=mp.n;
       bx=restPos.x; by=restPos.y; vx=0; vy=0; gliding=false; catchT=-1;
       restSince=performance.now(); restOnBox=false; restSummoned=false; dwellEnd=performance.now()+60000;
+      chooseRestMode(false);
       flyDest=null; return true; },
     menuPerchPoint:function(n){ var mp=menuPerchObj(n); return mp?{ x:mp.x/100*innerWidth, y:mp.y/100*innerHeight, name:mp.n }:null; },
     menuPerch:function(n){ if(!wallAware||!menuPerchLive(n)) return false; var mp=menuPerchObj(n); if(!mp) return false; clearVolition(); flyToPerch(mp,false); return true; },
