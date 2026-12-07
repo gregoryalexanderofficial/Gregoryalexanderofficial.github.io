@@ -1116,6 +1116,34 @@ var burstFx = document.getElementById('burstFx');
    style channels the renderer writes, blended by an envelope with
    its own timeline (resolve ~0.6s, then the treatment's hold and
    release), and on close the envelope eases home over ~0.9s. */
+/* the build stamp, and a one-hop self-heal (Greg, Dec 7): GitHub
+   Pages serves this file with Cache-Control: max-age=600, and a
+   tab left open never reloads at all — so a screen can silently
+   run a build from before a fix existed. It did exactly that to
+   the first sibling delivery: Greg's browser showed him the
+   pre-sibling build (his cache held it, still "fresh", and the
+   tab he had open all evening never reloaded) while the origin
+   already served this one, and he watched selections warm and
+   never resolve, because in that build they never do. Two
+   defences, both small: the corner tag carries the stamp, so the
+   build on any screen is identifiable at a glance; and once per
+   session this check asks the origin, bypassing the cache, what
+   stamp it serves now — if it is not this one, the page hops
+   itself to the fresh build, once. Any failure is silent: a
+   check that cannot complete changes nothing. */
+var BUILD_STAMP = 'sib2';
+setTimeout(function(){
+  try{
+    if(sessionStorage.getItem('fsBuildHop')) return;
+    fetch(location.pathname + '?cb=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
+      var m = /variant: luminous sky · ([a-z0-9]+)/.exec(t);
+      if(m && m[1] !== BUILD_STAMP){
+        try{ sessionStorage.setItem('fsBuildHop', '1'); }catch(e){}
+        location.replace(location.pathname + '?v=' + m[1] + location.hash);
+      }
+    }).catch(function(){});
+  }catch(e){}
+}, 4000);
 var SIB_MODES = ['hold', 'flash', 'recede', 'mist'];
 var sibMode = 'hold';   /* Enunciation (hold) is the default: the strongest form first */
 try{ var sibSaved = localStorage.getItem('fieldSkySiblings'); if(SIB_MODES.indexOf(sibSaved) >= 0) sibMode = sibSaved; }catch(e){}
@@ -3119,6 +3147,6 @@ requestAnimationFrame(frame);
   if(view!=='field') scheduleSpawn(false);
 })();
 </script>
-<div id="variantTag">variant: luminous sky</div>
+<div id="variantTag">variant: luminous sky · sib2</div>
 </body>
 </html>
