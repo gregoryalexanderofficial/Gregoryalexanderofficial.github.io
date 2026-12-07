@@ -9,6 +9,10 @@
      env.rand()       the random source (page: Math.random; runner: seeded)
      env.W(), env.H() the stage size in px
      env.cardSize()   the sky card's {w,h} (the box perch rides its edge)
+     env.boxRect()    optional: the box element's real rect {left, top,
+                      width, height}; when supplied, the box perch rides
+                      that rect instead of the centred card computation
+                      (env.boxFrac / env.boxDy tune the seat: 0.68 / -4)
      env.drawer(name) {open, pinned, rect} | null   (the menus)
      env.drawers()    {name: {open, pinned, rect}}
      env.surfaces()   [rect, ...] the surfaces out in the room just now
@@ -85,6 +89,7 @@ function createButterflySim(env){
      a drawer sliding under a stationary pointer (a tab click,
      an Esc) cannot leave the realms out of step. */
   function boxPerch(){
+    if(env.boxRect){ var br=env.boxRect(); if(br) return { x: br.left + br.width*(env.boxFrac!=null?env.boxFrac:0.68), y: br.top + (env.boxDy!=null?env.boxDy:-4) }; }
     var cs=env.cardSize(), w=cs.w, h=cs.h;
     /* the settled perch: on the top edge, 68% of the width from the left,
        the anchor 4px above the edge line so the edge passes under the thorax */
@@ -466,6 +471,7 @@ function createButterflySim(env){
       var drs2=env.drawers();
       for(var k2 in drs2){ if(drs2[k2].open&&drs2[k2].pinned){ var mp=menuPerchObj(k2); if(mp&&!samePerch(mp,exclude)) opts.push(mp); } }
     }
+    if(HOSTP.length){ refreshHost(); for(var hi2=0;hi2<HOSTP.length;hi2++){ var hp3=HOSTP[hi2]; if(hp3._off||!hp3._volition) continue; if(samePerch(hp3,exclude)) continue; opts.push(hp3); } }
     return opts;
   }
   function menuAtPoint(x,y){
@@ -573,7 +579,7 @@ function createButterflySim(env){
   }
   function menuWalkTick(now){
     var dt=Math.min(0.05,(now-walkLast)/1000)||0.016; walkLast=now;
-    if(mode!=='rest'||!restPerch||restPerch.kind!=='menu'){ walkX=null; walkEvT0=0; return; }
+    if(mode!=='rest'||!restPerch||!(restPerch.kind==='menu'||(restPerch.kind==='host'&&restPerch._walk))){ walkX=null; walkEvT0=0; return; }
     if(walkX===null){
       /* no walk: feet ease back under the body, roll settles */
       decayLegs(0.82);
@@ -742,7 +748,9 @@ function createButterflySim(env){
     lastInteract=env.now();
     closeCard();
     goal=null; env.emit('goal', null);
+    if(p&&p._dyn){ var hp2=hostPoint(p.hostId); if(hp2){ p.x=hp2.x/env.W()*100; p.y=hp2.y/env.H()*100; } }
     flyDest={ x:p.x/100*env.W(), y:p.y/100*env.H(), name:p.n, perchObj:p };
+    if(p&&p._dyn) flyDest.hostId=p.hostId;
     flyDest.wp=northWaypoint(flyDest.x,flyDest.y); flyDest.wpDone=false; flyDest.wpF=1; flyDest.wpT0=env.now();
     flyDestName=p.n; restPos=null;
     flyStart=env.now();
@@ -1012,6 +1020,7 @@ function createButterflySim(env){
       attend.prec+=(2*Math.PI/75)*dt;
       if(now>attend.revAt){ attend.dir*=-1; attend.revAt=now+14000+env.rand()*16000; }
       if(attend.phase==='transit'){
+        if(attend.anchorFn){ var ap2=attend.anchorFn(); if(ap2){ attend.x=ap2.x; attend.y=ap2.y; } }
         gx=attend.x; gy=attend.y;
         /* the target is standing still, so the glide's descent
            clock reads the animal's own motion in transit, as in
@@ -1033,7 +1042,8 @@ function createButterflySim(env){
     }
     else if(mode==='fly'||mode==='rest'){
       var dstX, dstY;
-      if(flyDest&&!flyDest.box){ dstX=flyDest.x; dstY=flyDest.y; }
+      if(flyDest&&flyDest.hostId){ var hp=hostPoint(flyDest.hostId); if(hp){ dstX=hp.x; dstY=hp.y; } else { dstX=flyDest.x; dstY=flyDest.y; } }
+      else if(flyDest&&!flyDest.box){ dstX=flyDest.x; dstY=flyDest.y; }
       else { var c=boxPerch(); dstX=c.x; dstY=c.y; }
       gx=dstX; gy=dstY;
       /* the north preference, as steering: while the approach
@@ -1227,7 +1237,7 @@ function createButterflySim(env){
         restPerch=(flyDest&&flyDest.perchObj)?flyDest.perchObj:null; restSince=now; catchT=-1; pitchRot=0;
         restOnBox=!!(flyDest&&flyDest.box);
         restSummoned=flightSummoned;
-        dwellEnd=now+DWELL_MIN+env.rand()*(DWELL_MAX-DWELL_MIN);
+        dwellEnd=now+((restPerch&&restPerch._dwellMin!=null)?restPerch._dwellMin:DWELL_MIN)+env.rand()*(((restPerch&&restPerch._dwellMax!=null)?restPerch._dwellMax:DWELL_MAX)-((restPerch&&restPerch._dwellMin!=null)?restPerch._dwellMin:DWELL_MIN));
         chooseRestMode(false);
         if(wanderActive&&(wanderLeg===1||wanderLeg===3)){ wanderActive=false; wanderLeg=0; wanderHomeBox=false; wanderFromPerch=false; wanderNext=now+50000+env.rand()*40000; }
         return { bob:rbobS, bank:rbankS, pitch:0 };
@@ -1236,6 +1246,7 @@ function createButterflySim(env){
     }
     if(mode==='goal'&&dist<10&&Math.sqrt(vx*vx+vy*vy)<95){ mode='hold'; holdSince=now; holdBeat=1600+env.rand()*1600; }
     if(mode==='rest'){
+      if(restPerch&&restPerch._dyn){ var rp=hostPoint(restPerch.hostId); if(rp){ bx=rp.x; by=rp.y; restPos={x:rp.x,y:rp.y}; } else { mode='follow'; restPerch=null; restPos=null; } }
       clapProf=0; gliding=false;
       altA+=(0.92-altA)*Math.min(1,dt*2); va=0;
       var rt2=(now-restSince)/1000;
@@ -1683,8 +1694,9 @@ function createButterflySim(env){
          retries: nothing rescues it, and nothing hurries it. */
       var adx2=attend.x-bx, ady2=attend.y-by;
       if(attend.phase==='transit'){
-        if(Math.sqrt(adx2*adx2+ady2*ady2)<60){ attend.phase='ack'; attend.ackEnd=now+ACK_MIN+env.rand()*(ACK_MAX-ACK_MIN); }
+        if(Math.sqrt(adx2*adx2+ady2*ady2)<60){ attend.phase='ack'; var amn=(attend.ackMin!=null?attend.ackMin:ACK_MIN), amx=(attend.ackMax!=null?attend.ackMax:ACK_MAX); attend.ackEnd=now+amn+env.rand()*(amx-amn); }
       } else if(now>=attend.ackEnd){
+        if(attend.onAck){ var acb=attend.onAck; attend=null; mode='follow'; acb(); return; }
         if(cardOpen){
           if(canFly()){ attend=null; startFlight(true); }
           else attend.ackEnd=now+1500;
@@ -1709,6 +1721,7 @@ function createButterflySim(env){
            short walk along it — occasional by construction: only
            on a stay-decision, and only sometimes then */
         if(restPerch&&restPerch.kind==='menu'&&env.rand()<0.35) startMenuWalk();
+        else if(restPerch&&restPerch.kind==='host'&&restPerch._walk&&env.rand()<0.35) startHostWalk();
         return; }
       startPerchVolition(now);
       return;
@@ -2223,10 +2236,53 @@ function createButterflySim(env){
     lastInteract=env.now();
     return true;
   }
-  function place(x,y){ bx=x; by=y; vx=0; vy=0; grounded=false; foldAmt=0; altA=0.95; va=0; seen=true; env.emit('seen'); }
+  function place(x,y,vxIn,vyIn,headIn){ bx=x; by=y; vx=vxIn||0; vy=vyIn||0; if(headIn!=null){ headSm=headIn; headTgt=headIn; } grounded=false; foldAmt=0; altA=0.95; va=0; seen=true; env.emit('seen'); }
   function onResize(){ if(mode==='rest'){ if(restPos){ bx=restPos.x; by=restPos.y; } else { var c=boxPerch(); bx=c.x; by=c.y; } } }
-  function perchByName(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name){ clearVolition(); flyToPerch(PERCHES[i],true); return true; } } return false; }
-  function perchPoint(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name) return { x:PERCHES[i].x/100*env.W(), y:PERCHES[i].y/100*env.H() }; } return null; }
+  function perchByName(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name){ clearVolition(); flyToPerch(PERCHES[i],true); return true; } } refreshHost(); for(var j=0;j<HOSTP.length;j++){ if(HOSTP[j].n===name&&!HOSTP[j]._off){ clearVolition(); flyToPerch(HOSTP[j],true); return true; } } return false; }
+  function perchPoint(name){ for(var i=0;i<PERCHES.length;i++){ if(PERCHES[i].n===name) return { x:PERCHES[i].x/100*env.W(), y:PERCHES[i].y/100*env.H() }; } for(var j2=0;j2<HOSTP.length;j2++){ if(HOSTP[j2].n===name) return hostPoint(HOSTP[j2].hostId); } return null; }
+
+  /* ===== host perches and host doors (the port seam, Dec 7) =====
+     A host page may register perches that live in its own geometry:
+     real elements whose position is a function, re-read every frame
+     in flight and at rest, exactly as a menu perch rides its drawer.
+     Entry: { id, name, point()->{x,y}|null, dwell:[min,max] (optional),
+              volition (default true), walk (bool), walkRange()->{lo,hi} } */
+  var HOSTP=[];
+  function hostPoint(id){ for(var i=0;i<HOSTP.length;i++){ if(HOSTP[i].hostId===id){ var pt=HOSTP[i]._entry.point(); return pt?{x:pt.x,y:pt.y}:null; } } return null; }
+  function refreshHost(){ for(var i=0;i<HOSTP.length;i++){ var p=HOSTP[i]; var pt=p._entry.point(); if(pt){ p.x=pt.x/env.W()*100; p.y=pt.y/env.H()*100; p._off=false; } else p._off=true; } }
+  function setHostPerches(list){ HOSTP=(list||[]).map(function(e){ return { n:e.name, kind:'host', hostId:e.id, x:0, y:0, _dyn:true, _walk:!!e.walk, _volition:e.volition!==false, _dwellMin:(e.dwell?e.dwell[0]:null), _dwellMax:(e.dwell?e.dwell[1]:null), _entry:e }; }); refreshHost(); }
+  function attendPoint(x, y, name, opts){
+    opts=opts||{};
+    lastInteract=env.now(); summonsEngage(); sugg=null; clearVolition();
+    goal=null; env.emit('goal', null);
+    attend={ key:null, groupKey:null, x:x, y:y, name:name||'a point of interest',
+      th:env.rand()*6.283, dir:1, prec:env.rand()*6.283, ph:env.rand()*6.283,
+      revAt:env.now()+14000+env.rand()*16000, phase:'transit', ackEnd:0,
+      anchorFn:opts.anchor||null, onAck:opts.onAck||null,
+      ackMin:(opts.ackMin!=null?opts.ackMin:null), ackMax:(opts.ackMax!=null?opts.ackMax:null) };
+    flyDest=null; restPos=null; mode='attend';
+  }
+  function flyToPoint(x, y, name){
+    var p={ n:name||'a point of sky', kind:'host', hostId:'point', x:x/env.W()*100, y:y/env.H()*100, _dyn:true, _volition:false, _dwellMin:null, _dwellMax:null, _entry:{ point:function(){ return {x:x, y:y}; } } };
+    HOSTP=HOSTP.filter(function(h){ return h.hostId!=='point'; }); HOSTP.push(p);
+    clearVolition(); flyToPerch(p, true); return true;
+  }
+  function startHostWalk(){
+    if(!restPerch||restPerch.kind!=='host'||!restPerch._walk) return false;
+    var e=restPerch._entry; if(!e||!e.walkRange) return false;
+    var rg=e.walkRange(); if(!rg) return false;
+    var lo=rg.lo, hi=rg.hi; if(hi-lo<36) return false;
+    var BL=bodyLenPx();
+    var dir=env.rand()<0.5?-1:1;
+    var dist=BL*(1.2+env.rand()*1.4);
+    var txw=clamp(bx+dir*dist, lo, hi);
+    if(Math.abs(txw-bx)<BL*0.6){ txw=clamp(bx-dir*dist, lo, hi); }
+    if(Math.abs(txw-bx)<14) return false;
+    walkX=txw; walkEv=0; walkEvT0=0; pushFrom=null; walkPauseUntil=0;
+    drawBout();
+    walkLast=env.now();
+    return true;
+  }
   function menuPerchGo(name){ if(!wallAware||!menuPerchLive(name)) return false; var mp=menuPerchObj(name); if(!mp) return false; clearVolition(); flyToPerch(mp,false); return true; }
   function forceMenuRest(n){
     var ds=env.drawer(n); if(!ds||!ds.open) return false; var mp=menuPerchObj(n); if(!mp) return false;
@@ -2334,6 +2390,8 @@ function createButterflySim(env){
     rebuildSky:buildSkyData, layoutPerches:layoutPerches, buildRingData:buildRingData,
     perches:function(){ return PERCHES; }, ringFlowers:function(){ return ringFlowers; },
     clearVolition:clearVolition, clearGoal:clearGoal, flyToPerch:flyToPerch, perchByName:perchByName, perchPoint:perchPoint,
+    setHostPerches:setHostPerches, attendPoint:attendPoint, flyToPoint:flyToPoint,
+    flyToBox:startFlight, suggest:plantSuggestion, goalTo:setGoal, startHostWalk:startHostWalk,
     depthAvg1500:depthAvg1500, takePendingLog:takePendingLog,
     perchOptions:perchOptions, restName:function(){ return restName; }, goal:function(){ return goal; },
     menuPerchGo:menuPerchGo, menuPerchPoint:menuPerchObj, menuHeld:menuHeld,
