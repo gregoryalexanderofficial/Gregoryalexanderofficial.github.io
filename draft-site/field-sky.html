@@ -562,13 +562,23 @@ studio:{ kick:'Studio work', title:'In the studio', sub:'session work: his playi
 /* ================= FIELD ENGINE (the Lens) ================= */
 var field = document.getElementById('field');
 var instances = [];
+var totalCopies = 0;
+P.forEach(function(p){ totalCopies += p.e ? 10 : 7; });
+var copyIdx = 0;
 P.forEach(function(p){
   var copies = p.e ? 10 : 7;
   for(var i=0;i<copies;i++){
     var el = document.createElement('button');
     el.type = 'button'; el.className = 'phrase'; el.textContent = p.t;
     field.appendChild(el);
-    var it = { p:p, el:el, x:0, y:0, hx:0, hy:0, z:0.9 + rnd()*0.2, f:0, lit:false, lastB:-1, ph:rnd()*6.28, sp:0.14 + rnd()*0.22, ax:8 + rnd()*16, ay:6 + rnd()*12 };
+    /* dph: this copy's phase in the depth rotation (see the dials
+       below). Phases are assigned by golden-angle stride, so any
+       prefix of the creation order — including the subset the
+       small-screen layout keeps — still spans the whole cycle
+       evenly: the field's overall density stays roughly constant
+       while individual copies dissolve and condense. */
+    var it = { p:p, el:el, x:0, y:0, hx:0, hy:0, z:0.9 + rnd()*0.2, f:0, lit:false, lastB:-1, lastRq:-1, _pe:'', _vis:'', _D:0.5, _g:1, dph:(copyIdx * 2.399963) % (Math.PI*2) + (rnd()-0.5)*0.6, ph:rnd()*6.28, sp:0.14 + rnd()*0.22, ax:8 + rnd()*16, ay:6 + rnd()*12 };
+    copyIdx++;
     el.addEventListener('click', function(){ if(performance.now() < suppressTapUntil) return; openCard(p); });
     instances.push(it);
   }
@@ -586,8 +596,8 @@ function layout(){
   var fv = document.getElementById('fieldView');
   W = fv.clientWidth; H = fv.clientHeight;
   baseFS = Math.max(10.5, Math.min(13.5, W/95));
-  if(W < 640){ surgeK = 2.2; blurMax = 0.8; restO = 0.22; baseFS = Math.max(13, Math.min(14.5, W/27)); }
-  else { surgeK = 1.75; blurMax = 1.1; restO = 0.115; }
+  if(W < 640){ surgeK = 2.2; blurMax = 0.8; restO = 0.22; proxRadiusEff = Math.round(PROX_RADIUS*0.62); smudgeBlurEff = 4; baseFS = Math.max(13, Math.min(14.5, W/27)); }
+  else { surgeK = 1.75; blurMax = 1.1; restO = 0.115; proxRadiusEff = PROX_RADIUS; smudgeBlurEff = SMUDGE_BLUR; }
   var anchorPos = {};
   ANCHORS.forEach(function(a){ anchorPos[a.t.toLowerCase()] = { x: a.x/100*W, y: a.y/100*H }; });
   var homeOf = { study:'study', ceremony:'ceremony', stage:'stage', create:'create', listen:'listen', studio:'studio' };
@@ -684,21 +694,44 @@ function drawDust(){
   ag.addColorStop(0,'rgba(255,196,110,0.9)'); ag.addColorStop(0.4,'rgba(240,160,80,0.35)'); ag.addColorStop(1,'rgba(240,160,80,0)');
   actx.fillStyle = ag; actx.fillRect(0,0,128,128);
   window._glowAmber = ambC;
-  var glintC = document.createElement('canvas'); glintC.width = glintC.height = 96;
-  var xctx = glintC.getContext('2d');
-  var xg = xctx.createLinearGradient(0,0,96,0);
-  xg.addColorStop(0,'rgba(255,255,255,0)'); xg.addColorStop(0.5,'rgba(255,255,255,0.9)'); xg.addColorStop(1,'rgba(255,255,255,0)');
-  xctx.fillStyle = xg; xctx.fillRect(0,46.6,96,2.8);
-  var yg = xctx.createLinearGradient(0,0,0,96);
-  yg.addColorStop(0,'rgba(255,255,255,0)'); yg.addColorStop(0.5,'rgba(255,255,255,0.9)'); yg.addColorStop(1,'rgba(255,255,255,0)');
-  xctx.fillStyle = yg; xctx.fillRect(46.6,0,2.8,96);
-  var cg = xctx.createRadialGradient(48,48,0,48,48,20);
-  cg.addColorStop(0,'rgba(255,255,255,0.55)'); cg.addColorStop(1,'rgba(255,255,255,0)');
-  xctx.fillStyle = cg; xctx.fillRect(0,0,96,96);
-  window._glint = glintC;
+  /* per-star glint sprites (Greg's notes, Dec 7): a bright star is a
+     GLOW, not a glyph — a strong soft bloom, plus at most a whisper
+     of angularity from two soft elongated rays. The rays are drawn
+     once per star from the seeded random, so every glint star has
+     its OWN ray axis, lengths and asymmetry, stable for its life:
+     uniform aligned spikes are the signature of one camera's
+     optics, not of a sky seen by an eye. No cross at any phase. */
+  function softRay(ctx, cx, cy, angle, len, wid, alpha){
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(angle); ctx.scale(1, wid/len);
+    var g = ctx.createRadialGradient(0, 0, 0, 0, 0, len);
+    g.addColorStop(0, 'rgba(255,255,255,' + alpha.toFixed(3) + ')');
+    g.addColorStop(0.55, 'rgba(235,242,255,' + (alpha*0.45).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(220,232,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, len, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  function makeGlintSprite(rnd){
+    var c = document.createElement('canvas'); c.width = c.height = 128;
+    var ctx = c.getContext('2d');
+    var baseA = rnd()*Math.PI;
+    var l1 = 36 + rnd()*22;
+    var l2 = l1*(0.38 + rnd()*0.34);
+    var offA = (rnd() - 0.5)*0.9;
+    softRay(ctx, 64, 64, baseA, l1, 5.5 + rnd()*3.5, 0.16 + rnd()*0.08);
+    softRay(ctx, 64, 64, baseA + Math.PI/2 + offA, l2, 4.5 + rnd()*3, 0.10 + rnd()*0.06);
+    var bg = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    bg.addColorStop(0, 'rgba(255,255,255,0.95)');
+    bg.addColorStop(0.16, 'rgba(244,248,255,0.55)');
+    bg.addColorStop(0.42, 'rgba(216,228,255,0.20)');
+    bg.addColorStop(0.75, 'rgba(200,216,255,0.06)');
+    bg.addColorStop(1, 'rgba(200,216,255,0)');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, 128, 128);
+    return c;
+  }
   /* star layers with depth of field: far = dense, tiny, faint, soft,
      near-steady; mid = balanced; near = sparse, bright, sharp, some
-     carrying cross-glints; plus a pinpoint population in the band */
+     carrying per-star glint sprites; plus a pinpoint population in the band */
   stars = [];
   var drnd = mulberry32(777);
   var cols = ['#dfe6f4','#dfe6f4','#dfe6f4','#dfe6f4','#dfe6f4','#dfe6f4','#dfe6f4','#ffe9c4','#ffe9c4','#cfe0ff','#ffd9e2'];
@@ -715,7 +748,8 @@ function drawDust(){
   for(i=0;i<200;i++){
     stars.push({ x: drnd()*W, y: drnd()*H, r: drnd()*1.05 + 0.95, a: drnd()*0.50 + 0.38,
       ph: drnd()*6.28, sp: drnd()*1.8 + 0.4, amp: drnd()*0.30 + 0.12, L: 2, c: pickC(),
-      g: i < 24 ? 1 : 0, gp: drnd()*6.28, gs: drnd()*0.25 + 0.10 });
+      g: i < 24 ? 1 : 0, gp: drnd()*6.28, gs: drnd()*0.10 + 0.05,
+      spr: i < 24 ? makeGlintSprite(drnd) : null });
   }
   for(i=0;i<700;i++){
     var bt2 = drnd(), bg2 = (drnd()+drnd()+drnd()-1.5)/1.5, bp2 = bandPt(bt2);
@@ -766,9 +800,12 @@ function tickDust(t){
     for(gi2=0; gi2<window._nearStars.length; gi2++){
       gs3 = window._nearStars[gi2]; sa2 = stepStar(gs3);
       if(window._glow){ var hs = gs3.r*7; dctx.globalAlpha = sa2*0.55; dctx.drawImage(window._glow, gs3.x - hs/2, gs3.y - hs/2, hs, hs); }
-      if(gs3.g && window._glint){
-        var gp = Math.pow(Math.max(0, Math.sin(t*0.001*gs3.gs + gs3.gp)), 3);
-        if(gp > 0.03){ var gz = gs3.r*(26 + 30*gp); dctx.globalAlpha = sa2*gp*0.8; dctx.drawImage(window._glint, gs3.x - gz/2, gs3.y - gz/2, gz, gz); }
+      if(gs3.g && gs3.spr){
+        /* the swell: slower and gentler than the old cross pulse —
+           a squared sine (no sharp gate), the bloom always faintly
+           present and breathing up to full glow at its peak */
+        var gp = Math.pow(Math.max(0, Math.sin(t*0.001*gs3.gs + gs3.gp)), 2);
+        var gz = gs3.r*(24 + 18*gp); dctx.globalAlpha = sa2*(0.30 + 0.55*gp); dctx.drawImage(gs3.spr, gs3.x - gz/2, gs3.y - gz/2, gz, gz);
       }
       dctx.globalAlpha = sa2; dctx.fillStyle = gs3.c;
       dctx.beginPath(); dctx.arc(gs3.x, gs3.y, gs3.r, 0, 7); dctx.fill();
@@ -801,6 +838,35 @@ var px = -9999, py = -9999, pointerOn = false, winner = null;
 var rx = -9999, ry = -9999, rOn = false, lastAct = performance.now();
 var surgeK = 1.75, blurMax = 1.1, restO = 0.115;
 var autoMode = false, nextTw = 0, lastTw = null, twByP = {};
+/* ===== variant: luminous sky — the proximity resolution field =====
+   Greg's model (Dec 7): a phrase copy's rendered resolution is a
+   product of two factors.
+   (1) PROXIMITY: how near the cursor — the tip of awareness — is.
+       Far outside the response radius a copy is pure nebula: a soft
+       luminous smudge, no letterforms. Inside the radius it resolves
+       progressively, brighter and sharper as the distance closes,
+       until at the tip it pops into full word-form (the kindle).
+   (2) DEPTH ROTATION: every copy slowly rotates through depth, at
+       nebula tempo — receding all the way to non-existence (fully
+       dissolved, gone) and advancing back toward complete actuality.
+       Attention collapses what rotation has brought near; a copy at
+       the far pole is non-existent no matter where the cursor is,
+       and condenses back into existence as its rotation returns it.
+       All transitions pass through the smudge state; nothing pops.
+   Resolution R = depthGate x proximityFactor, rendered as
+   opacity/blur/scale. The pillar anchor words are NOT part of this
+   system: they stay exactly as they have been staying (Greg's
+   guardrail, Dec 7) — fixed geography, no rotation, no breathing.
+   The dials (Greg: "we can play with proximity"): */
+var PROX_RADIUS = 340;         /* response radius, px (desktop; x0.62 on small screens) */
+var PROX_CAP = 0.55;           /* attention ceiling for a merely-near phrase; the winner still reaches 1 */
+var PROX_GAMMA = 1.3;          /* steepness of the resolution gradient */
+var PROX_AMBIENT = 0.30;       /* resting awareness: with no cursor near, proximity factor = this */
+var SMUDGE_BLUR = 7;           /* blur (px) at zero resolution — the nebula smudge (small screens: 4) */
+var DEPTH_PERIOD_MS = 270000;  /* one full depth rotation per copy: 4.5 minutes, far pole to far pole */
+var DEPTH_GONE = 0.15;         /* depth at/below which a copy has fully dissolved */
+var DEPTH_FULL = 0.85;         /* depth at/above which a copy is fully present */
+var proxRadiusEff = PROX_RADIUS, smudgeBlurEff = SMUDGE_BLUR;
 var sticky = null, suppressTapUntil = 0;
 window.addEventListener('pointermove', function(e){ rx = e.clientX; ry = e.clientY; rOn = true; lastAct = performance.now(); window._ptouch = (e.pointerType === 'touch'); });
 window.addEventListener('pointerdown', function(e){
@@ -828,8 +894,16 @@ function frame(){
     if(frame._dn % 2 === 0) tickDust(performance.now());
     var nowF = performance.now();
     var tS = nowF * 0.001;
+    var thD = (nowF / DEPTH_PERIOD_MS) * Math.PI * 2;
     for(var di=0; di<instances.length; di++){
       var dv = instances[di], damp = 1 - dv.f*0.97;
+      /* the depth rotation: _D is the raw cycle (0 far pole, 1 near
+         pole); _g is the presence gate shaped from it — fully
+         dissolved below DEPTH_GONE, fully present above DEPTH_FULL */
+      dv._D = 0.5 + 0.5 * Math.sin(thD + dv.dph);
+      var gxD = (dv._D - DEPTH_GONE) / (DEPTH_FULL - DEPTH_GONE);
+      gxD = gxD < 0 ? 0 : (gxD > 1 ? 1 : gxD);
+      dv._g = gxD * gxD * (3 - 2 * gxD);
       dv.x = dv.hx + (Math.sin(tS*dv.sp + dv.ph) + 0.6*Math.sin(tS*dv.sp*1.7 + dv.ph*1.3)) * dv.ax * damp;
       dv.y = dv.hy + (Math.cos(tS*dv.sp*0.83 + dv.ph*0.7) + 0.6*Math.sin(tS*dv.sp*1.31 + dv.ph*2.1)) * dv.ay * damp;
     }
@@ -877,7 +951,9 @@ function frame(){
         var dxr = Math.max(Math.abs(px - it.x) - hwI, 0), dyr = Math.max(Math.abs(py - it.y) - hhI, 0);
         var rd = Math.sqrt(dxr*dxr + dyr*dyr);
         if(rd > hitM) continue;
+        if(it._g < 0.22) continue;   /* dissolved or nearly so: not a candidate for the tip */
         var score = (it === winner) ? rd - 2 : rd;
+        score -= 18 * it._g;         /* the lens settles on the most actualised copy in reach */
         if(score < bestD){ bestD = score; best = it; }
       }
     }
@@ -888,7 +964,7 @@ function frame(){
       if(o.hidden) continue;
       if(pointerOn){
         var ddx = o.x - px, ddy = o.y - py, dd = Math.sqrt(ddx*ddx + ddy*ddy);
-        target = Math.max(0, 1 - dd/190) * 0.38;
+        target = Math.max(0, 1 - dd/proxRadiusEff) * PROX_CAP;
         if(o === winner) target = 1;
         else if(winner && o.p === winner.p) target = Math.max(target, 0.30);
       }
@@ -902,7 +978,16 @@ function frame(){
       o.f += (target - o.f) * rate;
       if(o.f < 0.004 && target === 0) o.f = 0;
       var f = o.f;
-      var scF = 1 + f*surgeK, shX = 0, shY = 0;
+      /* resolution = depth gate x proximity factor (see the dials
+         above). Quantised to 24 steps so opacity/blur/z writes land
+         on level changes, not per frame — blur is the costly paint,
+         and at nebula tempo most copies sit still for seconds. */
+      var g = o._g, depD = o._D;
+      var P = PROX_AMBIENT + (1 - PROX_AMBIENT) * Math.pow(f, PROX_GAMMA);
+      var R = g * P;
+      if(o === window._burstIt) R = 1;
+      var Rq = Math.round(R * 24) / 24;
+      var scF = (1 + f*surgeK) * (0.94 + 0.10 * depD), shX = 0, shY = 0;
       if(f > 0.03 && o.w){
         var hwF = o.w * scF / 2;
         if(o.x - hwF < 4) shX = 4 - (o.x - hwF);
@@ -912,18 +997,36 @@ function frame(){
         else if(o.y + hhF > H - 18) shY = (H - 18) - (o.y + hhF);
       }
       var txF = (o.x - o.hx) + shX, tyF = (o.y - o.hy) + shY;
+      /* a fully dissolved copy leaves the paint entirely; a deep
+         smudge does not need full-rate drift, so its transform is
+         written only once it has wandered a visible step */
+      var vis = (g < 0.02 && o !== window._burstIt) ? 'hidden' : '';
+      if(vis !== o._vis){ o._vis = vis; o.el.style.visibility = vis; }
       var trS = 'translate(-50%,-50%) translate(' + txF.toFixed(0) + 'px,' + tyF.toFixed(0) + 'px) scale(' + scF.toFixed(2) + ')';
-      if(trS !== o.lastTr){ o.el.style.transform = trS; o.lastTr = trS; }
-      var opS = (restO + f*(1 - restO)).toFixed(3);
-      if(opS !== o.lastOp){ o.el.style.opacity = opS; o.lastOp = opS; }
-      var ziS = 2 + Math.round(f*40);
-      if(ziS !== o.lastZi){ o.el.style.zIndex = String(ziS); o.lastZi = ziS; }
-      if(Math.abs(f - o.lastB) > 0.06 || (f === 0 && o.lastB !== 0) || (f > 0.97 && o.lastB <= 0.97)){
-        o.el.style.filter = f <= 0.01 ? 'blur(' + blurMax + 'px)' : (f > 0.97 ? 'none' : 'blur(' + (blurMax*(1-f)).toFixed(2) + 'px)');
-        o.lastB = f;
+      /* an unattended copy's drift is throttled (a visible step of
+         wander, a resolution change, or 300ms, whichever first) —
+         repainting a blurred smudge at full frame rate is the one
+         unaffordable paint in this field; attended copies (the
+         winner, anything kindling, the burst) render every frame */
+      var driftThrottle = f < 0.05 && o !== winner && o !== window._burstIt;
+      if(trS !== o.lastTr && !vis && (!driftThrottle || Rq !== o._lastTrRq || Math.abs(txF - (o._ltx || 0)) > 2.5 || Math.abs(tyF - (o._lty || 0)) > 2.5 || nowF - (o._ltT || 0) > 300)){
+        o.el.style.transform = trS; o.lastTr = trS; o._ltx = txF; o._lty = tyF; o._ltT = nowF; o._lastTrRq = Rq;
       }
-      var lit = f > 0.55;
-      if(lit !== o.lit){ o.lit = lit; o.el.style.color = lit ? '#f2d68c' : '#aab4c8'; }
+      if(Rq !== o.lastRq){
+        o.lastRq = Rq;
+        var opV = Rq * (0.22 + 0.78 * Rq) * (0.78 + 0.22 * depD);
+        var opS = opV.toFixed(3);
+        o.el.style.opacity = opS; o.lastOp = opS;
+        o._blurS = Rq > 0.96 ? 'none' : 'blur(' + (smudgeBlurEff * Math.pow(1 - Rq, 1.6)).toFixed(2) + 'px)';
+        if(!o.shOn) o.el.style.filter = o._blurS;
+        o.lastB = f;
+        var ziS = 2 + Math.round(Rq * 40);
+        o.el.style.zIndex = String(ziS); o.lastZi = ziS;
+        var lit = Rq > 0.62;
+        if(lit !== o.lit){ o.lit = lit; o.el.style.color = lit ? '#f2d68c' : '#aab4c8'; }
+        var pe = (g < 0.10 && o !== window._burstIt) ? 'none' : '';
+        if(pe !== o._pe){ o._pe = pe; o.el.style.pointerEvents = pe; }
+      }
       if(o === winner && f > 0.9){
         var pu = 0.5 + 0.5*Math.sin(nowF*0.0026 + o.ph);
         o.el.style.filter = 'brightness(' + (1 + 0.14*pu).toFixed(3) + ')';
@@ -931,7 +1034,7 @@ function frame(){
         o.shOn = true;
       } else if(o.shOn){
         o.el.style.textShadow = 'none'; o.shOn = false;
-        o.el.style.filter = f <= 0.01 ? 'blur(' + blurMax + 'px)' : (f > 0.97 ? 'none' : 'blur(' + (blurMax*(1-f)).toFixed(2) + 'px)');
+        o.el.style.filter = o._blurS || 'none';
       }
       /* variant: luminous sky — while a card is open, its phrase holds
          the burst: the chosen copy ignited gold, its siblings warmed */
@@ -993,7 +1096,9 @@ function settleBurst(){
       if(o.p !== window._burstP) return;
       o.el.style.color = ''; o.el.style.textShadow = ''; o.el.style.opacity = '';
       o.el.style.filter = ''; o.el.style.zIndex = '';
+      o.el.style.visibility = ''; o.el.style.pointerEvents = '';
       o.lastOp = null; o.lastB = -1; o.lastTr = null; o.lastZi = null; o.lit = false; o.shOn = false;
+      o.lastRq = -1; o._pe = ''; o._vis = ''; o._ltx = null; o._lty = null; o._blurS = null;
     });
   }
   window._burstP = null; window._burstIt = null;
@@ -1233,11 +1338,16 @@ requestAnimationFrame(frame);
   function canFly(){ return maxMeanLift() > G0*gRel*1.03; }
 
   /* the card's perch: on its top edge, 68% of the width from the
-     left, the anchor 4px above the edge line (the laboratory's
-     boxPerch, read off the card's own rect) */
+     left (the laboratory's boxPerch, read off the card's own rect).
+     The anchor rides 2px above the edge line so that the rendered
+     thorax — the sprite's rotation pivot, which lands ~2px below
+     the anchor once the rest breath is counted — sits ON the edge
+     itself: the Dec 4 seat, the edge passing under the mid-thorax.
+     (Measured before this correction, Dec 7: anchor at top-4 put
+     the thorax a consistent ~2px above the line on every sit.) */
   function boxPerch(){
     var r=cardEl.getBoundingClientRect();
-    return { x:r.left + r.width*0.68, y:r.top - 4 };
+    return { x:r.left + r.width*0.68, y:r.top - 2 };
   }
   var BOX_OBJ={ kind:'box', n:'the box' };
   var BORDER_OBJ={ kind:'border', n:'the upper border' };
@@ -1430,11 +1540,37 @@ requestAnimationFrame(frame);
   }
   function wanderTick(now){
     if(wanderActive){
+      var budgetSpent=now-wanderStart>30000;
       if(wanderLeg===2&&mode==='hold'&&now-holdSince>2200){
-        if(wanderHomeBox){ wanderLeg=3; startFlight(); }
+        if(budgetSpent&&!wanderHomeBox){
+          /* the episode's time is spent, and this hold is its last
+             beat: conclude to the light instead of issuing another
+             notion. (The stranded-hold fix: the budget used to lapse
+             mid-leg — a notion leg can itself run ~30s — and clear
+             wanderActive under a 'goal'/'hold', after which no
+             machine would ever move him on again: an eternal hold
+             whose only motion was the wingbeat's bob and pitch
+             rock, the identical shimmy Greg caught by eye.) */
+          wanderActive=false; wanderLeg=0; wanderHomeBox=false; wanderFromPerch=false;
+          wanderNext=now+40000; mode='follow';
+        }
+        else if(wanderHomeBox){ wanderLeg=3; startFlight(); }
         else volitionNext();
+        return;
       }
-      if(now-wanderStart>30000){ wanderActive=false; wanderLeg=0; wanderHomeBox=false; wanderFromPerch=false; wanderNext=now+40000; }
+      if(budgetSpent&&(mode==='goal'||mode==='hold')){
+        /* mid-leg when the budget lapses: the leg is allowed to
+           land its notion and hold its beat — the branch above
+           concludes the episode there. A leg that outlasts the
+           budget by a wide margin is concluded where he hovers,
+           so no state can stand forever */
+        if(now-wanderStart>75000){
+          wanderActive=false; wanderLeg=0; wanderHomeBox=false; wanderFromPerch=false;
+          wanderNext=now+40000; mode='follow';
+        }
+        return;
+      }
+      if(budgetSpent){ wanderActive=false; wanderLeg=0; wanderHomeBox=false; wanderFromPerch=false; wanderNext=now+40000; }
       return;
     }
     if(mode==='attend'&&attend){
