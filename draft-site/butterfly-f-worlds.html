@@ -64,6 +64,7 @@
   #envPanel label{display:block;font-size:12px;color:#9aa3b5;margin:8px 0 2px;}
   #envPanel label b{color:#e9e2cf;font-weight:normal;float:right;font-size:12.5px;}
   #envPanel input[type=range]{width:100%;accent-color:#f2d492;margin:2px 0 0;}
+  #envPanel select{width:100%;margin:2px 0 0;background:rgba(16,22,40,.9);color:#e9e2cf;border:1px solid rgba(242,214,140,.35);border-radius:6px;padding:4px 6px;font-size:12.5px;}
   /* the telemetry panel */
   #tele{position:fixed;left:18px;top:104px;width:252px;z-index:65;background:rgba(8,12,24,.85);border:1px solid rgba(242,214,140,.30);border-radius:12px;padding:12px 14px;color:#c9cfdd;font-size:13px;line-height:1.45;pointer-events:none;}
   #tele h2{font-size:13px;font-weight:normal;color:#f6e7bd;margin:0 0 7px;letter-spacing:.04em;}
@@ -588,6 +589,13 @@
   <input type="range" id="throttleSlider" min="3" max="20" step="1" value="7">
   <p id="ownLine" style="margin:8px 0 2px;font-size:12.5px;color:#9aa3b5;">whose time it is: <b id="ownState" style="color:#f2d492;font-weight:normal;">yours &mdash; it is in your service</b></p>
   <p id="sentinelLine" style="margin:2px 0 2px;font-size:12.5px;color:#9aa3b5;">the sentinel watches &mdash; it has not had to stir him</p>
+  <label for="auditionSel">audition &mdash; who flies the laboratory</label>
+  <select id="auditionSel">
+    <option value="reigning" selected>Reigning (90.2)</option>
+    <option value="gen1">Batch-1 champion &middot; gen1-elite0m (90.8)</option>
+    <option value="gen145">Batch-2 champion &middot; gen145-mut12 (91.8)</option>
+  </select>
+  <p id="auditionLine" style="margin:4px 0 2px;font-size:12.5px;color:#9aa3b5;">the reigning animal &mdash; the standard every candidate is measured against</p>
   <div class="gravRow">
     <span class="gravLab">gravity falls</span>
     <div class="gBtns">
@@ -1340,6 +1348,56 @@ addEventListener('resize',function(){ sizeStars(); buildSky(); buildPerches(); b
     throttleVal.textContent=this.value;
     sim.noteEngage();
   });
+  /* ============ the audition (Greg's ruling, Dec 7) ============
+     The gymnasium's champions, heard in the laboratory. The select
+     re-initialises the lab's sim instance with the chosen candidate's
+     complete parameter set — the vectors below are transcribed
+     verbatim from the gymnasium record (gen-001.json's elite0m,
+     gen-145.json's mut12, and the reigning vector the same file
+     carries; scores are the full-suite v2 composites from the
+     held-out validations). An audition is a visit, not a change of
+     reign: the select defaults to Reigning on every load, nothing
+     is persisted, and no other page or host is touched — the world,
+     the throttle, the species and the toggles are carried across
+     the switch so only the animal's disposition changes. */
+  var AUDITIONS={
+    reigning:{ params:{ DWELL_MIN:5000, DWELL_MAX:10000, ACK_MIN:2000, ACK_MAX:5000, NORTH_MIN_TRIP:210, NORTH_TRIGGER:1.5707963267948966, PUSH_MS:300, SETTLE_T:0.65, KP:0.0016, KI:0.0022, DEPTH_MIN:0.04, DEPTH_MAX:1.3, SUGG_RMIN:120, SUGG_RMAX:180, SUGG_TTL:45000, LINGER_MS:2500, SENT_PAT_MIN:40000, SENT_PAT_MAX:60000 },
+      line:'the reigning animal \u2014 the standard every candidate is measured against' },
+    gen1:{ params:{ DWELL_MIN:4980.739371791361, DWELL_MAX:11364.916087477894, ACK_MIN:1989.1332187044122, ACK_MAX:5270.7958911688975, NORTH_MIN_TRIP:201.27474850350745, NORTH_TRIGGER:1.532052116285665, PUSH_MS:306.079832618609, SETTLE_T:0.705459395556226, KP:0.001618687467874255, KI:0.002488589815033502, DEPTH_MIN:0.04490381211024887, DEPTH_MAX:1.34691784559233, SUGG_RMIN:123.65594616693255, SUGG_RMAX:193.20304145283208, SUGG_TTL:42223.06214408626, LINGER_MS:2205.889448831272, SENT_PAT_MIN:42509.15597164964, SENT_PAT_MAX:57832.44338228015 },
+      line:'gen1-elite0m flies \u2014 close kin: rests a little longer, settles a little slower, a shade less natural in the air' },
+    gen145:{ params:{ DWELL_MIN:8006.578424078216, DWELL_MAX:16000, ACK_MIN:1939.5486759829093, ACK_MAX:4070.543776820666, NORTH_MIN_TRIP:180.67362418237778, NORTH_TRIGGER:1.3696609352723048, PUSH_MS:340, SETTLE_T:0.7129180860931138, KP:0.0026, KI:0.0027639062655847083, DEPTH_MIN:0.02, DEPTH_MAX:1.2595572537392181, SUGG_RMIN:140.18716085366304, SUGG_RMAX:160.18716085366304, SUGG_TTL:38730.79065321982, LINGER_MS:2085.6170308313413, SENT_PAT_MIN:25000, SENT_PAT_MAX:67470.28516613426 },
+      line:'gen145-mut12 flies \u2014 longer rests, brisker acknowledgements, stronger controller' }
+  };
+  var auditionKey='reigning';
+  var auditionSel=document.getElementById('auditionSel'), auditionLine=document.getElementById('auditionLine');
+  function applyAudition(key){
+    var A=AUDITIONS[key]; if(!A) return false;
+    var st=sim.state();
+    var keep={ g:st.g, rho:st.rho, grav:st.gravMode, throttle:st.throttleMs,
+      wander:st.wanderOn, wall:st.fwAware, abd:abdomenOn, legs:legsOn, flowers:flowersOn,
+      species:speciesKey, skin:skinKey, px:px, py:py };
+    sim=createButterflySim(env);
+    sim.setParams(A.params);
+    sim.applyProfile(keep.species, keep.skin);
+    sim.setThrottleMs(keep.throttle);
+    sim.setWanderOn(keep.wander);
+    sim.setWallAware(keep.wall);
+    sim.setAbdomen(keep.abd); sim.setLegs(keep.legs); sim.setFlowers(keep.flowers);
+    if(keep.grav&&keep.grav!=='stage') sim.setGrav(keep.grav);
+    var wk=null; for(var k in WORLDS){ if(WORLDS[k].g===keep.g&&WORLDS[k].rho===keep.rho){ wk=k; break; } }
+    if(wk) sim.setWorld(WORLDS[wk].g, WORLDS[wk].rho, wk, WORLDS[wk].name, WORLDS[wk].lesson, false);
+    else if(keep.g!==1||keep.rho!==1) sim.setWorldCustom(keep.g, keep.rho);
+    card.classList.remove('open'); goalMark.classList.remove('on');
+    buildSky(); buildPerches(); buildRing();
+    syncMirror();
+    if(keep.px>-9000) sim.pointer(keep.px, keep.py, false);
+    updateTele();
+    auditionKey=key;
+    if(auditionSel) auditionSel.value=key;
+    if(auditionLine) auditionLine.textContent=A.line;
+    return true;
+  }
+  if(auditionSel) auditionSel.addEventListener('change',function(){ applyAudition(this.value); });
   var SKINS={
     'monarch-photo':{ species:'monarch', label:'Monarch — photograph', fw:1200, fh:851, ay:0.3345 },
     'monarch-drawn':{ species:'monarch', label:'Monarch — drawing' },
@@ -1939,7 +1997,7 @@ function articulate(dt, now, S){
     }
     body3On=!!on;
     document.querySelectorAll('[data-body3]').forEach(function(b){ b.className=(b.getAttribute('data-body3')===(body3On?'3d':'2d')?'on':''); });
-    lastInteract=performance.now();
+    sim.noteEngage();
     return true;
   }
   document.querySelectorAll('[data-body3]').forEach(function(b){ b.addEventListener('click',function(){ setBody3(b.getAttribute('data-body3')==='3d'); }); });
@@ -2112,6 +2170,10 @@ function articulate(dt, now, S){
     restName:function(){ return sim.restName(); },
     setWorld:function(g,rho){ sim.setWorldCustom(g,rho); return true; },
     setThrottle:function(sec){ var ms=sim.setThrottle(sec); throttleSlider.value=ms/1000; throttleVal.textContent=ms/1000; return ms; },
+    params:function(){ return sim.getParams(); },
+    audition:function(k){ return applyAudition(k); },
+    auditionKey:function(){ return auditionKey; },
+    auditionLine:function(){ return auditionLine.textContent; },
     engageAge:function(ms){ sim.engageAge(ms); return true; },
     engage:function(){ sim.noteEngage(); return true; },
     setWander:function(on){ sim.setWanderOn(on); document.getElementById('wanderToggle').checked=!!on; return !!on; },
