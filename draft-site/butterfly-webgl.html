@@ -1035,7 +1035,7 @@ window.addEventListener('resize',function(){
    panels fold at their hinge (the cup) so the tips converge over
    the back. The fold is the same rotation carried to its end:
    wings upright, ventral sides out — no picture is swapped. */
-var thetaHist=[], restBlend=0, legExtSm=0, yawSm=0, thetaSm=null, liftSm=0;
+var thetaHist=[], restBlend=0, legExtSm=0, yawSm=0, thetaSm=null, liftSm=0, yawHist=[];
 var lastClapGap=-1, lastClapGapPx=-1, beatMinGap=1e9, beatMinGapPx=1e9;
 var _tv1=new THREE.Vector3(), _tv2=new THREE.Vector3();
 function projectPx(obj){
@@ -1270,13 +1270,28 @@ function frame(){
   }
   depthZ+=(tz-depthZ)*Math.min(1,dt*1.2);
   var sp2=Math.sqrt(vx*vx+vy*vy);
-  if(sp2>40) yawLast=Math.atan2(-vx,-vy);
+  /* heading follows SUSTAINED DISPLACEMENT, never jitter (Greg's
+     ruling, Dec 6): a butterfly cannot pirouette about a fixed
+     point in the air — it reorients only by flying, banked arcs
+     however small — so a new facing must be earned by actual
+     travel. The target is read from the net displacement over a
+     trailing ~0.85 s window, not from the instantaneous velocity:
+     below ~30 px of real travel inside the window, the heading
+     simply holds. (Measured before this rule: at a tight station
+     the instantaneous rule accumulated 309 degrees of heading
+     change over 189 px of total path — rotation without travel.) */
+  yawHist.push({t:now,x:bx,y:by});
+  while(yawHist.length>2&&yawHist[0].t<now-1100) yawHist.shift();
+  var y0=yawHist[0];
+  for(var yi=0;yi<yawHist.length;yi++){ if(yawHist[yi].t<=now-850) y0=yawHist[yi]; else break; }
+  var ydx=bx-y0.x, ydy=by-y0.y, yTravel=Math.sqrt(ydx*ydx+ydy*ydy);
+  if(yTravel>=30) yawLast=Math.atan2(-ydx,-ydy);
   /* at rest — and through the catch that leads there — the
      target is the frozen last flight heading: the animal keeps
      the facing it arrived with for the whole stay, the same
      rule as the laboratory (Greg's ruling, Dec 6). There is no
      easing back to north. */
-  var yawT=(mode==='rest'||catchT>=0)?yawLast:(sp2>40?yawLast:null);
+  var yawT=(mode==='rest'||catchT>=0)?yawLast:((sp2>40||yTravel>=30)?yawLast:null);
   var legT=0;
   if(mode==='rest'||catchT>=0) legT=1; else if(mode==='fly'&&lastDist<170) legT=0.85; else if(grounded) legT=0.75;
   /* at the seat the legs hold the body: the rest bob may sway it
