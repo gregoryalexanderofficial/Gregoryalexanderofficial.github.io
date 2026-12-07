@@ -129,6 +129,7 @@
 <div id="loadErr"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="butterfly-sim.js"></script>
 <script>
 (function(){
 'use strict';
@@ -748,6 +749,7 @@ function setProfile(id){
   activeProfile=id;
   SPECIES.id=P.id; SPECIES.name=P.name;
   P.fitBody();
+  if(typeof sim!=='undefined'&&sim) sim.applyProfile('monarch', P.id);
   var btns=document.querySelectorAll('#profileSwitcher button');
   btns.forEach(function(b){ b.className=(b.getAttribute('data-profile')===id?'on':''); });
   thetaSm=null; if(typeof thetaHist!=='undefined') thetaHist.length=0;
@@ -783,7 +785,10 @@ function setWorld(g,rho,key,name,lesson){
   noAir.classList.toggle('open', rho<0.02);
   var btns=document.querySelectorAll('#worldSwitcher button');
   btns.forEach(function(b){ b.className=(b.getAttribute('data-world')===key?'on':''); });
-  descentMeter=0; if(gliding && rho<0.03){ gliding=false; flapTime=0; }
+  if(typeof sim!=='undefined'&&sim){
+    if(key==='custom') sim.setWorldCustom(g,rho);
+    else sim.setWorld(g,rho,key,name,lesson);
+  }
 }
 document.querySelectorAll('#worldSwitcher button').forEach(function(b){
   b.addEventListener('click',function(){
@@ -795,267 +800,64 @@ function sliderWorld(){ setWorld(parseFloat(gSlider.value),parseFloat(rhoSlider.
 gSlider.addEventListener('input',sliderWorld);
 rhoSlider.addEventListener('input',sliderWorld);
 
-/* ================= the animal's brain =================
-   Ported from butterfly-f-worlds.html, stage geometry: steering
-   produces a desired velocity and exerts no force; a homeostatic
-   controller answers vertical error with stroke depth first and
-   rate second, with a small anti-windup integrator so a hover
-   finds its own depth. Force scales with density x depth^2 x
-   rate^2. Glides are scheduled on the butterfly's own trajectory
-   and their sink is derived from a 4-to-1 glide ratio. Landing is
-   the flare-and-grab. Constants are the animal's, fixed across
-   worlds — identical numbers to the laboratory page. */
-var G0=300, L0=2400, T0=2600, BASE_FREQ=SPECIES.baseRate;
-var KD=0.0017, KL_G=KD*SPECIES.glideRatio, MEAN_CURVE=0.311;
-var DEPTH_MIN=0.04, DEPTH_MAX=1.30, KP=0.0016, KI=0.0022;
-var bx=W*0.46, by=H*0.40, tx=W*0.46, ty=H*0.40;
-var vx=0, vy=0, phase=0, wingPos=0, gliding=false, glideKind='';
-var flapTime=0, glideTime=0, descentMeter=0, pitchRot=0, pitchBlend=0;
-var clapAmt=0, clapProf=0, takeoffUntil=-99999, lastMode='follow', lastCyc=0;
-var grounded=false, foldAmt=0, bankSm=0;
-var catchT=-1, catchX=0, catchY=0, restSince=0, restName='';
-var doorstep=false;   /* a rest-bound flight in its last sixty pixels, aim settled on the perch (set in simStep) */
-var mode='follow', goal=null, flyDest=null, flyDestName='', flyStart=0, restPos=null, lastDist=0;
-var depthInt=0.70, depthCmd=0.70, beatDepth=0.70, beatFreqRatio=1.0, demand=0;
-function floorY(){ return H-26; }
-function maxMeanLift(){ return L0*rhoRel*DEPTH_MAX*DEPTH_MAX*1.15*1.15*MEAN_CURVE; }
-function canFly(){ return maxMeanLift() > G0*gRel*1.03; }
-function clapProfile(f){
-  if(f>=0.80&&f<0.95){ var t=(f-0.80)/0.15; return t*t*(3-2*t); }
-  if(f>=0.95||f<0.05) return 1;
-  if(f>=0.05&&f<0.13){ var t2=(f-0.05)/0.08; return 1-(t2*t2*(3-2*t2)); }
-  return 0;
+/* ================= the shared brain =================
+   The animal's brain is the shared module now (butterfly-sim.js),
+   the same code the laboratory page runs — this page keeps only
+   its body, its camera, its depth axis and its flower. The stage
+   the sim sees is this page's FIXED virtual stage (1280x800 via
+   env.W/H), never the viewport, so the animal's world does not
+   rescale with the window. Volition is pinned off: the workshop
+   animal never had any, and it must keep following after idle. */
+var env={
+  now:     function(){ return performance.now(); },
+  rand:    function(){ return Math.random(); },
+  W:       function(){ return W; },
+  H:       function(){ return H; },
+  cardSize:function(){ return { w:0, h:0 }; },
+  drawer:  function(){ return null; },
+  drawers: function(){ return {}; },
+  surfaces:function(){ return []; },
+  defer:   function(fn){ requestAnimationFrame(fn); },
+  wallText:function(){ return new Date().toLocaleTimeString('en-GB'); },
+  emit:    function(type,data){
+    if(type==='tele'&&typeof tWorld!=='undefined'&&tWorld) updateTele();
+  }
+};
+var sim=createButterflySim(env);
+sim.setWanderOn(false);
+sim.applyProfile('monarch', SPECIES.id);
+sim.place(W*0.46, H*0.40, 0, 0);
+/* the mirror: page-side copies of the brain's state, refreshed
+   once per frame from sim.renderState() — every read below that
+   used to touch a brain global reads these instead */
+var bx,by,vx,vy,phase,wingPos,gliding,glideKind,foldAmt,clapProf,beatDepth,beatFreqRatio,
+    depthCmd,mode,catchT,restName,goal,flyDestName,grounded,doorstep,lastDist,
+    worldName,gRel,rhoRel,BASE_FREQ,DEPTH_MIN,DEPTH_MAX;
+function syncMirror(){
+  var s=sim.renderState();
+  bx=s.bx; by=s.by; vx=s.vx; vy=s.vy; phase=s.phase; wingPos=s.wingPos;
+  gliding=s.gliding; glideKind=s.glideKind; foldAmt=s.foldAmt; clapProf=s.clapProf;
+  beatDepth=s.beatDepth; beatFreqRatio=s.beatFreqRatio; depthCmd=s.depthCmd; mode=s.mode;
+  catchT=s.catchT; restName=s.restName; goal=s.goal; flyDestName=s.flyDestName;
+  grounded=s.grounded; doorstep=s.doorstep; lastDist=s.lastDist;
+  worldName=s.worldName; gRel=s.gRel; rhoRel=s.rhoRel;
+  BASE_FREQ=s.BASE_FREQ; DEPTH_MIN=s.DEPTH_MIN; DEPTH_MAX=s.DEPTH_MAX;
 }
-function simStep(dt, now){
-  var gx, gy;
-  var dstX=null, dstY=null;
-  if(mode==='fly'||mode==='rest'){ gx=flyDest.x; gy=flyDest.y; dstX=gx; dstY=gy; }
-  else if((mode==='goal'||mode==='hold')&&goal){ gx=goal.x; gy=goal.y; }
-  else { gx=tx; gy=ty; }
-  /* the north preference, steering (the laboratory's form):
-     while a shaped flight is under way, the aim is offset
-     from the perch toward the overshoot point, and the offset
-     recedes as he closes on the aim — one continuous curve,
-     the last stretch a direct run from below. The aim may not
-     settle onto the perch until he has passed the perch's
-     latitude, and the grab cannot fire while the shape is
-     unfinished: a dive down the meridian otherwise takes the
-     grab mid-dive, heading south, the loop unflown */
-  var wpLive=false;
-  if(mode==='fly'&&flyDest&&flyDest.wp&&!flyDest.wpDone){
-    wpLive=true;
-    if(now-(flyDest.wpT0||0)>14000){ flyDest.wpDone=true; wpLive=false; }
-    else {
-      var belowP=(by>dstY+30);
-      var fUse=belowP?flyDest.wpF:Math.max(flyDest.wpF,0.35);
-      var cAx=dstX+(flyDest.wp.x-dstX)*fUse, cAy=dstY+(flyDest.wp.y-dstY)*fUse;
-      var adx5=cAx-bx, ady5=cAy-by;
-      var aDist=Math.sqrt(adx5*adx5+ady5*ady5);
-      var fN=clamp((aDist-45)/240,0,1);
-      if(fN<flyDest.wpF) flyDest.wpF=fN;
-      fUse=belowP?flyDest.wpF:Math.max(flyDest.wpF,0.35);
-      if(flyDest.wpF<=0&&belowP){ flyDest.wpDone=true; wpLive=false; gx=dstX; gy=dstY; }
-      else { gx=dstX+(flyDest.wp.x-dstX)*fUse; gy=dstY+(flyDest.wp.y-dstY)*fUse;
-        if(dstY<floorY()-48) gy=Math.min(gy,floorY()-48); }
-    }
-  }
-  var dx=gx-bx, dy=gy-by, dist=Math.sqrt(dx*dx+dy*dy);
-  var dDest=dist;
-  if(dstX!==null){ var ddx9=dstX-bx, ddy9=dstY-by; dDest=Math.sqrt(ddx9*ddx9+ddy9*ddy9); }
-  doorstep=(mode==='fly'&&dDest<60&&(!flyDest||!flyDest.wp||flyDest.wpDone));
-  lastDist=dist;
-  if(lastMode==='rest'&&mode!=='rest'){ takeoffUntil=now+1100; }
-  lastMode=mode;
-  if(mode!=='fly') catchT=-1;
-  if(mode==='fly'&&catchT<0&&!wpLive&&dist<18&&Math.sqrt(vx*vx+vy*vy)<260&&!(flyDest&&flyDest.wp&&!flyDest.wpDone)){ catchT=0; catchX=bx; catchY=by; }
-  if(mode==='fly'&&catchT>=0){
-    catchT+=dt/0.12;
-    var cp2=Math.min(1,catchT), ce2=cp2*cp2*(3-2*cp2);
-    bx=catchX+(gx-catchX)*ce2;
-    by=catchY+(gy-catchY)*ce2+Math.sin(cp2*Math.PI)*3;
-    vx=0; vy=0; clapProf=0; gliding=false;
-    pitchRot*=Math.exp(-6*dt);
-    if(cp2>=1){ mode='rest'; bx=gx; by=gy; restPos={x:gx,y:gy}; restName=flyDestName; restSince=now; catchT=-1; }
-    return { bob:0, bank:bankSm, pitch:pitchRot, catching:true };
-  }
-  if(mode==='goal'&&dist<10&&Math.sqrt(vx*vx+vy*vy)<95){ mode='hold'; }
-  if(mode==='rest'){
-    clapProf=0; gliding=false;
-    var rt2=(now-restSince)/1000, cyc2=rt2%7.5;
-    var bump2=cyc2<1.6 ? Math.sin(Math.PI*cyc2/1.6) : 0;
-    bump2=bump2*bump2*(3-2*bump2);
-    var baskT=-0.60+0.90*bump2;
-    wingPos+=(baskT-wingPos)*Math.min(1,dt*2.2);
-    return { bob:-1.1+0.4*Math.sin(now/2400), bank:Math.sin(now/1500)*2.5, pitch:0 };
-  }
-  var spd=Math.min(540, dist*2.1);
-  var flare=1;
-  if(mode==='fly'){ flare=clamp(dist/110,0,1); spd=Math.min(spd, 85+430*flare); }
-  /* a shaped flight travels its last stretch slower, so the
-     grab can happen on the climb itself rather than on the
-     creep home from an overshoot (the laboratory's form) */
-  if(mode==='fly'&&flyDest&&flyDest.wp){ var capN=dDest<150?130:(dDest<280?200:Infinity); if(spd>capN) spd=capN; }
-  if(dist<16){ spd*=0.30+0.70*(dist/16); }
-  var dvx=0, dvy=0;
-  if(dist>0.5){ dvx=dx/dist*spd; dvy=dy/dist*spd; }
-  var sinkErr=(vy-dvy);
-  var evx=dvx-vx, evy=dvy-vy;
-  var accelNeed=clamp(Math.sqrt(evx*evx+evy*evy)/300,0,1);
-  var climbNeed=(dvy<0)?clamp(-dvy/300,0,1):0;
-  demand=clamp(Math.max(accelNeed, climbNeed),0,1);
-  /* saturation judged on this frame's command with a small deadband,
-     as in the laboratory: judged on a stale or exact-limit reading, a
-     command riding the limit leaks the integrator past it a frame at
-     a time */
-  var rawCmd=depthInt+KP*sinkErr+0.22*accelNeed;
-  depthCmd=clamp(rawCmd,DEPTH_MIN,DEPTH_MAX);
-  var satHigh=depthCmd>=DEPTH_MAX-0.02, satLow=depthCmd<=DEPTH_MIN+0.02;
-  if(!((satHigh&&sinkErr>0)||(satLow&&sinkErr<0))){ depthInt=clamp(depthInt+KI*sinkErr*dt,0.04,1.32); depthCmd=clamp(depthInt+KP*sinkErr+0.22*accelNeed,DEPTH_MIN,DEPTH_MAX); }
-  var freqRatioT=0.88+0.27*demand;
-  if(grounded){
-    by=floorY(); vy=0; vx*=Math.exp(-3*dt);
-    /* the doors out of the ground: the old one (the target high
-       above) and the laboratory's wider one — a target beyond
-       arrival distance in ANY direction is a reason to fly, even
-       if it sits near the floor itself. Without the second door,
-       a light parked low and to the side stranded the animal on
-       the floor short of it: the target was never 50px above, so
-       it never took off again. Arrival distance is this brain's
-       own soft zone (~20px): grounded within that of the light,
-       the animal has arrived and the ground is a fair station;
-       grounded farther off, it flies. canFly() still gates
-       both doors: where there is no air, the ground keeps it. */
-    if(canFly()&&(gy<by-50||dist>20)){ grounded=false; takeoffUntil=now+1100; }
-    else {
-      flapTime+=dt;
-      var foldTarget=(rhoRel<0.005)?1:0;
-      foldAmt+=(foldTarget-foldAmt)*Math.min(1,dt*1.6);
-      if(foldAmt<0.5){
-        phase+=2*Math.PI*BASE_FREQ*beatFreqRatio*dt;
-        var cycFG=(phase%(2*Math.PI))/(2*Math.PI); if(cycFG<0)cycFG+=1;
-        if(cycFG<lastCyc){ beatDepth=depthCmd; beatFreqRatio=freqRatioT; }
-        lastCyc=cycFG;
-        wingPos=Math.sin(phase)*clamp(beatDepth,0,1.12);
-        var clapTG=clamp(0.35+0.75*demand,0,1); if(now<takeoffUntil)clapTG=1;
-        clapAmt+=(clapTG-clapAmt)*Math.min(1,dt*5);
-        clapProf=clapProfile(cycFG)*clapAmt;
-      } else { clapProf=0; wingPos+=((0.95)-wingPos)*Math.min(1,dt*3); }
-      pitchRot*=Math.exp(-3*dt);
-      return { bob:0, bank:0, pitch:pitchRot };
-    }
-  }
-  var condDesc=(vy>30 && dvy>5 && dist>85);
-  descentMeter=clamp(descentMeter+(condDesc?dt:-0.45*dt),0,2);
-  if(gliding){
-    glideTime+=dt;
-    if(glideTime>1.4 || dist<70 || (mode==='fly'&&dDest<160) || rhoRel<0.03 || vy<5){ gliding=false; flapTime=0; }
-  } else {
-    flapTime+=dt;
-    if(rhoRel>=0.03 && flapTime>=2.2 && descentMeter>0.45 && (mode!=='fly'||dDest>160)){ gliding=true; glideKind='descent'; glideTime=0; }
-    else if(rhoRel>=0.03 && flapTime>=0.4 && depthCmd<=DEPTH_MIN+0.005 && (vy<dvy-15) && dist>85 && (mode!=='fly'||dDest>160)){ gliding=true; glideKind='coast'; glideTime=0; }
-  }
-  var dsCurve=0, usCurve=0, flingCurve=0;
-  var freqNow=BASE_FREQ*beatFreqRatio*((mode==='fly')?0.85+0.15*flare:1);
-  if(gliding){
-    clapProf=0;
-    wingPos+=((-0.72)-wingPos)*Math.min(1,dt*7);
-  } else {
-    phase+=2*Math.PI*freqNow*dt;
-    var cycFrac=(phase%(2*Math.PI))/(2*Math.PI); if(cycFrac<0)cycFrac+=1;
-    if(cycFrac<lastCyc){ beatDepth=depthCmd; beatFreqRatio=freqRatioT; }
-    lastCyc=cycFrac;
-    wingPos=Math.sin(phase)*clamp(beatDepth,0,1.12);
-    dsCurve=Math.pow(Math.max(0,Math.sin(phase)),1.5);
-    usCurve=Math.pow(Math.max(0,-Math.sin(phase)),1.5);
-    var clapTarget=clamp(0.35+0.75*demand,0,1);
-    if(now<takeoffUntil||(mode==='fly'&&now-flyStart<1200)) clapTarget=1;
-    clapAmt+=(clapTarget-clapAmt)*Math.min(1,dt*5);
-    clapProf=clapProfile(cycFrac)*clapAmt;
-    var u2=cycFrac*2*Math.PI;
-    flingCurve = u2<1.15 ? Math.exp(-Math.pow((u2-0.30)/0.32,2)) : 0;
-  }
-  var ax=0, ay=G0*gRel;
-  var sp=Math.sqrt(vx*vx+vy*vy);
-  if(gliding){
-    if(sp>1){
-      var ux=vx/sp, uy=vy/sp, ppx=-uy, ppy=ux;
-      if(ppy>0){ ppx=-ppx; ppy=-ppy; }
-      var gLift=KL_G*rhoRel*sp*sp;
-      ax+=ppx*gLift - (KD*rhoRel*sp+0.35*rhoRel)*vx;
-      ay+=ppy*gLift - (KD*rhoRel*sp+0.35*rhoRel)*vy;
-    }
-  } else {
-    var bD2=beatDepth*beatDepth, bF2=beatFreqRatio*beatFreqRatio;
-    var liftPulse=L0*rhoRel*bD2*bF2*(dsCurve+0.12*usCurve);
-    ay-=liftPulse;
-    var dl=Math.sqrt(dvx*dvx+dvy*dvy);
-    if(dl>4){
-      var thrustCmd=clamp((Math.abs(evx)+0.35*Math.abs(evy))/180,0,1);
-      if(dist<48) thrustCmd*=0.35+0.65*(dist/48);
-      var pulse=0.45*dsCurve+2.6*flingCurve*(0.30+0.70*clapAmt)*(1+0.22*clapAmt);
-      var tAcc=T0*rhoRel*bD2*bF2*pulse*thrustCmd;
-      ax+=dvx/dl*tAcc; ay+=dvy/dl*tAcc;
-    }
-    ax-=(KD*rhoRel*sp+0.35*rhoRel)*vx; ay-=(KD*rhoRel*sp+0.35*rhoRel)*vy;
-  }
-  vx+=ax*dt; vy+=ay*dt;
-  if(mode==='fly'&&dist<30&&rhoRel>=0.03){ var bk=Math.exp(-1.5*dt); vx*=bk; vy*=bk; }
-  bx+=vx*dt; by+=vy*dt;
-  if(bx<14){ bx=14; vx=Math.max(vx,0); } if(bx>W-14){ bx=W-14; vx=Math.min(vx,0); }
-  if(by<20){ by=20; vy=Math.max(vy,0); }
-  if(by>=floorY()){ by=floorY(); if(vy>0)vy=0; grounded=true; }
-  var bob=gliding ? Math.sin(now/700)*0.9 : -4.6*dsCurve*clamp(beatDepth,0.4,1.2);
-  pitchBlend += ((gliding?1:0)-pitchBlend)*Math.min(1,dt*6);
-  pitchRot = (-10*Math.sin(phase-0.8))*(1-pitchBlend) + 3*pitchBlend;
-  var baseBank=clamp(vx*0.05,-14,14);
-  var hard=Math.max(0,Math.abs(vx)-260);
-  var bankTgt=(vx>0?1:-1)*Math.min(5,hard*0.02);
-  bankSm+=(bankTgt-bankSm)*Math.min(1,dt*(Math.abs(bankTgt)>Math.abs(bankSm)?8:3));
-  return { bob:bob, bank:baseBank+bankSm, pitch:pitchRot };
-}
-/* the north preference (Greg's ruling, Dec 7 — the same
-   preference, in the same form, as the laboratory's: one
-   animal, one algorithm, in every body): the animal prefers
-   to face north, toward the horizon, which in this world is
-   up-screen. When a flight's destination is a rest and the
-   direct approach would deliver him facing far from north on
-   more than a short hop, the approach is shaped by an
-   overshoot point beyond the perch, swung toward the side he
-   is coming from, so the final leg can arrive from below,
-   climbing, facing the horizon. Short hops and approaches
-   already arriving northerly fly direct. The preference acts
-   on the approach only: at rest he keeps the heading he
-   arrived with, exactly as the heading law has it, and a
-   fourteen-second failsafe abandons any shape that has not
-   completed, so a preference can never imprison a flight. */
-var NORTH_MIN_TRIP=210, NORTH_TRIGGER=Math.PI/2;
-function northWaypoint(dx,dy){
-  var ddx=dx-bx, ddy=dy-by;
-  var d=Math.sqrt(ddx*ddx+ddy*ddy);
-  if(d<NORTH_MIN_TRIP) return null;
-  var hdg=Math.atan2(-ddx,-ddy);
-  var off=Math.atan2(Math.sin(hdg),Math.cos(hdg));
-  if(Math.abs(off)<=NORTH_TRIGGER) return null;
-  /* the workshop's animal turns wider than the laboratory's
-     at the same speeds — measured: a full-size overshoot
-     swung him hundreds of pixels past the meridian twice and
-     delivered him from the side. The preference's reach is
-     softened here, per the ruling's own instruction: a modest
-     dip below the perch, not a grand circuit */
-  var drop=Math.max(60,Math.min(150,d*0.20));
-  var side=(ddx!==0)?-Math.sign(ddx):(vx>0?1:-1);
-  var wx=dx+side*clamp(Math.abs(ddx)*0.35,30,110), wy=dy+drop;
-  wx=clamp(wx,36,Math.max(37,W-36));
-  wy=Math.min(wy,floorY()-34);
-  if(dy-wy>=-26) return null;   /* no room beneath the perch to turn in */
-  return { x:wx, y:wy };
-}
+syncMirror();
+/* tx,ty survive only as the page's record of the last raycast
+   target (the light ball's placement); the brain's target lives
+   inside the sim and is fed through sim.pointer */
+var tx=W*0.46, ty=H*0.40;
 function flyToPerch(){
-  flyDest={x:PERCH.x, y:PERCH.y}; flyDestName=PERCH.name; restPos=null; flyStart=performance.now(); mode='fly'; grounded=false;
-  flyDest.wp=northWaypoint(flyDest.x,flyDest.y); flyDest.wpDone=false; flyDest.wpF=1; flyDest.wpT0=performance.now();
+  sim.flyToPoint(PERCH.x, PERCH.y, PERCH.name);
 }
 function flyToStar(s){
-  goal={x:s.x, y:s.y, name:s.name}; mode='goal';
+  goalTo(s.x, s.y, s.name);
+}
+/* the sim exports the fly-to-a-point-and-hold door as goalTo
+   (the port brief calls it goalTo); route through one helper */
+function goalTo(x, y, name){
+  if(sim.goalTo) sim.goalTo(x, y, name); else sim.goalTo(x, y, name);
 }
 
 /* ================= interaction ================= */
@@ -1079,7 +881,7 @@ function onMove(cx, cy){
   lastCx=cx; lastCy=cy; ptrLive=true;
   var p=screenToSim(cx,cy,depthZ);
   tx=clamp(p.x,20,W-20); ty=clamp(p.y,30,H-40);
-  if(mode==='goal'||mode==='hold'){ mode='follow'; goal=null; }
+  sim.pointer(tx,ty,false);
 }
 window.addEventListener('touchmove',function(e){ if(e.touches.length) onMove(e.touches[0].clientX,e.touches[0].clientY); },{passive:true});
 window.addEventListener('click',function(e){
@@ -1090,7 +892,7 @@ window.addEventListener('click',function(e){
   var best=null, bd=1e9;
   STARS.forEach(function(s){ var d=Math.sqrt(Math.pow(p.x-s.x,2)+Math.pow(p.y-s.y,2)); if(d<bd){ bd=d; best=s; } });
   if(best&&bd<120){ flyToStar(best); return; }
-  goal={x:clamp(p.x,20,W-20), y:clamp(p.y,30,H-40), name:'a point of sky'}; mode='goal';
+  goalTo(clamp(p.x,20,W-20), clamp(p.y,30,H-40), 'a point of sky');
 });
 document.getElementById('mapBtn').addEventListener('click',function(){
   document.getElementById('mapPanel').classList.toggle('open');
@@ -1314,8 +1116,10 @@ function frame(){
   if(ptrLive&&mode==='follow'&&!grounded){
     var rp=screenToSim(lastCx,lastCy,depthZ);
     tx=clamp(rp.x,20,W-20); ty=clamp(rp.y,30,H-40);
+    sim.pointer(tx,ty,false);
   }
-  var R=simStep(dt,now);
+  var R=sim.frame(now);
+  syncMirror();
   restBlend+=(((mode==='rest')?1:0)-restBlend)*Math.min(1,dt*3);
   /* the seat's lift eases in through the catch and the settle —
      the body rises onto its legs instead of popping the last
@@ -1397,11 +1201,12 @@ function frame(){
 })();
 window.__gl={
   state:function(){
+    var s=sim.state();
     return { mode:mode, world:worldKey, g:gRel, rho:rhoRel, depthCmd:depthCmd, beatDepth:beatDepth,
-      depthInt:depthInt, rateHz:BASE_FREQ*beatFreqRatio, gliding:gliding, grounded:grounded,
-      canFly:canFly(), tipGap:lastClapGap, tipGapPx:lastClapGapPx, gapNow:window.__gapNow||-1, gapNowPx:window.__gapNowPx||-1, errs:window.__errs.length,
-      species:SPECIES.id, bx:Math.round(bx), by:Math.round(by), tx:Math.round(tx), ty:Math.round(ty),
-      flyWp:(mode==='fly'&&flyDest&&flyDest.wp&&!flyDest.wpDone)?{ x:Math.round(flyDest.x+(flyDest.wp.x-flyDest.x)*flyDest.wpF), y:Math.round(flyDest.y+(flyDest.wp.y-flyDest.y)*flyDest.wpF) }:null };
+      depthInt:s.depthInt, rateHz:s.rateHz, gliding:gliding, grounded:grounded,
+      canFly:s.canFly, tipGap:lastClapGap, tipGapPx:lastClapGapPx, gapNow:window.__gapNow||-1, gapNowPx:window.__gapNowPx||-1, errs:window.__errs.length,
+      species:s.skin, bx:Math.round(bx), by:Math.round(by), tx:Math.round(tx), ty:Math.round(ty),
+      flyWp:s.flyWp };
   },
   setWorld:function(k){ var w=WORLDS[k]; if(w) setWorld(w.g,w.rho,k,w.name,w.lesson); },
   setProfile:setProfile,
@@ -1413,7 +1218,7 @@ window.__gl={
      be staged at known depths and the glow isolated. */
   depthZ:function(){ return depthZ; },
   setDepthZ:function(z){ depthZ=z; },
-  sendTo:function(x,y){ tx=x; ty=y; ptrLive=false; },
+  sendTo:function(x,y){ tx=x; ty=y; ptrLive=false; sim.pointer(x,y,false); },
   project:function(x,y,z){ var v=new THREE.Vector3(wX(x),wY(y),z); v.project(camera); return { x:Math.round((v.x*0.5+0.5)*window.innerWidth), y:Math.round((0.5-v.y*0.5)*window.innerHeight) }; },
   flower:flower
 };
