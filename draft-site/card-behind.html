@@ -179,8 +179,45 @@
      disappearance read as sudden; Greg's standard (Dec 7) is
      progressive occlusion, pixel by pixel — the clip may never
      start the vanishing early.
+     THE POP, FOUND AND FIXED (Dec 7, render-domain pass): the
+     vanishing itself was progressive in geometry, but the clip
+     was switched on by the EASED depth crossing 0.02 — and the
+     ease lags true penetration by its ~1/6s time constant, so at
+     his 258px/s crossing speed the clip engaged only after he
+     was already ~9px inside the edge in the best case and, at
+     real frame pacing, tens of pixels in: in one measured
+     crossing the rendered visible fraction stepped 1.00 -> 0.67
+     in a single frame (his centre 60px into the card, clip
+     flipping on 126px of travel after his leading edge first
+     touched the quad). The clip now follows the LEG, not the
+     eased depth: it is armed from the moment the behind leg
+     begins (he is still outside the card then, so the arming is
+     invisible) and held until the eased depth has fully settled
+     after the pass — occlusion starts at the first pixel of the
+     crossing and ends at the last, in the same frame's geometry
+     as the sprite it clips.
+     THE ARC (Greg, Dec 7): he cannot turn — always dorsal — so a
+     straight slip behind reads as a pop partly for want of any
+     rounding readjustment. The pass therefore arcs OUT around
+     the card's edges: bow waypoints swing him wide of each edge
+     with a lateral offset before he commits to the crossing, a
+     curiosity curve, so the crossing reads as rounding an
+     object rather than sliding behind a plane.
+     DEPTH, EXPANDED AS AWARENESS (Greg, Dec 7): the behind
+     range deepens to 150px at the deepest (scale 1200/1350
+     \u2248 0.889 by the scene's own law), and a toward-the-viewer
+     band opens in front of the plane: negative depth to \u221272px,
+     scale at most \u2248 1.064, barely perceivable. Depth is ONE
+     signed value, eased and sampled through 1200/(1200+depth)
+     every frame at full precision — no quantization, no step
+     where a band meets the plane. The expanded range is his
+     AWARENESS, not choreography: beyond the scheduled behind
+     pass, depth excursions are episodes he chooses in his own
+     time inside the card-centric wandering — a dip behind the
+     card and back, a drift toward the viewer — weighted
+     sparingly, never scripted beats.
      Every waypoint is clamped inside the viewport: once he has
-     entered the frame he does not leave it. The two side
+     entered the frame he does not leave it. The side
      waypoints are transit points, flown through at speed, not
      perches — he does not linger at the card's sides. */
   var behind=null;          /* {wps:[{x,y}], i, speed} */
@@ -188,9 +225,17 @@
   var behindResume=null;    /* a perch's after-callback held across a pass */
   var nextBehindAt=Infinity;
   var behindMk=null, behindMkW=0, behindMkH=0;
+  /* volitional depth (this variant only): episodes he chooses in
+     his own time — 'dip' (behind the card and back, its depth
+     driven by penetration exactly as the pass's is) and 'drift'
+     (toward the viewer, a fixed negative depth for one leg).
+     volDepth is in px, signed, eased; the rendered depth is
+     behindDepth*150 + volDepth, one value through one law. */
+  var volDepth=0, volDepthTgt=0, volMode=null, volT0=0, dipMax=120;
   function behindGate(){ return document.getElementById('behindGate'); }
   function clearBehind(){
     behind=null; behindDepth=0; behindResume=null;
+    volDepth=0; volDepthTgt=0; volMode=null;
     var g=behindGate(); if(g) g.style.clipPath='';
   }
   function behindMarkers(){
@@ -225,16 +270,31 @@
     return Math.min(x-lx, rx-x, y-ty, by-y);
   }
   function updateBehind(now, dt){
-    var target=0;
-    if(behind && behind.i===1){
-      var q=cardQuad();
-      if(q) target=clamp(behindPen(q)/42, 0, 1);
+    var target=0, q=null, pen=null;
+    if(behind && behind.i>=1 && behind.i<=2){
+      q=cardQuad();
+      if(q){ pen=behindPen(q); target=clamp(pen/42, 0, 1); }
+    }
+    if(volMode==='dip'){
+      if(!q) q=cardQuad();
+      if(q){ pen=behindPen(q); volDepthTgt=clamp(pen/42, 0, 1)*dipMax; }
     }
     behindDepth+=(target-behindDepth)*Math.min(1, dt*6);
     if(target===0 && behindDepth<0.004) behindDepth=0;
+    volDepth+=(volDepthTgt-volDepth)*Math.min(1, dt*4);
+    if(volMode===null && Math.abs(volDepth)<0.05) volDepth=0;
+    if(volMode!==null && now-volT0>25000){ volMode=null; volDepthTgt=0; } /* a stale episode lets go */
     var gate=behindGate(); if(!gate) return;
-    if(behind && behindDepth>0.02){
-      var qq=cardQuad();
+    /* the clip follows the LEG and the EPISODE, never the eased
+       depth: armed while a behind leg is under way (from its
+       first frame, while he is still outside the card), during a
+       dip's approach (within 80px of the quad), and held after a
+       pass until the eased depth has fully settled — so no
+       visible change ever coincides with the switch itself */
+    var occlude=(behind && behind.i>=1) || behindDepth>0.004
+      || (volMode==='dip' && pen!==null && pen>-80);
+    if(occlude){
+      var qq=q||cardQuad();
       if(qq){
         var W=window.innerWidth, H=window.innerHeight, f=function(v){ return v.toFixed(1); };
         var d='M -300 -300 L '+(W+300)+' -300 L '+(W+300)+' '+(H+300)+' L -300 '+(H+300)+' Z'
@@ -249,6 +309,7 @@
     nextBehindAt=Infinity;
     var begin=function(){
       if(!present || view!=='card' || behind) return;
+      volMode=null; volDepthTgt=0; /* a pass supersedes any depth episode */
       var R=cardEl.getBoundingClientRect();
       var cx=R.left+R.width/2, midY=R.top+R.height*rand(.40,.60);
       var s=(x<=cx)?-1:1; /* around the nearer edge first */
@@ -258,9 +319,16 @@
       var W=window.innerWidth, H=window.innerHeight;
       var bx=function(px){ return clamp(px, 40, Math.max(41, W-40)); };
       var by=function(py){ return clamp(py, 40, Math.max(41, H-40)); };
+      /* THE ARC: between the side station and the crossing, a bow
+         waypoint swings him WIDE of the edge (further out than
+         the station) with a lateral offset, and a matching bow
+         waits outside the far edge — the path rounds the card's
+         edges instead of slipping straight behind the plane */
+      var bowIn=(Math.random()<.5?-1:1)*rand(14,30), bowOut=(Math.random()<.5?-1:1)*rand(14,30);
       behind={ i:0, speed:258,
         wps:[ {x:bx(cx+s*(hw+56)), y:by(midY)},
-              {x:bx(cx-s*(hw+56)), y:by(midY)},
+              {x:bx(cx+s*(hw+92)), y:by(midY+bowIn)},
+              {x:bx(cx-s*(hw+92)), y:by(midY+bowOut)},
               {x:bx(cx-s*(hw+96)), y:by(midY-68)} ] };
       mode='behind'; intent='behind';
     };
@@ -401,6 +469,7 @@
     return {x:r.left+perchFrac*r.width, y:r.top-2, rect:r};
   }
   function goPerch(p, dwellMs, after, flyMode){
+    volMode=null; volDepthTgt=0; /* a perch is on the plane: any depth episode concludes */
     perchEl=p.el; perchFrac=rand(.18,.82); perchDesc=p.desc; perchCustom=p.custom||null;
     if(p.frac!=null) perchFrac=p.frac;
     /* a perch on the card's photo anchors in the photo frame's
@@ -513,6 +582,7 @@
   }
   function startWander(){
     flyVia=null; wanderPath=[];
+    volMode=null; volDepthTgt=0; /* any previous depth episode concludes */
     mode='wander'; intent='fly'; flyKind='wander'; flySpeed=235; onArrive=null;
     if(view==='card' && cardEl && !behind && intent!=='takeoff' && !orbit && !cardStage && Math.random()<.14){
       startBehindPass(); /* a circuit form: the depth leg */
@@ -522,6 +592,25 @@
       flyTarget=cardCircuitPoint();
     } else {
       flyTarget={x:rand(70,Math.max(90,window.innerWidth-70)), y:rand(90,Math.max(110,window.innerHeight-60))};
+    }
+    /* DEPTH EPISODES (Greg, Dec 7): in his own time, sparingly,
+       he may choose the third dimension for one leg — a dip
+       behind the card and back (his target mirrored to the far
+       side, his depth driven by penetration as in the pass), or
+       a drift toward the viewer at a barely-perceivable remove.
+       Chosen here, in volition, at low weight; never a beat
+       anything schedules. */
+    if(view==='card' && cardEl && !behind && !orbit){
+      var droll=Math.random();
+      if(droll<0.07){
+        var RR=cardEl.getBoundingClientRect(), ccx2=RR.left+RR.width/2;
+        var dp=cardCircuitPoint();
+        if((dp.x-ccx2)*(x-ccx2)>0) dp.x=ccx2-(dp.x-ccx2);
+        dp.x=clamp(dp.x, 34, Math.max(35,window.innerWidth-34));
+        flyTarget=dp; volMode='dip'; dipMax=rand(90,150); volT0=performance.now();
+        return; /* a direct crossing: no path shaping on a dip */
+      }
+      if(droll<0.17){ volMode='drift'; volDepthTgt=-rand(38,72); volT0=performance.now(); }
     }
     shapeWanderPath();
   }
@@ -729,17 +818,22 @@
      projection, and the card view does not scroll.) */
   function applyPlainTransform(bobPx){
     var tx=x, ty=y+(bobPx||0), sc='';
-    if(behindDepth>0.003){
-      /* behind the card (this variant only): receding along the
-         view axis — pulled toward the card scene's perspective
-         centre and shrunk by the scene's own projection factor,
-         P/(P+depth) with P=1200; the depth runs to 120px at the
-         deepest of the pass, two of his body widths, so his scale
-         there is 1200/1320 \u2248 0.91, easing 0 \u2192 deepest \u2192 0 as
-         he rounds the card, with no step at the occlusion boundary */
+    /* ONE signed depth, one law: behindDepth*150 (the pass and
+       its deepened range) plus volDepth (his self-chosen
+       excursions, negative toward the viewer), eased and sampled
+       at full precision every frame — pulled toward the card
+       scene's perspective centre and scaled by the scene's own
+       projection factor, P/(P+depth) with P=1200. At the deepest
+       of a pass the depth runs to 150px, two and a half of his
+       body widths, so his scale there is 1200/1350 \u2248 0.889; at
+       the closest of a toward-viewer drift, \u221272px, \u2248 1.064.
+       The value crosses zero continuously, so no band boundary
+       anywhere in the range carries a step. */
+    var dpx=behindDepth*150+volDepth;
+    if(Math.abs(dpx)>0.4){
       var vc=document.getElementById('cardView').getBoundingClientRect();
       var ccx=vc.left+vc.width/2, ccy=vc.top+vc.height/2;
-      var k=1200/(1200+behindDepth*120);
+      var k=1200/(1200+dpx);
       tx=ccx+(x-ccx)*k; ty=ccy+(y-ccy)*k; sc=' scale('+k.toFixed(4)+')';
     }
     box.style.transform='translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px)'+sc+' rotate('+(-headSm*180/Math.PI).toFixed(1)+'deg)';
@@ -835,7 +929,7 @@
     var el=makeShadow(); if(!el) return;
     var target=0, targetH=0, au=null, av=null, edge=1;
     var host=cardEl; /* the surface the shadow lives on: the card, or the breathing photo frame while he stands on it */
-    if(present && view==='card' && behindDepth<0.02){
+    if(present && view==='card' && behindDepth<0.02 && volDepth<2){
       var W=cardEl.offsetWidth, H=cardEl.offsetHeight;
       if(perched && perchPhoto){
         au=perchPhoto.u; av=perchPhoto.v; target=1; targetH=0; host=photoWrapEl;
@@ -942,7 +1036,7 @@
   function updateCardReflection(now, dt){
     var el=makeReflection(); if(!el) return;
     var target=0, au=null, av=null, edge=1, hNow=0, host=cardEl;
-    if(present && view==='card' && behindDepth<0.02){
+    if(present && view==='card' && behindDepth<0.02 && volDepth<2){
       var W=cardEl.offsetWidth, H=cardEl.offsetHeight;
       if(perched && perchPhoto){
         au=perchPhoto.u; av=perchPhoto.v; target=1; hNow=0; host=photoWrapEl;
@@ -1131,15 +1225,19 @@
     }
     else if(intent==='behind' && behind){
       var wp=behind.wps[behind.i], blast=(behind.i===behind.wps.length-1);
-      /* the side waypoints are transit points: a wide acceptance
-         and almost no arrive-slowing, so he flies THROUGH them —
-         the first build let him slow and hover at the card's
-         sides, which read as perching off the edge */
+      /* the side and bow waypoints are transit points: flown
+         THROUGH, not hovered at — the first build let him slow
+         and hover at the card's sides, which read as perching
+         off the edge. The bow waypoints get a tighter acceptance
+         than the old side points so the arc is actually flown,
+         not corner-cut away. */
       var bd=steer(wp.x, wp.y, behind.speed, dt, blast?64:10);
-      if(bd<(blast?34:58)){
+      if(bd<(blast?34:36)){
         behind.i++;
         if(behind.i>=behind.wps.length){
-          behind=null; behindDepth=0; intent='idle';
+          behind=null; intent='idle'; /* behindDepth is NOT reset:
+             it eases home in updateBehind, so the scale and the
+             centre-pull release gradually — no end-of-pass step */
           var rs=behindResume; behindResume=null;
           nextBehindAt=now+rand(40000,70000);
           if(rs) rs();
@@ -1172,6 +1270,7 @@
       cardAnchor: perchCard?{u:+perchCard.u.toFixed(1), v:+perchCard.v.toFixed(1)}:null,
       photoAnchor: perchPhoto?{u:+perchPhoto.u.toFixed(1), v:+perchPhoto.v.toFixed(1)}:null,
       behind: behind?{leg:behind.i, depth:+behindDepth.toFixed(2)}:(behindDepth>0.02?{leg:-1, depth:+behindDepth.toFixed(2)}:null),
+      depthPx:+(behindDepth*150+volDepth).toFixed(1), vol:volMode,
       perchDesc: perched?perchDesc:null };
   } };
 
