@@ -278,6 +278,9 @@
   #sibDialBox select{font:inherit;letter-spacing:.08em;color:#c8cfdd;background:rgba(10,14,26,.6);border:1px solid rgba(121,131,154,.35);border-radius:999px;padding:2px 6px;cursor:pointer;}
   /* legibility halo: the words win every contest with the sky */
   #field .phrase{text-shadow:0 0 5px rgba(2,5,12,.88);}
+  .sibSpark{position:absolute;border-radius:50%;pointer-events:none;will-change:transform,opacity;
+    background:radial-gradient(circle,rgba(255,246,218,.92) 0%,rgba(255,228,164,.52) 24%,rgba(255,206,122,.20) 50%,rgba(255,198,108,0) 72%);
+    mix-blend-mode:screen;}
   .anchorWord{text-shadow:0 0 8px rgba(2,5,12,.9),0 0 18px rgba(2,5,12,.6);}
   /* the crag reads as black silhouette against the lit vastness */
   body.fieldOn .cragSvg path:first-child{fill:#04070f;}
@@ -354,7 +357,7 @@
 <div id="bfly"><div class="skin pskin" data-skin="monarch-photo"><img class="wL" style="transform-origin:50% 33.45%" src="assets/photo-monarch-l.png" alt=""><img class="wR" style="transform-origin:50% 33.45%" src="assets/photo-monarch-r.png" alt=""><img src="assets/photo-monarch-b.png" alt="Monarch butterfly specimen photograph"></div></div>
 <div id="auricBurst" aria-hidden="true"></div>
 <div id="burstFx" aria-hidden="true"><div class="bfFlare"></div><div class="bfStreak"></div></div>
-<div id="sibDialBox"><label for="sibDialSel">Siblings:</label><select id="sibDialSel"><option value="hold">Enunciation (hold)</option><option value="flash">Flash &amp; fade</option><option value="recede">Resolve &amp; recede</option><option value="mist">Mist (current)</option></select></div>
+<div id="sibDialBox"><label for="sibDialSel">Siblings:</label><select id="sibDialSel"><option value="hold">Enunciation (hold)</option><option value="flash">Flash &amp; fade</option><option value="recede">Resolve &amp; recede</option><option value="sparkle">Sparkle (light, not letters)</option><option value="mist">Mist (current)</option></select></div>
   <canvas id="dust"></canvas>
   <div id="field"></div>
   <div id="fieldHead">
@@ -1088,12 +1091,14 @@ function frame(){
          The tip copy itself and the burst's chosen copy are exempt —
          each already holds its own gold. */
       if(sibHover && o.p === sibHover.p && o !== sibHover.it && o !== window._burstIt && !sibHover.cleared && (sibNow.env > 0.001 || sibNow.gone > 0.001)){
-        applySib(o, sibNow.env, sibNow.gone, txF, tyF, scF, Rq, sibBasis(o, sibHover.it));
+        if(sibMode === 'sparkle') applySibSpark(o, sibNow.env, nowF, txF, tyF);
+        else applySib(o, sibNow.env, sibNow.gone, txF, tyF, scF, Rq, sibBasis(o, sibHover.it));
       }
       /* the enunciation, releasing: when the tip moves on, resolved
          siblings ease home over ~0.9s instead of snapping back */
       if(SIBREL && o.p === SIBREL.p && o !== SIBREL.it && o !== window._burstIt && (relEnv > 0.001 || relGone > 0.001)){
-        applySib(o, relEnv, relGone, txF, tyF, scF, Rq, SIBREL.basis);
+        if(SIBREL.mode === 'sparkle') applySibSpark(o, relEnv, nowF, txF, tyF);
+        else applySib(o, relEnv, relGone, txF, tyF, scF, Rq, SIBREL.basis);
       }
     }
   }
@@ -1145,7 +1150,16 @@ var burstFx = document.getElementById('burstFx');
    override is per-copy and rides on top of the R = depthGate x
    proximityFactor renderer — it rewrites the same style channels
    the renderer writes, blended by an envelope with its own
-   timeline (resolve ~0.6s, then the treatment's hold and release). */
+   timeline (resolve ~0.6s, then the treatment's hold and release).
+   A fifth treatment, "Sparkle (light, not letters)", answers in a
+   different register altogether: the siblings never resolve — each
+   keeps its own proximity/depth state and gains a soft starlight
+   glow at its position (a per-copy radial bloom on its own twinkle
+   phase), so the family reads as a constellation of little lights
+   answering the lit phrase. Its envelope is the flash family's:
+   ease in ~0.6s on commit, sustain while the tip holds, ease out
+   ~0.9s on release. Greg has not ruled on the treatment; the dial
+   is how he peruses them. */
 /* the build stamp, and a one-hop self-heal (Greg, Dec 7): GitHub
    Pages serves this file with Cache-Control: max-age=600, and a
    tab left open never reloads at all — so a screen can silently
@@ -1161,7 +1175,7 @@ var burstFx = document.getElementById('burstFx');
    stamp it serves now — if it is not this one, the page hops
    itself to the fresh build, once. Any failure is silent: a
    check that cannot complete changes nothing. */
-var BUILD_STAMP = 'sib3';
+var BUILD_STAMP = 'sib4';
 setTimeout(function(){
   try{
     if(sessionStorage.getItem('fsBuildHop')) return;
@@ -1174,7 +1188,7 @@ setTimeout(function(){
     }).catch(function(){});
   }catch(e){}
 }, 4000);
-var SIB_MODES = ['hold', 'flash', 'recede', 'mist'];
+var SIB_MODES = ['hold', 'flash', 'recede', 'sparkle', 'mist'];
 var sibMode = 'hold';   /* Enunciation (hold) is the default: the strongest form first */
 try{ var sibSaved = localStorage.getItem('fieldSkySiblings'); if(SIB_MODES.indexOf(sibSaved) >= 0) sibMode = sibSaved; }catch(e){}
 var SIBREL = null;      /* a release in flight: { p, it, t0, env0, gone0, basis } */
@@ -1184,7 +1198,7 @@ function sibHoverEnvAt(now){
   if(typeof sibHover === 'undefined' || !sibHover || sibMode === 'mist') return { env: 0, gone: 0 };
   var age = (now - sibHover.t0) / 1000;
   var ramp = Math.min(1, age / 0.6); ramp = ramp * ramp * (3 - 2 * ramp);
-  if(sibMode === 'hold') return { env: ramp, gone: 0 };
+  if(sibMode === 'hold' || sibMode === 'sparkle') return { env: ramp, gone: 0 };
   if(sibMode === 'recede'){
     if(age < 3.0) return { env: ramp, gone: 0 };
     return { env: ramp * Math.max(0, 1 - (age - 3.0) / 2.4), gone: 0 };
@@ -1208,7 +1222,13 @@ function invSmooth01(y){
 function commitHover(now){
   var resumeEnv = 0;
   if(SIBREL && SIBREL.p === sibCand.p){
-    if(SIBREL.gone0 > 0.01){
+    if(SIBREL.mode && SIBREL.mode !== sibMode){
+      /* the release easing home belongs to a different register
+         (letters vs light): clear it outright and let this
+         treatment start cleanly from zero */
+      instances.forEach(function(o){ if(o.p === SIBREL.p && o !== SIBREL.it) clearSibStyles(o); });
+      SIBREL = null;
+    } else if(SIBREL.gone0 > 0.01){
       /* the release was restoring a dissolution: snap those copies
          home and let the new enunciation ramp cleanly from zero */
       instances.forEach(function(o){ if(o.p === SIBREL.p && o !== SIBREL.it) clearSibStyles(o); });
@@ -1219,7 +1239,7 @@ function commitHover(now){
   }
   sibHover = { p: sibCand.p, it: sibCand.it, t0: now - invSmooth01(Math.max(0, Math.min(1, resumeEnv))) * 600, cleared: false };
 }
-function releaseHover(now, envOverride){
+function releaseHover(now, envOverride, modeOverride){
   if(!sibHover) return;
   var e = envOverride || sibHoverEnvAt(now);
   var p = sibHover.p, it = sibHover.it;
@@ -1227,8 +1247,11 @@ function releaseHover(now, envOverride){
   if(e.env > 0.01 || e.gone > 0.01){
     if(SIBREL && SIBREL.p !== p) instances.forEach(function(o){ if(o.p === SIBREL.p && o !== SIBREL.it) clearSibStyles(o); });
     /* the size basis freezes at the tip copy's worn size, so the
-       release does not lurch as the tip copy settles */
-    SIBREL = { p: p, it: it, t0: now, env0: e.env, gone0: e.gone, basis: sibBasis(null, it) };
+       release does not lurch as the tip copy settles. The release
+       also remembers its register, so a sparkle release fades the
+       light (never resolves letters on its way out) and a letter
+       release eases the letters home. */
+    SIBREL = { p: p, it: it, t0: now, env0: e.env, gone0: e.gone, basis: sibBasis(null, it), mode: modeOverride || sibMode };
   } else {
     instances.forEach(function(o){ if(o.p === p && o !== it) clearSibStyles(o); });
   }
@@ -1237,6 +1260,7 @@ function clearSibStyles(o){
   o.el.style.color = ''; o.el.style.textShadow = ''; o.el.style.opacity = '';
   o.el.style.filter = ''; o.el.style.zIndex = '';
   o.el.style.visibility = ''; o.el.style.pointerEvents = '';
+  if(o._sparkEl) o._sparkEl.style.opacity = '0';
   o.lastOp = null; o.lastB = -1; o.lastTr = null; o.lastZi = null; o.lit = false; o.shOn = false;
   o.lastRq = -1; o._pe = ''; o._vis = ''; o._ltx = null; o._lty = null; o._blurS = null;
 }
@@ -1273,6 +1297,35 @@ function applySib(o, env, gone, txF, tyF, scF, Rq, basis){
   el.style.textShadow = '0 0 ' + (6 + 10 * env).toFixed(1) + 'px rgba(255,224,160,' + (0.42 * env).toFixed(3) + '),0 0 6px rgba(2,5,12,.8)';
   el.style.zIndex = String(2 + Math.round(Rq * 40 * (1 - env) + 44 * env));
 }
+function applySibSpark(o, env, now, txF, tyF){
+  /* SPARKLE: the copy itself is never touched — it keeps whatever
+     proximity/depth state the renderer gave it. The answer is a
+     light, not a letter: a soft radial bloom (the .sibSpark div,
+     made lazily and kept) centred where the copy sits, breathing
+     on this copy's own twinkle phase — o.ph spread by two slow
+     incommensurate cycles, in the spirit of the glint sprites:
+     no two copies pulse together, and there is no cross, no glyph,
+     only light. The bloom rides just under its copy's z, so it
+     halos the smudge rather than covering it. */
+  var el = o._sparkEl;
+  if(!el){
+    el = document.createElement('div');
+    el.className = 'sibSpark'; el.setAttribute('aria-hidden', 'true');
+    var wpx = Math.max(84, Math.min((o.w || 90) * 2.0, 230));
+    el.style.width = wpx.toFixed(0) + 'px'; el.style.height = wpx.toFixed(0) + 'px';
+    el.style.opacity = '0';
+    field.appendChild(el);
+    o._sparkEl = el;
+  }
+  var tw = 0.5 + 0.5 * Math.sin(now * 0.0011 + o.ph * 3.71);
+  var tw2 = 0.5 + 0.5 * Math.sin(now * 0.00041 + o.ph * 1.93);
+  var a = env * (0.15 + 0.33 * tw) * (0.78 + 0.22 * tw2);
+  var sc = 0.9 + 0.2 * tw;
+  el.style.left = o.hx + 'px'; el.style.top = o.hy + 'px';
+  el.style.opacity = a.toFixed(3);
+  el.style.transform = 'translate(-50%,-50%) translate(' + txF.toFixed(0) + 'px,' + tyF.toFixed(0) + 'px) scale(' + sc.toFixed(3) + ')';
+  el.style.zIndex = String(Math.max(1, (o.lastZi || 10) - 1));
+}
 var sibSel = document.getElementById('sibDialSel');
 if(sibSel){
   sibSel.value = sibMode;
@@ -1282,9 +1335,10 @@ if(sibSel){
        treatment commit fresh (after the usual beat) if the hover
        persists */
     var envWas = sibHover ? sibHoverEnvAt(performance.now()) : null;
+    var modeWas = sibMode;
     sibMode = sibSel.value;
     try{ localStorage.setItem('fieldSkySiblings', sibMode); }catch(e){}
-    releaseHover(performance.now(), envWas);
+    releaseHover(performance.now(), envWas, modeWas);
     sibCand = null;
   });
 }
@@ -2585,6 +2639,6 @@ requestAnimationFrame(frame);
   if(view!=='field') scheduleSpawn(false);
 })();
 </script>
-<div id="variantTag">variant: luminous sky · sib3</div>
+<div id="variantTag">variant: luminous sky · sib4</div>
 </body>
 </html>
