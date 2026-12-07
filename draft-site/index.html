@@ -1839,6 +1839,55 @@ requestAnimationFrame(frame);
   var pointer={x:-9999,y:-9999,seen:false};
   var nextInvestigate=Infinity, wanderLegs=0;
   var cardStage=null, cardDone=false;
+  var perchCard=null, takeoffCard=null; /* {u,v} anchors in business-card coordinates */
+
+  /* ---------------- card-space anchors ----------------
+     The business card sways in 3D (a ruled ±15° circuit), so a perch
+     ON it cannot live in screen space: the card's bounding rect is
+     not its surface, and a screen-space perch floats beside the edge
+     and drifts against the sway. Card perches are therefore defined
+     in card coordinates and projected every frame through three
+     hidden markers riding inside the card itself, so the browser's
+     own transform (perspective included) places him: he rides the
+     sway, and the card's perspective scales him — foreground edge
+     larger, background edge smaller — exactly as his position on
+     the card implies. */
+  var cardEl=document.getElementById('bizCard');
+  var rig=null;
+  function makeRig(){
+    if(rig || !cardEl) return rig;
+    var mk=function(){ var s=document.createElement('span'); s.setAttribute('aria-hidden','true');
+      s.style.cssText='position:absolute;width:2px;height:2px;visibility:hidden;pointer-events:none;';
+      cardEl.appendChild(s); return s; };
+    rig={m0:mk(), m1:mk(), m2:mk()};
+    return rig;
+  }
+  function projectCard(u, v){
+    var r=makeRig(); if(!r) return null;
+    var W=cardEl.offsetWidth, H=cardEl.offsetHeight;
+    u=clamp(u,0,W); v=clamp(v,0,H);
+    var sx=(u+40<=W)?1:-1, sy=(v+40<=H)?1:-1;
+    r.m0.style.left=(u-1)+'px'; r.m0.style.top=(v-1)+'px';
+    r.m1.style.left=(u+sx*40-1)+'px'; r.m1.style.top=(v-1)+'px';
+    r.m2.style.left=(u-1)+'px'; r.m2.style.top=(v+sy*40-1)+'px';
+    var q0=r.m0.getBoundingClientRect(), q1=r.m1.getBoundingClientRect(), q2=r.m2.getBoundingClientRect();
+    var px=q0.left+q0.width/2, py=q0.top+q0.height/2;
+    return { x:px, y:py,
+      a:(q1.left+q1.width/2-px)/(sx*40), b:(q1.top+q1.height/2-py)/(sx*40),
+      c:(q2.left+q2.width/2-px)/(sy*40), d:(q2.top+q2.height/2-py)/(sy*40) };
+  }
+  function offsetWithinCard(elm){
+    var ox=0, oy=0, n=elm;
+    while(n && n!==cardEl){ ox+=n.offsetLeft; oy+=n.offsetTop; n=n.offsetParent; }
+    return n===cardEl ? {x:ox, y:oy} : null;
+  }
+  function cardAnchorFor(elm, frac){
+    if(!cardEl || !elm) return null;
+    if(elm===cardEl) return {u:frac*cardEl.offsetWidth, v:-2};
+    if(!cardEl.contains(elm)) return null;
+    var oa=offsetWithinCard(elm); if(!oa) return null;
+    return {u:oa.x+frac*elm.offsetWidth, v:oa.y-2};
+  }
 
   /* ---------------- perch candidates ---------------- */
   function describeEl(elm){
@@ -1865,6 +1914,10 @@ requestAnimationFrame(frame);
     return out;
   }
   function perchPoint(){
+    if(perchCard && cardEl){
+      var pr=projectCard(perchCard.u, perchCard.v);
+      if(pr) return {x:pr.x, y:pr.y, rect:cardEl.getBoundingClientRect(), proj:pr};
+    }
     if(perchCustom) return perchCustom();
     if(!perchEl) return null;
     var r=perchEl.getBoundingClientRect();
@@ -1873,6 +1926,7 @@ requestAnimationFrame(frame);
   function goPerch(p, dwellMs, after, flyMode){
     perchEl=p.el; perchFrac=rand(.18,.82); perchDesc=p.desc; perchCustom=p.custom||null;
     if(p.frac!=null) perchFrac=p.frac;
+    perchCard=p.cardAnchor||cardAnchorFor(p.el, perchFrac);
     intent='fly'; flyKind='perch'; flySpeed=265; onArrive=null;
     perchAfter=after||null;
     if(flyMode) mode=flyMode; else if(mode!=='guide') mode='wander';
@@ -1899,6 +1953,7 @@ requestAnimationFrame(frame);
   function liftOff(then){
     if(!perched){ then&&then(); return; }
     perched=false;
+    takeoffCard=perchCard;
     takeoff={t0:performance.now(), baseX:x, baseY:y, then:then||null};
     intent='takeoff'; perchEl=null; perchCustom=null;
     fastFlapUntil=performance.now()+650;
@@ -1920,13 +1975,13 @@ requestAnimationFrame(frame);
   /* ---------------- the card sequence ---------------- */
   function doorEl(){ return document.getElementById('bcDoor'); }
   function doorCentre(){ var d=doorEl(); if(!d) return null; var r=d.getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2, rect:r}; }
-  function besidePoint(){
-    var d=doorEl(), c=document.getElementById('bizCard');
-    if(!d||!c) return null;
-    var dr=d.getBoundingClientRect(), cr=c.getBoundingClientRect();
-    var px = (cr.right-dr.right>95) ? dr.right+38 : dr.left-38;
-    px=clamp(px, cr.left+16, cr.right-16);
-    return {x:px, y:dr.top+dr.height/2, rect:dr};
+  function besideCardAnchor(){
+    var d=doorEl(); if(!d||!cardEl) return null;
+    var oa=offsetWithinCard(d); if(!oa) return null;
+    var W=cardEl.offsetWidth, doorR=oa.x+d.offsetWidth;
+    var px=(W-doorR>95) ? doorR+38 : oa.x-38;
+    px=clamp(px, 16, W-16);
+    return {u:px, v:oa.y+d.offsetHeight/2, doorCxU:oa.x+d.offsetWidth/2};
   }
   function startCardSequence(){
     if(cardDone || cardStage) return;
@@ -1941,9 +1996,9 @@ requestAnimationFrame(frame);
         ang:Math.atan2(y-dc.y, x-dc.x), until:performance.now()+rand(2600,3900), kiss:false,
         after:function(){
           cardStage='toBeside';
-          var bp=besidePoint();
-          if(!bp){ cardStage=null; cardDone=true; startWander(); return; }
-          goPerch({el:doorEl(), desc:'beside the Step through doorway on the card', custom:besidePoint}, rand(8000,15000), function(){
+          var ba=besideCardAnchor();
+          if(!ba){ cardStage=null; cardDone=true; startWander(); return; }
+          goPerch({el:doorEl(), desc:'beside the Step through doorway on the card', cardAnchor:{u:ba.u, v:ba.v}}, rand(8000,15000), function(){
             cardStage=null; cardDone=true; startWander();
           }, 'guide');
         }});
@@ -1987,7 +2042,7 @@ requestAnimationFrame(frame);
   function startDepart(upOnly){
     if(!present) return;
     clearTimeout(spawnTimer);
-    perched=false; perchEl=null; perchCustom=null; orbit=null; cardStage=null;
+    perched=false; perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; orbit=null; cardStage=null;
     mode='depart'; intent='depart';
     if(upOnly){ flyTarget={x:x, y:-90}; }
     else {
@@ -2000,7 +2055,7 @@ requestAnimationFrame(frame);
   }
   function despawn(){
     present=false; mode='absent'; intent='idle'; perched=false;
-    perchEl=null; perchCustom=null; perchDesc=null; orbit=null;
+    perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; perchDesc=null; orbit=null;
     box.classList.remove('on');
   }
   function onViewChange(nv, pv){
@@ -2011,7 +2066,7 @@ requestAnimationFrame(frame);
     if(nv==='field'){ if(present) startDepart(true); return; }
     if(present){
       /* the crossing: he comes with the visitor */
-      perched=false; perchEl=null; perchCustom=null; orbit=null; takeoff=null;
+      perched=false; perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; orbit=null; takeoff=null;
       vx*=.3; vy*=.3;
       if(nv==='card'){ mode='wander'; startCardSequence(); }
       else { mode='wander'; wanderOrPerch(); }
@@ -2109,12 +2164,25 @@ requestAnimationFrame(frame);
       headSm+=hdd*Math.min(1,dt*4);
     }
     var bob=(perched||intent==='takeoff')?0:Math.sin(flapPhase)*1.7;
-    box.style.transform='translate('+x.toFixed(1)+'px,'+(y+bob).toFixed(1)+'px) rotate('+(-headSm*180/Math.PI).toFixed(1)+'deg)';
+    var anch=perched?perchCard:(intent==='takeoff'?takeoffCard:null);
+    var pr3=anch?projectCard(anch.u, anch.v):null;
+    if(pr3){
+      /* adhered to the card: the card's own projection places him, so
+         he rides the sway and takes the perspective of his station */
+      var txp=pr3.x, typ=pr3.y;
+      if(intent==='takeoff' && takeoff){
+        var rp=Math.min(1,(now-takeoff.t0)/280);
+        txp+=pr3.c*(-9*rp); typ+=pr3.d*(-9*rp);
+      }
+      box.style.transform='translate('+txp.toFixed(1)+'px,'+typ.toFixed(1)+'px) matrix('+pr3.a.toFixed(4)+','+pr3.b.toFixed(4)+','+pr3.c.toFixed(4)+','+pr3.d.toFixed(4)+',0,0) rotate('+(-headSm*180/Math.PI).toFixed(1)+'deg)';
+    } else {
+      box.style.transform='translate('+x.toFixed(1)+'px,'+(y+bob).toFixed(1)+'px) rotate('+(-headSm*180/Math.PI).toFixed(1)+'deg)';
+    }
   }
   function moveStep(dt, now){
     if(intent==='takeoff' && takeoff){
       var prog=(now-takeoff.t0)/280;
-      if(prog>=1){ var then=takeoff.then; var bx=takeoff.baseX, by=takeoff.baseY-9; takeoff=null; intent='idle'; x=bx; y=by; then&&then(); }
+      if(prog>=1){ var then=takeoff.then; var bx=takeoff.baseX, by=takeoff.baseY-9; takeoff=null; takeoffCard=null; intent='idle'; x=bx; y=by; then&&then(); }
       else { x=takeoff.baseX; y=takeoff.baseY-9*prog; vx=0; vy=0; }
     }
     else if(perched){
@@ -2162,6 +2230,8 @@ requestAnimationFrame(frame);
 
   window.__visitor={ state:function(){
     return { present:present, mode:mode, x:+x.toFixed(1), y:+y.toFixed(1), view:view, dial:dial,
+      perched:perched, headDeg:+(headSm*180/Math.PI).toFixed(1), cardStage:cardStage,
+      cardAnchor: perchCard?{u:+perchCard.u.toFixed(1), v:+perchCard.v.toFixed(1)}:null,
       perchDesc: perched?perchDesc:null };
   } };
 
