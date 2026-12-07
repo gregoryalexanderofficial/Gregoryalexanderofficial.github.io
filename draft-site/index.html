@@ -1042,7 +1042,6 @@ requestAnimationFrame(frame);
 
   var mode='follow', flyStart=-99999;
   var flyDest=null, flyDestName='the box', restPos=null, restName='the box';
-  var flyVia=null; /* the north preference: an approach-shaping waypoint (see flyToPerch) */
   /* the upper border: the field's one own-time perch besides the
      box — a walkable line along the top edge, in the zone of the
      header and the crag. Volition may choose it; service never
@@ -1082,37 +1081,76 @@ requestAnimationFrame(frame);
 
   function setGoal(x,y,name){ attend=null; goal={ x:x, y:y, name:name }; mode='goal'; }
   function clearGoal(){ goal=null; if(mode==='goal'||mode==='hold') mode='follow'; }
+  /* ============ the north preference (Greg's ruling, Dec 7) ============
+     The animal prefers to arrive facing north — toward the
+     horizon, which in this world is up-screen: the top of the
+     field is the far side, and north is the horizon's direction
+     from anywhere in it. It is a preference in the algorithm,
+     not a mechanism: nothing here commands a loop. When a
+     flight's destination is a rest and the direct line would
+     deliver him facing far from north — more than about a
+     right angle — and the trip is more than a short hop, the
+     flight is issued with an overshoot point beyond the perch,
+     on its far side, and the steering aim starts there and
+     recedes onto the perch as he closes (see simStep), so the
+     journey bends around the landing point and the last leg
+     climbs toward the horizon: he engineers the northerly
+     arrival he prefers, the way a living approach overshoots
+     and swings back. Short hops and small deviations fly
+     direct. The preference acts only here, upstream, on which
+     arrival he sets out to make; at rest nothing changes — the
+     heading he arrives with is the heading he keeps (the
+     heading law), and walking remains the only reorientation
+     on a perch. A recommendation's amble is not a rest
+     destination and is never shaped by this; attendance at a
+     point is not a rest either — only a flight that ends in a
+     landing is. Where the field leaves little room beyond a
+     perch, the overshoot dips only as deep as the room allows
+     and the final leg is as northerly as that room permits;
+     where even a shallow dip cannot make a northerly leg, the
+     flight goes direct and the preference is honestly unmet.
+     The steering is the laboratory's receding aim (learned
+     there Dec 7), replacing this animal's first form of the
+     preference — a fixed waypoint, handed over to mid-flight:
+     every handover test either ended the leg the moment it
+     began or handed over with the bend still unmade, and the
+     arrival was left to the endgame's milling. */
+  var NORTH_MIN_TRIP=210;       /* under this, too short a hop to shape */
+  var NORTH_TRIGGER=Math.PI/2;  /* a direct arrival further off north than ~90° */
+  function northWaypoint(dx,dy){
+    var ddx=dx-bx, ddy=dy-by;
+    var d=Math.sqrt(ddx*ddx+ddy*ddy);
+    if(d<NORTH_MIN_TRIP) return null;
+    var direct=Math.atan2(-ddx,-ddy);
+    var off=((direct+Math.PI*3)%(Math.PI*2))-Math.PI; if(off<0)off=-off;
+    if(off<=NORTH_TRIGGER) return null;
+    var drop=Math.max(85,Math.min(280,d*0.36));
+    /* the overshoot point sits beyond the perch, on the side
+       the animal is coming from: it is where the steering's
+       aim starts, before the aim recedes onto the perch as he
+       closes (see simStep). Its lateral swing is sized from
+       the start's own lateral offset, not from the drop: a
+       start on the perch's own meridian needs the overshoot
+       deep and nearly straight below, so the return is a
+       climb on the meridian — a wide lateral swing there
+       delivered him to the perch's latitude far to the side,
+       and the final leg ran level instead of climbing */
+    var side=(ddx!==0)?-Math.sign(ddx):(vx>0?1:-1);
+    var wx=dx+side*clamp(Math.abs(ddx)*0.5,42,185), wy=dy+drop;
+    var rN=fieldRect();
+    wx=clamp(wx,rN.left+36,Math.max(rN.left+37,rN.right-36));
+    wy=Math.min(wy,floorY()-34);
+    if(dy-wy>=-26) return null;   /* no room beneath the perch to turn in */
+    return { x:wx, y:wy };
+  }
   function startFlight(summoned){ flyToPerch(BOX_OBJ,summoned); }
   function flyToPerch(p,summoned){
     if(summoned){ summonsEngage(); sugg=null; }
     var xy=perchXY(p); if(!xy) return;
     attend=null;
     flightSummoned=!!summoned;
-    /* THE NORTH PREFERENCE (Greg's ruling, Dec 7): he prefers to
-       arrive facing north, toward the horizon at the top of the
-       field. A long flight whose direct line would deliver him
-       facing far from north is shaped — a waypoint on the horizon
-       side of the destination, an overshoot and a swing, so the
-       final leg travels northward into the rest. A graded
-       preference inside a directed journey (the summons stays
-       prompt), never a scripted loop, never a pivot at rest:
-       rest keeps the arrival heading, whatever it is.
-       Known seam, measured and left for a later tightening pass:
-       a northward approach can still slide sideways into the
-       perch in its last stretch, and the heading follows the
-       slide — a terminal-corridor waypoint was tried twice and
-       reverted (it cost the summons its promptness and, in its
-       first form, blew him through the perch). The shaping below
-       covers the ruled case: the long, far-from-north approach. */
-    flyVia=null;
-    var dxN=xy.x-bx, dyN=xy.y-by, distN=Math.sqrt(dxN*dxN+dyN*dyN);
-    var offN=Math.abs(Math.atan2(dxN,-dyN))*180/Math.PI;
-    if(distN>260 && offN>95){
-      var rN=fieldRect();
-      flyVia={ x:clamp(xy.x+clamp(dxN*0.3,-120,120), rN.left+40, Math.max(rN.left+41, rN.right-40)),
-               y:clamp(xy.y+clamp(distN*0.5,130,320), rN.top+50, Math.max(rN.top+51, rN.bottom-60)) };
-    }
     flyDest={ x:xy.x, y:xy.y, name:p.n, perchObj:p, box:p.kind==='box' };
+    flyDest.wp=northWaypoint(xy.x,xy.y); flyDest.wpDone=false; flyDest.wpF=1; flyDest.wpT0=performance.now();
     flyDestName=p.n; restPos=null;
     flyStart=performance.now();
     mode='fly';
@@ -1433,19 +1471,85 @@ requestAnimationFrame(frame);
       }
     }
     else if(mode==='fly'||mode==='rest'){
+      var dstX, dstY;
       if(flyDest){
         if(flyDest.perchObj){ var fxy=perchXY(flyDest.perchObj); if(fxy){ flyDest.x=fxy.x; flyDest.y=fxy.y; } }
-        gx=flyDest.x; gy=flyDest.y;
-        /* the north preference: while the shaping waypoint stands,
-           it is the steering target; the perch itself is not
-           landable until the final, northward leg */
-        if(mode==='fly'&&flyVia){
-          var vdx=flyVia.x-bx, vdy=flyVia.y-by;
-          if(Math.sqrt(vdx*vdx+vdy*vdy)<34) flyVia=null;
-          else { gx=flyVia.x; gy=flyVia.y; }
-        }
+        dstX=flyDest.x; dstY=flyDest.y;
       }
-      else { var c=boxPerch(); gx=c.x; gy=c.y; }
+      else { var c=boxPerch(); dstX=c.x; dstY=c.y; }
+      gx=dstX; gy=dstY;
+      /* the north preference, as steering: while the approach
+         is still far out, the aim is offset from the perch by
+         the overshoot vector — the aim sits beyond the perch,
+         on its far side, and the flight curves toward it; as
+         the animal closes, the offset fades out and the aim
+         settles onto the perch itself, so the last stretch is
+         a direct run made from below and beside, on a line the
+         curve has been bending toward the vertical all the
+         way in. (A fixed waypoint was tried first and measured
+         wanting: every handover test — a plane through the
+         point, an opening distance, an alignment of headings —
+         either ended the leg the moment it began or handed
+         over with the bend still unmade, and the arrival was
+         left to the endgame's milling. The receding aim makes
+         one continuous curve of the whole approach instead:
+         there is no handover to mistime.) */
+      if(mode==='fly'&&flyDest&&flyDest.wp&&!flyDest.wpDone){
+        /* the fade is keyed on the distance to the aim itself,
+           and never runs backward. Keyed on the distance to
+           the perch, it outran the animal: his dive at the
+           overshoot passed within the window of the perch
+           early, the aim collapsed onto it while he was still
+           on the wrong side with his momentum unspent, and the
+           arrival was a plain approach from wherever he was.
+           Keyed on the aim, the fade is self-paced — the aim
+           recedes exactly as fast as he closes on it, and only
+           settles onto the perch when he is truly on its
+           doorstep, on the curve the overshoot drew. The
+           completion window is this animal's one adaptation of
+           the laboratory's constants (45px there): the box
+           perch rides high, and a long lateral approach enters
+           its doorstep from the side, milling at the perch's
+           own latitude, where his passes below the latitude
+           line run fifty to seventy-five pixels from the aim —
+           at 45 the fade never completed there, the unfinished
+           shape barred the grab, and the flight looped wide
+           and arrived a full circuit late (traced, Dec 7).
+           At 80 the shape completes on the last below-line
+           pass of the curve itself, and the grab opens for the
+           climb the curve drew */
+        /* the loop must actually go around: the aim may not
+           settle onto the perch until the animal has passed
+           the perch's own latitude — until he is below it,
+           on the far side, the aim holds at least the last
+           third of its offset, however close he flies. A dive
+           down the meridian otherwise collapses the fade
+           along its own line and arrives heading south, the
+           loop unflown */
+        /* a failsafe, plainly: if a shaped flight has run
+           fourteen seconds without the shape completing, the
+           shape is abandoned and the direct approach finishes
+           the journey — a preference must never imprison a
+           flight, and a summons must always land */
+        if(now-(flyDest.wpT0||0)>14000){ flyDest.wpDone=true; }
+        var belowP=(by>dstY+30);
+        var fUse=belowP?flyDest.wpF:Math.max(flyDest.wpF,0.35);
+        var cAx=dstX+(flyDest.wp.x-dstX)*fUse, cAy=dstY+(flyDest.wp.y-dstY)*fUse;
+        var adx5=cAx-bx, ady5=cAy-by;
+        var aDist=Math.sqrt(adx5*adx5+ady5*ady5);
+        var fN=clamp((aDist-80)/240,0,1);
+        if(fN<flyDest.wpF) flyDest.wpF=fN;
+        fUse=belowP?flyDest.wpF:Math.max(flyDest.wpF,0.35);
+        if(flyDest.wpF<=0&&belowP){ flyDest.wpDone=true; gx=dstX; gy=dstY; }
+        else { gx=dstX+(flyDest.wp.x-dstX)*fUse; gy=dstY+(flyDest.wp.y-dstY)*fUse;
+          /* the aim itself never rides as low as the overshoot
+             point: the animal's vertical play around an aim is
+             tens of pixels, and an aim forty-eight pixels above
+             the base keeps the chase off the floor — a graze
+             there hands him to the ground's own machinery in
+             the middle of an approach */
+          if(dstY<floorY()-48) gy=Math.min(gy,floorY()-48); }
+      }
     }
     else if((mode==='goal'||mode==='hold')&&goal){ gx=goal.x; gy=goal.y; }
     else if(mode==='amble'&&sugg){
@@ -1479,15 +1583,15 @@ requestAnimationFrame(frame);
     else { gx=tx; gy=ty; }
     var dx=gx-bx, dy=gy-by, dist=Math.sqrt(dx*dx+dy*dy);
     /* the destination's own distance, kept apart from the
-       steering distance: while a north-preference waypoint
-       stands the two differ, and the heading estimator's
-       doorstep (below) reads this one, never the waypoint's.
-       The doorstep is a rest-bound flight in its last sixty
-       pixels with the aim settled on the perch itself —
-       flyVia null, in this engine's terms */
+       steering distance: while a north-preference shape is
+       live the two differ, and the rules that belong to the
+       destination — the grab, the heading estimator's
+       doorstep, the glide's ban on a landing's last stretch —
+       read this one, never the aim's */
     var dDest=dist;
     if(mode==='fly'&&flyDest){ var ddxD=flyDest.x-bx, ddyD=flyDest.y-by; dDest=Math.sqrt(ddxD*ddxD+ddyD*ddyD); }
-    doorstep=(mode==='fly'&&dDest<60&&!flyVia);
+    doorstep=(mode==='fly'&&dDest<60&&(!flyDest||!flyDest.wp||flyDest.wpDone));
+    var wpLive=(mode==='fly'&&flyDest&&flyDest.wp&&!flyDest.wpDone);
     if(lastMode==='rest'&&mode!=='rest'){ pushT0=now; pushUntil=now+PUSH_MS; takeoffUntil=pushUntil+1100; }
     lastMode=mode;
     if(pushUntil&&!grounded&&mode!=='rest'){
@@ -1502,7 +1606,7 @@ requestAnimationFrame(frame);
       pushUntil=0; vy-=42;
     }
     if(mode!=='fly') catchT=-1;
-    if(mode==='fly'&&!flyVia&&catchT<0&&dist<18&&Math.sqrt(vx*vx+vy*vy)<260){
+    if(mode==='fly'&&catchT<0&&!wpLive&&dist<18&&Math.sqrt(vx*vx+vy*vy)<260){
       catchT=0; catchX=bx; catchY=by; catchBob=prevBob; catchBank=prevBank;
     }
     if(mode==='fly'&&catchT>=0){
@@ -1590,15 +1694,22 @@ requestAnimationFrame(frame);
     var spd=Math.min(540, dist*2.1);
     if(mode==='amble'&&sugg&&sugg.phase==='going') spd=Math.min(190, dist*1.4);
     var flare=1;
-    if(mode==='fly'){
-      /* the flare is measured to the DESTINATION, not the
-         steering target: while a north-preference waypoint stands,
-         closing on the waypoint must not re-open the throttle for
-         the final leg — that reset is what blew him through the
-         perch to return facing south */
-      var fdist=(flyVia&&flyDest)?Math.sqrt((flyDest.x-bx)*(flyDest.x-bx)+(flyDest.y-by)*(flyDest.y-by)):dist;
-      flare=clamp(fdist/110,0,1); spd=Math.min(spd, 85+430*flare);
-    }
+    if(mode==='fly'){ flare=clamp(dist/110,0,1); spd=Math.min(spd, 85+430*flare); }
+    /* a shaped flight also travels its last stretch slower
+       (the north preference, continued): the grab asks for a
+       slow pass through a small disc, and a climb that arrives
+       at cruise speed blows through it, overshoots to the
+       side, and creeps home at gravity's sag — the arrival
+       then reads as the creep, not the climb. Capping the
+       speed as the perch nears lets the grab happen on the
+       climb itself. Unshaped flights keep their pace. (The
+       flare above is read on the steering distance, as in the
+       laboratory: with the receding aim the aim's distance
+       falls continuously into the perch's, so the throttle
+       reset the old fixed waypoint once caused — closing on
+       the waypoint re-opening the final leg — has no handover
+       left to bite at.) */
+    if(mode==='fly'&&flyDest&&flyDest.wp){ var capN=dDest<150?130:(dDest<280?200:Infinity); if(spd>capN) spd=capN; }
     if(dist<16){ spd*=0.30+0.70*(dist/16); }
     var dvx=0, dvy=0;
     if(dist>0.5){ dvx=dx/dist*spd; dvy=dy/dist*spd; }
@@ -1664,11 +1775,11 @@ requestAnimationFrame(frame);
     descentMeter=clamp(descentMeter+(condDesc?dt:-0.45*dt),0,2);
     if(gliding){
       glideTime+=dt;
-      if(glideTime>GLIDECAP || (attCircuit ? aDist>230 : dist<70) || (mode==='fly'&&dist<160) || rhoRel<0.03 || (vy<5)){ gliding=false; flapTime=0; }
+      if(glideTime>GLIDECAP || (attCircuit ? aDist>230 : dist<70) || (mode==='fly'&&dDest<160) || rhoRel<0.03 || (vy<5)){ gliding=false; flapTime=0; }
     } else {
       flapTime+=dt;
-      if(rhoRel>=0.03 && flapTime>=2.2 && descentMeter>0.45 && (mode!=='fly'||dist>160)){ gliding=true; glideKind='descent'; glideTime=0; }
-      else if(rhoRel>=0.03 && flapTime>=0.4 && depthCmd<=DEPTH_MIN+0.005 && (vy<dvy-15) && (attCircuit?aDist>45:dist>85) && (mode!=='fly'||dist>160)){ gliding=true; glideKind='coast'; glideTime=0; }
+      if(rhoRel>=0.03 && flapTime>=2.2 && descentMeter>0.45 && (mode!=='fly'||dDest>160)){ gliding=true; glideKind='descent'; glideTime=0; }
+      else if(rhoRel>=0.03 && flapTime>=0.4 && depthCmd<=DEPTH_MIN+0.005 && (vy<dvy-15) && (attCircuit?aDist>45:dist>85) && (mode!=='fly'||dDest>160)){ gliding=true; glideKind='coast'; glideTime=0; }
     }
     var dsCurve=0, usCurve=0, flingCurve=0;
     var freqNow=BASE_FREQ*beatFreqRatio*((mode==='fly')?0.85+0.15*flare:1);
@@ -1755,9 +1866,15 @@ requestAnimationFrame(frame);
      doorstep to it. The estimator is the laboratory's, learned
      there Dec 7 (the workshop's driver learned its lesson
      Dec 6, when a station-keeping animal was found pivoting on
-     jitter): reorientation must be earned by travel. What it
-     changes is the READING, not the arrival: the sideways
-     slide as a movement is untouched, and remains its own
+     jitter): reorientation must be earned by travel. The
+     estimator itself changes only the READING; the arrival it
+     reads is now shaped upstream by the receding aim (see
+     flyToPerch), the laboratory's steering, ported after it —
+     so the leg the window reaches back to is the curved,
+     north-leaning leg the preference set out to fly. A
+     sideways slide can still occur inside the doorstep on
+     some arrivals; the reading no longer lets it choose the
+     facing, and the slide as a movement remains its own
      tightening candidate. */
   function headingTick(dt){
     var hNow=performance.now();
@@ -1942,6 +2059,7 @@ requestAnimationFrame(frame);
       restKind:restPerch?restPerch.kind:null,
       restWeather:restMode,
       goalName:goalName,
+      flyWp:(mode==='fly'&&flyDest&&flyDest.wp&&!flyDest.wpDone)?{ x:+(flyDest.x+(flyDest.wp.x-flyDest.x)*flyDest.wpF-r.left).toFixed(1), y:+(flyDest.y+(flyDest.wp.y-flyDest.y)*flyDest.wpF-r.top).toFixed(1) }:null,
       depth:+beatDepth.toFixed(3)
     };
   },
@@ -2011,7 +2129,8 @@ requestAnimationFrame(frame);
   var flyLegT0=0, flyLegX=0, flyLegY=0, flyLegMaxD=0; /* the current perch flight's origin, and the farthest it has been from its perch (see the heading note in frame) */
   var intent='idle'; /* idle|fly|orbit|takeoff|depart */
   var flyTarget=null, flySpeed=240, flyKind=null, onArrive=null;
-  var flyVia=null; /* the north preference: an approach-shaping waypoint (see goPerch) */
+  var flyVia=null; /* the north preference: a shaped perch flight's overshoot point (see goPerch) */
+  var flyWpF=1, flyWpDone=true, flyWpT0=0, flyAimPt=null; /* the receding aim's fade, done flag, clock, and last aim */
   var orbit=null; /* {cx,cy,cxFn,r,ang,until,kiss,t0,dur,after} */
   var perched=false, perchEl=null, perchFrac=.5, perchDesc=null, perchCustom=null, perchUntil=0, perchAfter=null;
   var takeoff=null; /* {t0,baseX,baseY,then} */
@@ -2151,6 +2270,62 @@ requestAnimationFrame(frame);
     var r=perchEl.getBoundingClientRect();
     return {x:r.left+perchFrac*r.width, y:r.top-2, rect:r};
   }
+  /* the north preference's overshoot point, in this engine's
+     constants — the laboratory's northWaypoint, scaled to the
+     visitor's shorter legs and slower cruise: a rest-bound
+     trip of more than a short hop whose direct line would
+     deliver him facing far from north is issued an overshoot
+     point beyond the perch, deep below it and swung toward the
+     side he is coming from, from which the steering aim then
+     recedes onto the perch (see perchAimPoint) */
+  var NORTHV_MIN_TRIP=200;      /* under this, too short a hop to shape */
+  function northOvershootV(dx,dy){
+    var ddx=dx-x, ddy=dy-y;
+    var d=Math.sqrt(ddx*ddx+ddy*ddy);
+    if(d<NORTHV_MIN_TRIP) return null;
+    var direct=Math.atan2(-ddx,-ddy);
+    var off=((direct+Math.PI*3)%(Math.PI*2))-Math.PI; if(off<0)off=-off;
+    if(off<=Math.PI/2) return null;   /* a direct arrival within ~90° of north flies direct */
+    var drop=Math.max(70,Math.min(230,d*0.36));
+    var side=(ddx!==0)?-Math.sign(ddx):(vx>0?1:-1);
+    var wx=dx+side*clamp(Math.abs(ddx)*0.5,34,150), wy=dy+drop;
+    wx=clamp(wx,34,Math.max(35,window.innerWidth-34));
+    wy=Math.min(wy,window.innerHeight-40);
+    if(dy-wy>=-26) return null;   /* no room beneath the perch to turn in */
+    return { x:wx, y:wy };
+  }
+  /* the receding aim (the laboratory's steering, in this
+     engine's constants): while a shaped perch flight is under
+     way, the steering target is not the perch but a point that
+     starts at the overshoot and recedes onto the perch as he
+     closes — one continuous curve of the whole approach, no
+     handover to mistime. The fade is keyed on the distance to
+     the aim itself and never runs backward; the aim may not
+     settle onto the perch until he has passed the perch's own
+     latitude (until then it holds at least the last third of
+     its offset, however close he flies); the landing waits
+     for the shape to finish; and a ten-second failsafe
+     abandons a shape that runs long — a preference must never
+     imprison a flight. This engine has no floor, so the
+     laboratory's aim-above-the-floor guard has no counterpart
+     here; the overshoot itself is clamped inside the window
+     at issue (see northOvershootV). */
+  function perchAimPoint(){
+    var pt=perchPoint(); if(!pt) return null;
+    if(!flyVia||flyWpDone){ flyAimPt=null; return pt; }
+    if(performance.now()-flyWpT0>10000){ flyWpDone=true; flyAimPt=null; return pt; }
+    var belowP=(y>pt.y+24);
+    var fUse=belowP?flyWpF:Math.max(flyWpF,0.35);
+    var cAx=pt.x+(flyVia.x-pt.x)*fUse, cAy=pt.y+(flyVia.y-pt.y)*fUse;
+    var adxA=cAx-x, adyA=cAy-y;
+    var aDist=Math.sqrt(adxA*adxA+adyA*adyA);
+    var fN=clamp((aDist-32)/170,0,1);
+    if(fN<flyWpF) flyWpF=fN;
+    fUse=belowP?flyWpF:Math.max(flyWpF,0.35);
+    if(flyWpF<=0&&belowP){ flyWpDone=true; flyAimPt=null; return pt; }
+    flyAimPt={ x:pt.x+(flyVia.x-pt.x)*fUse, y:pt.y+(flyVia.y-pt.y)*fUse };
+    return { x:flyAimPt.x, y:flyAimPt.y, rect:pt.rect };
+  }
   function goPerch(p, dwellMs, after, flyMode){
     perchEl=p.el; perchFrac=rand(.18,.82); perchDesc=p.desc; perchCustom=p.custom||null;
     flyLegT0=performance.now(); flyLegX=x; flyLegY=y; flyLegMaxD=0;
@@ -2166,23 +2341,20 @@ requestAnimationFrame(frame);
        prefers to arrive facing north, toward the horizon. When a
        perch flight is more than a short hop and the direct line
        would deliver him facing far from north, the approach is
-       shaped — a waypoint on the horizon side of the perch, an
-       overshoot and a swing, so the final leg travels northward
-       into the rest. A preference in the path, never a pivot at
-       rest and never a scripted loop. Card-anchored perches are
-       exempt: the card's own geometry (and the guide beat's
-       doorway facing, which outranks this preference) rules
-       there. */
-    flyVia=null;
+       shaped by the receding aim (see northOvershootV and
+       perchAimPoint): the steering aim starts at an overshoot
+       beyond the perch and recedes onto it, so the final leg
+       travels northward into the rest. A preference in the
+       path, never a pivot at rest and never a scripted loop.
+       Card-anchored perches are exempt: the card's own geometry
+       (and the guide beat's doorway facing, which outranks this
+       preference) rules there. */
+    flyVia=null; flyWpF=1; flyWpDone=true; flyWpT0=performance.now(); flyAimPt=null;
     if(!perchCard && !perchPhoto){
       var pt0=perchPoint();
       if(pt0){
-        var dx0=pt0.x-x, dy0=pt0.y-y, dist0=Math.sqrt(dx0*dx0+dy0*dy0);
-        var off0=Math.abs(Math.atan2(dx0,-dy0))*180/Math.PI;
-        if(dist0>240 && off0>95){
-          flyVia={ x:clamp(pt0.x+clamp(dx0*0.3,-110,110), 40, Math.max(41,window.innerWidth-40)),
-                   y:clamp(pt0.y+clamp(dist0*0.5,130,320), 60, Math.max(61,window.innerHeight-50)) };
-        }
+        flyVia=northOvershootV(pt0.x,pt0.y);
+        if(flyVia) flyWpDone=false;
       }
     }
     intent='fly'; flyKind='perch'; flySpeed=265; onArrive=null;
@@ -2192,7 +2364,7 @@ requestAnimationFrame(frame);
   }
   var perchDwellNext=9000;
   function landOnPerch(){
-    flyVia=null;
+    flyVia=null; flyWpDone=true; flyAimPt=null;
     /* the kept heading is the estimator's reading — the leg he
        actually flew — not the last fast instant of the endgame
        (see the heading note in frame) */
@@ -2227,7 +2399,7 @@ requestAnimationFrame(frame);
 
   /* ---------------- flight intents ---------------- */
   function startWander(){
-    flyVia=null;
+    flyVia=null; flyWpDone=true; flyAimPt=null;
     mode='wander'; intent='fly'; flyKind='wander'; flySpeed=235; onArrive=null;
     flyTarget={x:rand(70,Math.max(90,window.innerWidth-70)), y:rand(90,Math.max(110,window.innerHeight-60))};
   }
@@ -2660,9 +2832,15 @@ requestAnimationFrame(frame);
        other way, on the guide beat) is not. The estimator is
        the laboratory's, learned there Dec 7 (the workshop's
        driver learned its lesson Dec 6): reorientation must be
-       earned by travel. What it changes is the READING, not
-       the arrival: the sideways slide as a movement is
-       untouched, and remains its own tightening candidate. */
+       earned by travel. The estimator itself changes only the
+       READING; the arrival it reads is now shaped upstream by
+       the receding aim (see perchAimPoint), the laboratory's
+       steering, ported after it — so the leg the window
+       reaches back to is the curved, north-leaning leg the
+       preference set out to fly. A sideways slide can still
+       occur inside the doorstep on some arrivals; the reading
+       no longer lets it choose the facing, and the slide as a
+       movement remains its own tightening candidate. */
     headHist.push({t:now,x:x,y:y});
     while(headHist.length>2&&headHist[0].t<now-1200) headHist.shift();
     var h0v=headHist[0];
@@ -2676,7 +2854,7 @@ requestAnimationFrame(frame);
       if(pdpv){
         var pdNow=Math.sqrt((pdpv.x-x)*(pdpv.x-x)+(pdpv.y-y)*(pdpv.y-y));
         if(pdNow>flyLegMaxD) flyLegMaxD=pdNow;
-        doorstepV=(!flyVia&&flyLegMaxD>=60&&pdNow<60);
+        doorstepV=((!flyVia||flyWpDone)&&flyLegMaxD>=60&&pdNow<60);
       }
     }
     if(hTravV>=30&&!perched&&intent!=='takeoff'&&!doorstepV) headLast=Math.atan2(-hdxv,-hdyv);
@@ -2748,12 +2926,25 @@ requestAnimationFrame(frame);
       if(x<-46||x>window.innerWidth+46||y<-46||y>window.innerHeight+46){ despawn(); return; }
     }
     else if(intent==='fly'){
-      var tgt=(flyKind==='perch')?(flyVia||perchPoint()):flyTarget;
+      var tgt=null, shaped=false;
+      if(flyKind==='perch'){ tgt=perchAimPoint(); shaped=!!(flyVia&&!flyWpDone); }
+      else tgt=flyTarget;
       if(!tgt){ if(flyKind!=='perch') startWander(); }
       else {
-        var d2=steer(tgt.x, tgt.y, flySpeed, dt, flyKind==='perch'?90:110);
-        if(flyKind==='perch' && flyVia && d2<30){ flyVia=null; }
-        else if(flyKind==='perch' && d2<9) landOnPerch();
+        var spdU=flySpeed;
+        if(shaped){
+          /* a shaped flight travels its last stretch slower
+             (the north preference, continued, in this engine's
+             constants): the speed is capped as the perch nears,
+             so the shape completes on its curve instead of
+             blowing past the perch and creeping home. Unshaped
+             flights keep their pace. */
+          var ppD=perchPoint();
+          if(ppD){ var ddV=Math.sqrt((ppD.x-x)*(ppD.x-x)+(ppD.y-y)*(ppD.y-y));
+            var capV=ddV<120?120:(ddV<220?185:Infinity); if(spdU>capV) spdU=capV; }
+        }
+        var d2=steer(tgt.x, tgt.y, spdU, dt, flyKind==='perch'?90:110);
+        if(flyKind==='perch' && !shaped && d2<9) landOnPerch();
         else if(flyKind==='wander' && d2<24){
           wanderLegs++;
           if(wanderLegs>=2 && Math.random()<.65){ wanderLegs=0; wanderOrPerch(); } else startWander();
@@ -2767,6 +2958,8 @@ requestAnimationFrame(frame);
   window.__visitor={ state:function(){
     return { present:present, mode:mode, x:+x.toFixed(1), y:+y.toFixed(1), view:view, dial:dial,
       perched:perched, headDeg:+(headSm*180/Math.PI).toFixed(1), cardStage:cardStage,
+      intent:intent, flyKind:(intent==='fly'?flyKind:null),
+      flyWp:(intent==='fly'&&flyKind==='perch'&&flyVia&&!flyWpDone&&flyAimPt)?{x:+flyAimPt.x.toFixed(1), y:+flyAimPt.y.toFixed(1)}:null,
       cardAnchor: perchCard?{u:+perchCard.u.toFixed(1), v:+perchCard.v.toFixed(1)}:null,
       photoAnchor: perchPhoto?{u:+perchPhoto.u.toFixed(1), v:+perchPhoto.v.toFixed(1)}:null,
       perchDesc: perched?perchDesc:null };
