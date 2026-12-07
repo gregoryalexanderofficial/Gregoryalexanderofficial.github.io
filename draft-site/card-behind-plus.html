@@ -444,6 +444,15 @@
     for(var i=0;i<els.length;i++){
       var elm=els[i];
       if(seen.indexOf(elm)>=0) continue; seen.push(elm);
+      /* his reflection is a mirrored ghost, not a surface: its
+         sprites are img elements inside the card, so the query
+         above collects them — but they roam the face with his
+         reflected position, hang off the card's edges, and stay
+         collectable while invisible. An anchor taken from one
+         clamps him onto a side or bottom edge for a full dwell
+         (the Dec 7 side-edge rest Greg photographed). Never a
+         perch candidate. */
+      if(elm.closest && elm.closest('#cardReflection')) continue;
       var r=elm.getBoundingClientRect();
       if(r.width<28||r.height<6) continue;
       if(r.bottom<30||r.top>window.innerHeight-10||r.right<10||r.left>window.innerWidth-10) continue;
