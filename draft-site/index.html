@@ -1997,10 +1997,21 @@ requestAnimationFrame(frame);
         after:function(){
           cardStage='toBeside';
           var ba=besideCardAnchor();
-          if(!ba){ cardStage=null; cardDone=true; startWander(); return; }
-          goPerch({el:doorEl(), desc:'beside the Step through doorway on the card', cardAnchor:{u:ba.u, v:ba.v}}, rand(8000,15000), function(){
-            cardStage=null; cardDone=true; startWander();
-          }, 'guide');
+          var bp=ba?projectCard(ba.u, ba.v):null;
+          if(!ba||!bp){ cardStage=null; cardDone=true; startWander(); return; }
+          /* stage outboard of the rest point, then make the final
+             approach travelling toward the doorway itself, so the
+             heading the heading law keeps at rest is the heading of
+             an animal arriving face-first at what fascinates him —
+             the living way: no pivot, no rotate-at-rest */
+          var sgn=ba.u>=ba.doorCxU?1:-1;
+          mode='guide'; intent='fly'; flyKind='arrive'; flySpeed=265; onArrive=null;
+          flyTarget={x:bp.x+sgn*118, y:bp.y};
+          onArrive=function(){
+            goPerch({el:doorEl(), desc:'beside the Step through doorway on the card', cardAnchor:{u:ba.u, v:ba.v}}, rand(8000,15000), function(){
+              cardStage=null; cardDone=true; startWander();
+            }, 'guide');
+          };
         }});
     }, 'arrive');
   }
