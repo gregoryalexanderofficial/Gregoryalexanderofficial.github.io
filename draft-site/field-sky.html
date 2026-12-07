@@ -272,6 +272,10 @@
   /* ---------- variant: luminous sky ---------- */
   #variantTag{position:fixed;bottom:52px;left:16px;z-index:90;font-size:10.5px;letter-spacing:.16em;color:#79839a;
     border:1px solid rgba(121,131,154,.4);border-radius:999px;padding:5px 10px;background:rgba(16,22,40,.7);}
+  /* the sibling enunciation dial: same pill family as the visits dial */
+  #sibDialBox{position:fixed;bottom:90px;left:16px;z-index:90;display:flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.14em;color:#79839a;
+    border:1px solid rgba(121,131,154,.4);border-radius:999px;padding:5px 8px 5px 12px;background:rgba(16,22,40,.7);}
+  #sibDialBox select{font:inherit;letter-spacing:.08em;color:#c8cfdd;background:rgba(10,14,26,.6);border:1px solid rgba(121,131,154,.35);border-radius:999px;padding:2px 6px;cursor:pointer;}
   /* legibility halo: the words win every contest with the sky */
   #field .phrase{text-shadow:0 0 5px rgba(2,5,12,.88);}
   .anchorWord{text-shadow:0 0 8px rgba(2,5,12,.9),0 0 18px rgba(2,5,12,.6);}
@@ -350,6 +354,7 @@
 <div id="bfly"><div class="skin pskin" data-skin="monarch-photo"><img class="wL" style="transform-origin:50% 33.45%" src="assets/photo-monarch-l.png" alt=""><img class="wR" style="transform-origin:50% 33.45%" src="assets/photo-monarch-r.png" alt=""><img src="assets/photo-monarch-b.png" alt="Monarch butterfly specimen photograph"></div></div>
 <div id="auricBurst" aria-hidden="true"></div>
 <div id="burstFx" aria-hidden="true"><div class="bfFlare"></div><div class="bfStreak"></div></div>
+<div id="sibDialBox"><label for="sibDialSel">Siblings:</label><select id="sibDialSel"><option value="hold">Enunciation (hold)</option><option value="flash">Flash &amp; fade</option><option value="recede">Resolve &amp; recede</option><option value="mist">Mist (current)</option></select></div>
   <canvas id="dust"></canvas>
   <div id="field"></div>
   <div id="fieldHead">
@@ -959,6 +964,14 @@ function frame(){
     }
     winner = best;
     var dtF = Math.min(50, nowF - (frame._pt || (nowF - 16.7))); frame._pt = nowF;
+    /* sibling enunciation: this frame's envelope, and the release
+       left running when the last card closed (see the burst section) */
+    var sibNow = sibEnvAt(nowF);
+    if(SIBREL && nowF - SIBREL.t0 >= 950){
+      instances.forEach(function(o){ if(o.p === SIBREL.p && o !== SIBREL.it) clearSibStyles(o); });
+      SIBREL = null;
+    }
+    var relEnv = SIBREL ? SIBREL.env0 * Math.max(0, 1 - (nowF - SIBREL.t0) / 900) : 0;
     for(var k=0;k<instances.length;k++){
       var o = instances[k], target = 0;
       if(o.hidden) continue;
@@ -1048,10 +1061,21 @@ function frame(){
           var bpu2 = 0.5 + 0.5*Math.sin(nowF*0.0021 + o.ph);
           o.el.style.textShadow = '0 0 ' + (15 + 9*bpu2).toFixed(1) + 'px rgba(255,183,64,.85),0 0 46px rgba(255,150,40,.38),0 0 6px rgba(255,240,200,.9)';
         } else if(o.p === window._burstP){
-          o.el.style.color = '#e8c98a';
-          o.el.style.textShadow = '0 0 14px rgba(255,183,64,.32),0 0 6px rgba(2,5,12,.8)';
-          if(parseFloat(o.el.style.opacity || '0') < 0.5){ o.el.style.opacity = '0.5'; o.lastOp = '0.5'; }
+          if(sibMode === 'mist'){
+            /* the control treatment: the old warm brightening, which
+               never resolves — kept so Greg can compare against it */
+            o.el.style.color = '#e8c98a';
+            o.el.style.textShadow = '0 0 14px rgba(255,183,64,.32),0 0 6px rgba(2,5,12,.8)';
+            if(parseFloat(o.el.style.opacity || '0') < 0.5){ o.el.style.opacity = '0.5'; o.lastOp = '0.5'; }
+          } else {
+            applySib(o, sibNow.env, sibNow.gone, txF, tyF, scF, Rq, sibBasis(o));
+          }
         }
+      }
+      /* the enunciation, releasing: after the card closes, resolved
+         siblings ease home over ~0.9s instead of snapping back */
+      if(SIBREL && o.p === SIBREL.p && o !== SIBREL.it && relEnv > 0.001){
+        applySib(o, relEnv, 0, txF, tyF, scF, Rq, SIBREL.basis);
       }
     }
   }
@@ -1075,6 +1099,96 @@ function closeCard(){ card.classList.remove('open'); card.setAttribute('aria-hid
    held golden glow driven inside the lens loop above); on closeCard
    it settles back into texture. The mechanic is untouched. */
 var burstFx = document.getElementById('burstFx');
+
+/* ===== sibling enunciation (Greg, Dec 7) =====
+   When a phrase is chosen, its copies elsewhere in the field answer.
+   The old answer was a warm brightening that never resolved — mist.
+   What Greg asked for instead is an ENUNCIATION: the siblings resolve
+   into readable form wherever they are, bypassing their depth gate
+   and proximity factor, at 0.82x the chosen copy's size and in a
+   paler stardust gold (#ffe9b0) — kin to the chosen copy's held
+   #ffd977, never its rival. The pedagogy is interpenetration: a
+   phrase chosen here is present everywhere it lives. Three
+   treatments, switchable in the corner ("Siblings:"), persisted like
+   the visits dial; "Mist (current)" keeps the old behaviour as the
+   control. The override is per-copy and rides on top of the
+   R = depthGate x proximityFactor renderer — it rewrites the same
+   style channels the renderer writes, blended by an envelope with
+   its own timeline (resolve ~0.6s, then the treatment's hold and
+   release), and on close the envelope eases home over ~0.9s. */
+var SIB_MODES = ['hold', 'flash', 'recede', 'mist'];
+var sibMode = 'hold';   /* Enunciation (hold) is the default: the strongest form first */
+try{ var sibSaved = localStorage.getItem('fieldSkySiblings'); if(SIB_MODES.indexOf(sibSaved) >= 0) sibMode = sibSaved; }catch(e){}
+var SIBREL = null;      /* a release in flight: { p, it, t0, env0 } */
+function sibEnvAt(now){
+  if(!window._burstP || typeof sibMode === 'undefined' || sibMode === 'mist') return { env: 0, gone: 0 };
+  var age = (now - (window._burstT0 || now)) / 1000;
+  var ramp = Math.min(1, age / 0.6); ramp = ramp * ramp * (3 - 2 * ramp);
+  if(sibMode === 'hold') return { env: ramp, gone: 0 };
+  if(sibMode === 'recede'){
+    if(age < 3.0) return { env: ramp, gone: 0 };
+    return { env: ramp * Math.max(0, 1 - (age - 3.0) / 2.4), gone: 0 };
+  }
+  /* flash: resolve, hold about a second, then dissolve completely —
+     below even the rest state — while the card stays open */
+  if(age < 1.6) return { env: ramp, gone: 0 };
+  var fd = Math.min(1, (age - 1.6) / 0.7);
+  return { env: ramp * (1 - fd), gone: fd };
+}
+function clearSibStyles(o){
+  o.el.style.color = ''; o.el.style.textShadow = ''; o.el.style.opacity = '';
+  o.el.style.filter = ''; o.el.style.zIndex = '';
+  o.el.style.visibility = ''; o.el.style.pointerEvents = '';
+  o.lastOp = null; o.lastB = -1; o.lastTr = null; o.lastZi = null; o.lit = false; o.shOn = false;
+  o.lastRq = -1; o._pe = ''; o._vis = ''; o._ltx = null; o._lty = null; o._blurS = null;
+}
+function sibBasis(o){
+  /* the full size the chosen copy actually wears right now, read
+     from its own rendered transform (its f is a sawtooth between the
+     renderer's proximity decay and the burst's floor, so the formula
+     alone would overshoot it); formula fallback for the first frames */
+  var it = window._burstIt || (SIBREL ? SIBREL.it : null);
+  if(it && it.el){
+    var mm = /scale\(([\d.]+)\)/.exec(it.el.style.transform || '');
+    if(mm) return parseFloat(mm[1]);
+  }
+  return (1 + 1.0 * surgeK) * (0.94 + 0.10 * ((it ? it._D : o._D) || 0));
+}
+function applySib(o, env, gone, txF, tyF, scF, Rq, basis){
+  var el = o.el;
+  if(gone >= 1){ el.style.opacity = '0'; el.style.visibility = 'hidden'; return; }
+  /* size: 0.82x of the chosen copy's full size, blended by the envelope */
+  var sc = scF + (basis * 0.82 - scF) * env;
+  var trS2 = 'translate(-50%,-50%) translate(' + txF.toFixed(0) + 'px,' + tyF.toFixed(0) + 'px) scale(' + sc.toFixed(2) + ')';
+  el.style.transform = trS2; o.lastTr = trS2; o._ltx = txF; o._lty = tyF; o._ltT = performance.now();
+  /* opacity: the renderer's own value, raised toward 0.85 by the
+     envelope (the chosen copy holds 1; siblings stay dimmer) */
+  var nOp = Rq * (0.22 + 0.78 * Rq) * (0.78 + 0.22 * (o._D || 0));
+  el.style.opacity = (Math.max(nOp, env * 0.85) * (1 - gone)).toFixed(3);
+  o.lastOp = el.style.opacity;
+  /* blur: the smudge resolves away as the envelope rises */
+  var blurPx = smudgeBlurEff * Math.pow(1 - Rq, 1.6) * (1 - env);
+  el.style.filter = blurPx < 0.05 ? 'none' : 'blur(' + blurPx.toFixed(2) + 'px)';
+  el.style.visibility = 'visible';   /* the enunciation bypasses the depth gate */
+  el.style.color = env > 0.35 ? '#ffe9b0' : '#e8c98a';
+  el.style.textShadow = '0 0 ' + (6 + 10 * env).toFixed(1) + 'px rgba(255,224,160,' + (0.42 * env).toFixed(3) + '),0 0 6px rgba(2,5,12,.8)';
+  el.style.zIndex = String(2 + Math.round(Rq * 40 * (1 - env) + 44 * env));
+}
+var sibSel = document.getElementById('sibDialSel');
+if(sibSel){
+  sibSel.value = sibMode;
+  sibSel.addEventListener('change', function(){
+    sibMode = sibSel.value;
+    try{ localStorage.setItem('fieldSkySiblings', sibMode); }catch(e){}
+    /* a clean handoff: clear any enunciation in flight, then let the
+       new treatment play from the switch if a card is open */
+    if(SIBREL){ instances.forEach(function(o){ if(o.p === SIBREL.p && o !== SIBREL.it) clearSibStyles(o); }); SIBREL = null; }
+    if(window._burstP){
+      instances.forEach(function(o){ if(o.p === window._burstP && o !== window._burstIt) clearSibStyles(o); });
+      window._burstT0 = performance.now();
+    }
+  });
+}
 function igniteBurst(p){
   settleBurst();
   if(!document.getElementById('fieldView').classList.contains('on')) return;
@@ -1085,20 +1199,28 @@ function igniteBurst(p){
     if(d < bd){ bd = d; best = o; }
   });
   if(!best) return;
-  window._burstP = p; window._burstIt = best;
+  window._burstP = p; window._burstIt = best; window._burstT0 = performance.now();
   burstFx.style.left = best.x + 'px'; burstFx.style.top = best.y + 'px';
   burstFx.style.width = Math.max(130, (best.w || 90)*1.15) + 'px'; burstFx.style.height = '54px';
   burstFx.classList.remove('go'); void burstFx.offsetWidth; burstFx.classList.add('go');
 }
 function settleBurst(){
   if(window._burstP){
+    /* under the hold/recede treatments, resolved siblings do not
+       snap home: the release envelope (driven in frame()) eases
+       them back over ~0.9s. The chosen copy settles as it always has. */
+    var envNow = sibEnvAt(performance.now());
+    var release = (sibMode === 'hold' || sibMode === 'recede') && envNow.env > 0.01;
+    if(release){
+      if(SIBREL && SIBREL.p !== window._burstP) instances.forEach(function(o){ if(o.p === SIBREL.p && o !== SIBREL.it) clearSibStyles(o); });
+      /* the size basis freezes at the chosen copy's worn size, so the
+         release does not lurch when the chosen's own transform settles */
+      SIBREL = { p: window._burstP, it: window._burstIt, t0: performance.now(), env0: envNow.env, basis: sibBasis(window._burstIt) };
+    }
     instances.forEach(function(o){
       if(o.p !== window._burstP) return;
-      o.el.style.color = ''; o.el.style.textShadow = ''; o.el.style.opacity = '';
-      o.el.style.filter = ''; o.el.style.zIndex = '';
-      o.el.style.visibility = ''; o.el.style.pointerEvents = '';
-      o.lastOp = null; o.lastB = -1; o.lastTr = null; o.lastZi = null; o.lit = false; o.shOn = false;
-      o.lastRq = -1; o._pe = ''; o._vis = ''; o._ltx = null; o._lty = null; o._blurS = null;
+      if(release && o !== window._burstIt) return;   /* the release manages these */
+      clearSibStyles(o);
     });
   }
   window._burstP = null; window._burstIt = null;
