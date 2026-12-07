@@ -814,6 +814,7 @@ var env={
   W:       function(){ return W; },
   H:       function(){ return H; },
   cardSize:function(){ return { w:0, h:0 }; },
+  perchKinds:[],   /* none of the lab's built-in perches exist on this stage; his rests here are the flower (a click) or nothing */
   drawer:  function(){ return null; },
   drawers: function(){ return {}; },
   surfaces:function(){ return []; },
@@ -824,7 +825,7 @@ var env={
   }
 };
 var sim=createButterflySim(env);
-sim.setWanderOn(false);
+sim.setWanderOn(true);   /* Greg, Dec 7: the workshop animal has his whole being — own time, wander, and giving up on the visitor included. env.perchKinds=[] keeps the lab's furniture off this stage; his own-time life here is notion flights and holds. */
 sim.applyProfile('monarch', SPECIES.id);
 sim.place(W*0.46, H*0.40, 0, 0);
 /* the mirror: page-side copies of the brain's state, refreshed
