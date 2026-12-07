@@ -1039,6 +1039,7 @@ requestAnimationFrame(frame);
 
   var mode='follow', flyStart=-99999;
   var flyDest=null, flyDestName='the box', restPos=null, restName='the box';
+  var flyVia=null; /* the north preference: an approach-shaping waypoint (see flyToPerch) */
   /* the upper border: the field's one own-time perch besides the
      box — a walkable line along the top edge, in the zone of the
      header and the crag. Volition may choose it; service never
@@ -1084,6 +1085,30 @@ requestAnimationFrame(frame);
     var xy=perchXY(p); if(!xy) return;
     attend=null;
     flightSummoned=!!summoned;
+    /* THE NORTH PREFERENCE (Greg's ruling, Dec 7): he prefers to
+       arrive facing north, toward the horizon at the top of the
+       field. A long flight whose direct line would deliver him
+       facing far from north is shaped — a waypoint on the horizon
+       side of the destination, an overshoot and a swing, so the
+       final leg travels northward into the rest. A graded
+       preference inside a directed journey (the summons stays
+       prompt), never a scripted loop, never a pivot at rest:
+       rest keeps the arrival heading, whatever it is.
+       Known seam, measured and left for a later tightening pass:
+       a northward approach can still slide sideways into the
+       perch in its last stretch, and the heading follows the
+       slide — a terminal-corridor waypoint was tried twice and
+       reverted (it cost the summons its promptness and, in its
+       first form, blew him through the perch). The shaping below
+       covers the ruled case: the long, far-from-north approach. */
+    flyVia=null;
+    var dxN=xy.x-bx, dyN=xy.y-by, distN=Math.sqrt(dxN*dxN+dyN*dyN);
+    var offN=Math.abs(Math.atan2(dxN,-dyN))*180/Math.PI;
+    if(distN>260 && offN>95){
+      var rN=fieldRect();
+      flyVia={ x:clamp(xy.x+clamp(dxN*0.3,-120,120), rN.left+40, Math.max(rN.left+41, rN.right-40)),
+               y:clamp(xy.y+clamp(distN*0.5,130,320), rN.top+50, Math.max(rN.top+51, rN.bottom-60)) };
+    }
     flyDest={ x:xy.x, y:xy.y, name:p.n, perchObj:p, box:p.kind==='box' };
     flyDestName=p.n; restPos=null;
     flyStart=performance.now();
@@ -1382,6 +1407,14 @@ requestAnimationFrame(frame);
       if(flyDest){
         if(flyDest.perchObj){ var fxy=perchXY(flyDest.perchObj); if(fxy){ flyDest.x=fxy.x; flyDest.y=fxy.y; } }
         gx=flyDest.x; gy=flyDest.y;
+        /* the north preference: while the shaping waypoint stands,
+           it is the steering target; the perch itself is not
+           landable until the final, northward leg */
+        if(mode==='fly'&&flyVia){
+          var vdx=flyVia.x-bx, vdy=flyVia.y-by;
+          if(Math.sqrt(vdx*vdx+vdy*vdy)<34) flyVia=null;
+          else { gx=flyVia.x; gy=flyVia.y; }
+        }
       }
       else { var c=boxPerch(); gx=c.x; gy=c.y; }
     }
@@ -1430,7 +1463,7 @@ requestAnimationFrame(frame);
       pushUntil=0; vy-=42;
     }
     if(mode!=='fly') catchT=-1;
-    if(mode==='fly'&&catchT<0&&dist<18&&Math.sqrt(vx*vx+vy*vy)<260){
+    if(mode==='fly'&&!flyVia&&catchT<0&&dist<18&&Math.sqrt(vx*vx+vy*vy)<260){
       catchT=0; catchX=bx; catchY=by; catchBob=prevBob; catchBank=prevBank;
     }
     if(mode==='fly'&&catchT>=0){
@@ -1518,7 +1551,15 @@ requestAnimationFrame(frame);
     var spd=Math.min(540, dist*2.1);
     if(mode==='amble'&&sugg&&sugg.phase==='going') spd=Math.min(190, dist*1.4);
     var flare=1;
-    if(mode==='fly'){ flare=clamp(dist/110,0,1); spd=Math.min(spd, 85+430*flare); }
+    if(mode==='fly'){
+      /* the flare is measured to the DESTINATION, not the
+         steering target: while a north-preference waypoint stands,
+         closing on the waypoint must not re-open the throttle for
+         the final leg — that reset is what blew him through the
+         perch to return facing south */
+      var fdist=(flyVia&&flyDest)?Math.sqrt((flyDest.x-bx)*(flyDest.x-bx)+(flyDest.y-by)*(flyDest.y-by)):dist;
+      flare=clamp(fdist/110,0,1); spd=Math.min(spd, 85+430*flare);
+    }
     if(dist<16){ spd*=0.30+0.70*(dist/16); }
     var dvx=0, dvy=0;
     if(dist>0.5){ dvx=dx/dist*spd; dvy=dy/dist*spd; }
@@ -1884,6 +1925,7 @@ requestAnimationFrame(frame);
   var x=0,y=0,vx=0,vy=0, headSm=0, headTgt=null;
   var intent='idle'; /* idle|fly|orbit|takeoff|depart */
   var flyTarget=null, flySpeed=240, flyKind=null, onArrive=null;
+  var flyVia=null; /* the north preference: an approach-shaping waypoint (see goPerch) */
   var orbit=null; /* {cx,cy,cxFn,r,ang,until,kiss,t0,dur,after} */
   var perched=false, perchEl=null, perchFrac=.5, perchDesc=null, perchCustom=null, perchUntil=0, perchAfter=null;
   var takeoff=null; /* {t0,baseX,baseY,then} */
@@ -1980,6 +2022,29 @@ requestAnimationFrame(frame);
     perchEl=p.el; perchFrac=rand(.18,.82); perchDesc=p.desc; perchCustom=p.custom||null;
     if(p.frac!=null) perchFrac=p.frac;
     perchCard=p.cardAnchor||cardAnchorFor(p.el, perchFrac);
+    /* THE NORTH PREFERENCE (Greg's ruling, Dec 7): the animal
+       prefers to arrive facing north, toward the horizon. When a
+       perch flight is more than a short hop and the direct line
+       would deliver him facing far from north, the approach is
+       shaped — a waypoint on the horizon side of the perch, an
+       overshoot and a swing, so the final leg travels northward
+       into the rest. A preference in the path, never a pivot at
+       rest and never a scripted loop. Card-anchored perches are
+       exempt: the card's own geometry (and the guide beat's
+       doorway facing, which outranks this preference) rules
+       there. */
+    flyVia=null;
+    if(!perchCard){
+      var pt0=perchPoint();
+      if(pt0){
+        var dx0=pt0.x-x, dy0=pt0.y-y, dist0=Math.sqrt(dx0*dx0+dy0*dy0);
+        var off0=Math.abs(Math.atan2(dx0,-dy0))*180/Math.PI;
+        if(dist0>240 && off0>95){
+          flyVia={ x:clamp(pt0.x+clamp(dx0*0.3,-110,110), 40, Math.max(41,window.innerWidth-40)),
+                   y:clamp(pt0.y+clamp(dist0*0.5,130,320), 60, Math.max(61,window.innerHeight-50)) };
+        }
+      }
+    }
     intent='fly'; flyKind='perch'; flySpeed=265; onArrive=null;
     perchAfter=after||null;
     if(flyMode) mode=flyMode; else if(mode!=='guide') mode='wander';
@@ -1987,6 +2052,7 @@ requestAnimationFrame(frame);
   }
   var perchDwellNext=9000;
   function landOnPerch(){
+    flyVia=null;
     var pt=perchPoint(); if(!pt){ startWander(); return; }
     x=pt.x; y=pt.y; vx=0; vy=0; perched=true; intent='idle';
     mode='perch';
@@ -2015,6 +2081,7 @@ requestAnimationFrame(frame);
 
   /* ---------------- flight intents ---------------- */
   function startWander(){
+    flyVia=null;
     mode='wander'; intent='fly'; flyKind='wander'; flySpeed=235; onArrive=null;
     flyTarget={x:rand(70,Math.max(90,window.innerWidth-70)), y:rand(90,Math.max(110,window.innerHeight-60))};
   }
@@ -2107,7 +2174,7 @@ requestAnimationFrame(frame);
   function startDepart(upOnly){
     if(!present) return;
     clearTimeout(spawnTimer);
-    perched=false; perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; takeoffEl=null; orbit=null; cardStage=null;
+    perched=false; perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; takeoffEl=null; orbit=null; cardStage=null; flyVia=null;
     mode='depart'; intent='depart';
     if(upOnly){ flyTarget={x:x, y:-90}; }
     else {
@@ -2130,7 +2197,7 @@ requestAnimationFrame(frame);
   function despawnSnap(){
     clearTimeout(spawnTimer);
     present=false; mode='absent'; intent='idle'; perched=false;
-    perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; takeoffEl=null; perchDesc=null; orbit=null; takeoff=null; cardStage=null;
+    perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; takeoffEl=null; perchDesc=null; orbit=null; takeoff=null; cardStage=null; flyVia=null;
     box.style.transition='none';
     box.classList.remove('on');
     void box.offsetWidth;
@@ -2172,7 +2239,7 @@ requestAnimationFrame(frame);
         liftOff(cont);
         takeoffEl=null; takeoffCard=null; /* the rise holds the captured base point */
       } else {
-        perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; takeoffEl=null; orbit=null; takeoff=null;
+        perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; takeoffEl=null; orbit=null; takeoff=null; flyVia=null;
         cont();
       }
       startLoop();
@@ -2349,11 +2416,12 @@ requestAnimationFrame(frame);
       if(x<-46||x>window.innerWidth+46||y<-46||y>window.innerHeight+46){ despawn(); return; }
     }
     else if(intent==='fly'){
-      var tgt=(flyKind==='perch')?perchPoint():flyTarget;
+      var tgt=(flyKind==='perch')?(flyVia||perchPoint()):flyTarget;
       if(!tgt){ if(flyKind!=='perch') startWander(); }
       else {
         var d2=steer(tgt.x, tgt.y, flySpeed, dt, flyKind==='perch'?90:110);
-        if(flyKind==='perch' && d2<9) landOnPerch();
+        if(flyKind==='perch' && flyVia && d2<30){ flyVia=null; }
+        else if(flyKind==='perch' && d2<9) landOnPerch();
         else if(flyKind==='wander' && d2<24){
           wanderLegs++;
           if(wanderLegs>=2 && Math.random()<.65){ wanderLegs=0; wanderOrPerch(); } else startWander();
