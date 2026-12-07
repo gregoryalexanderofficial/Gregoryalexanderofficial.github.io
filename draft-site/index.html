@@ -207,7 +207,8 @@
   .cardHaze b{position:absolute;width:2.5px;height:2.5px;border-radius:50%;background:#e9d5ff;opacity:.25;animation:speckT 3.4s ease-in-out infinite alternate;}
   @keyframes speckT{from{opacity:.08;}to{opacity:.55;}}
   .bcPhotoWrap{width:42%;min-height:330px;overflow:hidden;flex:none;}
-  .bcPhoto{width:100%;height:100%;object-fit:cover;object-position:center 16%;display:block;animation:bcBreathe 14s ease-in-out infinite alternate;}
+  .bcPhoto{width:100%;height:100%;object-fit:cover;object-position:center 16%;display:block;}
+  .bcBreatheWrap{position:relative;width:100%;height:100%;animation:bcBreathe 14s ease-in-out infinite alternate;}
   @keyframes bcBreathe{from{transform:scale(1);}to{transform:scale(1.055);}}
   .bcBody{flex:1;padding:30px 28px 26px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2;}
   .bcName{font-size:31px;font-weight:600;color:#f7efdb;letter-spacing:.01em;line-height:1.12;}
@@ -284,7 +285,7 @@
 <section class="view" id="cardView">
     <div class="cardHaze"><i class="hz1"></i><i class="hz2"></i><i class="hz3"></i><b style="left:38%;top:30%;animation-delay:.2s"></b><b style="left:61%;top:24%;animation-delay:1.1s"></b><b style="left:66%;top:58%;animation-delay:.6s"></b><b style="left:33%;top:64%;animation-delay:1.7s"></b><b style="left:52%;top:18%;animation-delay:2.3s"></b><b style="left:47%;top:74%;animation-delay:.9s"></b></div>
   <div class="bizCard" id="bizCard" role="link" aria-label="Enter Gregory Alexander's site">
-    <div class="bcPhotoWrap"><img class="bcPhoto" src="assets/coy-card.jpg" alt="Gregory Alexander"></div>
+    <div class="bcPhotoWrap"><div class="bcBreatheWrap"><img class="bcPhoto" src="assets/coy-card.jpg" alt="Gregory Alexander"></div></div>
     <div class="bcBody">
       <div class="bcName">Gregory Alexander</div>
       <div class="bcTitles"><span style="white-space:nowrap">Musician</span> · <span style="white-space:nowrap">Interdisciplinary Artist</span> · <span style="white-space:nowrap">Teaching Artist</span> · <span style="white-space:nowrap">Coach</span> · <span style="white-space:nowrap">Facilitator</span></div>
@@ -1940,6 +1941,7 @@ requestAnimationFrame(frame);
   var nextInvestigate=Infinity, wanderLegs=0;
   var cardStage=null, cardDone=false;
   var perchCard=null, takeoffCard=null; /* {u,v} anchors in business-card coordinates */
+  var perchPhoto=null, takeoffPhoto=null; /* {u,v} anchors in the card photo frame's own coordinates */
 
   /* ---------------- card-space anchors ----------------
      The business card sways in 3D (a ruled ±15° circuit), so a perch
@@ -1951,20 +1953,50 @@ requestAnimationFrame(frame);
      own transform (perspective included) places him: he rides the
      sway, and the card's perspective scales him — foreground edge
      larger, background edge smaller — exactly as his position on
-     the card implies. */
+     the card implies.
+     Anchors name the card point under his thorax — his rotation
+     centre, which is where his contact with the surface lives.
+     The render places that centre exactly on the anchor's
+     projection: (x, y) everywhere in this engine is the box's
+     translate point, and the centre renders at (x, y+2) by the
+     box's own geometry, so a card anchor's translate is its
+     projection minus that 2px. The Dec 7 decomposition measured
+     why this matters: the marker rig itself is true to 0.04px,
+     but the old chain (a v=-2 anchor eaten by projectCard's
+     clamp, plus the uncompensated centre offset) stood ~4px off
+     the surface point it named, and Greg's standard is that the
+     anchor may not slide or stand off at all: his body may turn,
+     breathe and bask above it, but the contact point moves only
+     when his legs move it.
+     The card's PHOTO is a second host with its own motion: it
+     breathes (a slow 1→1.055 zoom of the picture inside its
+     frame). A perch on it therefore anchors in the photo frame's
+     own coordinates, projected through markers inside that
+     frame, so he rides the breath exactly as he rides the sway —
+     stood in card coordinates instead, the picture would creep
+     up to ~9px under his feet while he stood still. */
   var cardEl=document.getElementById('bizCard');
+  var photoWrapEl=document.querySelector('.bcBreatheWrap');
+  function makeRigIn(host){
+    var mk=function(){ var s=document.createElement('span'); s.setAttribute('aria-hidden','true');
+      s.style.cssText='position:absolute;width:2px;height:2px;visibility:hidden;pointer-events:none;';
+      host.appendChild(s); return s; };
+    return {m0:mk(), m1:mk(), m2:mk()};
+  }
   var rig=null;
   function makeRig(){
     if(rig || !cardEl) return rig;
-    var mk=function(){ var s=document.createElement('span'); s.setAttribute('aria-hidden','true');
-      s.style.cssText='position:absolute;width:2px;height:2px;visibility:hidden;pointer-events:none;';
-      cardEl.appendChild(s); return s; };
-    rig={m0:mk(), m1:mk(), m2:mk()};
+    rig=makeRigIn(cardEl);
     return rig;
   }
-  function projectCard(u, v){
-    var r=makeRig(); if(!r) return null;
-    var W=cardEl.offsetWidth, H=cardEl.offsetHeight;
+  var photoRig=null;
+  function makePhotoRig(){
+    if(photoRig || !photoWrapEl) return photoRig;
+    photoRig=makeRigIn(photoWrapEl);
+    return photoRig;
+  }
+  function projectIn(r, host, u, v){
+    var W=host.offsetWidth, H=host.offsetHeight;
     u=clamp(u,0,W); v=clamp(v,0,H);
     var sx=(u+40<=W)?1:-1, sy=(v+40<=H)?1:-1;
     r.m0.style.left=(u-1)+'px'; r.m0.style.top=(v-1)+'px';
@@ -1976,6 +2008,14 @@ requestAnimationFrame(frame);
       a:(q1.left+q1.width/2-px)/(sx*40), b:(q1.top+q1.height/2-py)/(sx*40),
       c:(q2.left+q2.width/2-px)/(sy*40), d:(q2.top+q2.height/2-py)/(sy*40) };
   }
+  function projectCard(u, v){
+    var r=makeRig(); if(!r) return null;
+    return projectIn(r, cardEl, u, v);
+  }
+  function projectPhoto(u, v){
+    var r=makePhotoRig(); if(!r) return null;
+    return projectIn(r, photoWrapEl, u, v);
+  }
   function offsetWithinCard(elm){
     var ox=0, oy=0, n=elm;
     while(n && n!==cardEl){ ox+=n.offsetLeft; oy+=n.offsetTop; n=n.offsetParent; }
@@ -1983,10 +2023,10 @@ requestAnimationFrame(frame);
   }
   function cardAnchorFor(elm, frac){
     if(!cardEl || !elm) return null;
-    if(elm===cardEl) return {u:frac*cardEl.offsetWidth, v:-2};
+    if(elm===cardEl) return {u:frac*cardEl.offsetWidth, v:0};
     if(!cardEl.contains(elm)) return null;
     var oa=offsetWithinCard(elm); if(!oa) return null;
-    return {u:oa.x+frac*elm.offsetWidth, v:oa.y-2};
+    return {u:oa.x+frac*elm.offsetWidth, v:oa.y};
   }
 
   /* ---------------- perch candidates ---------------- */
@@ -2014,9 +2054,17 @@ requestAnimationFrame(frame);
     return out;
   }
   function perchPoint(){
+    /* (x, y) is the translate point; his contact — the box's
+       rotation centre — renders at (x, y+2), so a hosted anchor's
+       translate is its projection minus that 2px, and the centre
+       lands exactly on the anchor's surface point */
+    if(perchPhoto){
+      var pp=projectPhoto(perchPhoto.u, perchPhoto.v);
+      if(pp) return {x:pp.x, y:pp.y-2, rect:perchEl?perchEl.getBoundingClientRect():cardEl.getBoundingClientRect(), proj:pp};
+    }
     if(perchCard && cardEl){
       var pr=projectCard(perchCard.u, perchCard.v);
-      if(pr) return {x:pr.x, y:pr.y, rect:cardEl.getBoundingClientRect(), proj:pr};
+      if(pr) return {x:pr.x, y:pr.y-2, rect:cardEl.getBoundingClientRect(), proj:pr};
     }
     if(perchCustom) return perchCustom();
     if(!perchEl) return null;
@@ -2026,7 +2074,13 @@ requestAnimationFrame(frame);
   function goPerch(p, dwellMs, after, flyMode){
     perchEl=p.el; perchFrac=rand(.18,.82); perchDesc=p.desc; perchCustom=p.custom||null;
     if(p.frac!=null) perchFrac=p.frac;
-    perchCard=p.cardAnchor||cardAnchorFor(p.el, perchFrac);
+    /* a perch on the card's photo anchors in the photo frame's
+       own coordinates (see the card-space note above): the frame
+       breathes, and he rides its motion, not the card's alone */
+    perchPhoto=null;
+    if(p.photoAnchor) perchPhoto=p.photoAnchor;
+    else if(p.el && p.el.classList && p.el.classList.contains('bcPhoto')) perchPhoto={u:perchFrac*p.el.offsetWidth, v:0};
+    perchCard=perchPhoto?null:(p.cardAnchor||cardAnchorFor(p.el, perchFrac));
     /* THE NORTH PREFERENCE (Greg's ruling, Dec 7): the animal
        prefers to arrive facing north, toward the horizon. When a
        perch flight is more than a short hop and the direct line
@@ -2039,7 +2093,7 @@ requestAnimationFrame(frame);
        doorway facing, which outranks this preference) rules
        there. */
     flyVia=null;
-    if(!perchCard){
+    if(!perchCard && !perchPhoto){
       var pt0=perchPoint();
       if(pt0){
         var dx0=pt0.x-x, dy0=pt0.y-y, dist0=Math.sqrt(dx0*dx0+dy0*dy0);
@@ -2078,6 +2132,7 @@ requestAnimationFrame(frame);
     if(!perched){ then&&then(); return; }
     perched=false;
     takeoffCard=perchCard;
+    takeoffPhoto=perchPhoto;
     takeoffEl=perchEl; takeoffFrac=perchFrac;
     takeoff={t0:performance.now(), baseX:x, baseY:y, then:then||null};
     intent='takeoff'; perchEl=null; perchCustom=null;
@@ -2179,7 +2234,7 @@ requestAnimationFrame(frame);
   function startDepart(upOnly){
     if(!present) return;
     clearTimeout(spawnTimer);
-    perched=false; perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; takeoffEl=null; orbit=null; cardStage=null; flyVia=null;
+    perched=false; perchEl=null; perchCustom=null; perchCard=null; perchPhoto=null; takeoffCard=null; takeoffPhoto=null; takeoffEl=null; orbit=null; cardStage=null; flyVia=null;
     mode='depart'; intent='depart';
     if(upOnly){ flyTarget={x:x, y:-90}; }
     else {
@@ -2192,7 +2247,7 @@ requestAnimationFrame(frame);
   }
   function despawn(){
     present=false; mode='absent'; intent='idle'; perched=false;
-    perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; perchDesc=null; orbit=null;
+    perchEl=null; perchCustom=null; perchCard=null; perchPhoto=null; takeoffCard=null; takeoffPhoto=null; perchDesc=null; orbit=null;
     box.classList.remove('on');
   }
   /* removal in the same frame, with no fade: the field handoff.
@@ -2202,7 +2257,7 @@ requestAnimationFrame(frame);
   function despawnSnap(){
     clearTimeout(spawnTimer);
     present=false; mode='absent'; intent='idle'; perched=false;
-    perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; takeoffEl=null; perchDesc=null; orbit=null; takeoff=null; cardStage=null; flyVia=null;
+    perchEl=null; perchCustom=null; perchCard=null; perchPhoto=null; takeoffCard=null; takeoffPhoto=null; takeoffEl=null; perchDesc=null; orbit=null; takeoff=null; cardStage=null; flyVia=null;
     box.style.transition='none';
     box.classList.remove('on');
     void box.offsetWidth;
@@ -2242,9 +2297,9 @@ requestAnimationFrame(frame);
       if(perched){
         perchAfter=null;
         liftOff(cont);
-        takeoffEl=null; takeoffCard=null; /* the rise holds the captured base point */
+        takeoffEl=null; takeoffCard=null; takeoffPhoto=null; /* the rise holds the captured base point */
       } else {
-        perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; takeoffEl=null; orbit=null; takeoff=null; flyVia=null;
+        perchEl=null; perchCustom=null; perchCard=null; perchPhoto=null; takeoffCard=null; takeoffPhoto=null; takeoffEl=null; orbit=null; takeoff=null; flyVia=null;
         cont();
       }
       startLoop();
@@ -2296,7 +2351,7 @@ requestAnimationFrame(frame);
     box.style.transform='translate('+x.toFixed(1)+'px,'+(y+(bobPx||0)).toFixed(1)+'px) rotate('+(-headSm*180/Math.PI).toFixed(1)+'deg)';
   }
   function pinPerched(){
-    if(!present || !perched || perchCard) return;
+    if(!present || !perched || perchCard || perchPhoto) return;
     var pt=perchPoint();
     if(!pt) return;
     x=pt.x; y=pt.y;
@@ -2385,12 +2440,17 @@ requestAnimationFrame(frame);
   function updateCardShadow(now, dt){
     var el=makeShadow(); if(!el) return;
     var target=0, targetH=0, au=null, av=null, edge=1;
+    var host=cardEl; /* the surface the shadow lives on: the card, or the breathing photo frame while he stands on it */
     if(present && view==='card'){
       var W=cardEl.offsetWidth, H=cardEl.offsetHeight;
-      if(perched && perchCard){
+      if(perched && perchPhoto){
+        au=perchPhoto.u; av=perchPhoto.v; target=1; targetH=0; host=photoWrapEl;
+      } else if(perched && perchCard){
         au=perchCard.u; av=perchCard.v; target=1; targetH=0;
-      } else if(intent==='takeoff' && takeoffCard && takeoff){
-        au=takeoffCard.u; av=takeoffCard.v; target=1;
+      } else if(intent==='takeoff' && takeoff && (takeoffCard || takeoffPhoto)){
+        var ta=takeoffPhoto||takeoffCard;
+        au=ta.u; av=ta.v; target=1;
+        if(takeoffPhoto) host=photoWrapEl;
         targetH=SHADOW_ALT*Math.min(1,(now-takeoff.t0)/280);
       } else if(!perched){
         var uv=screenToCard(x, y);
@@ -2404,7 +2464,7 @@ requestAnimationFrame(frame);
                  the final approach, so the cast shadow converges
                  into the contact shadow before he touches */
               var dest=null;
-              if(perchCard && flyKind==='perch') dest=perchPoint();
+              if((perchCard || perchPhoto) && flyKind==='perch') dest=perchPoint();
               else if(cardStage && flyTarget) dest=flyTarget;
               if(dest){
                 var dd=Math.sqrt((dest.x-x)*(dest.x-x)+(dest.y-y)*(dest.y-y));
@@ -2425,6 +2485,7 @@ requestAnimationFrame(frame);
       return;
     }
     shadowUV={u:au, v:av};
+    if(host && el.parentNode!==host) host.appendChild(el);
     var off=shadowOffset(shadowH), hf=SHADOW_ALT>0?shadowH/SHADOW_ALT:0;
     el.style.left=(au+off.du).toFixed(1)+'px';
     el.style.top=(av+off.dv).toFixed(1)+'px';
@@ -2495,11 +2556,15 @@ requestAnimationFrame(frame);
     }
     var bob=(perched||intent==='takeoff')?0:Math.sin(flapPhase)*1.7;
     var anch=perched?perchCard:(intent==='takeoff'?takeoffCard:null);
-    var pr3=anch?projectCard(anch.u, anch.v):null;
+    var anchP=perched?perchPhoto:(intent==='takeoff'?takeoffPhoto:null);
+    var pr3=anchP?projectPhoto(anchP.u, anchP.v):(anch?projectCard(anch.u, anch.v):null);
     if(pr3){
       /* adhered to the card: the card's own projection places him, so
-         he rides the sway and takes the perspective of his station */
-      var txp=pr3.x, typ=pr3.y;
+         he rides the sway and takes the perspective of his station.
+         The translate sits 2px above the projection so his rotation
+         centre — his contact with the surface — lands exactly on
+         the anchor's projected point (see perchPoint) */
+      var txp=pr3.x, typ=pr3.y-2;
       if(intent==='takeoff' && takeoff){
         var rp=Math.min(1,(now-takeoff.t0)/280);
         txp+=pr3.c*(-9*rp); typ+=pr3.d*(-9*rp);
@@ -2516,12 +2581,12 @@ requestAnimationFrame(frame);
          ordinary element perch the base is re-read from the
          element's current rect every substep, so a scroll during
          the 280ms rise carries him with his surface exactly */
-      if(!takeoffCard && takeoffEl){
+      if(!takeoffCard && !takeoffPhoto && takeoffEl){
         var tr=takeoffEl.getBoundingClientRect();
         takeoff.baseX=tr.left+takeoffFrac*tr.width; takeoff.baseY=tr.top-2;
       }
       var prog=(now-takeoff.t0)/280;
-      if(prog>=1){ var then=takeoff.then; var bx=takeoff.baseX, by=takeoff.baseY-9; takeoff=null; takeoffCard=null; takeoffEl=null; intent='idle'; x=bx; y=by; then&&then(); }
+      if(prog>=1){ var then=takeoff.then; var bx=takeoff.baseX, by=takeoff.baseY-9; takeoff=null; takeoffCard=null; takeoffPhoto=null; takeoffEl=null; intent='idle'; x=bx; y=by; then&&then(); }
       else { x=takeoff.baseX; y=takeoff.baseY-9*prog; vx=0; vy=0; }
     }
     else if(perched){
@@ -2572,6 +2637,7 @@ requestAnimationFrame(frame);
     return { present:present, mode:mode, x:+x.toFixed(1), y:+y.toFixed(1), view:view, dial:dial,
       perched:perched, headDeg:+(headSm*180/Math.PI).toFixed(1), cardStage:cardStage,
       cardAnchor: perchCard?{u:+perchCard.u.toFixed(1), v:+perchCard.v.toFixed(1)}:null,
+      photoAnchor: perchPhoto?{u:+perchPhoto.u.toFixed(1), v:+perchPhoto.v.toFixed(1)}:null,
       perchDesc: perched?perchDesc:null };
   } };
 
