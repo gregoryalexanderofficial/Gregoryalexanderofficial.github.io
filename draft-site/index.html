@@ -83,7 +83,7 @@
   #card h3{font-size:19px;font-weight:normal;color:#f2d68c;margin-bottom:8px;padding-right:26px;text-decoration:underline dotted rgba(242,214,140,.65);text-underline-offset:4px;}
   #card p{font-size:14.5px;line-height:1.55;color:#ddd8ca;}
   #card .more{display:inline-block;margin-top:13px;font-size:13.5px;font-style:italic;color:#f2d68c;text-decoration:none;border-bottom:1px dotted rgba(242,214,140,.6);cursor:pointer;background:none;border-top:none;border-left:none;border-right:none;padding:0;}
-  #cardClose{position:absolute;top:9px;right:13px;background:none;border:none;color:#98a2b8;font-size:19px;cursor:pointer;}
+  #cardClose{position:absolute;top:5px;right:8px;background:none;border:none;color:#98a2b8;font-size:19px;cursor:pointer;padding:6px 10px;}
 
   /* ---------- rooms ---------- */
   .roomWrap{max-width:760px;margin:0 auto;padding:110px 22px 70px;}
@@ -97,7 +97,7 @@
   .roomWrap li{font-size:16px;line-height:1.6;color:#ddd8ca;margin-bottom:5px;}
   .waysIn{display:flex;flex-wrap:wrap;gap:9px;margin:6px 0 20px;}
   .waysIn button{background:rgba(16,22,40,.85);border:1px solid rgba(217,210,192,.3);border-radius:999px;color:#d9d2c0;
-    font-size:13.5px;padding:6px 14px;cursor:pointer;}
+    font-size:13.5px;padding:10px 15px;cursor:pointer;}
   .waysIn button:hover{border-color:rgba(242,214,140,.8);color:#f2d68c;}
   .reach{margin-top:34px;border-top:1px solid rgba(217,210,192,.22);padding-top:20px;}
   .reach p{font-size:15.5px;}
@@ -111,7 +111,7 @@
   .pageWrap .lede{font-style:italic;color:#c8cfdd;margin-bottom:10px;font-size:16px;}
   .pageWrap h3{font-weight:normal;font-size:25px;letter-spacing:.03em;color:#f2d68c;margin:38px 0 12px;}
   .pageWrap h3 a{color:#f2d68c;text-decoration:none;border-bottom:1px dotted rgba(242,214,140,.5);}
-  .pageWrap .phr{display:inline-block;margin:0 14px 9px 0;font-size:15.5px;color:#d9d2c0;text-decoration:none;border-bottom:1px dotted rgba(217,210,192,.35);cursor:pointer;background:none;border-top:none;border-left:none;border-right:none;padding:0;}
+  .pageWrap .phr{display:inline-block;margin:0 14px 9px 0;font-size:15.5px;color:#d9d2c0;text-decoration:none;border-bottom:1px dotted rgba(217,210,192,.35);cursor:pointer;background:none;border-top:none;border-left:none;border-right:none;padding:7px 2px;}
   .pageWrap .phr:hover{color:#f2d68c;}
   .pageWrap p{font-size:16.5px;line-height:1.68;color:#ddd8ca;margin-bottom:16px;}
   .pageWrap img.hero{width:100%;max-height:360px;object-fit:cover;border-radius:10px;margin:10px 0 24px;}
@@ -235,13 +235,18 @@
   .bcSpec{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(100deg,transparent 28%,rgba(255,246,220,.16) 50%,transparent 72%);background-size:230% 100%;mix-blend-mode:screen;animation:bcSpec 10.35s ease-in-out infinite;}
   @keyframes bcSpec{0%,50%,100%{opacity:.12;background-position:64% 0;}25%,75%{opacity:.85;background-position:36% 0;}}
   @media(max-width:560px){ .bizCard{flex-direction:column;} .bcPhotoWrap{width:100%;height:235px;min-height:0;} .bcBody{padding:24px 22px 22px;} .bcName{font-size:27px;} }
-  #bfly{position:absolute;left:0;top:0;width:58px;height:48px;margin:-21px 0 0 -29px;pointer-events:none;z-index:60;opacity:0;transition:opacity .45s ease;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35));}
+  #bfly{position:fixed;left:0;top:0;width:62px;height:52px;margin:-23px 0 0 -31px;pointer-events:none;z-index:90;opacity:0;transition:opacity .45s ease;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35));will-change:transform;transform-origin:31px 26px;}
   #bfly.on{opacity:.96;}
-  #bfly svg{display:block;width:100%;height:100%;overflow:visible;}
-  #bfly .wL{transform-box:view-box;transform-origin:50px 42px;animation:flapL .55s ease-in-out infinite alternate;}
-  #bfly .wR{transform-box:view-box;transform-origin:50px 42px;animation:flapR .55s ease-in-out infinite alternate;}
-  @keyframes flapL{from{transform:perspective(95px) rotateY(11deg);}to{transform:perspective(95px) rotateY(54deg);}}
-  @keyframes flapR{from{transform:perspective(95px) rotateY(-11deg);}to{transform:perspective(95px) rotateY(-54deg);}}
+  /* the photographic skin: layered specimen photographs, seated so
+     the frame's thorax anchor (50% 33.45%) lands on the body point,
+     as in the laboratory (monarch-photo: 1200x851 at 62px wide) */
+  #bfly .pskin{position:absolute;left:0;top:11.3px;width:62px;height:44px;pointer-events:none;}
+  #bfly .pskin img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;}
+  #bfly .pskin .wL,#bfly .pskin .wR{transform-box:border-box;}
+  /* the auric burst: a small purple halo that blooms at the animal
+     the moment its time becomes its own (the laboratory's layer) */
+  #auricBurst{position:fixed;left:0;top:0;width:180px;height:180px;margin:-90px 0 0 -90px;border-radius:50%;pointer-events:none;z-index:100;opacity:0;
+    background:radial-gradient(circle,rgba(190,150,255,0) 0%,rgba(178,132,255,.34) 42%,rgba(150,100,255,.15) 62%,rgba(150,100,255,0) 72%);}
   @media (max-width:640px){ #portalView .pFrame{inset:10px;} #portalView .pInner{padding-bottom:9vh;} }
   /* BASICS — lamplit cottage warmth (subtle pass, Nov 25) */
   #basicsView{background:radial-gradient(1100px 480px at 50% -60px, rgba(255,193,105,.38), rgba(255,193,105,0) 62%),linear-gradient(180deg,#faeed4,#f4e1ba 55%,#eccd9f);}
@@ -250,6 +255,18 @@
   #basicsView .hireCard{border:1px solid rgba(166,98,32,.38);box-shadow:0 8px 26px rgba(150,84,18,.14);}
   #basicsView .companyCard{border-color:rgba(166,98,32,.30);}
   #basicsView .photoStrip img{box-shadow:0 4px 16px rgba(120,64,14,.20);}
+  /* BASICS all-media fold (backlog #18) */
+  .mediaFold{margin:24px 0 8px;background:rgba(255,252,244,.9);border:1px solid rgba(166,98,32,.38);border-radius:12px;padding:4px 18px 14px;box-shadow:0 8px 26px rgba(150,84,18,.14);}
+  .mediaFold summary{cursor:pointer;font-size:19.5px;color:#8a3c0c;padding:13px 0 8px;}
+  .mediaFold>p{font-size:15px;color:#5a4632;}
+  /* PHONE NAV REPAIR (Dec 6 pass): at phone width the name takes its own line and
+     the links take the next, so the two never interleave. Desktop is untouched. */
+  @media (max-width:640px){
+    #nav{flex-wrap:wrap;padding:10px 14px 9px;row-gap:2px;}
+    #nav .name{font-size:12.5px;letter-spacing:.18em;}
+    #nav .links{display:flex;flex-wrap:wrap;}
+    #nav .links a{margin-left:0;margin-right:15px;font-size:14.5px;padding:5px 0;}
+  }
 </style>
 </head>
 <body>
@@ -280,7 +297,7 @@
   </div>
 </section>
 <section class="view" id="portalView">
-  <div class="pVid"><video autoplay muted loop playsinline preload="auto" poster="assets/lake-poster.jpg"><source src="assets/portal-loop.mp4" type="video/mp4"></video></div>
+  <div class="pVid"><video autoplay muted loop playsinline preload="auto" poster="assets/lake-poster.jpg"><source src="assets/portal-grin-loop.mp4" type="video/mp4"></video></div>
   <div class="pVeil"></div><div class="pFrame"></div>
   <div class="pInner">
     <div class="pKick">A threshold</div>
@@ -307,24 +324,8 @@
 
 <!-- FIELD -->
 <section class="view" id="fieldView">
-<div id="bfly"><svg viewBox="0 0 100 84" aria-hidden="true"><defs>
-<linearGradient id="monG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7a832"/><stop offset=".55" stop-color="#ef8420"/><stop offset="1" stop-color="#dd6a0e"/></linearGradient>
-<g id="wingsL">
-<path d="M50,38 C38,15 15,5 6,12 C-1,18 3,31 14,37 C25,43 41,45 50,44 Z" fill="#1c130b"/>
-<path d="M50,46 C39,46 23,48 17,57 C11,65 18,75 28,75 C39,75 47,62 50,54 Z" fill="#1c130b"/>
-<path d="M49,39 C40,21 21,12 13,16 C7,20 10,29 18,34 C27,39 40,41 49,42 Z" fill="url(#monG)"/>
-<path d="M48,47 C40,48 29,50 24,56 C19,62 23,69 30,69 C38,69 45,60 48,53 Z" fill="url(#monG)"/>
-<path d="M47,40 C37,29 25,21 15,17 M47,41 C35,36 23,31 14,29 M47,50 C39,54 31,60 26,66" stroke="#2a1a0c" stroke-width="1.1" fill="none" opacity=".55"/>
-<circle cx="10" cy="19" r="1.7" fill="#fdf6e3"/><circle cx="7.5" cy="26" r="1.7" fill="#fdf6e3"/><circle cx="12" cy="33" r="1.6" fill="#fdf6e3"/><circle cx="20" cy="38.5" r="1.5" fill="#fdf6e3"/>
-<circle cx="19" cy="61" r="1.6" fill="#fdf6e3"/><circle cx="24" cy="68" r="1.6" fill="#fdf6e3"/><circle cx="32" cy="71.5" r="1.5" fill="#fdf6e3"/>
-</g></defs>
-<g class="wL"><use href="#wingsL"/></g>
-<g class="wR"><use href="#wingsL" transform="translate(100,0) scale(-1,1)"/></g>
-<path d="M48.5,27 C45,18 39,13 33,11 M51.5,27 C55,18 61,13 67,11" stroke="#241a10" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-<circle cx="32.5" cy="10.8" r="1.9" fill="#241a10"/><circle cx="67.5" cy="10.8" r="1.9" fill="#241a10"/>
-<ellipse cx="50" cy="45" rx="3.4" ry="14" fill="#241a10"/>
-<circle cx="50" cy="29" r="3.6" fill="#241a10"/>
-</svg></div>
+<div id="bfly"><div class="skin pskin" data-skin="monarch-photo"><img class="wL" style="transform-origin:50% 33.45%" src="assets/photo-monarch-l.png" alt=""><img class="wR" style="transform-origin:50% 33.45%" src="assets/photo-monarch-r.png" alt=""><img src="assets/photo-monarch-b.png" alt="Monarch butterfly specimen photograph"></div></div>
+<div id="auricBurst" aria-hidden="true"></div>
   <canvas id="dust"></canvas>
   <div id="field"></div>
   <div id="fieldHead">
@@ -364,6 +365,14 @@
       <div class="trk"><div class="tt">I'm Letting You Go</div><audio controls preload="none" src="assets/anyday-letting-you-go.mp3"></audio></div>
     </div>
   </div>
+  <details class="mediaFold"><summary>All media, in one place</summary>
+    <p>The recordings and clips that live elsewhere on the site, gathered behind one opener: the Pirate songs from the listening room, and the one-take woods video.</p>
+    <div class="albumBox"><img src="assets/pirate.jpg" alt="The Absent-Minded Pirate artwork"><div class="tracks">
+      <div class="trk"><div class="tt">I Wanna Be Yours, from The Absent-Minded Pirate (written by Billy Lucas)</div><audio controls preload="none" src="assets/pirate-i-wanna-be-yours.mp3"></audio></div>
+      <div class="trk"><div class="tt">Dear Ida Mae, from The Absent-Minded Pirate (written by Billy Lucas)</div><audio controls preload="none" src="assets/pirate-dear-ida-mae.mp3"></audio></div>
+    </div></div>
+    <div class="vidWrap"><video controls preload="none" poster="assets/woods.jpg" src="assets/woods-clip.mp4"></video></div>
+  </details>
   <h3 class="basicsSec">The company he keeps</h3>
   <p class="companyNote">Bands he is in, projects he has done, and friends he has joined on stage.</p>
   <div class="companyRow">
@@ -484,6 +493,11 @@ create:{ kick:'Create', title:'Make something together', sub:'commissions, devis
 listen:{ kick:'Witness', title:'Listen & watch', sub:'the work, as it exists so far', img:'assets/album.jpg',
   body:'<p>A singer and multi-instrumentalist described as a "deeply gifted vocalist" and "magician." An easy way to find the recordings: hear him sing, watch him play, watch him perform.</p>'
   + '<p>He recorded an album, "Any Day: Greg Alexander sings the songs of Ryan Fauber." He performs "The Absent-Minded Pirate," written by Billy Lucas. He plays with Sparrowji, Mystic Revival, and Awakened Hearts, and co-leads the song circles of Home Street Music.</p>'
+  + '<h4>The Absent-Minded Pirate: two songs, press play</h4><p>From Billy Lucas\u2019s musical "The Absent-Minded Pirate": words and music by Billy Lucas, performed by Greg, who sang lead on the cast recording.</p>'
+  + '<div class="albumBox"><img src="assets/pirate.jpg" alt="The Absent-Minded Pirate artwork"><div class="tracks">'
+  + '<div class="trk"><div class="tt">I Wanna Be Yours</div><audio controls preload="none" src="assets/pirate-i-wanna-be-yours.mp3"></audio></div>'
+  + '<div class="trk"><div class="tt">Dear Ida Mae</div><audio controls preload="none" src="assets/pirate-dear-ida-mae.mp3"></audio></div>'
+  + '</div></div>'
   + '<h4>Any Day: three tracks, press play</h4><div class="albumBox"><img src="assets/album.jpg" alt="Any Day album cover"><div class="tracks">'
   + '<div class="trk"><div class="tt">Are You With Me</div><audio controls preload="none" src="assets/anyday-are-you-with-me.mp3"></audio></div>'
   + '<div class="trk"><div class="tt">Heart of the Matter</div><audio controls preload="none" src="assets/anyday-heart-of-the-matter.mp3"></audio></div>'
@@ -872,6 +886,8 @@ function route(){
   document.body.classList.toggle('portalOn', name === 'portal');
   document.body.classList.toggle('cardOn', name === 'card');
   closeCard();
+  var pv = document.querySelector('#portalView video');
+  if(pv){ if(name === 'portal'){ var pr = pv.play(); if(pr && pr.catch) pr.catch(function(){}); } else pv.pause(); }
   if(name === 'room') renderRoom(parts[1] || 'study');
   if(name === 'field'){ layout(); }
   if(name !== 'field') window.scrollTo(0,0);
@@ -888,23 +904,7 @@ window.addEventListener('hashchange', route);
   });
   cv.addEventListener('pointerleave', function(){ door.style.setProperty('--prox', 0); });
 })();
-(function(){
-  var fv = document.getElementById('fieldView'), bf = document.getElementById('bfly');
-  if(!fv || !bf) return;
-  var tx = 300, ty = 200, x = tx, y = ty, seen = false, t0 = performance.now();
-  function aim(e){ var r = fv.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; if(!seen){ x = tx; y = ty; seen = true; } bf.classList.add('on'); }
-  fv.addEventListener('pointermove', aim);
-  fv.addEventListener('pointerdown', aim);
-  fv.addEventListener('pointerleave', function(){ bf.classList.remove('on'); });
-  (function loop(now){
-    requestAnimationFrame(loop);
-    if(!document.body.classList.contains('fieldOn')) return;
-    x += (tx - x) * 0.16; y += (ty - y) * 0.16;
-    var bob = Math.sin((now - t0) / 480) * 3.2;
-    var tilt = Math.max(-16, Math.min(16, (tx - x) * 0.35));
-    bf.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (y + bob).toFixed(1) + 'px) rotate(' + tilt.toFixed(1) + 'deg)';
-  })(t0);
-})();
+
 (function(){
   var lb = document.getElementById('lightbox'), im = document.getElementById('lbImg'), list = [], idx = 0;
   function show(){ if(list.length){ im.src = list[idx]; } }
@@ -956,6 +956,1223 @@ renderEverything();
 renderAbout();
 route();
 requestAnimationFrame(frame);
+</script>
+<script>
+'use strict';
+/* ============ THE FIELD ANIMAL ============
+   The laboratory's butterfly (butterfly-f-worlds.html), ported as he
+   currently stands and adapted to the Field of Possibilities.
+   Fixed world: Earth (gRel 1, rhoRel 1), stage gravity only.
+   Species monarch, skin photographic. Coordinates: the sim runs in
+   viewport px (the animal and the card are both fixed-position);
+   window.__field.state() reports field-local px.
+   Furniture mapping: the light is the visitor's pointer (the field's
+   window tracking, rx/ry); a phrase click is a summons (transit to
+   the phrase, a brief attendance flutter, then a directed flight to
+   the open card and a landing on its top edge at 68% of its width);
+   an empty-field click is a recommendation; phrases are the perches
+   of its own time, and a perched animal rides a phrase's drift.
+   No worlds, no radial, no drawers or menus, no constellations,
+   no 3D. Legs and the segmented abdomen exist on drawn skins only,
+   so the photographic body carries no drawn anatomy. */
+(function(){
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+  var fv=document.getElementById('fieldView');
+  var bf=document.getElementById('bfly');
+  var cardEl=document.getElementById('card');
+  var auricEl=document.getElementById('auricBurst');
+  var wL=bf.querySelector('.pskin .wL'), wR=bf.querySelector('.pskin .wR');
+  if(!fv||!bf||!wL||!wR) return;
+
+  /* the animal's physics: the laboratory's constants, Earth fixed */
+  var G0=300, L0=2400, T0=2600, BASE_FREQ=3.3;
+  var KD=0.0017, KL_G=0.0068;
+  var AMP=1.0, CLAPM=1.0, GLIDECAP=1.4, RESTFOLD=0;
+  var MEAN_CURVE=0.311;
+  var DEPTH_MIN=0.04, DEPTH_MAX=1.30, KP=0.0016, KI=0.0022;
+  var gRel=1, rhoRel=1;
+
+  /* simulation state (laboratory names kept) */
+  var vx=0, vy=0, phase=0, wingPos=0, gliding=false, glideKind='';
+  var flapTime=0, glideTime=0, descentMeter=0, pitchRot=0, pitchBlend=0;
+  var clapAmt=0, clapProf=0, takeoffUntil=-99999, lastMode='follow';
+  var grounded=false, foldAmt=0, bankSm=0;
+  var catchT=-1, catchX=0, catchY=0, restSince=0, restPerch=null, holdSince=0, lastDist=0;
+  var SETTLE_T=0.65, prevBob=0, prevBank=0, catchBob=0, catchBank=0;
+  var wanderOn=true, wanderActive=false, wanderLeg=0, wanderStart=0, wanderNext=0, wanderHome=null, wanderHomeBox=false, wanderFromPerch=false;
+  var DWELL_MIN=5000, DWELL_MAX=10000, dwellEnd=0, restOnBox=false;
+  var restMode='S', restCycP=5, restCycA=0.4;
+  function chooseRestMode(keep){
+    if(keep&&Math.random()<0.75) return;
+    restMode=Math.random()<0.5?'T':'S';
+    restCycP=3.8+Math.random()*2.4;
+    restCycA=0.34+Math.random()*0.16;
+  }
+  var flightSummoned=false, restSummoned=false;
+  /* attendance: the summons sequence. The field's flutter is brief
+     by the site's ruling: a beat at the phrase, not the laboratory's
+     full acknowledgment. */
+  var attend=null;
+  var ACK_MIN=1000, ACK_MAX=2000;
+  var attendPVy=0;
+  /* the recommendation */
+  var sugg=null;
+  var SUGG_TTL=45000;
+  var SUGG_RMIN=120, SUGG_RMAX=180;
+  var amblePVy=0;
+  var pendingRevoke=false, pendingRevokeAt=0;
+  /* its own time: the engagement layer (throttle standing at 7s) */
+  var lastEngage=performance.now(), throttleMs=7000, ownThing=false, ownSince=0;
+  /* the leg-led departure: legs first, then wings (PUSH_MS) */
+  var pushT0=0, pushUntil=0;
+  var PUSH_MS=300;
+  /* the ground: touched, gathered, left (see groundTick) */
+  var groundSince=0, groundBeat=0, groundDecided=false, groundGo=false;
+  /* the controller */
+  var depthInt=0.70, depthCmd=0.70, beatDepth=0.70, beatFreqRatio=1.0, demand=0;
+  var lastCyc=0;
+  /* heading: one law (see headingTick) */
+  var headTgt=null, headSm=0, headLast=null, headRest=false;
+
+  var mode='follow', flyStart=-99999;
+  var flyDest=null, flyDestName='the box', restPos=null, restName='the box';
+  var goal=null;
+  var px=-9999, py=-9999, tx=0, ty=0, bx=0, by=0, seen=false, t0=performance.now();
+  var fieldOn=false, wasOn=false;
+
+  function fieldRect(){ return fv.getBoundingClientRect(); }
+  function floorY(){ return fieldRect().bottom-6; }
+  function maxMeanLift(){ return L0*rhoRel*DEPTH_MAX*DEPTH_MAX*1.15*1.15*MEAN_CURVE; }
+  function canFly(){ return maxMeanLift() > G0*gRel*1.03; }
+
+  /* the card's perch: on its top edge, 68% of the width from the
+     left, the anchor 4px above the edge line (the laboratory's
+     boxPerch, read off the card's own rect) */
+  function boxPerch(){
+    var r=cardEl.getBoundingClientRect();
+    return { x:r.left + r.width*0.68, y:r.top - 4 };
+  }
+  var BOX_OBJ={ kind:'box', n:'the box' };
+  function perchXY(p){
+    if(!p) return null;
+    if(p.kind==='box') return boxPerch();
+    if(p.kind==='phrase'&&p.inst){ var r=fieldRect(); return { x:r.left+p.inst.x, y:r.top+p.inst.y }; }
+    return { x:p.x, y:p.y };
+  }
+  function samePerch(a,b){ return !!a&&!!b&&a.kind===b.kind&&a.inst===b.inst; }
+  /* the destinations volition may choose from: the field's phrases */
+  function perchOptions(exclude){
+    var opts=[];
+    if(typeof instances==='undefined') return opts;
+    for(var i=0;i<instances.length;i++){ var it=instances[i];
+      if(it.hidden) continue;
+      var p={ kind:'phrase', inst:it, n:it.p.t };
+      if(samePerch(p,exclude)) continue;
+      opts.push(p);
+    }
+    return opts;
+  }
+
+  function setGoal(x,y,name){ attend=null; goal={ x:x, y:y, name:name }; mode='goal'; }
+  function clearGoal(){ goal=null; if(mode==='goal'||mode==='hold') mode='follow'; }
+  function startFlight(summoned){ flyToPerch(BOX_OBJ,summoned); }
+  function flyToPerch(p,summoned){
+    if(summoned){ summonsEngage(); sugg=null; }
+    var xy=perchXY(p); if(!xy) return;
+    attend=null;
+    flightSummoned=!!summoned;
+    flyDest={ x:xy.x, y:xy.y, name:p.n, perchObj:p, box:p.kind==='box' };
+    flyDestName=p.n; restPos=null;
+    flyStart=performance.now();
+    mode='fly';
+  }
+  function startAttend(inst){
+    var r=fieldRect();
+    attend={ inst:inst, x:r.left+inst.x, y:r.top+inst.y, name:inst.p.t,
+      th:Math.random()*6.283, dir:1, prec:Math.random()*6.283, ph:Math.random()*6.283,
+      revAt:performance.now()+14000+Math.random()*16000,
+      phase:'transit', ackEnd:0 };
+    flyDest=null; restPos=null; mode='attend';
+  }
+
+  /* ============ engagement: the light, and whose time it is ============ */
+  function aim(x,y,isDown){
+    if(x<=0&&y<=0) return;   /* a synthetic corner event is not the light */
+    px=x; py=y; tx=x; ty=y;
+    if(!fieldOn) return;
+    if(!seen){ seen=true; }
+    if(isDown&&ownThing){
+      pendingRevoke=true; pendingRevokeAt=performance.now();
+      lastEngage=performance.now();
+    } else {
+      noteEngage();
+      if(!wanderFromPerch) cancelWander();
+    }
+  }
+  window.addEventListener('pointermove',function(e){ aim(e.clientX,e.clientY,false); },true);
+  window.addEventListener('pointerdown',function(e){ aim(e.clientX,e.clientY,true); },true);
+  window.addEventListener('wheel',function(){ if(fieldOn) noteEngage(); },{passive:true});
+  window.addEventListener('keydown',function(){ if(fieldOn) noteEngage(); });
+  function noteEngage(){
+    lastEngage=performance.now();
+    if(ownThing) exitOwnThing();
+  }
+  function summonsEngage(){
+    pendingRevoke=false;
+    lastEngage=performance.now();
+    if(ownThing) exitOwnThing();
+  }
+  function exitOwnThing(){
+    if(!ownThing) return;
+    ownThing=false; ownSince=0;
+    if(mode==='amble'){ sugg=null; mode='follow'; }
+    else if(mode==='rest'&&!restSummoned){
+      clearVolition();
+      restPerch=null; restOnBox=false;
+      mode='follow';
+    } else if(wanderActive){
+      cancelWander();
+    }
+  }
+  function revokeTick(now){
+    if(pendingRevoke&&now-pendingRevokeAt>700){ pendingRevoke=false; if(ownThing) exitOwnThing(); }
+  }
+  var auricAnim=null, auricLast=0;
+  function auricBurst(){
+    if(!auricEl) return;
+    auricLast=performance.now();
+    auricEl.style.left=bx+'px'; auricEl.style.top=by+'px';
+    if(auricAnim) auricAnim.cancel();
+    auricAnim=auricEl.animate([
+      { transform:'scale(.35)', opacity:0 },
+      { transform:'scale(.85)', opacity:.9, offset:.3 },
+      { transform:'scale(1.6)', opacity:0 }
+    ],{ duration:2000, easing:'ease-out' });
+  }
+  function engageTick(now){
+    if(ownThing||!wanderOn||!seen||!fieldOn) return;
+    if(grounded&&mode!=='rest') return;
+    if(now-lastEngage<throttleMs) return;
+    if(mode==='attend'||mode==='fly'||mode==='goal') return;
+    if(mode==='rest'&&restSummoned) return;
+    if(mode==='hold'&&!wanderActive) clearGoal();
+    ownThing=true; ownSince=now;
+    auricBurst();
+    if(mode==='follow'&&canFly()&&!cardEl.classList.contains('open')) startWander(now);
+  }
+
+  /* ============ volition ============ */
+  function cancelWander(){
+    if(!wanderActive) return;
+    wanderActive=false; wanderLeg=0; wanderHome=null; wanderHomeBox=false; wanderFromPerch=false;
+    if(mode==='fly'){ mode='follow'; flyDest=null; }
+    else if(mode==='goal'||mode==='hold'){ clearGoal(); }
+  }
+  function clearVolition(){
+    wanderActive=false; wanderLeg=0; wanderHome=null; wanderHomeBox=false; wanderFromPerch=false;
+  }
+  function suggBiasedPerch(opts){
+    if(sugg&&sugg.phase==='pending'&&Math.random()<0.65){
+      var best=null, bd=Infinity;
+      for(var i=0;i<opts.length;i++){
+        var xy=perchXY(opts[i]); if(!xy) continue;
+        var ddx=xy.x-sugg.x, ddy=xy.y-sugg.y, dd=ddx*ddx+ddy*ddy;
+        if(dd<bd){ bd=dd; best=opts[i]; }
+      }
+      if(best) return best;
+    }
+    return opts[Math.floor(Math.random()*opts.length)];
+  }
+  function startWander(now){
+    wanderActive=true; wanderStart=now; wanderHomeBox=false; wanderFromPerch=false;
+    var opts=perchOptions(restPerch);
+    if(opts.length){ wanderLeg=1; flyToPerch(suggBiasedPerch(opts)); }
+    else wanderActive=false;
+  }
+  function startPerchVolition(now){
+    wanderActive=true; wanderStart=now; wanderFromPerch=true;
+    var r=fieldRect();
+    if(restOnBox){
+      wanderLeg=2; wanderHomeBox=true; wanderHome=null;
+      var bp=boxPerch();
+      var angB=Math.random()*Math.PI*2, radB=130+Math.random()*100;
+      var gxB=clamp(bp.x+Math.cos(angB)*radB, r.left+40, Math.max(r.left+41, r.right-40));
+      var gyB=clamp(bp.y-40-Math.random()*110, r.top+50, Math.max(r.top+51, r.bottom-160));
+      setGoal(gxB,gyB,'a notion of its own');
+      return;
+    }
+    var opts=perchOptions(restPerch);
+    if(restPerch&&opts.length&&Math.random()<0.38){
+      wanderLeg=1; wanderHomeBox=false;
+      flyToPerch(suggBiasedPerch(opts));
+    } else if(restPerch){
+      wanderLeg=2; wanderHome=restPerch; wanderHomeBox=false;
+      var ang3=Math.random()*Math.PI*2, rad3=180+Math.random()*140;
+      var suggLive=(sugg&&sugg.phase==='pending');
+      if(suggLive) ang3=Math.atan2(sugg.y-by,sugg.x-bx)+(Math.random()-0.5)*1.7;
+      var gx3=clamp(bx+Math.cos(ang3)*rad3, r.left+40, Math.max(r.left+41, r.right-40));
+      var gy3=suggLive?clamp(by+Math.sin(ang3)*rad3, r.top+60, Math.max(r.top+61, r.bottom-170)):clamp(by-70-Math.random()*130, r.top+60, Math.max(r.top+61, r.bottom-170));
+      setGoal(gx3,gy3,'a notion of its own');
+    } else { wanderActive=false; }
+  }
+  function wanderTick(now){
+    if(wanderActive){
+      if(wanderLeg===2&&mode==='hold'&&now-holdSince>2200){
+        if(wanderHomeBox){ wanderLeg=3; startFlight(); }
+        else if(wanderHome){ wanderLeg=3; flyToPerch(wanderHome); }
+      }
+      if(now-wanderStart>30000){ wanderActive=false; wanderLeg=0; wanderHomeBox=false; wanderFromPerch=false; wanderNext=now+40000; }
+      return;
+    }
+    if(mode==='attend'&&attend){
+      var adx2=attend.x-bx, ady2=attend.y-by;
+      if(attend.phase==='transit'){
+        if(Math.sqrt(adx2*adx2+ady2*ady2)<60){ attend.phase='ack'; attend.ackEnd=now+ACK_MIN+Math.random()*(ACK_MAX-ACK_MIN); }
+      } else if(now>=attend.ackEnd){
+        if(cardEl.classList.contains('open')){
+          if(canFly()){ attend=null; startFlight(true); }
+          else attend.ackEnd=now+1500;
+        } else { attend=null; mode='follow'; }
+      }
+      return;
+    }
+    if(!wanderOn||!seen) return;
+    if(grounded&&mode!=='rest') return;
+    if(mode==='rest'){
+      if(!canFly()){ dwellEnd=Math.max(dwellEnd,now+3000); return; }
+      if(now<dwellEnd) return;
+      if(Math.random()<0.5){ dwellEnd=now+DWELL_MIN+Math.random()*(DWELL_MAX-DWELL_MIN); chooseRestMode(true); return; }
+      /* a click-chosen perch is owed service: while the card is
+         open its volition stays local to the box (the flutter in
+         startPerchVolition), and a summoned phrase perch does not
+         exist here (the phrase answer ends on the card) */
+      startPerchVolition(now);
+      return;
+    }
+    if(mode!=='follow') return;
+    if(!ownThing) return;
+    if(cardEl.classList.contains('open')) return;
+    if(!canFly()) return;
+    if(now>=wanderNext) startWander(now);
+  }
+
+  /* ============ the recommendation: the machine ============ */
+  function plantSuggestion(x,y){
+    sugg={ x:x, y:y, r:SUGG_RMIN+Math.random()*(SUGG_RMAX-SUGG_RMIN),
+      plantedAt:performance.now(), phase:'pending', considerAt:0, loiterEnd:0,
+      th:Math.random()*6.283, prec:Math.random()*6.283, ph:Math.random()*6.283,
+      dir:Math.random()<0.5?-1:1, revAt:0 };
+    if(mode==='amble') mode='follow';
+  }
+  function suggTick(now){
+    if(!sugg) return;
+    if(sugg.phase==='pending'&&now-sugg.plantedAt>SUGG_TTL){ sugg=null; return; }
+    if(mode==='amble'){
+      if(sugg.phase==='going'){
+        var sdx=sugg.x-bx, sdy=sugg.y-by;
+        if(sugg.via&&!sugg.viaDone){
+          var vdx=sugg.via.x-bx, vdy=sugg.via.y-by;
+          if(Math.sqrt(vdx*vdx+vdy*vdy)<80) sugg.viaDone=true;
+        }
+        if(Math.sqrt(sdx*sdx+sdy*sdy)<sugg.r||now-sugg.plantedAt>30000){
+          sugg.phase='loiter';
+          /* the circuit is joined tangentially: its point starts on
+             the animal's own side of the area, so joining it never
+             means crossing the pointed-at point */
+          sugg.prec=0;
+          sugg.th=Math.atan2((by-sugg.y)/(sugg.r*0.75*0.58), (bx-sugg.x)/(sugg.r*0.75));
+          sugg.loiterEnd=now+10000+Math.random()*10000;
+          sugg.revAt=now+14000+Math.random()*16000;
+        }
+      } else if(sugg.phase==='loiter'&&now>=sugg.loiterEnd){
+        sugg=null; mode='follow';
+        if(ownThing) wanderNext=now+6000+Math.random()*6000;
+      }
+      return;
+    }
+    if(sugg.phase!=='pending') return;
+    var committed=(mode==='attend'||mode==='fly'||mode==='rest'||mode==='goal'||(mode==='hold'&&!wanderActive));
+    if(committed){ sugg.considerAt=0; return; }
+    if(!seen||grounded) return;
+    var free=(mode==='follow')||(mode==='hold'&&wanderActive);
+    if(!free){ sugg.considerAt=0; return; }
+    if(!sugg.considerAt){ sugg.considerAt=now+1000+Math.random()*2000; return; }
+    if(now<sugg.considerAt||!canFly()) return;
+    if(wanderActive) clearVolition();
+    sugg.via=null; sugg.viaDone=false;
+    var r=fieldRect();
+    var d0=Math.sqrt((sugg.x-bx)*(sugg.x-bx)+(sugg.y-by)*(sugg.y-by));
+    if(d0>240){
+      var latF=0.42+Math.random()*0.16, mx=bx+(sugg.x-bx)*0.5, my=by+(sugg.y-by)*0.5;
+      var pxn=-(sugg.y-by)/d0, pyn=(sugg.x-bx)/d0;
+      var mkVia=function(s){ return { x:mx+pxn*latF*d0*s, y:my+pyn*latF*d0*s }; };
+      var inStage=function(p){ return p.x>=r.left+40&&p.x<=r.right-40&&p.y>=r.top+50&&p.y<=r.bottom-120; };
+      var s0=Math.random()<0.5?-1:1, vA=mkVia(s0), vB=mkVia(-s0);
+      var vPick=inStage(vA)?vA:(inStage(vB)?vB:vA);
+      sugg.via={ x:clamp(vPick.x, r.left+40, Math.max(r.left+41, r.right-40)),
+                 y:clamp(vPick.y, r.top+50, Math.max(r.top+51, r.bottom-120)) };
+    }
+    sugg.phase='going';
+    mode='amble';
+  }
+
+  /* ============ the ground: the episode machine (adapted) ============
+     A touch of the field's lower edge is an episode, not a state:
+     gather a beat, then a live errand resumes legs-first, its own
+     business departs to the nearest phrase, a taken-up
+     recommendation is spent, and plain following is left to the
+     light's own rule. */
+  function nearestPerch(){
+    var opts=perchOptions(restPerch), best=null, bd=Infinity;
+    for(var i=0;i<opts.length;i++){
+      var xy=perchXY(opts[i]); if(!xy) continue;
+      var X=xy.x-bx, Y=xy.y-by, d=X*X+Y*Y;
+      if(d<bd){ bd=d; best=opts[i]; }
+    }
+    return best;
+  }
+  function groundTick(now){
+    if(!grounded){ groundSince=0; groundDecided=false; groundGo=false; return; }
+    if(groundSince===0){ groundSince=now; groundBeat=1000+Math.random()*1000; groundDecided=false; groundGo=false; return; }
+    if(groundDecided||!canFly()) return;
+    if(now-groundSince<groundBeat) return;
+    groundDecided=true;
+    if(mode==='fly'||mode==='attend'){ groundGo=true; return; }
+    if(mode==='rest') return;
+    if(wanderActive){
+      var np=nearestPerch();
+      if(np){ wanderLeg=1; wanderHome=null; wanderHomeBox=false; flyToPerch(np); }
+      groundGo=true;
+      return;
+    }
+    if(mode==='amble'){ sugg=null; mode='follow'; groundGo=true; return; }
+    if(mode==='goal'||mode==='hold'){ groundGo=true; return; }
+  }
+
+  /* ============ the animal: the laboratory's simStep ============ */
+  function clapProfile(f){
+    if(f>=0.80&&f<0.95){ var t=(f-0.80)/0.15; return t*t*(3-2*t); }
+    if(f>=0.95||f<0.05) return 1;
+    if(f>=0.05&&f<0.13){ var t2=(f-0.05)/0.08; return 1-(t2*t2*(3-2*t2)); }
+    return 0;
+  }
+  function simStep(dt, now){
+    var r=fieldRect();
+    var gx, gy;
+    if(mode==='attend'&&attend){
+      if(attend.inst){ attend.x=r.left+attend.inst.x; attend.y=r.top+attend.inst.y; }
+      attend.th+=attend.dir*(2*Math.PI/3.2)*dt;
+      attend.prec+=(2*Math.PI/75)*dt;
+      if(now>attend.revAt){ attend.dir*=-1; attend.revAt=now+14000+Math.random()*16000; }
+      if(attend.phase==='transit'){
+        gx=attend.x; gy=attend.y;
+        attendPVy=0;
+      } else {
+        var aMaj=31+8*Math.sin(now*0.0009+attend.ph);
+        var aMin=aMaj*0.58;
+        var cth=Math.cos(attend.th), sth=Math.sin(attend.th);
+        var cpr=Math.cos(attend.prec), spr=Math.sin(attend.prec);
+        gx=clamp(attend.x+cpr*aMaj*cth-spr*aMin*sth, r.left+30, Math.max(r.left+31, r.right-30));
+        gy=clamp(attend.y+spr*aMaj*cth+cpr*aMin*sth, r.top+36, Math.max(r.top+37, r.bottom-30));
+        attendPVy=(-spr*aMaj*sth+cpr*aMin*cth)*attend.dir*(2*Math.PI/3.2);
+      }
+    }
+    else if(mode==='fly'||mode==='rest'){
+      if(flyDest){
+        if(flyDest.perchObj){ var fxy=perchXY(flyDest.perchObj); if(fxy){ flyDest.x=fxy.x; flyDest.y=fxy.y; } }
+        gx=flyDest.x; gy=flyDest.y;
+      }
+      else { var c=boxPerch(); gx=c.x; gy=c.y; }
+    }
+    else if((mode==='goal'||mode==='hold')&&goal){ gx=goal.x; gy=goal.y; }
+    else if(mode==='amble'&&sugg){
+      if(sugg.phase==='loiter'){
+        sugg.th+=sugg.dir*(2*Math.PI/11)*dt;
+        sugg.prec+=(2*Math.PI/75)*dt;
+        if(now>sugg.revAt){ sugg.dir*=-1; sugg.revAt=now+14000+Math.random()*16000; }
+        var lMaj=sugg.r*0.75, lMin=lMaj*0.58;   /* field seating: the circuit rides the neighbourhood's outer half, so the loiter visits the area and never crosses the pointed-at point */
+        var lct=Math.cos(sugg.th), lst=Math.sin(sugg.th);
+        var lcp=Math.cos(sugg.prec), lsp=Math.sin(sugg.prec);
+        gx=clamp(sugg.x+lcp*lMaj*lct-lsp*lMin*lst, r.left+30, Math.max(r.left+31, r.right-30));
+        gy=clamp(sugg.y+lsp*lMaj*lct+lcp*lMin*lst, r.top+36, Math.max(r.top+37, r.bottom-30));
+        amblePVy=(-lsp*lMaj*lst+lcp*lMin*lct)*sugg.dir*(2*Math.PI/11);
+      } else {
+        var tp=(sugg.via&&!sugg.viaDone)?sugg.via:sugg;
+        var sdx2=tp.x-bx, sdy2=tp.y-by, sDist=Math.sqrt(sdx2*sdx2+sdy2*sdy2);
+        var wobR=Math.max(55, Math.min(90, sDist*0.35));   /* the wandering aim keeps a stand-off from the point itself: the amble visits the area, never the point */
+        sugg.th+=sugg.dir*(2*Math.PI/6.5)*dt;
+        gx=clamp(tp.x+Math.cos(sugg.th)*wobR, r.left+30, Math.max(r.left+31, r.right-30));
+        gy=clamp(tp.y+Math.sin(sugg.th)*wobR*0.8, r.top+36, Math.max(r.top+37, r.bottom-30));
+        amblePVy=0;
+      }
+      /* the stand-off, both phases: the steering target itself is
+         never placed within 95px of the pointed-at point (the
+         animal's own orbit swings wide of its target, so the ring
+         is sized for the body, not the aim), and the amble's
+         closest pass stays a visit to the area */
+      var sox=gx-sugg.x, soy=gy-sugg.y, sod=Math.sqrt(sox*sox+soy*soy);
+      if(sod<105&&sod>0.01){ gx=sugg.x+sox/sod*105; gy=sugg.y+soy/sod*105; }
+    }
+    else { gx=tx; gy=ty; }
+    var dx=gx-bx, dy=gy-by, dist=Math.sqrt(dx*dx+dy*dy);
+    if(lastMode==='rest'&&mode!=='rest'){ pushT0=now; pushUntil=now+PUSH_MS; takeoffUntil=pushUntil+1100; }
+    lastMode=mode;
+    if(pushUntil&&!grounded&&mode!=='rest'){
+      if(now<pushUntil){
+        vx=0; vy=0; gliding=false; clapProf=0; catchT=-1;
+        wingPos+=(-0.60-wingPos)*Math.min(1,dt*2.2);
+        foldAmt+=(RESTFOLD-foldAmt)*Math.min(1,dt*1.8);
+        var prP=clamp((now-pushT0)/PUSH_MS,0,1);
+        var rbobD=-1.1+0.4*Math.sin((now-t0)/2400);
+        return { bob:rbobD-3.4*Math.sin(prP*Math.PI/2), bank:Math.sin((now-t0)/1500)*2.5, pitch:0 };
+      }
+      pushUntil=0; vy-=42;
+    }
+    if(mode!=='fly') catchT=-1;
+    if(mode==='fly'&&catchT<0&&dist<18&&Math.sqrt(vx*vx+vy*vy)<260){
+      catchT=0; catchX=bx; catchY=by; catchBob=prevBob; catchBank=prevBank;
+    }
+    if(mode==='fly'&&catchT>=0){
+      catchT+=dt/SETTLE_T;
+      var su=Math.min(1,catchT);
+      var se=(1-(1+5*su)*Math.exp(-5*su))/0.95957;
+      if(su>=1) se=1;
+      var dip=3.2*Math.sin(Math.PI*su);
+      bx=catchX+(gx-catchX)*se;
+      by=catchY+(gy-catchY)*se+dip;
+      vx=0; vy=0; gliding=false;
+      clapProf*=Math.exp(-4*dt);
+      wingPos+=((-0.60)-wingPos)*Math.min(1,dt*3.2);
+      foldAmt+=(RESTFOLD-foldAmt)*Math.min(1,dt*1.8);
+      pitchRot*=Math.exp(-dt/0.15);
+      var rbobS=-1.1+0.4*Math.sin((now-t0)/2400);
+      var rbankS=Math.sin((now-t0)/1500)*2.5;
+      var bobS=catchBob+(rbobS-catchBob)*se;
+      var bankS=catchBank+(rbankS-catchBank)*se;
+      if(su>=1){
+        mode='rest'; grounded=false; bx=gx; by=gy; restPos={x:gx,y:gy}; restName=flyDestName;
+        restPerch=(flyDest&&flyDest.perchObj)?flyDest.perchObj:null; restSince=now; catchT=-1; pitchRot=0;
+        restOnBox=!!(flyDest&&flyDest.box);
+        restSummoned=flightSummoned;
+        /* a click-chosen sit on the box is a reading perch: its first
+           dwell runs long (the same dwell and volition machinery,
+           a longer window), so the sit outlasts the reading it serves */
+        dwellEnd=now+(restOnBox&&restSummoned ? 20000+Math.random()*15000 : DWELL_MIN+Math.random()*(DWELL_MAX-DWELL_MIN));
+        chooseRestMode(false);
+        if(wanderActive&&(wanderLeg===1||wanderLeg===3)){ wanderActive=false; wanderLeg=0; wanderHomeBox=false; wanderFromPerch=false; wanderNext=now+50000+Math.random()*40000; }
+        return { bob:rbobS, bank:rbankS, pitch:0 };
+      }
+      return { bob:bobS, bank:bankS, pitch:pitchRot };
+    }
+    if(mode==='goal'&&dist<10&&Math.sqrt(vx*vx+vy*vy)<95){ mode='hold'; holdSince=now; }
+    if(mode==='rest'){
+      clapProf=0; gliding=false;
+      /* a perched animal rides his phrase: the perch point is the
+         phrase instance's current position, drift and all */
+      if(restPerch){ var rxy=perchXY(restPerch); if(rxy){ bx=rxy.x; by=rxy.y; restPos={x:bx,y:by}; } }
+      var rt2=(now-restSince)/1000;
+      if(restMode==='T'){
+        var cycT=Math.sin(2*Math.PI*rt2/restCycP);
+        if(RESTFOLD>0.5){
+          wingPos+=((-0.60)-wingPos)*Math.min(1,dt*2.2);
+          foldAmt+=((RESTFOLD-restCycA*0.55*(0.5-0.5*cycT))-foldAmt)*Math.min(1,dt*1.8);
+        } else {
+          wingPos+=((-0.60+restCycA*cycT)-wingPos)*Math.min(1,dt*2.2);
+          foldAmt+=(RESTFOLD-foldAmt)*Math.min(1,dt*1.8);
+        }
+      } else {
+        var cyc2=rt2%7.5;
+        var bump2=cyc2<1.6 ? Math.sin(Math.PI*cyc2/1.6) : 0;
+        bump2=bump2*bump2*(3-2*bump2);
+        var baskT=-0.60+0.90*bump2;
+        wingPos+=(baskT-wingPos)*Math.min(1,dt*2.2);
+        foldAmt+=(RESTFOLD-foldAmt)*Math.min(1,dt*1.8);
+      }
+      var rbob=-1.1+0.4*Math.sin((now-t0)/2400);
+      return { bob:rbob, bank:Math.sin((now-t0)/1500)*2.5, pitch:0 };
+    }
+    /* steering desire: an arrive-shaped desired velocity, softened
+       inside a small zone around the target */
+    var spd=Math.min(540, dist*2.1);
+    if(mode==='amble'&&sugg&&sugg.phase==='going') spd=Math.min(190, dist*1.4);
+    var flare=1;
+    if(mode==='fly'){ flare=clamp(dist/110,0,1); spd=Math.min(spd, 85+430*flare); }
+    if(dist<16){ spd*=0.30+0.70*(dist/16); }
+    var dvx=0, dvy=0;
+    if(dist>0.5){ dvx=dx/dist*spd; dvy=dy/dist*spd; }
+    if((mode==='attend'&&attend&&attend.phase!=='transit')||(mode==='amble'&&sugg&&sugg.phase==='going')){
+      var wa2=0.35*(Math.sin(now*0.0007)+Math.sin(now*0.00043+1.7))/2;
+      var csA=Math.cos(wa2), snA=Math.sin(wa2);
+      var rdx2=dvx*csA-dvy*snA, rdy2=dvx*snA+dvy*csA;
+      dvx=rdx2; dvy=rdy2;
+    }
+    /* the controller: vertical (depth) first, rate second, with the
+       integrator that finds the hover (the laboratory's law) */
+    var sinkErr=(vy-dvy);
+    var evx=dvx-vx, evy=dvy-vy;
+    var accelNeed=clamp(Math.sqrt(evx*evx+evy*evy)/300,0,1);
+    var climbNeed=(dvy<0)?clamp(-dvy/300,0,1):0;
+    demand=clamp(Math.max(accelNeed, climbNeed),0,1);
+    var rawCmd=depthInt+KP*sinkErr+0.22*accelNeed;
+    depthCmd=clamp(rawCmd,DEPTH_MIN,DEPTH_MAX);
+    var satHigh=depthCmd>=DEPTH_MAX-0.02, satLow=depthCmd<=DEPTH_MIN+0.02;
+    if(!((satHigh&&sinkErr>0)||(satLow&&sinkErr<0))){ depthInt=clamp(depthInt+KI*sinkErr*dt,0.04,1.32); depthCmd=clamp(depthInt+KP*sinkErr+0.22*accelNeed,DEPTH_MIN,DEPTH_MAX); }
+    var freqRatioT=0.88+0.27*demand;
+    if(grounded){
+      by=floorY(); vy=0; vx*=Math.exp(-3*dt);
+      var epOpen=groundSince>0&&!groundDecided;
+      var gLeave=grounded&&canFly()&&!epOpen&&(gy<by-50||groundGo||(groundDecided&&(mode==='fly'||mode==='goal'||mode==='attend')));
+      if(gLeave&&!pushUntil){ pushT0=now; pushUntil=now+PUSH_MS; }
+      if(gLeave&&pushUntil&&now>=pushUntil){ grounded=false; groundSince=0; groundDecided=false; groundGo=false; takeoffUntil=now+1100; pushUntil=0; vy-=42; }
+      else{
+        flapTime+=dt;
+        if(pushUntil&&now<pushUntil){
+          clapProf=0;
+          wingPos+=((0.95)-wingPos)*Math.min(1,dt*3);
+          pitchRot*=Math.exp(-3*dt);
+          var prG=clamp((now-pushT0)/PUSH_MS,0,1);
+          return { bob:-3.4*Math.sin(prG*Math.PI/2), bank:0, pitch:pitchRot };
+        }
+        var foldTarget=(rhoRel<0.005)?1:0;
+        foldAmt+=(foldTarget-foldAmt)*Math.min(1,dt*1.6);
+        if(foldAmt<0.5){
+          phase+=2*Math.PI*BASE_FREQ*beatFreqRatio*dt;
+          var cycFracG=(phase%(2*Math.PI))/(2*Math.PI); if(cycFracG<0)cycFracG+=1;
+          if(cycFracG<lastCyc){ beatDepth=depthCmd; beatFreqRatio=freqRatioT; }
+          lastCyc=cycFracG;
+          wingPos=Math.sin(phase)*clamp(beatDepth,0,1.12);
+          var clapTG=clamp((0.35+0.75*demand)*CLAPM,0,1); if(now<takeoffUntil)clapTG=1;
+          clapAmt+=(clapTG-clapAmt)*Math.min(1,dt*5);
+          clapProf=clapProfile(cycFracG)*clapAmt;
+        } else {
+          clapProf=0;
+          wingPos+=((0.95)-wingPos)*Math.min(1,dt*3);
+        }
+        pitchRot*=Math.exp(-3*dt);
+        return { bob:0, bank:0, pitch:pitchRot };
+      }
+    }
+    if(foldAmt>0.001){ foldAmt+=(0-foldAmt)*Math.min(1,dt*2); if(foldAmt<0.01)foldAmt=0; }
+    /* glide scheduling, judged on the animal's own trajectory */
+    var circAnchor=(mode==='attend'&&attend&&attend.phase!=='transit')?attend:((mode==='amble'&&sugg&&sugg.phase==='loiter')?sugg:null);
+    var attCircuit=!!circAnchor;
+    var aDist=attCircuit?Math.sqrt((bx-circAnchor.x)*(bx-circAnchor.x)+(by-circAnchor.y)*(by-circAnchor.y)):dist;
+    var circPVy=(circAnchor&&circAnchor===attend)?attendPVy:amblePVy;
+    var condDesc=attCircuit ? (circPVy>8 && aDist>45) : (vy>30 && dvy>5 && dist>85);
+    descentMeter=clamp(descentMeter+(condDesc?dt:-0.45*dt),0,2);
+    if(gliding){
+      glideTime+=dt;
+      if(glideTime>GLIDECAP || (attCircuit ? aDist>230 : dist<70) || (mode==='fly'&&dist<160) || rhoRel<0.03 || (vy<5)){ gliding=false; flapTime=0; }
+    } else {
+      flapTime+=dt;
+      if(rhoRel>=0.03 && flapTime>=2.2 && descentMeter>0.45 && (mode!=='fly'||dist>160)){ gliding=true; glideKind='descent'; glideTime=0; }
+      else if(rhoRel>=0.03 && flapTime>=0.4 && depthCmd<=DEPTH_MIN+0.005 && (vy<dvy-15) && (attCircuit?aDist>45:dist>85) && (mode!=='fly'||dist>160)){ gliding=true; glideKind='coast'; glideTime=0; }
+    }
+    var dsCurve=0, usCurve=0, flingCurve=0;
+    var freqNow=BASE_FREQ*beatFreqRatio*((mode==='fly')?0.85+0.15*flare:1);
+    if(gliding){
+      clapProf=0;
+      wingPos+=((-0.72)-wingPos)*Math.min(1,dt*7);
+    } else {
+      phase+=2*Math.PI*freqNow*dt;
+      var cycFrac=(phase%(2*Math.PI))/(2*Math.PI); if(cycFrac<0)cycFrac+=1;
+      if(cycFrac<lastCyc){ beatDepth=depthCmd; beatFreqRatio=freqRatioT; }
+      lastCyc=cycFrac;
+      wingPos=Math.sin(phase)*clamp(beatDepth,0,1.12);
+      dsCurve=Math.pow(Math.max(0,Math.sin(phase)),1.5);
+      usCurve=Math.pow(Math.max(0,-Math.sin(phase)),1.5);
+      var clapTarget=clamp((0.35+0.75*demand)*CLAPM,0,1);
+      if(now<takeoffUntil||(mode==='fly'&&now-flyStart<1200)) clapTarget=1;
+      clapAmt+=(clapTarget-clapAmt)*Math.min(1,dt*5);
+      clapProf=clapProfile(cycFrac)*clapAmt;
+      var u2=cycFrac*2*Math.PI;
+      flingCurve = u2<1.15 ? Math.exp(-Math.pow((u2-0.30)/0.32,2)) : 0;
+    }
+    /* forces: gravity down the screen; the stroke answers it */
+    var ax=0, ay=G0*gRel;
+    var sp=Math.sqrt(vx*vx+vy*vy);
+    if(gliding){
+      if(sp>1){
+        var ux=vx/sp, uy=vy/sp, ppx=-uy, ppy=ux;
+        if(ppy>0){ ppx=-ppx; ppy=-ppy; }
+        var gLift=KL_G*rhoRel*sp*sp;
+        ax+=ppx*gLift - (KD*rhoRel*sp+0.35*rhoRel)*vx;
+        ay+=ppy*gLift - (KD*rhoRel*sp+0.35*rhoRel)*vy;
+      }
+    } else {
+      var bD2=beatDepth*beatDepth, bF2=beatFreqRatio*beatFreqRatio;
+      var liftPulse=L0*rhoRel*bD2*bF2*(dsCurve+0.12*usCurve);
+      ay-=liftPulse;
+      var dl=Math.sqrt(dvx*dvx+dvy*dvy);
+      if(dl>4){
+        var thrustCmd=clamp((Math.abs(evx)+0.35*Math.abs(evy))/180,0,1);
+        if(dist<48) thrustCmd*=0.35+0.65*(dist/48);
+        var pulse=0.45*dsCurve+2.6*flingCurve*(0.30+0.70*clapAmt)*(1+0.22*clapAmt);
+        var tAcc=T0*rhoRel*bD2*bF2*pulse*thrustCmd;
+        ax+=dvx/dl*tAcc; ay+=dvy/dl*tAcc;
+      }
+      ax-=(KD*rhoRel*sp+0.35*rhoRel)*vx; ay-=(KD*rhoRel*sp+0.35*rhoRel)*vy;
+    }
+    vx+=ax*dt; vy+=ay*dt;
+    /* the approach brake: only the overshoot is shed */
+    if(mode==='fly'&&dist<60&&rhoRel>=0.03){ var bk=Math.exp(-2.2*dt); vx=dvx+(vx-dvx)*bk; vy=dvy+(vy-dvy)*bk; }
+    bx+=vx*dt; by+=vy*dt;
+    if(bx<r.left+14){ bx=r.left+14; vx=Math.max(vx,0); } if(bx>r.right-14){ bx=r.right-14; vx=Math.min(vx,0); }
+    if(by<r.top+20){ by=r.top+20; vy=Math.max(vy,0); }
+    if(by>=floorY()){ by=floorY(); if(vy>0)vy=0; grounded=true; }
+    lastDist=dist;
+    var bob=gliding ? Math.sin((now-t0)/700)*0.9 : -4.6*dsCurve*clamp(beatDepth,0.4,1.2);
+    pitchBlend += ((gliding?1:0)-pitchBlend)*Math.min(1,dt*6);
+    pitchRot = (-10*Math.sin(phase-0.8))*(1-pitchBlend) + 3*pitchBlend;
+    var baseBank=clamp(vx*0.05,-14,14);
+    var hard=Math.max(0,Math.abs(vx)-260);
+    var bankTgt=(vx>0?1:-1)*Math.min(5,hard*0.02);
+    bankSm+=(bankTgt-bankSm)*Math.min(1,dt*(Math.abs(bankTgt)>Math.abs(bankSm)?8:3));
+    return { bob:bob, bank:baseBank+bankSm, pitch:pitchRot };
+  }
+
+  /* heading: in flight the head faces the travel above 40 px/s and
+     holds below it; at rest the target freezes at the catch and
+     holds for the whole stay. No easing back to north. */
+  function headingTick(dt){
+    if(mode==='rest'){
+      if(!headRest){ headRest=true; if(headTgt===null) headTgt=(headLast!==null)?headLast:headSm; }
+    } else {
+      headRest=false;
+      if(catchT>=0){ if(headTgt===null) headTgt=(headLast!==null)?headLast:headSm; }
+      else {
+        var hsp=Math.sqrt(vx*vx+vy*vy);
+        if(hsp>40){ headTgt=Math.atan2(-vx,-vy); headLast=headTgt; }
+        else headTgt=null;
+      }
+    }
+    if(headTgt!==null){
+      var hdd=((headTgt-headSm+Math.PI*3)%(Math.PI*2))-Math.PI;
+      headSm+=hdd*Math.min(1,dt*4);
+    }
+  }
+  /* the stroke: the laboratory's setWings for the photographic skin.
+     The hindwing lag and flex ride drawn layers only; a photograph
+     has none, so only the wing angle and the clap are rendered. */
+  function setWings(now, dt){
+    var ang=32.5+21.5*AMP*clamp(wingPos,-1.15,1.15);
+    ang+=(86-ang)*clapProf;
+    if(foldAmt>0.01){ ang=ang*(1-foldAmt)+80*foldAmt; }
+    ang=clamp(ang,8,88);
+    wL.style.transform='perspective(95px) rotateY('+ang.toFixed(1)+'deg)';
+    wR.style.transform='perspective(95px) rotateY('+(-ang).toFixed(1)+'deg)';
+  }
+  function renderBfly(x,y,bob,bank,pitch){
+    bf.style.transform='translate('+x.toFixed(1)+'px,'+(y+bob).toFixed(1)+'px) rotate('+(-headSm*180/Math.PI+bank+pitch).toFixed(1)+'deg)';
+  }
+
+  /* ============ the field's speech acts ============ */
+  var lastSummonsAt=0;
+  function summonInstance(inst){
+    if(!inst||!fieldOn) return;
+    lastSummonsAt=performance.now();
+    clearVolition();
+    startAttend(inst);
+    /* summonsEngage rides inside startAttend's caller path: a click
+       on a thing ends its own time at once */
+    pendingRevoke=false; lastEngage=performance.now();
+    if(ownThing) exitOwnThing();
+  }
+  var fieldEl=document.getElementById('field');
+  if(fieldEl) fieldEl.addEventListener('click',function(e){
+    var pel=e.target&&e.target.closest?e.target.closest('.phrase'):null;
+    if(!pel) return;
+    if(typeof instances==='undefined') return;
+    for(var i=0;i<instances.length;i++){ if(instances[i].el===pel){ summonInstance(instances[i]); return; } }
+  });
+  fv.addEventListener('click',function(e){
+    if(!fieldOn) return;
+    var t=e.target;
+    if(t===fv||t===fieldEl||t.id==='dust'){
+      /* a point at the empty field: a recommendation. It settles
+         the deferred press in the recommendation's favour: its own
+         time, if this is its own time, is not ended by a pointing */
+      pendingRevoke=false;
+      plantSuggestion(e.clientX,e.clientY);
+    }
+  });
+  /* the card's edges: opening starts no flight by itself (the phrase
+     click does), but a card that opens without a fresh summons (the
+     touch sticky path, a room's phrase button) still gets its
+     answer; closing always releases the animal back to the light */
+  var prevCardOpen=false;
+  function cardTick(now){
+    var open=cardEl.classList.contains('open');
+    if(open&&!prevCardOpen){
+      if(fieldOn&&now-lastSummonsAt>400&&mode!=='attend'&&!(mode==='fly'&&flyDest&&flyDest.box)&&!(mode==='rest'&&restOnBox)){
+        var title=document.getElementById('cardTitle').textContent;
+        var best=null, bd=Infinity;
+        if(typeof instances!=='undefined'){
+          for(var i=0;i<instances.length;i++){ var it=instances[i];
+            if(it.hidden||it.p.t!==title) continue;
+            var ddx=it.x+fieldRect().left-bx, ddy=it.y+fieldRect().top-by, dd=ddx*ddx+ddy*ddy;
+            if(dd<bd){ bd=dd; best=it; }
+          }
+        }
+        if(best) summonInstance(best);
+      }
+    }
+    if(!open&&prevCardOpen){
+      if(mode==='rest'&&restOnBox){ restPerch=null; restOnBox=false; restSummoned=false; mode='follow'; }
+      else if(mode==='fly'&&flyDest&&flyDest.box){ flyDest=null; mode='follow'; }
+      else if(mode==='attend'){ attend=null; mode='follow'; }
+      else if((mode==='goal'||mode==='hold')&&wanderHomeBox){ cancelWander(); mode='follow'; }
+    }
+    prevCardOpen=open;
+  }
+
+  function enterField(now){
+    var r=fieldRect();
+    mode='follow'; flyDest=null; attend=null; goal=null; sugg=null;
+    clearVolition(); ownThing=false; grounded=false; catchT=-1; pushUntil=0;
+    restPerch=null; restOnBox=false; restSummoned=false;
+    bx=r.left+26; by=r.top+r.height*0.38; vx=120; vy=0;
+    if(typeof rx!=='undefined'&&rx>-9000&&(rx>0||ry>0)){ tx=rx; ty=ry; px=rx; py=ry; seen=true; }
+    else { tx=r.left+r.width/2; ty=r.top+r.height/2; }
+    lastEngage=now; lastMode='follow';
+    bf.classList.add('on');
+  }
+
+  (function loop(now){
+    requestAnimationFrame(loop);
+    var dt=Math.min(0.12,(now-(loop.last||now))/1000); loop.last=now;
+    fieldOn=fv.classList.contains('on');
+    if(!fieldOn){
+      if(wasOn){ bf.classList.remove('on'); ownThing=false; }
+      wasOn=false;
+      return;
+    }
+    if(!wasOn){ var er=fv.getBoundingClientRect(); if(er.height<100||er.width<100) return; enterField(now); wasOn=true; }
+    /* the light rides the field's own window tracking */
+    if(typeof rx!=='undefined'&&rx>-9000&&(rx>0||ry>0)){ tx=rx; ty=ry; px=rx; py=ry; if(!seen) seen=true; }
+    cardTick(now);
+    revokeTick(now);
+    engageTick(now);
+    wanderTick(now);
+    suggTick(now);
+    groundTick(now);
+    /* the integrator runs in laboratory steps (never more than
+       33ms each), substepped so the animal keeps real time even
+       when the page's frame rate is throttled */
+    var r=null;
+    var steps=Math.max(1,Math.min(4,Math.ceil(dt/0.033))), sdt=dt/steps;
+    for(var si=0;si<steps;si++) r=simStep(sdt,now);
+    headingTick(dt);
+    prevBob=r.bob; prevBank=r.bank;
+    setWings(now, dt);
+    renderBfly(bx,by,r.bob,r.bank,r.pitch);
+  })(t0);
+
+  window.__field={ state:function(){
+    var r=fieldRect();
+    var goalName = (mode==='attend'&&attend)?attend.name
+      : (mode==='fly'||mode==='rest')?flyDestName
+      : (goal&&(mode==='goal'||mode==='hold'))?goal.name
+      : (mode==='amble'&&sugg)?'the empty sky, pointed at':'the light itself';
+    return {
+      mode:mode,
+      x:+(bx-r.left).toFixed(1), y:+(by-r.top).toFixed(1),
+      headingDeg:+(((-headSm*180/Math.PI)%360+360)%360).toFixed(1),
+      ownTime:ownThing,
+      resting:mode==='rest',
+      restKind:restPerch?restPerch.kind:null,
+      restWeather:restMode,
+      goalName:goalName,
+      depth:+beatDepth.toFixed(3)
+    };
+  } };
+})();
+</script>
+
+<style>
+  /* ---------- the visiting butterfly (Workstream 4) ---------- */
+  #visitorFly{position:fixed;left:0;top:0;width:58px;height:48px;margin:-22px 0 0 -29px;pointer-events:none;z-index:70;opacity:0;transition:opacity .45s ease;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35));will-change:transform;}
+  #visitorFly.on{opacity:.96;}
+  #visitorFly .vpskin{position:absolute;left:0;top:10px;width:58px;height:41px;pointer-events:none;}
+  #visitorFly .vpskin img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;}
+  #visitorFly .vpskin .vwL,#visitorFly .vpskin .vwR{transform-box:border-box;}
+  #visitorDialBox{position:fixed;left:16px;bottom:14px;z-index:85;display:flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.14em;color:#79839a;border:1px solid rgba(121,131,154,.4);border-radius:999px;padding:5px 8px 5px 12px;background:rgba(16,22,40,.7);}
+  #visitorDialBox select{font:inherit;letter-spacing:.08em;color:#c8cfdd;background:rgba(10,14,26,.6);border:1px solid rgba(121,131,154,.35);border-radius:999px;padding:2px 6px;cursor:pointer;}
+</style>
+<div id="visitorFly" aria-hidden="true"><div class="vpskin"><img class="vwL" style="transform-origin:50% 33.45%" src="assets/photo-monarch-l.png" alt=""><img class="vwR" style="transform-origin:50% 33.45%" src="assets/photo-monarch-r.png" alt=""><img src="assets/photo-monarch-b.png" alt=""></div></div>
+<div id="visitorDialBox"><label for="visitorDialSel">Butterfly visits:</label><select id="visitorDialSel"><option>Generous</option><option>Occasional</option><option>Rare</option><option>Off</option></select></div>
+<script>
+'use strict';
+/* ============ THE VISITING BUTTERFLY (proof of concept) ============
+   A lighter engine wearing the field animal's photographic skin and
+   manners: steering toward a goal with arrive-slowing, soft orbits
+   at stations, a leg-led rise off a perch, bask at rest. The full
+   homeostatic simulation lives in the field and the laboratory;
+   this visitor is a distilled flight model, named as such.
+   He is a persistent layer of the shell on every view except the
+   field, where the field's own animal serves. He is always aware
+   of the pointer; whether he investigates it is his own choice. */
+(function(){
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+  function rand(a,b){ return a+Math.random()*(b-a); }
+  var DIALS=['Generous','Occasional','Rare','Off'];
+  var dial='Generous';
+  try{ var saved=localStorage.getItem('visitorDial'); if(DIALS.indexOf(saved)>=0) dial=saved; }catch(e){}
+  var sel=document.getElementById('visitorDialSel');
+  if(sel) sel.value=dial;
+  var box=document.getElementById('visitorFly');
+  var wL=box?box.querySelector('.vwL'):null, wR=box?box.querySelector('.vwR'):null;
+  if(!box||!wL||!wR) return;
+  var VIEWIDS={card:'cardView',portal:'portalView',cover:'cover',field:'fieldView',basics:'basicsView',everything:'everythingView',about:'aboutView',room:'roomView'};
+  function curView(){ var h=(location.hash||'#card').slice(1); var n=h.split('/')[0]||'card'; if(!VIEWIDS[n]) n='card'; return n; }
+  function activeSection(){ return document.getElementById(VIEWIDS[view]); }
+
+  var view=curView(), prevView=null;
+  var present=false, mode='absent';
+  var x=0,y=0,vx=0,vy=0, headSm=0, headTgt=null;
+  var intent='idle'; /* idle|fly|orbit|takeoff|depart */
+  var flyTarget=null, flySpeed=240, flyKind=null, onArrive=null;
+  var orbit=null; /* {cx,cy,cxFn,r,ang,until,kiss,t0,dur,after} */
+  var perched=false, perchEl=null, perchFrac=.5, perchDesc=null, perchCustom=null, perchUntil=0, perchAfter=null;
+  var takeoff=null; /* {t0,baseX,baseY,then} */
+  var spawnTimer=null, rafId=null, lastT=0, flapPhase=0, angSm=18, fastFlapUntil=0;
+  var pointer={x:-9999,y:-9999,seen:false};
+  var nextInvestigate=Infinity, wanderLegs=0;
+  var cardStage=null, cardDone=false;
+
+  /* ---------------- perch candidates ---------------- */
+  function describeEl(elm){
+    var tag=elm.tagName.toLowerCase();
+    var s=tag;
+    if(elm.id) s+='#'+elm.id;
+    else if(elm.className && typeof elm.className==='string' && elm.className.trim()) s+='.'+elm.className.trim().split(/\s+/)[0];
+    if(tag==='img'){ var src=elm.getAttribute('src')||''; s+=' '+src.split('/').pop(); }
+    else { var tx=(elm.textContent||'').trim().replace(/\s+/g,' ').slice(0,32); if(tx) s+=' "'+tx+'"'; }
+    return s+' in #'+VIEWIDS[view];
+  }
+  function collectPerches(){
+    var sec=activeSection(); if(!sec) return [];
+    var els=sec.querySelectorAll('img, h2, h3, h4, .bizCard, .hireCard, .albumBox, .btn, .pEnter');
+    var out=[], seen=[];
+    for(var i=0;i<els.length;i++){
+      var elm=els[i];
+      if(seen.indexOf(elm)>=0) continue; seen.push(elm);
+      var r=elm.getBoundingClientRect();
+      if(r.width<28||r.height<6) continue;
+      if(r.bottom<30||r.top>window.innerHeight-10||r.right<10||r.left>window.innerWidth-10) continue;
+      out.push({el:elm, desc:describeEl(elm)});
+    }
+    return out;
+  }
+  function perchPoint(){
+    if(perchCustom) return perchCustom();
+    if(!perchEl) return null;
+    var r=perchEl.getBoundingClientRect();
+    return {x:r.left+perchFrac*r.width, y:r.top-2, rect:r};
+  }
+  function goPerch(p, dwellMs, after, flyMode){
+    perchEl=p.el; perchFrac=rand(.18,.82); perchDesc=p.desc; perchCustom=p.custom||null;
+    if(p.frac!=null) perchFrac=p.frac;
+    intent='fly'; flyKind='perch'; flySpeed=265; onArrive=null;
+    perchAfter=after||null;
+    if(flyMode) mode=flyMode; else if(mode!=='guide') mode='wander';
+    perchDwellNext=dwellMs;
+  }
+  var perchDwellNext=9000;
+  function landOnPerch(){
+    var pt=perchPoint(); if(!pt){ startWander(); return; }
+    x=pt.x; y=pt.y; vx=0; vy=0; perched=true; intent='idle';
+    mode='perch';
+    perchUntil=performance.now()+(perchDwellNext||rand(6000,14000));
+  }
+  function defaultPerchExit(){
+    var cands=collectPerches(), near=[];
+    for(var i=0;i<cands.length;i++){
+      if(cands[i].el===perchEl) continue;
+      var r=cands[i].el.getBoundingClientRect();
+      var cx=r.left+r.width/2, cy=r.top;
+      if(Math.sqrt((cx-x)*(cx-x)+(cy-y)*(cy-y))<280) near.push(cands[i]);
+    }
+    if(near.length && Math.random()<.55){ goPerch(near[Math.floor(Math.random()*near.length)], rand(6000,14000), null); }
+    else startWander();
+  }
+  function liftOff(then){
+    if(!perched){ then&&then(); return; }
+    perched=false;
+    takeoff={t0:performance.now(), baseX:x, baseY:y, then:then||null};
+    intent='takeoff'; perchEl=null; perchCustom=null;
+    fastFlapUntil=performance.now()+650;
+  }
+
+  /* ---------------- flight intents ---------------- */
+  function startWander(){
+    mode='wander'; intent='fly'; flyKind='wander'; flySpeed=235; onArrive=null;
+    flyTarget={x:rand(70,Math.max(90,window.innerWidth-70)), y:rand(90,Math.max(110,window.innerHeight-60))};
+  }
+  function wanderOrPerch(){
+    var cands=collectPerches();
+    if(cands.length && Math.random()<.6){ goPerch(cands[Math.floor(Math.random()*cands.length)], rand(6000,14000), null); }
+    else startWander();
+  }
+  function startOrbit(o){ orbit=o; intent='orbit'; }
+  function resumeVisiting(){ orbit=null; wanderOrPerch(); }
+
+  /* ---------------- the card sequence ---------------- */
+  function doorEl(){ return document.getElementById('bcDoor'); }
+  function doorCentre(){ var d=doorEl(); if(!d) return null; var r=d.getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2, rect:r}; }
+  function besidePoint(){
+    var d=doorEl(), c=document.getElementById('bizCard');
+    if(!d||!c) return null;
+    var dr=d.getBoundingClientRect(), cr=c.getBoundingClientRect();
+    var px = (cr.right-dr.right>95) ? dr.right+38 : dr.left-38;
+    px=clamp(px, cr.left+16, cr.right-16);
+    return {x:px, y:dr.top+dr.height/2, rect:dr};
+  }
+  function startCardSequence(){
+    if(cardDone || cardStage) return;
+    var card=document.getElementById('bizCard'); if(!card) return;
+    cardStage='toCard';
+    goPerch({el:card, desc:describeEl(card), frac:rand(.3,.7)}, rand(4000,7000), function(){
+      /* the guide beat: flutter around the doorway, never entering it */
+      cardStage='guide';
+      var dc=doorCentre(); if(!dc){ cardStage=null; cardDone=true; startWander(); return; }
+      mode='guide';
+      startOrbit({cxFn:function(){ var c=doorCentre(); return c?{x:c.x,y:c.y-6}:null; }, cx:dc.x, cy:dc.y-6, r:48,
+        ang:Math.atan2(y-dc.y, x-dc.x), until:performance.now()+rand(2600,3900), kiss:false,
+        after:function(){
+          cardStage='toBeside';
+          var bp=besidePoint();
+          if(!bp){ cardStage=null; cardDone=true; startWander(); return; }
+          goPerch({el:doorEl(), desc:'beside the Step through doorway on the card', custom:besidePoint}, rand(8000,15000), function(){
+            cardStage=null; cardDone=true; startWander();
+          }, 'guide');
+        }});
+    }, 'arrive');
+  }
+
+  /* ---------------- spawning, departing, crossing ---------------- */
+  function spawn(){
+    if(present || view==='field' || dial==='Off') return;
+    present=true; mode='arrive'; perched=false; perchEl=null; perchCustom=null; orbit=null;
+    var side=Math.floor(rand(0,3)); /* left, right, top */
+    if(side===0){ x=-34; y=rand(90,window.innerHeight*.7); }
+    else if(side===1){ x=window.innerWidth+34; y=rand(90,window.innerHeight*.7); }
+    else { x=rand(80,window.innerWidth-80); y=-34; }
+    vx=0; vy=0;
+    box.classList.add('on');
+    nextInvestigate=performance.now()+rand(8000,13000);
+    if(view==='card'){ startCardSequence(); }
+    else {
+      intent='fly'; flyKind='arrive'; flySpeed=295; flyTarget={x:rand(100,window.innerWidth-100), y:rand(110,window.innerHeight-110)};
+      onArrive=function(){ wanderOrPerch(); };
+    }
+    startLoop();
+  }
+  function scheduleSpawn(boost){
+    clearTimeout(spawnTimer);
+    if(present || dial==='Off' || view==='field') return;
+    var prob=1, delay;
+    if(view==='card'){
+      delay=rand(9600,10400);
+      if(dial==='Occasional') prob=.35; else if(dial==='Rare') prob=.12;
+    } else if(dial==='Generous'){ delay=boost?rand(1500,4000):rand(2000,6000); }
+    else if(dial==='Occasional'){
+      if(boost){ prob=1; delay=rand(1500,4000); } else { prob=.35; delay=rand(8000,20000); }
+    } else { /* Rare */
+      prob=.12; delay=boost?rand(1500,4000):rand(20000,45000);
+    }
+    if(Math.random()>prob) return;
+    spawnTimer=setTimeout(function(){ spawn(); }, delay);
+  }
+  function startDepart(upOnly){
+    if(!present) return;
+    clearTimeout(spawnTimer);
+    perched=false; perchEl=null; perchCustom=null; orbit=null; cardStage=null;
+    mode='depart'; intent='depart';
+    if(upOnly){ flyTarget={x:x, y:-90}; }
+    else {
+      var dl=x, dr=window.innerWidth-x, dt2=y, db=window.innerHeight-y, m=Math.min(dl,dr,dt2,db);
+      if(m===dl) flyTarget={x:-90,y:y}; else if(m===dr) flyTarget={x:window.innerWidth+90,y:y};
+      else if(m===dt2) flyTarget={x:x,y:-90}; else flyTarget={x:x,y:window.innerHeight+90};
+    }
+    flySpeed=335;
+    startLoop();
+  }
+  function despawn(){
+    present=false; mode='absent'; intent='idle'; perched=false;
+    perchEl=null; perchCustom=null; perchDesc=null; orbit=null;
+    box.classList.remove('on');
+  }
+  function onViewChange(nv, pv){
+    view=nv; prevView=pv;
+    clearTimeout(spawnTimer);
+    cardStage=null;
+    if(nv!=='card') cardDone=false; else cardDone=false;
+    if(nv==='field'){ if(present) startDepart(true); return; }
+    if(present){
+      /* the crossing: he comes with the visitor */
+      perched=false; perchEl=null; perchCustom=null; orbit=null; takeoff=null;
+      vx*=.3; vy*=.3;
+      if(nv==='card'){ mode='wander'; startCardSequence(); }
+      else { mode='wander'; wanderOrPerch(); }
+      startLoop();
+    } else {
+      scheduleSpawn(pv==='field');
+    }
+  }
+
+  /* ---------------- pointer awareness ---------------- */
+  window.addEventListener('pointermove', function(e){
+    pointer.x=e.clientX; pointer.y=e.clientY; pointer.seen=true;
+  }, {passive:true});
+  window.addEventListener('pointerdown', function(e){
+    pointer.x=e.clientX; pointer.y=e.clientY; pointer.seen=true;
+    if(!present || document.hidden) return;
+    var d=Math.sqrt((e.clientX-x)*(e.clientX-x)+(e.clientY-y)*(e.clientY-y));
+    if(d>110) return;
+    if(cardStage==='guide' || cardStage==='toBeside') return; /* the guide beat is his errand */
+    var cx=e.clientX, cy=e.clientY;
+    var attend=function(){
+      mode='attend';
+      startOrbit({cx:cx, cy:cy, r:52, ang:Math.atan2(y-cy,x-cx), until:performance.now()+2100, kiss:false,
+        after:function(){ resumeVisiting(); }});
+    };
+    if(perched) liftOff(attend); else attend();
+  }, {passive:true});
+  sel.addEventListener('change', function(){
+    dial=sel.value;
+    try{ localStorage.setItem('visitorDial', dial); }catch(e){}
+    if(dial==='Off'){ clearTimeout(spawnTimer); if(present) startDepart(false); }
+    else if(!present && view!=='field'){
+      clearTimeout(spawnTimer);
+      var delay = view==='card' ? 3000 : rand(1500,4000);
+      spawnTimer=setTimeout(function(){ spawn(); }, delay);
+    }
+  });
+
+  /* ---------------- the frame ---------------- */
+  function steer(tx,ty,maxSp,dt,slowDist){
+    var dx=tx-x, dy=ty-y, dist=Math.sqrt(dx*dx+dy*dy);
+    var sp=maxSp*clamp(dist/(slowDist||110), .16, 1);
+    var dvx=dist>0.01?dx/dist*sp:0, dvy=dist>0.01?dy/dist*sp:0;
+    var acc=1050*dt;
+    vx+=clamp(dvx-vx,-acc,acc); vy+=clamp(dvy-vy,-acc,acc);
+    x+=vx*dt; y+=vy*dt;
+    return dist;
+  }
+  function frame(now){
+    rafId=null;
+    if(!present) return;
+    rafId=requestAnimationFrame(frame);
+    var dt=Math.min(.5,(now-(lastT||now))/1000); lastT=now;
+    if(document.hidden) return;
+    var t=now/1000;
+
+    /* cursor investigations: awareness is constant, response is his choice */
+    if(now>nextInvestigate){
+      nextInvestigate=now+rand(7000,16000);
+      if(pointer.seen && !cardStage && (mode==='wander'||mode==='perch') && Math.random()<.72){
+        var px=pointer.x, py=pointer.y, dur=rand(3600,5000), kiss=Math.random()<.5;
+        var inv=function(){
+          mode='investigate';
+          startOrbit({cx:px, cy:py, r:56, ang:Math.atan2(y-py,x-px), until:performance.now()+dur, kiss:kiss, t0:performance.now(), dur:dur,
+            after:function(){ resumeVisiting(); }});
+        };
+        if(perched) liftOff(inv); else inv();
+      }
+    }
+
+    /* movement runs in substeps of at most 60ms of real elapsed time,
+       so he keeps real time even on views whose own rendering makes
+       the frame rate crawl (the card's haze, the field's sim) */
+    var steps=Math.max(1,Math.min(9,Math.ceil(dt/0.06))), sdt=dt/steps;
+    for(var si=0; si<steps && present; si++) moveStep(sdt, now);
+    if(!present) return;
+
+    /* wings, heading, bob: the field's rendering spirit */
+    var speed=Math.sqrt(vx*vx+vy*vy);
+    var ang;
+    if(perched || intent==='takeoff'){
+      var bask=15+5*Math.sin(t*.9)+7*Math.pow(Math.max(0,Math.sin(t*.21)),3);
+      angSm+=(bask-angSm)*Math.min(1,dt*3.5); ang=angSm;
+    } else {
+      var freq=now<fastFlapUntil?10.5:5.1;
+      flapPhase+=dt*freq*Math.PI*2;
+      ang=34+27*Math.sin(flapPhase);
+      angSm+=(ang-angSm)*Math.min(1,dt*30); ang=angSm;
+    }
+    wL.style.transform='perspective(95px) rotateY('+clamp(ang,6,88).toFixed(1)+'deg)';
+    wR.style.transform='perspective(95px) rotateY('+(-clamp(ang,6,88)).toFixed(1)+'deg)';
+    if(speed>40) headTgt=Math.atan2(-vx,-vy);
+    if(headTgt!==null){
+      var hdd=((headTgt-headSm+Math.PI*3)%(Math.PI*2))-Math.PI;
+      headSm+=hdd*Math.min(1,dt*4);
+    }
+    var bob=(perched||intent==='takeoff')?0:Math.sin(flapPhase)*1.7;
+    box.style.transform='translate('+x.toFixed(1)+'px,'+(y+bob).toFixed(1)+'px) rotate('+(-headSm*180/Math.PI).toFixed(1)+'deg)';
+  }
+  function moveStep(dt, now){
+    if(intent==='takeoff' && takeoff){
+      var prog=(now-takeoff.t0)/280;
+      if(prog>=1){ var then=takeoff.then; var bx=takeoff.baseX, by=takeoff.baseY-9; takeoff=null; intent='idle'; x=bx; y=by; then&&then(); }
+      else { x=takeoff.baseX; y=takeoff.baseY-9*prog; vx=0; vy=0; }
+    }
+    else if(perched){
+      var pt=perchPoint();
+      if(!pt || pt.rect.bottom<-10 || pt.rect.top>window.innerHeight+10 || pt.rect.right<-10 || pt.rect.left>window.innerWidth+10){
+        liftOff(function(){ startWander(); });
+      } else {
+        x=pt.x; y=pt.y; vx=0; vy=0;
+        if(now>perchUntil){
+          var cb=perchAfter; perchAfter=null;
+          liftOff(cb||defaultPerchExit);
+        }
+      }
+    }
+    else if(intent==='orbit' && orbit){
+      var c=orbit.cxFn?orbit.cxFn():null;
+      if(c){ orbit.cx=c.x; orbit.cy=c.y; }
+      if(now>orbit.until){ var af=orbit.after; orbit=null; intent='idle'; af&&af(); }
+      else {
+        orbit.ang+=dt*2.3;
+        var rr=orbit.r;
+        if(orbit.kiss){ var pr=(now-orbit.t0)/orbit.dur; rr=orbit.r*(0.08+0.92*Math.abs(2*pr-1)); }
+        steer(orbit.cx+Math.cos(orbit.ang)*rr, orbit.cy+Math.sin(orbit.ang)*rr*.82, 295, dt, 60);
+      }
+    }
+    else if(intent==='depart'){
+      var dd=steer(flyTarget.x, flyTarget.y, flySpeed, dt, 40);
+      if(x<-46||x>window.innerWidth+46||y<-46||y>window.innerHeight+46){ despawn(); return; }
+    }
+    else if(intent==='fly'){
+      var tgt=(flyKind==='perch')?perchPoint():flyTarget;
+      if(!tgt){ if(flyKind!=='perch') startWander(); }
+      else {
+        var d2=steer(tgt.x, tgt.y, flySpeed, dt, flyKind==='perch'?90:110);
+        if(flyKind==='perch' && d2<9) landOnPerch();
+        else if(flyKind==='wander' && d2<24){
+          wanderLegs++;
+          if(wanderLegs>=2 && Math.random()<.65){ wanderLegs=0; wanderOrPerch(); } else startWander();
+        }
+        else if(flyKind==='arrive' && d2<26){ var oa=onArrive; onArrive=null; oa&&oa(); }
+      }
+    }
+  }
+  function startLoop(){ if(rafId===null && present){ lastT=0; rafId=requestAnimationFrame(frame); } }
+
+  window.__visitor={ state:function(){
+    return { present:present, mode:mode, x:+x.toFixed(1), y:+y.toFixed(1), view:view, dial:dial,
+      perchDesc: perched?perchDesc:null };
+  } };
+
+  window.addEventListener('hashchange', function(){
+    var nv=curView(); if(nv!==view) onViewChange(nv, view);
+  });
+  setInterval(function(){
+    var nv=curView(); if(nv!==view) onViewChange(nv, view);
+  }, 250);
+  if(view!=='field') scheduleSpawn(false);
+})();
 </script>
 </body>
 </html>
