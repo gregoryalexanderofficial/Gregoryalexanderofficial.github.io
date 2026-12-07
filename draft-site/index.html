@@ -970,8 +970,11 @@ requestAnimationFrame(frame);
    window tracking, rx/ry); a phrase click is a summons (transit to
    the phrase, a brief attendance flutter, then a directed flight to
    the open card and a landing on its top edge at 68% of its width);
-   an empty-field click is a recommendation; phrases are the perches
-   of its own time, and a perched animal rides a phrase's drift.
+   an empty-field click is a recommendation. The phrases are
+   possibilities, not perches (Greg's ontology ruling): its own
+   time in the field is flight only, and the one landable rest is
+   the open card — the box — whose top edge a resting animal
+   rides, read off the card's own rect every step.
    No worlds, no radial, no drawers or menus, no constellations,
    no 3D. Legs and the segmented abdomen exist on drawn skins only,
    so the photographic body carries no drawn anatomy. */
@@ -1036,6 +1039,11 @@ requestAnimationFrame(frame);
 
   var mode='follow', flyStart=-99999;
   var flyDest=null, flyDestName='the box', restPos=null, restName='the box';
+  /* the upper border: the field's one own-time perch besides the
+     box — a walkable line along the top edge, in the zone of the
+     header and the crag. Volition may choose it; service never
+     uses it; phrases and pillars remain unlandable, always */
+  var BORDER_OFF=14, borderX=null, borderWalk={ next:0, stepAt:0, stepsLeft:0, dir:1 };
   var goal=null;
   var px=-9999, py=-9999, tx=0, ty=0, bx=0, by=0, seen=false, t0=performance.now();
   var fieldOn=false, wasOn=false;
@@ -1053,25 +1061,20 @@ requestAnimationFrame(frame);
     return { x:r.left + r.width*0.68, y:r.top - 4 };
   }
   var BOX_OBJ={ kind:'box', n:'the box' };
+  var BORDER_OBJ={ kind:'border', n:'the upper border' };
   function perchXY(p){
     if(!p) return null;
     if(p.kind==='box') return boxPerch();
-    if(p.kind==='phrase'&&p.inst){ var r=fieldRect(); return { x:r.left+p.inst.x, y:r.top+p.inst.y }; }
+    if(p.kind==='border'){ var r=fieldRect(); return { x:(borderX!==null?borderX:bx), y:r.top+BORDER_OFF }; }
     return { x:p.x, y:p.y };
   }
-  function samePerch(a,b){ return !!a&&!!b&&a.kind===b.kind&&a.inst===b.inst; }
-  /* the destinations volition may choose from: the field's phrases */
-  function perchOptions(exclude){
-    var opts=[];
-    if(typeof instances==='undefined') return opts;
-    for(var i=0;i<instances.length;i++){ var it=instances[i];
-      if(it.hidden) continue;
-      var p={ kind:'phrase', inst:it, n:it.p.t };
-      if(samePerch(p,exclude)) continue;
-      opts.push(p);
-    }
-    return opts;
-  }
+  /* Greg's ontology ruling for the field: the phrases are
+     possibilities, not solid until clicked — they are NOT perches,
+     and neither are the pillars. The only landable, stationary
+     rest in the field is the open central box; its own time here
+     is flight only (wander, station-keeping, glides) — with one
+     exception Greg added: on his own time he may also perch
+     along the field's upper border and walk it. */
 
   function setGoal(x,y,name){ attend=null; goal={ x:x, y:y, name:name }; mode='goal'; }
   function clearGoal(){ goal=null; if(mode==='goal'||mode==='hold') mode='follow'; }
@@ -1085,6 +1088,21 @@ requestAnimationFrame(frame);
     flyDestName=p.n; restPos=null;
     flyStart=performance.now();
     mode='fly';
+  }
+  /* a volition flight to the upper border: he picks a point on
+     the walkable line, flies there, and sits in the header's zone */
+  function flyToBorder(){
+    var r=fieldRect();
+    borderX=clamp(bx+(Math.random()*2-1)*280, r.left+56, Math.max(r.left+57, r.right-56));
+    borderWalk.stepsLeft=0; borderWalk.next=0;
+    wanderLeg=1;
+    flyToPerch(BORDER_OBJ,false);
+  }
+  /* own-time choice: mostly a notion of open sky; sometimes, at a
+     modest weight, the upper border — an option, never a duty */
+  function volitionNext(){
+    if(Math.random()<0.2) flyToBorder();
+    else pickNotionGoal();
   }
   function startAttend(inst){
     var r=fieldRect();
@@ -1171,25 +1189,28 @@ requestAnimationFrame(frame);
   function clearVolition(){
     wanderActive=false; wanderLeg=0; wanderHome=null; wanderHomeBox=false; wanderFromPerch=false;
   }
-  function suggBiasedPerch(opts){
-    if(sugg&&sugg.phase==='pending'&&Math.random()<0.65){
-      var best=null, bd=Infinity;
-      for(var i=0;i<opts.length;i++){
-        var xy=perchXY(opts[i]); if(!xy) continue;
-        var ddx=xy.x-sugg.x, ddy=xy.y-sugg.y, dd=ddx*ddx+ddy*ddy;
-        if(dd<bd){ bd=dd; best=opts[i]; }
-      }
-      if(best) return best;
-    }
-    return opts[Math.floor(Math.random()*opts.length)];
+  /* its own time is flight only: a notion is a point of open sky,
+     flown to, held a beat, then another — the animal stays
+     airborne and alive, and never sits in the middle of the sky */
+  function pickNotionGoal(){
+    var r=fieldRect();
+    var ang=Math.random()*Math.PI*2, rad=180+Math.random()*140;
+    var suggLive=(sugg&&sugg.phase==='pending');
+    if(suggLive) ang=Math.atan2(sugg.y-by,sugg.x-bx)+(Math.random()-0.5)*1.7;
+    var gx=clamp(bx+Math.cos(ang)*rad, r.left+40, Math.max(r.left+41, r.right-40));
+    var gy=suggLive?clamp(by+Math.sin(ang)*rad, r.top+60, Math.max(r.top+61, r.bottom-170)):clamp(by-70-Math.random()*130, r.top+60, Math.max(r.top+61, r.bottom-170));
+    setGoal(gx,gy,'a notion of its own');
   }
   function startWander(now){
-    wanderActive=true; wanderStart=now; wanderHomeBox=false; wanderFromPerch=false;
-    var opts=perchOptions(restPerch);
-    if(opts.length){ wanderLeg=1; flyToPerch(suggBiasedPerch(opts)); }
-    else wanderActive=false;
+    wanderActive=true; wanderStart=now; wanderHomeBox=false; wanderFromPerch=false; wanderHome=null;
+    wanderLeg=2;
+    volitionNext();
   }
   function startPerchVolition(now){
+    /* volition off a rest: rests exist only on the box, and while
+       the card is open its volition stays local to the box — a
+       flutter out into open sky and a return, never a landing
+       anywhere else */
     wanderActive=true; wanderStart=now; wanderFromPerch=true;
     var r=fieldRect();
     if(restOnBox){
@@ -1201,25 +1222,14 @@ requestAnimationFrame(frame);
       setGoal(gxB,gyB,'a notion of its own');
       return;
     }
-    var opts=perchOptions(restPerch);
-    if(restPerch&&opts.length&&Math.random()<0.38){
-      wanderLeg=1; wanderHomeBox=false;
-      flyToPerch(suggBiasedPerch(opts));
-    } else if(restPerch){
-      wanderLeg=2; wanderHome=restPerch; wanderHomeBox=false;
-      var ang3=Math.random()*Math.PI*2, rad3=180+Math.random()*140;
-      var suggLive=(sugg&&sugg.phase==='pending');
-      if(suggLive) ang3=Math.atan2(sugg.y-by,sugg.x-bx)+(Math.random()-0.5)*1.7;
-      var gx3=clamp(bx+Math.cos(ang3)*rad3, r.left+40, Math.max(r.left+41, r.right-40));
-      var gy3=suggLive?clamp(by+Math.sin(ang3)*rad3, r.top+60, Math.max(r.top+61, r.bottom-170)):clamp(by-70-Math.random()*130, r.top+60, Math.max(r.top+61, r.bottom-170));
-      setGoal(gx3,gy3,'a notion of its own');
-    } else { wanderActive=false; }
+    wanderLeg=2; wanderHomeBox=false; wanderHome=null;
+    volitionNext();
   }
   function wanderTick(now){
     if(wanderActive){
       if(wanderLeg===2&&mode==='hold'&&now-holdSince>2200){
         if(wanderHomeBox){ wanderLeg=3; startFlight(); }
-        else if(wanderHome){ wanderLeg=3; flyToPerch(wanderHome); }
+        else volitionNext();
       }
       if(now-wanderStart>30000){ wanderActive=false; wanderLeg=0; wanderHomeBox=false; wanderFromPerch=false; wanderNext=now+40000; }
       return;
@@ -1319,18 +1329,9 @@ requestAnimationFrame(frame);
   /* ============ the ground: the episode machine (adapted) ============
      A touch of the field's lower edge is an episode, not a state:
      gather a beat, then a live errand resumes legs-first, its own
-     business departs to the nearest phrase, a taken-up
+     business departs to a notion of open sky, a taken-up
      recommendation is spent, and plain following is left to the
      light's own rule. */
-  function nearestPerch(){
-    var opts=perchOptions(restPerch), best=null, bd=Infinity;
-    for(var i=0;i<opts.length;i++){
-      var xy=perchXY(opts[i]); if(!xy) continue;
-      var X=xy.x-bx, Y=xy.y-by, d=X*X+Y*Y;
-      if(d<bd){ bd=d; best=opts[i]; }
-    }
-    return best;
-  }
   function groundTick(now){
     if(!grounded){ groundSince=0; groundDecided=false; groundGo=false; return; }
     if(groundSince===0){ groundSince=now; groundBeat=1000+Math.random()*1000; groundDecided=false; groundGo=false; return; }
@@ -1340,8 +1341,8 @@ requestAnimationFrame(frame);
     if(mode==='fly'||mode==='attend'){ groundGo=true; return; }
     if(mode==='rest') return;
     if(wanderActive){
-      var np=nearestPerch();
-      if(np){ wanderLeg=1; wanderHome=null; wanderHomeBox=false; flyToPerch(np); }
+      wanderLeg=2; wanderHome=null; wanderHomeBox=false;
+      pickNotionGoal();
       groundGo=true;
       return;
     }
@@ -1467,9 +1468,30 @@ requestAnimationFrame(frame);
     if(mode==='goal'&&dist<10&&Math.sqrt(vx*vx+vy*vy)<95){ mode='hold'; holdSince=now; }
     if(mode==='rest'){
       clapProf=0; gliding=false;
-      /* a perched animal rides his phrase: the perch point is the
-         phrase instance's current position, drift and all */
+      /* a resting animal rides his perch: the box's top edge is
+         read off the card's own rect every step, so the sit holds
+         exactly where the box is, however the card moves */
       if(restPerch){ var rxy=perchXY(restPerch); if(rxy){ bx=rxy.x; by=rxy.y; restPos={x:bx,y:by}; } }
+      /* walking the upper border: the walk's own rhythm — short
+         bouts of a few steps, pauses longer than the bouts, the
+         heading following the direction of the bout (the living
+         way to reorient on a perch). perchXY reads borderX, so
+         each step moves the ride point and he is carried exactly */
+      if(restPerch&&restPerch.kind==='border'){
+        if(borderWalk.stepsLeft>0){
+          if(now>=borderWalk.stepAt){
+            borderX=clamp(borderX+borderWalk.dir*7, r.left+40, Math.max(r.left+41, r.right-40));
+            borderWalk.stepsLeft--;
+            borderWalk.stepAt=now+230;
+            headTgt=borderWalk.dir>0 ? -Math.PI/2 : Math.PI/2;
+            if(borderWalk.stepsLeft<=0) borderWalk.next=now+1600+Math.random()*1800;
+          }
+        } else if(now>=borderWalk.next){
+          borderWalk.dir=Math.random()<0.5?-1:1;
+          borderWalk.stepsLeft=2+Math.floor(Math.random()*5);
+          borderWalk.stepAt=now;
+        }
+      }
       var rt2=(now-restSince)/1000;
       if(restMode==='T'){
         var cycT=Math.sin(2*Math.PI*rt2/restCycP);
@@ -1726,12 +1748,29 @@ requestAnimationFrame(frame);
     prevCardOpen=open;
   }
 
+  /* the crossing handoff: when the visitor steps into the field,
+     the field's animal IS the visitor, continued — the visitor
+     layer writes his position, velocity and heading here and is
+     removed in the same frame, so there is never a second
+     butterfly on the field, no departure flight over it, no ghost */
+  var pendingHandoff=null, enteredAt=0;
+  function applyHandoff(h){
+    var r=fieldRect();
+    bx=clamp(h.x, r.left+16, Math.max(r.left+17, r.right-16));
+    by=clamp(h.y, r.top+22, Math.max(r.top+23, r.bottom-30));
+    vx=h.vx||0; vy=h.vy||0;
+    if(typeof h.head==='number'){ headSm=h.head; headLast=h.head; headTgt=null; }
+  }
+
   function enterField(now){
     var r=fieldRect();
+    enteredAt=now;
     mode='follow'; flyDest=null; attend=null; goal=null; sugg=null;
     clearVolition(); ownThing=false; grounded=false; catchT=-1; pushUntil=0;
     restPerch=null; restOnBox=false; restSummoned=false;
     bx=r.left+26; by=r.top+r.height*0.38; vx=120; vy=0;
+    if(pendingHandoff && now-pendingHandoff.at<2500) applyHandoff(pendingHandoff);
+    pendingHandoff=null;
     if(typeof rx!=='undefined'&&rx>-9000&&(rx>0||ry>0)){ tx=rx; ty=ry; px=rx; py=ry; seen=true; }
     else { tx=r.left+r.width/2; ty=r.top+r.height/2; }
     lastEngage=now; lastMode='follow';
@@ -1785,7 +1824,20 @@ requestAnimationFrame(frame);
       goalName:goalName,
       depth:+beatDepth.toFixed(3)
     };
-  } };
+  },
+    /* the visitor's half of the crossing: handoffIn receives him
+       (before the field's first frame if the write lands early —
+       it is held as pending — or applied directly if he arrives
+       within the first moments and the animal is still simply
+       following the light); handoffOut reports his state in
+       viewport px for whoever needs it */
+    handoffIn:function(x,y,hvx,hvy,head){
+      var h={ x:x, y:y, vx:hvx, vy:hvy, head:head, at:performance.now() };
+      if(fieldOn && wasOn && performance.now()-enteredAt<2500 && mode==='follow' && !attend && !flyDest && catchT<0) applyHandoff(h);
+      else pendingHandoff=h;
+    },
+    handoffOut:function(){ return { x:bx, y:by, vx:vx, vy:vy, head:headSm }; }
+  };
 })();
 </script>
 
@@ -1835,6 +1887,7 @@ requestAnimationFrame(frame);
   var orbit=null; /* {cx,cy,cxFn,r,ang,until,kiss,t0,dur,after} */
   var perched=false, perchEl=null, perchFrac=.5, perchDesc=null, perchCustom=null, perchUntil=0, perchAfter=null;
   var takeoff=null; /* {t0,baseX,baseY,then} */
+  var takeoffEl=null, takeoffFrac=.5; /* the element he is rising from, and his anchor fraction in it */
   var spawnTimer=null, rafId=null, lastT=0, flapPhase=0, angSm=18, fastFlapUntil=0;
   var pointer={x:-9999,y:-9999,seen:false};
   var nextInvestigate=Infinity, wanderLegs=0;
@@ -1954,6 +2007,7 @@ requestAnimationFrame(frame);
     if(!perched){ then&&then(); return; }
     perched=false;
     takeoffCard=perchCard;
+    takeoffEl=perchEl; takeoffFrac=perchFrac;
     takeoff={t0:performance.now(), baseX:x, baseY:y, then:then||null};
     intent='takeoff'; perchEl=null; perchCustom=null;
     fastFlapUntil=performance.now()+650;
@@ -2053,7 +2107,7 @@ requestAnimationFrame(frame);
   function startDepart(upOnly){
     if(!present) return;
     clearTimeout(spawnTimer);
-    perched=false; perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; orbit=null; cardStage=null;
+    perched=false; perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; takeoffEl=null; orbit=null; cardStage=null;
     mode='depart'; intent='depart';
     if(upOnly){ flyTarget={x:x, y:-90}; }
     else {
@@ -2069,18 +2123,58 @@ requestAnimationFrame(frame);
     perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; perchDesc=null; orbit=null;
     box.classList.remove('on');
   }
+  /* removal in the same frame, with no fade: the field handoff.
+     The opacity transition that serves his ordinary arrivals and
+     departures is suspended for one forced reflow, so he does not
+     linger as a ghost over the field he has just become */
+  function despawnSnap(){
+    clearTimeout(spawnTimer);
+    present=false; mode='absent'; intent='idle'; perched=false;
+    perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; takeoffEl=null; perchDesc=null; orbit=null; takeoff=null; cardStage=null;
+    box.style.transition='none';
+    box.classList.remove('on');
+    void box.offsetWidth;
+    box.style.transition='';
+  }
   function onViewChange(nv, pv){
     view=nv; prevView=pv;
     clearTimeout(spawnTimer);
     cardStage=null;
     if(nv!=='card') cardDone=false; else cardDone=false;
-    if(nv==='field'){ if(present) startDepart(true); return; }
+    if(nv==='field'){
+      if(present){
+        /* the handoff: the field's animal is this animal,
+           continued. His position, velocity and heading pass over
+           and this layer is removed in the same frame — no
+           departure flight north over the field, no second
+           butterfly, no ghost */
+        if(window.__field && window.__field.handoffIn) window.__field.handoffIn(x, y, vx, vy, headSm);
+        despawnSnap();
+      }
+      return;
+    }
     if(present){
-      /* the crossing: he comes with the visitor */
-      perched=false; perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; orbit=null; takeoff=null;
-      vx*=.3; vy*=.3;
-      if(nv==='card'){ mode='wander'; startCardSequence(); }
-      else { mode='wander'; wanderOrPerch(); }
+      /* the crossing: he comes with the visitor, continuous — the
+         same animal at the same screen position, with his velocity
+         and heading intact. If he is flying, he simply continues
+         mid-flight under a new errand. If he was PERCHED, the
+         vanished perch is an event he answers: a leg-led takeoff
+         from the exact spot he sat, the rise anchored to that
+         fixed point (his surface is gone, so the rise cannot read
+         it), and only then flight in the new room — never a
+         teleport, never an instant re-perch on the new page */
+      var cont=function(){
+        if(nv==='card'){ mode='wander'; startCardSequence(); }
+        else { mode='wander'; wanderOrPerch(); }
+      };
+      if(perched){
+        perchAfter=null;
+        liftOff(cont);
+        takeoffEl=null; takeoffCard=null; /* the rise holds the captured base point */
+      } else {
+        perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; takeoffEl=null; orbit=null; takeoff=null;
+        cont();
+      }
       startLoop();
     } else {
       scheduleSpawn(pv==='field');
@@ -2115,6 +2209,29 @@ requestAnimationFrame(frame);
       spawnTimer=setTimeout(function(){ spawn(); }, delay);
     }
   });
+
+  /* ---------------- the perched lock ----------------
+     While he is perched on an ordinary element, his position is
+     not steered, eased or cached: it is read off the element's
+     current rendered rect and placed, every animation frame in
+     moveStep — and again inside the scroll event itself, because
+     a composited scroll can move his surface in frames the rAF
+     loop has not yet seen. Greg's standard: the exact point he
+     landed on, at the page's exact speed. (Card perches are
+     already locked by construction, through the marker
+     projection, and the card view does not scroll.) */
+  function applyPlainTransform(bobPx){
+    box.style.transform='translate('+x.toFixed(1)+'px,'+(y+(bobPx||0)).toFixed(1)+'px) rotate('+(-headSm*180/Math.PI).toFixed(1)+'deg)';
+  }
+  function pinPerched(){
+    if(!present || !perched || perchCard) return;
+    var pt=perchPoint();
+    if(!pt) return;
+    x=pt.x; y=pt.y;
+    applyPlainTransform(0);
+  }
+  window.addEventListener('scroll', pinPerched, {capture:true, passive:true});
+  window.addEventListener('resize', pinPerched);
 
   /* ---------------- the frame ---------------- */
   function steer(tx,ty,maxSp,dt,slowDist){
@@ -2187,13 +2304,21 @@ requestAnimationFrame(frame);
       }
       box.style.transform='translate('+txp.toFixed(1)+'px,'+typ.toFixed(1)+'px) matrix('+pr3.a.toFixed(4)+','+pr3.b.toFixed(4)+','+pr3.c.toFixed(4)+','+pr3.d.toFixed(4)+',0,0) rotate('+(-headSm*180/Math.PI).toFixed(1)+'deg)';
     } else {
-      box.style.transform='translate('+x.toFixed(1)+'px,'+(y+bob).toFixed(1)+'px) rotate('+(-headSm*180/Math.PI).toFixed(1)+'deg)';
+      applyPlainTransform(bob);
     }
   }
   function moveStep(dt, now){
     if(intent==='takeoff' && takeoff){
+      /* the rise stays glued to the perch he is leaving: for an
+         ordinary element perch the base is re-read from the
+         element's current rect every substep, so a scroll during
+         the 280ms rise carries him with his surface exactly */
+      if(!takeoffCard && takeoffEl){
+        var tr=takeoffEl.getBoundingClientRect();
+        takeoff.baseX=tr.left+takeoffFrac*tr.width; takeoff.baseY=tr.top-2;
+      }
       var prog=(now-takeoff.t0)/280;
-      if(prog>=1){ var then=takeoff.then; var bx=takeoff.baseX, by=takeoff.baseY-9; takeoff=null; takeoffCard=null; intent='idle'; x=bx; y=by; then&&then(); }
+      if(prog>=1){ var then=takeoff.then; var bx=takeoff.baseX, by=takeoff.baseY-9; takeoff=null; takeoffCard=null; takeoffEl=null; intent='idle'; x=bx; y=by; then&&then(); }
       else { x=takeoff.baseX; y=takeoff.baseY-9*prog; vx=0; vy=0; }
     }
     else if(perched){
