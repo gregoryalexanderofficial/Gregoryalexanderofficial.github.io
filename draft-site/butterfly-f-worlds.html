@@ -671,7 +671,7 @@
     <li><strong>What the skins do not share:</strong> the segmented abdomen and the legs are drawn work. They articulate on the drawn skins only; the photographic bodies are the photographs&rsquo; own, and the laboratory does not paint drawn anatomy over them. A photographic wing rides the same hinge, phase and clap signals as a drawing&rsquo;s, as far as the layered cuts honestly allow &mdash; a photographic wing is one piece per side, so the drawn wings&rsquo; separate hindwing flex has no counterpart there.</li>
   </ul>
   <h3>The body, in 3D &mdash; current iteration</h3>
-  <p>The panel&rsquo;s rendering toggle offers the laboratory a second body: the WebGL expedition&rsquo;s monarch, built in true 3D (its photographic and drawn profiles, the same two the expedition page switches between), laid over this page&rsquo;s 2D world on a transparent canvas. It is a puppet, not a second animal: the laboratory&rsquo;s own simulation drives it, frame by frame &mdash; position, wing phase and depth, pitch, bank, fold, rest and flight all read from the one sim &mdash; so every mechanic on this page (the worlds, both gravities, the grab, the settle, tenacity, the summons sequence, volition) behaves identically in 3D mode, because nothing about the animal has changed except the body it is rendered in. The camera here is locked straight-on at a framing matched to the 2D animal&rsquo;s size; there is no orbit in this mode &mdash; orbiting belongs to the workshop page. The 3D body exists for the monarch so far; with the toggle on, the other species stay 2D, and the panel says so rather than letting the difference pass silently. Two honesties of the overlay: it always renders above the 2D world, as the butterfly has always rendered in front of the box, so perching in 3D mode is alignment with the perch point; and the puppet does not yaw &mdash; the laboratory&rsquo;s animal never turns its back to the viewer, and neither does its 3D body here.</p>
+  <p>The panel&rsquo;s rendering toggle offers the laboratory a second body: the WebGL expedition&rsquo;s monarch, built in true 3D (its photographic and drawn profiles, the same two the expedition page switches between), laid over this page&rsquo;s 2D world on a transparent canvas. It is a puppet, not a second animal: the laboratory&rsquo;s own simulation drives it, frame by frame &mdash; position, wing phase and depth, pitch, bank, heading, fold, rest and flight all read from the one sim &mdash; so every mechanic on this page (the worlds, both gravities, the grab, the settle, tenacity, the summons sequence, volition) behaves identically in 3D mode, because nothing about the animal has changed except the body it is rendered in. The camera here is locked straight-on at a framing matched to the 2D animal&rsquo;s size; there is no orbit in this mode &mdash; orbiting belongs to the workshop page. The 3D body exists for the monarch so far; with the toggle on, the other species stay 2D, and the panel says so rather than letting the difference pass silently. Two honesties of the overlay: it always renders above the 2D world, as the butterfly has always rendered in front of the box, so perching in 3D mode is alignment with the perch point; and the puppet turns the way the workshop page&rsquo;s animal turns &mdash; in the flight plane, toward its travel, easing around as the flight bends, and settling back to a neutral heading at rest &mdash; but it never turns its back: there is no out-of-plane rotation here, and the camera remains the icon&rsquo;s view.</p>
   <h3>Two gravities</h3>
   <ul>
     <li><strong>Down the screen (the stage).</strong> The default geometry is inherited from the side view: gravity pulls toward the bottom of the frame, the wildflowers wait at the base, and a butterfly that cannot fly sinks toward the near field and rests among them. It is a stage convention, and the sheet names it as one. A butterfly that <em>can</em> fly does not dwell down there: a touchdown at the lower edge is a touch, not a landing &mdash; it gathers itself for a breath and leaves legs-first, for its perch if it still holds one, else for the nearest true perch or back to the light. The lower edge is a stage direction, not a meadow, and nothing in the animal keeps it.</li>
@@ -3219,8 +3219,11 @@
      (PXU3 screen px per world unit, the camera distance scaling
      with the viewport height so the match holds at any size);
      there is no orbit here — orbiting belongs to the workshop
-     page. The puppet does not yaw: the laboratory's animal never
-     turns its back to the viewer, and neither does its 3D body.
+     page. The puppet yaws in the flight plane toward its travel,
+     on the workshop's own heading rule (see the snapshot in
+     driveBody3); it never turns its back to the viewer — there
+     is no out-of-plane rotation here, and the camera stays the
+     icon's view.
      The 3D body exists for the monarch (its photographic and
      drawn profiles); other species stay 2D while it is on. */
   var body3On=false, body3Ready=false, articulate3=null, setProfile3=null, projectPx3=null;
@@ -3715,6 +3718,7 @@ function articulate(dt, now, S){
   var gapPx=Math.sqrt(Math.pow(pR.x-pL.x,2)+Math.pow(pR.y-pL.y,2));
   if(gap<beatMinGap){ beatMinGap=gap; beatMinGapPx=gapPx; }
   window.__gapNow=gap; window.__gapNowPx=gapPx;
+  window.__yaw3=yawSm;   /* the smoothed heading, published beside the gap for the laboratory's own measurements */
   return gap;
 }
 
@@ -3738,10 +3742,21 @@ function articulate(dt, now, S){
     var want=(skinKey==='monarch-drawn')?'drawn':'photo';
     if(setProfile3&&BODY3.id!==PROFILES[want].id) setProfile3(want);
     restBlend+=(((mode==='rest')?1:0)-restBlend)*Math.min(1,dt*3);
+    /* heading, on the workshop page's own rule, computed from
+       this sim's velocity exactly as butterfly-webgl.html computes
+       it from its own: at rest the target is a neutral 0 and the
+       driver eases the body back to it; in flight, above 40 px/s,
+       the target is the travel direction atan2(-vx,-vy); below
+       that speed the target is null and the smoothed heading
+       simply holds, so hover corrections never spin the body */
+    var sp2=Math.sqrt(vx*vx+vy*vy);
+    var yawT=null;
+    if(mode==='rest') yawT=0;
+    else if(sp2>40) yawT=Math.atan2(-vx,-vy);
     var S3={ wingPos:wingPos, clapProf:clapProf, foldAmt:foldAmt, pitch:r.pitch, bank:r.bank,
       legExt:legExt, phase:phase, abdPhase:phase, abdDepth:beatDepth,
       px3:(bx-innerWidth/2)/PXU3, py3:(innerHeight/2-by)/PXU3 + r.bob/PXU3*1.5, pz3:0,
-      yawTarget:null, glidePose:gliding };
+      yawTarget:yawT, glidePose:gliding };
     articulate3(dt, now, S3);
     bfly.scale.setScalar(gravMode==='radial'?rScale:1);
     canvas3.style.opacity=(gravMode==='radial')?(0.55+0.43*altA).toFixed(3):'';
