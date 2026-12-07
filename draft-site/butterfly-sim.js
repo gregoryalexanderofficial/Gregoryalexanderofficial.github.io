@@ -2253,8 +2253,18 @@ function createButterflySim(env){
   function hostPoint(id){ for(var i=0;i<HOSTP.length;i++){ if(HOSTP[i].hostId===id){ var pt=HOSTP[i]._entry.point(); return pt?{x:pt.x,y:pt.y}:null; } } return null; }
   function refreshHost(){ for(var i=0;i<HOSTP.length;i++){ var p=HOSTP[i]; var pt=p._entry.point(); if(pt){ p.x=pt.x/env.W()*100; p.y=pt.y/env.H()*100; p._off=false; } else p._off=true; } }
   function setHostPerches(list){ HOSTP=(list||[]).map(function(e){ return { n:e.name, kind:'host', hostId:e.id, x:0, y:0, _dyn:true, _walk:!!e.walk, _volition:e.volition!==false, _dwellMin:(e.dwell?e.dwell[0]:null), _dwellMax:(e.dwell?e.dwell[1]:null), _entry:e }; }); refreshHost(); }
-  function attendPoint(x, y, name, opts){
-    opts=opts||{};
+  /* aimSilent: move the light's stage position WITHOUT engagement.
+     For hosts whose camera re-derives the pointer's stage position
+     every frame (parallax): the visitor has not moved, so nothing is
+     engaged, no wander is cancelled, no press is deferred — only the
+     follow target tracks the camera. Real pointer events still go
+     through pointer() (aim) as everywhere else. */
+  function aimSilent(x, y){
+    px=x; py=y; tx=x; ty=y;
+    if(!seen){ bx=x; by=y; vx=0; vy=0; seen=true; }
+    env.emit('seen');
+  }
+  function attendPoint(x, y, name, opts){    opts=opts||{};
     lastInteract=env.now(); summonsEngage(); sugg=null; clearVolition();
     goal=null; env.emit('goal', null);
     attend={ key:null, groupKey:null, x:x, y:y, name:name||'a point of interest',
@@ -2373,7 +2383,7 @@ function createButterflySim(env){
 
   return {
     frame:frame, state:state, renderState:renderState,
-    pointer:aim, tap:skyTap, touchStart:touchStart, noteEngage:noteEngage,
+    pointer:aim, aimSilent:aimSilent, tap:skyTap, touchStart:touchStart, noteEngage:noteEngage,
     setWorld:setWorld,
     setWorldCustom:function(g,r){ setWorld(g,r,'custom','Custom world',CUSTOM_LESSON,false); },
     setGrav:setGrav, setFlowers:setFlowers, applyProfile:applyProfile,

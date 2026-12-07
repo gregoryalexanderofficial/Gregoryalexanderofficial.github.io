@@ -828,6 +828,23 @@ var sim=createButterflySim(env);
 sim.setWanderOn(true);   /* Greg, Dec 7: the workshop animal has his whole being — own time, wander, and giving up on the visitor included. env.perchKinds=[] keeps the lab's furniture off this stage; his own-time life here is notion flights and holds. */
 sim.applyProfile('monarch', SPECIES.id);
 sim.place(W*0.46, H*0.40, 0, 0);
+/* register the light where it is actually rendered at load: without
+   this the sim follows its factory-default centre light (a phantom
+   95px from the ball Greg sees) and, never having been engaged, the
+   own-time clock never starts — he would wait at the phantom
+   forever. One pointer() call sets the true target and starts the
+   engagement clock; after the throttle of stillness his own time
+   begins, as everywhere else. */
+sim.pointer(W*0.46, H*0.40, false);
+/* the flower is a true perch of this stage, open to his own
+   volition: with no perch at all his own time had no seed — no
+   flight, no rest, no notion ever began, and he hovered at the
+   light indefinitely while technically in his own time (measured:
+   a 10-minute zero-input soak read mode 'follow' in 291 of 291
+   samples). With the flower registered, own time runs its full
+   cycle here: he may choose it, rest on it, and take his notions
+   from the rest, as he does in the laboratory. */
+sim.setHostPerches([{ id:'flower', name:'the flower', point:function(){ return { x:PERCH.x, y:PERCH.y }; } }]);
 /* the mirror: page-side copies of the brain's state, refreshed
    once per frame from sim.renderState() — every read below that
    used to touch a brain global reads these instead */
@@ -1117,7 +1134,11 @@ function frame(){
   if(ptrLive&&mode==='follow'&&!grounded){
     var rp=screenToSim(lastCx,lastCy,depthZ);
     tx=clamp(rp.x,20,W-20); ty=clamp(rp.y,30,H-40);
-    sim.pointer(tx,ty,false);
+    /* aimSilent, not pointer: re-deriving the target through the
+       moving camera is not the visitor moving — it must not refresh
+       engagement, or a resting cursor would pin him in follow
+       forever and his own time could never begin. */
+    sim.aimSilent(tx,ty);
   }
   var R=sim.frame(now);
   syncMirror();
