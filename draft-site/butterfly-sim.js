@@ -1860,6 +1860,7 @@ function createButterflySim(env){
     if(pendingRevoke&&now-pendingRevokeAt>700){ pendingRevoke=false; if(ownThing) exitOwnThing(); }
   }
   function plantSuggestion(x,y){
+    pendingRevoke=false;
     sugg={ x:x, y:y, r:SUGG_RMIN+env.rand()*(SUGG_RMAX-SUGG_RMIN),
       plantedAt:env.now(), phase:'pending', considerAt:0, loiterEnd:0,
       ttl:38000+env.rand()*20000, goBound:24000+env.rand()*16000,
