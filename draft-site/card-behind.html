@@ -115,6 +115,7 @@
   cv.addEventListener('pointerleave', function(){ door.style.setProperty('--prox', 0); });
 })();
 </script>
+<script src="butterfly-sim.js"></script>
 <script>
 'use strict';
 /* ============ THE VISITING BUTTERFLY (proof of concept) ============
@@ -331,6 +332,10 @@
               {x:bx(cx-s*(hw+92)), y:by(midY+bowOut)},
               {x:bx(cx-s*(hw+96)), y:by(midY-68)} ] };
       mode='behind'; intent='behind';
+      /* the glue sequences the legs: one goalTo per waypoint,
+         behind.i is the glue's own index (glueTick advances it) */
+      errand={kind:'behind', x:behind.wps[0].x, y:behind.wps[0].y, last:false};
+      sim.goalTo(behind.wps[0].x, behind.wps[0].y, 'behind the card');
     };
     if(perched){
       behindResume=perchAfter; perchAfter=null;
@@ -339,6 +344,159 @@
   }
 
   var perchPhoto=null, takeoffPhoto=null; /* {u,v} anchors in the card photo frame's own coordinates */
+
+  /* ---------------- THE SHARED SIM (the port, Dec 7) ----------------
+     The visitor engine is replaced by the laboratory animal: the
+     shared sim (butterfly-sim.js) flies him, and this page is its
+     host. The sim's own volition is switched off (no flowers, no
+     wander, no wall awareness, perchKinds=[]) — the page's glue is
+     the volition: it polls sim.state() every frame and issues the
+     doors (perchByName for rests, goalTo for legs, attendPoint for
+     the doorway flutter, flyToPoint as a fallback landing). One
+     sim.frame(now) per rAF, one clock (performance.now). Behind,
+     depth, shadow, reflection and the marker rigs stay page-side,
+     fed from the sim mirror (bx, by, vx, vy, headSm) plus the
+     facade state below. */
+  var sim=null, simRS=null;
+  var perchSpec=null;      /* the spec of the perch he rests on / flies to */
+  var errand=null;         /* the glue's current door: {kind, x, y, onArrive, last} */
+  var orbit=null;          /* page-side orbit circuit (investigate / attend) */
+  (function(){
+    var env={
+      now:function(){ return performance.now(); },
+      rand:function(){ return Math.random(); },
+      W:function(){ return window.innerWidth; },
+      H:function(){ return window.innerHeight; },
+      cardSize:function(){ return {w:0, h:0}; },
+      drawer:function(){ return null; },
+      drawers:function(){ return {}; },
+      surfaces:function(){ return []; },
+      defer:function(fn){ requestAnimationFrame(fn); },
+      wallText:function(){ return new Date().toLocaleTimeString('en-GB'); },
+      perchKinds:[],
+      emit:function(type, data){ if(type==='seen' && box) box.classList.add('on'); }
+    };
+    sim=createButterflySim(env);
+    sim.setFlowers(false);
+    sim.setWanderOn(false);
+    sim.setWallAware(false);
+  })();
+  /* a perch spec: the page-side identity of a landing — its anchor
+     is a live point (marker-rig projection for card/photo anchors,
+     the element's live rect for ordinary ones), re-read per frame
+     by the sim in flight and at rest, so a rest RIDES its surface */
+  function specPoint(spec){
+    if(!spec) return null;
+    if(spec.photoAnchor){ var pp=projectPhoto(spec.photoAnchor.u, spec.photoAnchor.v); return pp?{x:pp.x, y:pp.y-2}:null; }
+    if(spec.cardAnchor){ var pr=projectCard(spec.cardAnchor.u, spec.cardAnchor.v); return pr?{x:pr.x, y:pr.y-2}:null; }
+    if(spec.custom) return spec.custom();
+    if(spec.el){ var r=spec.el.getBoundingClientRect(); return {x:r.left+spec.frac*r.width, y:r.top-2}; }
+    return null;
+  }
+  var hpSeq=0, hpBySpec=new Map();
+  function pushHostPerches(){
+    var list=[];
+    hpBySpec.forEach(function(e){
+      list.push({ id:e.id, name:e.hpName, dwell:e.dwell, volition:false,
+        point:(function(sp){ return function(){ return specPoint(sp); }; })(e.spec) });
+    });
+    sim.setHostPerches(list);
+  }
+  function registerSpec(spec, dwellMs){
+    var e=hpBySpec.get(spec);
+    if(!e){ hpSeq++; e={id:'hp'+hpSeq, spec:spec, hpName:spec.desc+' #'+hpSeq}; hpBySpec.set(spec, e); spec.hpName=e.hpName; }
+    var d=dwellMs||9000;
+    e.dwell=[d, d];
+    pushHostPerches();
+    return e;
+  }
+  function wingAngleFromSim(rs){
+    /* the lab animal's beat, read for the three photo images:
+       wingPos through the species amplitude, the clap profile
+       toward closed, the rest fold toward folded — one curve,
+       the same one that flies him (the Roomba cure, plan R5) */
+    var ang=32.5+21.5*clamp(rs.wingPos,-1.15,1.15);
+    ang+=(86-ang)*rs.clapProf;
+    if(rs.foldAmt>0.01) ang=ang*(1-rs.foldAmt)+80*rs.foldAmt;
+    return clamp(ang,6,88);
+  }
+  function orbitTick(now){
+    if(!orbit) return;
+    if(now>orbit.until){ var af=orbit.after; orbit=null; if(intent==='orbit') intent='idle'; af&&af(); return; }
+    if(now>=(orbit.nextAt||0)){
+      orbit.nextAt=now+650;
+      if(orbit.cxFn){ var c=orbit.cxFn(); if(c){ orbit.cx=c.x; orbit.cy=c.y; } }
+      orbit.ang+=0.65*2.3;
+      var rr=orbit.r;
+      if(orbit.kiss){ var pr=(now-orbit.t0)/orbit.dur; rr=orbit.r*(0.08+0.92*Math.abs(2*pr-1)); }
+      var otx=clamp(orbit.cx+Math.cos(orbit.ang)*rr, 34, Math.max(35, window.innerWidth-34)),
+          oty=clamp(orbit.cy+Math.sin(orbit.ang)*rr*.82, 30, Math.max(31, window.innerHeight-30));
+      sim.goalTo(otx, oty, 'a circuit');
+    }
+  }
+  function glueTick(now){
+    var sm=sim.state(), smode=sm.mode;
+    /* landing: a perch door completes when the sim settles to rest */
+    if(errand && errand.kind==='perch' && !perched && smode==='rest'){
+      perched=true; intent='idle'; mode='perch';
+      perchUntil=now+(perchDwellNext||rand(6000,14000));
+      errand=null;
+    }
+    /* rest expiry is the glue's call (the sim's volition is off):
+       the after-callback, or the ordinary exit, issues the next
+       door and the sim departs on its own leg-led push */
+    if(perched && now>perchUntil){
+      var pt=perchPoint();
+      if(!pt || (pt.rect && (pt.rect.bottom<-10 || pt.rect.top>window.innerHeight+10 || pt.rect.right<-10 || pt.rect.left>window.innerWidth+10))){
+        liftOff(function(){ startWander(); });
+      } else {
+        var cb=perchAfter; perchAfter=null;
+        liftOff(cb||defaultPerchExit);
+      }
+    }
+    if(errand && !perched){
+      var dx=errand.x-x, dy=errand.y-y, dist=Math.sqrt(dx*dx+dy*dy);
+      if(errand.kind==='wander'){
+        if(dist<24 || smode==='hold'){
+          errand=null; wanderLegs++;
+          if(wanderLegs>=2 && Math.random()<.65){ wanderLegs=0; wanderOrPerch(); } else startWander();
+        }
+      } else if(errand.kind==='arrive'){
+        if(errand.guideStage){
+          /* the staging arrival completes only while he is still
+             OUTBOARD of the rest point and slow: if the sim's
+             physics carries him past the anchor, the final perch
+             approach would run toward the card's edge, not the
+             doorway, and the rest would face away from it — so he
+             is sent back out to the staging point to re-approach */
+          var gs=errand.guideStage, spd=Math.sqrt(vx*vx+vy*vy);
+          if((x-gs.ax)*gs.sgn<10){ sim.goalTo(errand.x, errand.y, 'beside the doorway'); }
+          else if((dist<20 && spd<110) || (smode==='hold' && (x-gs.ax)*gs.sgn>30)){ var oa2=errand.onArrive; errand=null; oa2&&oa2(); }
+        }
+        else if(dist<26 || smode==='hold'){ var oa=errand.onArrive; errand=null; oa&&oa(); }
+      } else if(errand.kind==='behind' && behind){
+        if(dist<(errand.last?34:36) || smode==='hold'){
+          behind.i++;
+          if(behind.i>=behind.wps.length){
+            behind=null; intent='idle'; errand=null;
+            var rs2=behindResume; behindResume=null;
+            nextBehindAt=now+rand(40000,70000);
+            if(rs2) rs2();
+            else if(Math.random()<.55) goPerch({el:cardEl, desc:describeEl(cardEl), frac:rand(.3,.7)}, rand(6000,12000), null);
+            else startWander();
+          } else {
+            var wp=behind.wps[behind.i];
+            errand.x=wp.x; errand.y=wp.y; errand.last=(behind.i===behind.wps.length-1);
+            sim.goalTo(wp.x, wp.y, 'behind the card');
+          }
+        }
+      } else if(errand.kind==='depart'){
+        if(x<-46 || x>window.innerWidth+46 || y<-46 || y>window.innerHeight+46){ errand=null; despawn(); return; }
+      }
+    }
+    orbitTick(now);
+  }
+
 
   /* ---------------- card-space anchors ----------------
      The business card sways in 3D (a ruled ±15° circuit), so a perch
@@ -443,6 +601,12 @@
     for(var i=0;i<els.length;i++){
       var elm=els[i];
       if(seen.indexOf(elm)>=0) continue; seen.push(elm);
+      /* decorative copies are not surfaces: the reflection's sprite
+         images, the card shadow and his own sprite are excluded by
+         name, never swept in by the generic img selector (the
+         side-edge rests of Dec 7 were perches on his own
+         reflection's anchors, clamped to the card's edge lines) */
+      if(elm.closest && (elm.closest('#cardReflection') || elm.closest('#cardShadow') || elm.closest('#visitorFly'))) continue;
       /* his reflection is a mirrored ghost, not a surface: its
          sprites are img elements inside the card, so the query
          above collects them — but they roam the face with his
@@ -463,67 +627,46 @@
     /* (x, y) is the translate point; his contact — the box's
        rotation centre — renders at (x, y+2), so a hosted anchor's
        translate is its projection minus that 2px, and the centre
-       lands exactly on the anchor's surface point */
-    if(perchPhoto){
-      var pp=projectPhoto(perchPhoto.u, perchPhoto.v);
-      if(pp) return {x:pp.x, y:pp.y-2, rect:perchEl?perchEl.getBoundingClientRect():cardEl.getBoundingClientRect(), proj:pp};
-    }
-    if(perchCard && cardEl){
-      var pr=projectCard(perchCard.u, perchCard.v);
-      if(pr) return {x:pr.x, y:pr.y-2, rect:cardEl.getBoundingClientRect(), proj:pr};
-    }
-    if(perchCustom) return perchCustom();
-    if(!perchEl) return null;
-    var r=perchEl.getBoundingClientRect();
-    return {x:r.left+perchFrac*r.width, y:r.top-2, rect:r};
+       lands exactly on the anchor's surface point. The point is
+       the perch spec's live point: the same function the sim
+       rides in flight and at rest. */
+    if(!perchSpec) return null;
+    var pt=specPoint(perchSpec); if(!pt) return null;
+    pt.rect=perchSpec.el?perchSpec.el.getBoundingClientRect():(cardEl?cardEl.getBoundingClientRect():null);
+    if(perchPhoto){ var pp=projectPhoto(perchPhoto.u, perchPhoto.v); if(pp) pt.proj=pp; }
+    else if(perchCard){ var pr=projectCard(perchCard.u, perchCard.v); if(pr) pt.proj=pr; }
+    return pt;
   }
   function goPerch(p, dwellMs, after, flyMode){
     volMode=null; volDepthTgt=0; /* a perch is on the plane: any depth episode concludes */
-    perchEl=p.el; perchFrac=rand(.18,.82); perchDesc=p.desc; perchCustom=p.custom||null;
-    if(p.frac!=null) perchFrac=p.frac;
-    /* a perch on the card's photo anchors in the photo frame's
-       own coordinates (see the card-space note above): the frame
-       breathes, and he rides its motion, not the card's alone */
-    perchPhoto=null;
-    if(p.photoAnchor) perchPhoto=p.photoAnchor;
-    else if(p.el && p.el.classList && p.el.classList.contains('bcPhoto')) perchPhoto={u:perchFrac*p.el.offsetWidth, v:0};
-    perchCard=perchPhoto?null:(p.cardAnchor||cardAnchorFor(p.el, perchFrac));
-    /* THE NORTH PREFERENCE (Greg's ruling, Dec 7): the animal
-       prefers to arrive facing north, toward the horizon. When a
-       perch flight is more than a short hop and the direct line
-       would deliver him facing far from north, the approach is
-       shaped — a waypoint on the horizon side of the perch, an
-       overshoot and a swing, so the final leg travels northward
-       into the rest. A preference in the path, never a pivot at
-       rest and never a scripted loop. Card-anchored perches are
-       exempt: the card's own geometry (and the guide beat's
-       doorway facing, which outranks this preference) rules
-       there. */
-    flyVia=null;
-    if(!perchCard && !perchPhoto){
-      var pt0=perchPoint();
-      if(pt0){
-        var dx0=pt0.x-x, dy0=pt0.y-y, dist0=Math.sqrt(dx0*dx0+dy0*dy0);
-        var off0=Math.abs(Math.atan2(dx0,-dy0))*180/Math.PI;
-        if(dist0>240 && off0>95){
-          flyVia={ x:clamp(pt0.x+clamp(dx0*0.3,-110,110), 40, Math.max(41,window.innerWidth-40)),
-                   y:clamp(pt0.y+clamp(dist0*0.5,130,320), 60, Math.max(61,window.innerHeight-50)) };
-        }
-      }
-    }
-    intent='fly'; flyKind='perch'; flySpeed=265; onArrive=null;
+    /* build the perch spec: the landing's page-side identity. A
+       perch on the card's photo anchors in the photo frame's own
+       coordinates (see the card-space note above): the frame
+       breathes, and he rides its motion, not the card's alone.
+       The north preference of the old engine is the sim's own
+       approach shaping now — the lab animal shapes summoned
+       flights itself, so no page-side waypoint is built. */
+    var spec={ el:p.el||null, desc:p.desc, custom:p.custom||null,
+               frac:(p.frac!=null?p.frac:rand(.18,.82)) };
+    spec.photoAnchor=null;
+    if(p.photoAnchor) spec.photoAnchor=p.photoAnchor;
+    else if(spec.el && spec.el.classList && spec.el.classList.contains('bcPhoto')) spec.photoAnchor={u:spec.frac*spec.el.offsetWidth, v:0};
+    spec.cardAnchor=spec.photoAnchor?null:(p.cardAnchor||cardAnchorFor(spec.el, spec.frac));
+    perchSpec=spec;
+    perchEl=spec.el; perchFrac=spec.frac; perchDesc=spec.desc; perchCustom=spec.custom;
+    perchPhoto=spec.photoAnchor; perchCard=spec.cardAnchor;
     perchAfter=after||null;
-    if(flyMode) mode=flyMode; else if(mode!=='guide') mode='wander';
     perchDwellNext=dwellMs;
+    intent='fly'; flyKind='perch'; onArrive=null;
+    if(flyMode) mode=flyMode; else if(mode!=='guide') mode='wander';
+    registerSpec(spec, dwellMs);
+    errand={kind:'perch'};
+    if(!sim.perchByName(spec.hpName)){
+      var pt=specPoint(spec);
+      if(pt) sim.flyToPoint(pt.x, pt.y, spec.hpName);
+    }
   }
   var perchDwellNext=9000;
-  function landOnPerch(){
-    flyVia=null;
-    var pt=perchPoint(); if(!pt){ startWander(); return; }
-    x=pt.x; y=pt.y; vx=0; vy=0; perched=true; intent='idle';
-    mode='perch';
-    perchUntil=performance.now()+(perchDwellNext||rand(6000,14000));
-  }
   function defaultPerchExit(){
     var cands=collectPerches(), near=[];
     for(var i=0;i<cands.length;i++){
@@ -541,9 +684,14 @@
     takeoffCard=perchCard;
     takeoffPhoto=perchPhoto;
     takeoffEl=perchEl; takeoffFrac=perchFrac;
-    takeoff={t0:performance.now(), baseX:x, baseY:y, then:then||null};
-    intent='takeoff'; perchEl=null; perchCustom=null;
-    fastFlapUntil=performance.now()+650;
+    takeoff={t0:performance.now(), baseX:x, baseY:y, then:null};
+    perchEl=null; perchCustom=null; perchSpec=null;
+    /* the departure itself is the sim's: the callback issues the
+       next door, and the animal leaves on its leg-led push. The
+       280ms takeoff window above is kept for the shadow and
+       reflection, which read it exactly as they read the old
+       engine's glued rise. */
+    then&&then();
   }
 
   /* ---------------- flight intents ---------------- */
@@ -592,8 +740,8 @@
   function startWander(){
     flyVia=null; wanderPath=[];
     volMode=null; volDepthTgt=0; /* any previous depth episode concludes */
-    mode='wander'; intent='fly'; flyKind='wander'; flySpeed=235; onArrive=null;
-    if(view==='card' && cardEl && !behind && intent!=='takeoff' && !orbit && !cardStage && Math.random()<.14){
+    mode='wander'; intent='fly'; flyKind='wander'; onArrive=null;
+    if(view==='card' && cardEl && !behind && !orbit && !cardStage && Math.random()<.14){
       startBehindPass(); /* a circuit form: the depth leg */
       if(behind) return;
     }
@@ -608,7 +756,8 @@
        side, his depth driven by penetration as in the pass), or
        a drift toward the viewer at a barely-perceivable remove.
        Chosen here, in volition, at low weight; never a beat
-       anything schedules. */
+       anything schedules. The path shaping of the old engine is
+       gone with it: curvature is the sim's job now. */
     if(view==='card' && cardEl && !behind && !orbit){
       var droll=Math.random();
       if(droll<0.07){
@@ -617,18 +766,18 @@
         if((dp.x-ccx2)*(x-ccx2)>0) dp.x=ccx2-(dp.x-ccx2);
         dp.x=clamp(dp.x, 34, Math.max(35,window.innerWidth-34));
         flyTarget=dp; volMode='dip'; dipMax=rand(90,150); volT0=performance.now();
-        return; /* a direct crossing: no path shaping on a dip */
       }
-      if(droll<0.17){ volMode='drift'; volDepthTgt=-rand(38,72); volT0=performance.now(); }
+      else if(droll<0.17){ volMode='drift'; volDepthTgt=-rand(38,72); volT0=performance.now(); }
     }
-    shapeWanderPath();
+    errand={kind:'wander', x:flyTarget.x, y:flyTarget.y};
+    sim.goalTo(flyTarget.x, flyTarget.y, 'a circuit of the card');
   }
   function wanderOrPerch(){
     var cands=collectPerches();
     if(cands.length && Math.random()<.6){ goPerch(cands[Math.floor(Math.random()*cands.length)], rand(6000,14000), null); }
     else startWander();
   }
-  function startOrbit(o){ orbit=o; intent='orbit'; }
+  function startOrbit(o){ orbit=o; orbit.nextAt=0; intent='orbit'; }
   function resumeVisiting(){ orbit=null; wanderOrPerch(); }
 
   /* ---------------- the card sequence ---------------- */
@@ -647,13 +796,18 @@
     var card=document.getElementById('bizCard'); if(!card) return;
     cardStage='toCard';
     goPerch({el:card, desc:describeEl(card), frac:rand(.3,.7)}, rand(4000,7000), function(){
-      /* the guide beat: flutter around the doorway, never entering it */
+      /* the guide beat: flutter around the doorway, never entering
+         it — the sim's attendPoint flies the attendance circuit
+         around the live door centre (anchor re-read per frame),
+         and its acknowledgment runs the doorway dwell drawn for
+         this beat before the callback stages the beside rest */
       cardStage='guide';
       var dc=doorCentre(); if(!dc){ cardStage=null; cardDone=true; startWander(); return; }
       mode='guide';
-      startOrbit({cxFn:function(){ var c=doorCentre(); return c?{x:c.x,y:c.y-6}:null; }, cx:dc.x, cy:dc.y-6, r:48,
-        ang:Math.atan2(y-dc.y, x-dc.x), until:performance.now()+rand(2600,3900), kiss:false,
-        after:function(){
+      sim.attendPoint(dc.x, dc.y-6, 'the Step through doorway', {
+        anchor:function(){ var c=doorCentre(); return c?{x:c.x, y:c.y-6}:null; },
+        ackMin:2600, ackMax:3900,
+        onAck:function(){
           cardStage='toBeside';
           var ba=besideCardAnchor();
           var bp=ba?projectCard(ba.u, ba.v):null;
@@ -664,13 +818,14 @@
              an animal arriving face-first at what fascinates him —
              the living way: no pivot, no rotate-at-rest */
           var sgn=ba.u>=ba.doorCxU?1:-1;
-          mode='guide'; intent='fly'; flyKind='arrive'; flySpeed=265; onArrive=null;
+          mode='guide'; intent='fly'; flyKind='arrive'; onArrive=null;
           flyTarget={x:bp.x+sgn*118, y:bp.y};
-          onArrive=function(){
+          errand={kind:'arrive', x:flyTarget.x, y:flyTarget.y, guideStage:{ax:bp.x, ay:bp.y, sgn:sgn}, onArrive:function(){
             goPerch({el:doorEl(), desc:'beside the Step through doorway on the card', cardAnchor:{u:ba.u, v:ba.v}}, rand(8000,15000), function(){
               cardStage=null; cardDone=true; startWander();
             }, 'guide');
-          };
+          }};
+          sim.goalTo(flyTarget.x, flyTarget.y, 'beside the doorway');
         }});
     }, 'arrive');
   }
@@ -684,12 +839,14 @@
     else if(side===1){ x=window.innerWidth+34; y=rand(90,window.innerHeight*.7); }
     else { x=rand(80,window.innerWidth-80); y=-34; }
     vx=0; vy=0;
+    sim.place(x, y, 0, 0, headSm);
     box.classList.add('on');
     nextInvestigate=performance.now()+rand(8000,13000);
     if(view==='card'){ startCardSequence(); }
     else {
-      intent='fly'; flyKind='arrive'; flySpeed=295; flyTarget={x:rand(100,window.innerWidth-100), y:rand(110,window.innerHeight-110)};
-      onArrive=function(){ wanderOrPerch(); };
+      intent='fly'; flyKind='arrive'; flyTarget={x:rand(100,window.innerWidth-100), y:rand(110,window.innerHeight-110)};
+      errand={kind:'arrive', x:flyTarget.x, y:flyTarget.y, onArrive:function(){ wanderOrPerch(); }};
+      sim.goalTo(flyTarget.x, flyTarget.y, 'arriving');
     }
     startLoop();
   }
@@ -721,9 +878,13 @@
       else if(m===dt2) flyTarget={x:x,y:-90}; else flyTarget={x:x,y:window.innerHeight+90};
     }
     flySpeed=335;
+    errand={kind:'depart', x:flyTarget.x, y:flyTarget.y};
+    sim.goalTo(flyTarget.x, flyTarget.y, 'away');
     startLoop();
   }
   function despawn(){
+    if(sim){ sim.clearVolition(); sim.clearGoal(); }
+    errand=null; orbit=null;
     present=false; mode='absent'; intent='idle'; perched=false;
     perchEl=null; perchCustom=null; perchCard=null; perchPhoto=null; takeoffCard=null; takeoffPhoto=null; perchDesc=null; orbit=null; clearBehind();
     box.classList.remove('on');
@@ -733,6 +894,8 @@
      departures is suspended for one forced reflow, so he does not
      linger as a ghost over the field he has just become */
   function despawnSnap(){
+    if(sim){ sim.clearVolition(); sim.clearGoal(); }
+    errand=null; orbit=null;
     clearTimeout(spawnTimer);
     present=false; mode='absent'; intent='idle'; perched=false;
     perchEl=null; perchCustom=null; perchCard=null; perchPhoto=null; takeoffCard=null; takeoffPhoto=null; takeoffEl=null; perchDesc=null; orbit=null; takeoff=null; cardStage=null; flyVia=null; clearBehind();
@@ -944,7 +1107,7 @@
         au=perchPhoto.u; av=perchPhoto.v; target=1; targetH=0; host=photoWrapEl;
       } else if(perched && perchCard){
         au=perchCard.u; av=perchCard.v; target=1; targetH=0;
-      } else if(intent==='takeoff' && takeoff && (takeoffCard || takeoffPhoto)){
+      } else if(takeoff && (takeoffCard || takeoffPhoto)){
         var ta=takeoffPhoto||takeoffCard;
         au=ta.u; av=ta.v; target=1;
         if(takeoffPhoto) host=photoWrapEl;
@@ -1051,7 +1214,7 @@
         au=perchPhoto.u; av=perchPhoto.v; target=1; hNow=0; host=photoWrapEl;
       } else if(perched && perchCard){
         au=perchCard.u; av=perchCard.v; target=1; hNow=0;
-      } else if(intent==='takeoff' && takeoff && (takeoffCard || takeoffPhoto)){
+      } else if(takeoff && (takeoffCard || takeoffPhoto)){
         var ta=takeoffPhoto||takeoffCard;
         au=ta.u; av=ta.v; target=1;
         if(takeoffPhoto) host=photoWrapEl;
@@ -1092,15 +1255,6 @@
     if(rfR && wR) rfR.style.transform=wR.style.transform;
   }
 
-  function steer(tx,ty,maxSp,dt,slowDist){
-    var dx=tx-x, dy=ty-y, dist=Math.sqrt(dx*dx+dy*dy);
-    var sp=maxSp*clamp(dist/(slowDist||110), .16, 1);
-    var dvx=dist>0.01?dx/dist*sp:0, dvy=dist>0.01?dy/dist*sp:0;
-    var acc=1050*dt;
-    vx+=clamp(dvx-vx,-acc,acc); vy+=clamp(dvy-vy,-acc,acc);
-    x+=vx*dt; y+=vy*dt;
-    return dist;
-  }
   function frame(now){
     rafId=null;
     if(!present) return;
@@ -1123,12 +1277,23 @@
       }
     }
 
-    /* movement runs in substeps of at most 60ms of real elapsed time,
-       so he keeps real time even on views whose own rendering makes
-       the frame rate crawl (the card's haze, the field's sim) */
-    var steps=Math.max(1,Math.min(9,Math.ceil(dt/0.06))), sdt=dt/steps;
-    for(var si=0; si<steps && present; si++) moveStep(sdt, now);
+    /* the takeoff window (280ms, as the old engine's glued rise):
+       while it runs, the shadow and reflection read the rise from
+       the anchor he left; then the facade hands over to flight */
+    if(takeoff && now-takeoff.t0>=280){
+      takeoff=null; takeoffCard=null; takeoffPhoto=null; takeoffEl=null;
+      if(intent==='takeoff') intent='fly';
+    }
+
+    /* ONE sim step per rAF, on the one clock — then the mirror */
+    var rb=sim.frame(now);
+    var rs=sim.renderState(); simRS=rs;
+    x=rs.bx; y=rs.by; vx=rs.vx; vy=rs.vy; headSm=rs.headSm;
+
+    /* the glue polls the sim and issues the next doors */
+    glueTick(now);
     if(!present) return;
+    x=rs.bx; y=rs.by;
 
     /* the behind depth + clip update runs before he is rendered
        below, so the scale he is drawn at and the depth the state
@@ -1140,7 +1305,7 @@
        unhurried cycle; a pass starts only from a free state —
        perched on the card or its photo, or wandering — never
        mid-errand */
-    if(view==='card' && !behind && behindDepth<0.02 && intent!=='takeoff' && !orbit){
+    if(view==='card' && !behind && behindDepth<0.02 && !takeoff && !orbit){
       if(nextBehindAt===Infinity){
         if(perched && (perchCard || perchPhoto) && cardStage==='toBeside') nextBehindAt=now+rand(4500,6500);
         else if(cardDone) nextBehindAt=now+rand(5000,8000);
@@ -1148,28 +1313,14 @@
       if(now>=nextBehindAt && ((perched && (perchCard || perchPhoto)) || (mode==='wander' && intent==='fly' && flyKind==='wander'))) startBehindPass();
     }
 
-    /* wings, heading, bob: the field's rendering spirit */
-    var speed=Math.sqrt(vx*vx+vy*vy);
-    var ang;
-    if(perched || intent==='takeoff'){
-      var bask=15+5*Math.sin(t*.9)+7*Math.pow(Math.max(0,Math.sin(t*.21)),3);
-      angSm+=(bask-angSm)*Math.min(1,dt*3.5); ang=angSm;
-    } else {
-      var freq=now<fastFlapUntil?10.5:5.1;
-      flapPhase+=dt*freq*Math.PI*2;
-      ang=34+27*Math.sin(flapPhase);
-      angSm+=(ang-angSm)*Math.min(1,dt*30); ang=angSm;
-    }
-    wL.style.transform='perspective(95px) rotateY('+clamp(ang,6,88).toFixed(1)+'deg)';
-    wR.style.transform='perspective(95px) rotateY('+(-clamp(ang,6,88)).toFixed(1)+'deg)';
-    if(speed>40) headTgt=Math.atan2(-vx,-vy);
-    if(headTgt!==null){
-      var hdd=((headTgt-headSm+Math.PI*3)%(Math.PI*2))-Math.PI;
-      headSm+=hdd*Math.min(1,dt*4);
-    }
-    var bob=(perched||intent==='takeoff')?0:Math.sin(flapPhase)*1.7;
-    var anch=perched?perchCard:(intent==='takeoff'?takeoffCard:null);
-    var anchP=perched?perchPhoto:(intent==='takeoff'?takeoffPhoto:null);
+    /* wings: the sim's beat drives the three photo images — the
+       same curve that flies him, read as wing angle (plan R5) */
+    var ang=wingAngleFromSim(rs);
+    wL.style.transform='perspective(95px) rotateY('+ang.toFixed(1)+'deg)';
+    wR.style.transform='perspective(95px) rotateY('+(-ang).toFixed(1)+'deg)';
+    var bob=(perched||takeoff)?0:rb.bob;
+    var anch=perched?perchCard:(takeoff?takeoffCard:null);
+    var anchP=perched?perchPhoto:(takeoff?takeoffPhoto:null);
     var pr3=anchP?projectPhoto(anchP.u, anchP.v):(anch?projectCard(anch.u, anch.v):null);
     if(pr3){
       /* adhered to the card: the card's own projection places him, so
@@ -1178,7 +1329,7 @@
          centre — his contact with the surface — lands exactly on
          the anchor's projected point (see perchPoint) */
       var txp=pr3.x, typ=pr3.y-2;
-      if(intent==='takeoff' && takeoff){
+      if(takeoff && takeoff){
         var rp=Math.min(1,(now-takeoff.t0)/280);
         txp+=pr3.c*(-9*rp); typ+=pr3.d*(-9*rp);
       }
@@ -1188,88 +1339,6 @@
     }
     updateCardShadow(now, dt);
     updateCardReflection(now, dt);
-  }
-  function moveStep(dt, now){
-    if(intent==='takeoff' && takeoff){
-      /* the rise stays glued to the perch he is leaving: for an
-         ordinary element perch the base is re-read from the
-         element's current rect every substep, so a scroll during
-         the 280ms rise carries him with his surface exactly */
-      if(!takeoffCard && !takeoffPhoto && takeoffEl){
-        var tr=takeoffEl.getBoundingClientRect();
-        takeoff.baseX=tr.left+takeoffFrac*tr.width; takeoff.baseY=tr.top-2;
-      }
-      var prog=(now-takeoff.t0)/280;
-      if(prog>=1){ var then=takeoff.then; var bx=takeoff.baseX, by=takeoff.baseY-9; takeoff=null; takeoffCard=null; takeoffPhoto=null; takeoffEl=null; intent='idle'; x=bx; y=by; then&&then(); }
-      else { x=takeoff.baseX; y=takeoff.baseY-9*prog; vx=0; vy=0; }
-    }
-    else if(perched){
-      var pt=perchPoint();
-      if(!pt || pt.rect.bottom<-10 || pt.rect.top>window.innerHeight+10 || pt.rect.right<-10 || pt.rect.left>window.innerWidth+10){
-        liftOff(function(){ startWander(); });
-      } else {
-        x=pt.x; y=pt.y; vx=0; vy=0;
-        if(now>perchUntil){
-          var cb=perchAfter; perchAfter=null;
-          liftOff(cb||defaultPerchExit);
-        }
-      }
-    }
-    else if(intent==='orbit' && orbit){
-      var c=orbit.cxFn?orbit.cxFn():null;
-      if(c){ orbit.cx=c.x; orbit.cy=c.y; }
-      if(now>orbit.until){ var af=orbit.after; orbit=null; intent='idle'; af&&af(); }
-      else {
-        orbit.ang+=dt*2.3;
-        var rr=orbit.r;
-        if(orbit.kiss){ var pr=(now-orbit.t0)/orbit.dur; rr=orbit.r*(0.08+0.92*Math.abs(2*pr-1)); }
-        var otx=clamp(orbit.cx+Math.cos(orbit.ang)*rr, 34, Math.max(35, window.innerWidth-34)),
-            oty=clamp(orbit.cy+Math.sin(orbit.ang)*rr*.82, 30, Math.max(31, window.innerHeight-30));
-        steer(otx, oty, 295, dt, 60);
-      }
-    }
-    else if(intent==='depart'){
-      var dd=steer(flyTarget.x, flyTarget.y, flySpeed, dt, 40);
-      if(x<-46||x>window.innerWidth+46||y<-46||y>window.innerHeight+46){ despawn(); return; }
-    }
-    else if(intent==='behind' && behind){
-      var wp=behind.wps[behind.i], blast=(behind.i===behind.wps.length-1);
-      /* the side and bow waypoints are transit points: flown
-         THROUGH, not hovered at — the first build let him slow
-         and hover at the card's sides, which read as perching
-         off the edge. The bow waypoints get a tighter acceptance
-         than the old side points so the arc is actually flown,
-         not corner-cut away. */
-      var bd=steer(wp.x, wp.y, behind.speed, dt, blast?64:10);
-      if(bd<(blast?34:36)){
-        behind.i++;
-        if(behind.i>=behind.wps.length){
-          behind=null; intent='idle'; /* behindDepth is NOT reset:
-             it eases home in updateBehind, so the scale and the
-             centre-pull release gradually — no end-of-pass step */
-          var rs=behindResume; behindResume=null;
-          nextBehindAt=now+rand(40000,70000);
-          if(rs) rs();
-          else if(Math.random()<.55) goPerch({el:cardEl, desc:describeEl(cardEl), frac:rand(.3,.7)}, rand(6000,12000), null);
-          else startWander();
-        }
-      }
-    }
-    else if(intent==='fly'){
-      var tgt=(flyKind==='perch')?(flyVia||perchPoint()):(flyKind==='wander'&&wanderPath.length)?wanderPath[0]:flyTarget;
-      if(!tgt){ if(flyKind!=='perch') startWander(); }
-      else {
-        var d2=steer(tgt.x, tgt.y, flySpeed, dt, flyKind==='perch'?90:(flyKind==='wander'&&wanderPath.length)?26:110);
-        if(flyKind==='perch' && flyVia && d2<30){ flyVia=null; }
-        else if(flyKind==='perch' && d2<9) landOnPerch();
-        else if(flyKind==='wander' && wanderPath.length && d2<34){ wanderPath.shift(); }
-        else if(flyKind==='wander' && d2<24){
-          wanderLegs++;
-          if(wanderLegs>=2 && Math.random()<.65){ wanderLegs=0; wanderOrPerch(); } else startWander();
-        }
-        else if(flyKind==='arrive' && d2<26){ var oa=onArrive; onArrive=null; oa&&oa(); }
-      }
-    }
   }
   function startLoop(){ if(rafId===null && present){ lastT=0; rafId=requestAnimationFrame(frame); } }
 
