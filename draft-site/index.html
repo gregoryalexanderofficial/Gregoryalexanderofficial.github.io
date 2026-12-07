@@ -1002,6 +1002,7 @@ requestAnimationFrame(frame);
   var clapAmt=0, clapProf=0, takeoffUntil=-99999, lastMode='follow';
   var grounded=false, foldAmt=0, bankSm=0;
   var catchT=-1, catchX=0, catchY=0, restSince=0, restPerch=null, holdSince=0, lastDist=0;
+  var doorstep=false;   /* set in simStep: a rest-bound flight in its last sixty pixels, aim settled on the perch */
   var SETTLE_T=0.65, prevBob=0, prevBank=0, catchBob=0, catchBank=0;
   var wanderOn=true, wanderActive=false, wanderLeg=0, wanderStart=0, wanderNext=0, wanderHome=null, wanderHomeBox=false, wanderFromPerch=false;
   var DWELL_MIN=5000, DWELL_MAX=10000, dwellEnd=0, restOnBox=false;
@@ -1037,6 +1038,7 @@ requestAnimationFrame(frame);
   var lastCyc=0;
   /* heading: one law (see headingTick) */
   var headTgt=null, headSm=0, headLast=null, headRest=false;
+  var headHist=[];
 
   var mode='follow', flyStart=-99999;
   var flyDest=null, flyDestName='the box', restPos=null, restName='the box';
@@ -1253,11 +1255,37 @@ requestAnimationFrame(frame);
   }
   function wanderTick(now){
     if(wanderActive){
+      var budgetSpent=now-wanderStart>30000;
       if(wanderLeg===2&&mode==='hold'&&now-holdSince>2200){
-        if(wanderHomeBox){ wanderLeg=3; startFlight(); }
+        if(budgetSpent&&!wanderHomeBox){
+          /* the episode's time is spent, and this hold is its last
+             beat: conclude to the light instead of issuing another
+             notion. (The stranded-hold fix: the budget used to lapse
+             mid-leg — a notion leg can itself run ~30s — and clear
+             wanderActive under a 'goal'/'hold', after which no
+             machine would ever move him on again: an eternal hold
+             whose only motion was the wingbeat's bob and pitch
+             rock, the identical shimmy Greg caught by eye.) */
+          wanderActive=false; wanderLeg=0; wanderHomeBox=false; wanderFromPerch=false;
+          wanderNext=now+40000; mode='follow';
+        }
+        else if(wanderHomeBox){ wanderLeg=3; startFlight(); }
         else volitionNext();
+        return;
       }
-      if(now-wanderStart>30000){ wanderActive=false; wanderLeg=0; wanderHomeBox=false; wanderFromPerch=false; wanderNext=now+40000; }
+      if(budgetSpent&&(mode==='goal'||mode==='hold')){
+        /* mid-leg when the budget lapses: the leg is allowed to
+           land its notion and hold its beat — the branch above
+           concludes the episode there. A leg that outlasts the
+           budget by a wide margin is concluded where he hovers,
+           so no state can stand forever */
+        if(now-wanderStart>75000){
+          wanderActive=false; wanderLeg=0; wanderHomeBox=false; wanderFromPerch=false;
+          wanderNext=now+40000; mode='follow';
+        }
+        return;
+      }
+      if(budgetSpent){ wanderActive=false; wanderLeg=0; wanderHomeBox=false; wanderFromPerch=false; wanderNext=now+40000; }
       return;
     }
     if(mode==='attend'&&attend){
@@ -1450,6 +1478,16 @@ requestAnimationFrame(frame);
     }
     else { gx=tx; gy=ty; }
     var dx=gx-bx, dy=gy-by, dist=Math.sqrt(dx*dx+dy*dy);
+    /* the destination's own distance, kept apart from the
+       steering distance: while a north-preference waypoint
+       stands the two differ, and the heading estimator's
+       doorstep (below) reads this one, never the waypoint's.
+       The doorstep is a rest-bound flight in its last sixty
+       pixels with the aim settled on the perch itself —
+       flyVia null, in this engine's terms */
+    var dDest=dist;
+    if(mode==='fly'&&flyDest){ var ddxD=flyDest.x-bx, ddyD=flyDest.y-by; dDest=Math.sqrt(ddxD*ddxD+ddyD*ddyD); }
+    doorstep=(mode==='fly'&&dDest<60&&!flyVia);
     if(lastMode==='rest'&&mode!=='rest'){ pushT0=now; pushUntil=now+PUSH_MS; takeoffUntil=pushUntil+1100; }
     lastMode=mode;
     if(pushUntil&&!grounded&&mode!=='rest'){
@@ -1697,16 +1735,54 @@ requestAnimationFrame(frame);
 
   /* heading: in flight the head faces the travel above 40 px/s and
      holds below it; at rest the target freezes at the catch and
-     holds for the whole stay. No easing back to north. */
+     holds for the whole stay, on every perch kind; there is no
+     easing back to north. The only reorientation at rest is
+     walking: a turning bout steps the target around (see the
+     border walk in simStep).
+     The frozen value, headLast, is read from sustained
+     displacement, not from the instantaneous velocity: the net
+     travel over a trailing window of about a second and a
+     half, adopted when it reaches about thirty pixels, and
+     the reading stops at the doorstep — the last sixty pixels
+     of a rest-bound flight, once the aim has settled on the
+     perch. The endgame at a perch is a milling of correction
+     pulses whose momentary directions are noise (in this
+     animal the last stretch can also slide sideways along the
+     perch line, and the old sampling let the slide choose the
+     kept facing), and a kept heading sampled from them is a
+     coin flip; the leg the animal actually flew is not, and
+     the window is long enough to reach back across the
+     doorstep to it. The estimator is the laboratory's, learned
+     there Dec 7 (the workshop's driver learned its lesson
+     Dec 6, when a station-keeping animal was found pivoting on
+     jitter): reorientation must be earned by travel. What it
+     changes is the READING, not the arrival: the sideways
+     slide as a movement is untouched, and remains its own
+     tightening candidate. */
   function headingTick(dt){
+    var hNow=performance.now();
+    headHist.push({t:hNow,x:bx,y:by});
+    while(headHist.length>2&&headHist[0].t<hNow-1900) headHist.shift();
+    var h0=headHist[0];
+    for(var hi=0;hi<headHist.length;hi++){ if(headHist[hi].t<=hNow-1500) h0=headHist[hi]; else break; }
+    var hdx=bx-h0.x, hdy=by-h0.y, hTravel=Math.sqrt(hdx*hdx+hdy*hdy);
+    /* the reading is taken until the doorstep, and no longer:
+       inside the last sixty pixels of a rest-bound flight the
+       milling after a missed first pass is station-keeping,
+       not arrival, and a reading that keeps sliding into it
+       reads the milling instead of the leg. The window is
+       long — about a second and a half — for the same reason:
+       read at the doorstep's threshold, it still spans the
+       sustained travel that brought him there */
+    if(hTravel>=30&&catchT<0&&!doorstep&&mode!=='rest') headLast=Math.atan2(-hdx,-hdy);
     if(mode==='rest'){
       if(!headRest){ headRest=true; if(headTgt===null) headTgt=(headLast!==null)?headLast:headSm; }
     } else {
       headRest=false;
-      if(catchT>=0){ if(headTgt===null) headTgt=(headLast!==null)?headLast:headSm; }
+      if(catchT>=0){ if(headLast!==null) headTgt=headLast; else if(headTgt===null) headTgt=headSm; }
       else {
         var hsp=Math.sqrt(vx*vx+vy*vy);
-        if(hsp>40){ headTgt=Math.atan2(-vx,-vy); headLast=headTgt; }
+        if(hsp>40){ headTgt=Math.atan2(-vx,-vy); }
         else headTgt=null;
       }
     }
@@ -1802,6 +1878,7 @@ requestAnimationFrame(frame);
     by=clamp(h.y, r.top+22, Math.max(r.top+23, r.bottom-30));
     vx=h.vx||0; vy=h.vy||0;
     if(typeof h.head==='number'){ headSm=h.head; headLast=h.head; headTgt=null; }
+    headHist.length=0; /* the displacement window restarts at the crossing: the jump is not travel */
   }
 
   function enterField(now){
@@ -1809,6 +1886,7 @@ requestAnimationFrame(frame);
     enteredAt=now;
     mode='follow'; flyDest=null; attend=null; goal=null; sugg=null;
     clearVolition(); ownThing=false; grounded=false; catchT=-1; pushUntil=0;
+    headHist.length=0; /* a fresh entry: no displacement history yet */
     restPerch=null; restOnBox=false; restSummoned=false;
     bx=r.left+26; by=r.top+r.height*0.38; vx=120; vy=0;
     if(pendingHandoff && now-pendingHandoff.at<2500) applyHandoff(pendingHandoff);
@@ -1929,6 +2007,8 @@ requestAnimationFrame(frame);
   var view=curView(), prevView=null;
   var present=false, mode='absent';
   var x=0,y=0,vx=0,vy=0, headSm=0, headTgt=null;
+  var headLast=null, headHist=[];
+  var flyLegT0=0, flyLegX=0, flyLegY=0, flyLegMaxD=0; /* the current perch flight's origin, and the farthest it has been from its perch (see the heading note in frame) */
   var intent='idle'; /* idle|fly|orbit|takeoff|depart */
   var flyTarget=null, flySpeed=240, flyKind=null, onArrive=null;
   var flyVia=null; /* the north preference: an approach-shaping waypoint (see goPerch) */
@@ -2073,6 +2153,7 @@ requestAnimationFrame(frame);
   }
   function goPerch(p, dwellMs, after, flyMode){
     perchEl=p.el; perchFrac=rand(.18,.82); perchDesc=p.desc; perchCustom=p.custom||null;
+    flyLegT0=performance.now(); flyLegX=x; flyLegY=y; flyLegMaxD=0;
     if(p.frac!=null) perchFrac=p.frac;
     /* a perch on the card's photo anchors in the photo frame's
        own coordinates (see the card-space note above): the frame
@@ -2112,6 +2193,11 @@ requestAnimationFrame(frame);
   var perchDwellNext=9000;
   function landOnPerch(){
     flyVia=null;
+    /* the kept heading is the estimator's reading — the leg he
+       actually flew — not the last fast instant of the endgame
+       (see the heading note in frame) */
+    if(headLast!==null) headTgt=headLast;
+    flyLegT0=0; flyLegMaxD=0;
     var pt=perchPoint(); if(!pt){ startWander(); return; }
     x=pt.x; y=pt.y; vx=0; vy=0; perched=true; intent='idle';
     mode='perch';
@@ -2206,6 +2292,7 @@ requestAnimationFrame(frame);
     else if(side===1){ x=window.innerWidth+34; y=rand(90,window.innerHeight*.7); }
     else { x=rand(80,window.innerWidth-80); y=-34; }
     vx=0; vy=0;
+    headHist.length=0; headLast=null; /* a fresh arrival: no displacement history yet */
     box.classList.add('on');
     nextInvestigate=performance.now()+rand(8000,13000);
     if(view==='card'){ startCardSequence(); }
@@ -2549,6 +2636,50 @@ requestAnimationFrame(frame);
     }
     wL.style.transform='perspective(95px) rotateY('+clamp(ang,6,88).toFixed(1)+'deg)';
     wR.style.transform='perspective(95px) rotateY('+(-clamp(ang,6,88)).toFixed(1)+'deg)';
+    /* heading: in flight the head faces the travel above 40 px/s.
+       The heading he KEEPS at a perch is read from sustained
+       displacement, not from the instantaneous velocity: the net
+       travel over a trailing window of about 0.85 seconds (the
+       workshop driver's constants — this engine flies shorter
+       legs than the laboratory's, at similar speeds), adopted
+       when it reaches about thirty pixels, and the reading
+       freezes at the doorstep: the last sixty pixels of a perch
+       flight, once the aim has settled on the perch itself and
+       the flight has genuinely come from outside that ring (a
+       hop that never left the ring has no endgame to protect
+       against, and its own short leg is the reading). The
+       endgame here is a decelerating steer whose last fast
+       instants can point along the perch line rather than
+       along the leg he actually flew; a kept heading sampled
+       from them misreports the arrival. The leg is the truth,
+       and the window reaches back across the doorstep to it.
+       While a perch flight is younger than the window, the
+       reading is taken from the flight's own origin instead —
+       the leg he is flying is the whole of the evidence there
+       is, and what came before it (a staging leg flown the
+       other way, on the guide beat) is not. The estimator is
+       the laboratory's, learned there Dec 7 (the workshop's
+       driver learned its lesson Dec 6): reorientation must be
+       earned by travel. What it changes is the READING, not
+       the arrival: the sideways slide as a movement is
+       untouched, and remains its own tightening candidate. */
+    headHist.push({t:now,x:x,y:y});
+    while(headHist.length>2&&headHist[0].t<now-1200) headHist.shift();
+    var h0v=headHist[0];
+    for(var hiv=0;hiv<headHist.length;hiv++){ if(headHist[hiv].t<=now-850) h0v=headHist[hiv]; else break; }
+    var sxv=h0v.x, syv=h0v.y;
+    if(intent==='fly'&&flyKind==='perch'&&flyLegT0>h0v.t){ sxv=flyLegX; syv=flyLegY; }
+    var hdxv=x-sxv, hdyv=y-syv, hTravV=Math.sqrt(hdxv*hdxv+hdyv*hdyv);
+    var doorstepV=false;
+    if(intent==='fly'&&flyKind==='perch'){
+      var pdpv=perchPoint();
+      if(pdpv){
+        var pdNow=Math.sqrt((pdpv.x-x)*(pdpv.x-x)+(pdpv.y-y)*(pdpv.y-y));
+        if(pdNow>flyLegMaxD) flyLegMaxD=pdNow;
+        doorstepV=(!flyVia&&flyLegMaxD>=60&&pdNow<60);
+      }
+    }
+    if(hTravV>=30&&!perched&&intent!=='takeoff'&&!doorstepV) headLast=Math.atan2(-hdxv,-hdyv);
     if(speed>40) headTgt=Math.atan2(-vx,-vy);
     if(headTgt!==null){
       var hdd=((headTgt-headSm+Math.PI*3)%(Math.PI*2))-Math.PI;
