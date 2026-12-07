@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gregory Alexander — card variant: shadow</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{min-height:100%;}
+  body{background:#070b16;color:#e8e4d8;font-family:Georgia,'Times New Roman',serif;-webkit-font-smoothing:antialiased;}
+  a{color:#f2d68c;}
+  button{font-family:inherit;}
+  .view{display:none;min-height:100vh;}
+  .view.on{display:block;}
+  #draftTag{position:fixed;bottom:14px;right:16px;z-index:90;font-size:10.5px;letter-spacing:.16em;color:#79839a;
+    border:1px solid rgba(121,131,154,.4);border-radius:999px;padding:5px 10px;background:rgba(16,22,40,.7);}
+  #cardView{position:relative;overflow:hidden;perspective:1200px;background:radial-gradient(ellipse at 50% 36%, #111a22 0%, #060809 60%, #030409 100%);min-height:100vh;min-height:100svh;align-items:center;justify-content:center;}
+  #cardView.on{display:flex;}
+  .bizCard{position:relative;width:min(580px,92vw);background:linear-gradient(135deg,#141c24,#0a0e13 60%,#0d1219);border:1px solid rgba(240,220,170,.30);border-radius:14px;overflow:hidden;display:flex;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 46px rgba(190,160,90,.10),0 0 110px rgba(139,92,246,.30),0 0 230px rgba(109,40,217,.17);z-index:2;transform-origin:center center;animation:cardSway 10.35s ease-in-out infinite;will-change:transform;}
+  @keyframes cardSway{0%{transform:rotateY(-15deg);}50%{transform:rotateY(15deg);}100%{transform:rotateY(-15deg);}}
+  .cardHaze{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;}
+  .cardHaze i{position:absolute;display:block;border-radius:50%;}
+  .hz1{width:min(660px,130vw);height:min(660px,130vw);left:50%;top:47%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(124,58,237,.36),rgba(109,40,217,.15) 55%,transparent 72%);filter:blur(46px);animation:hazeA 9s ease-in-out infinite alternate;}
+  .hz2{width:min(430px,90vw);height:min(430px,90vw);left:57%;top:39%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(192,38,211,.21),transparent 70%);filter:blur(52px);animation:hazeB 13s ease-in-out infinite alternate;}
+  .hz3{width:min(540px,110vw);height:min(540px,110vw);left:43%;top:59%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(79,70,229,.22),transparent 70%);filter:blur(56px);animation:hazeC 11s ease-in-out infinite alternate;}
+  @keyframes hazeA{from{transform:translate(-50%,-50%) scale(1);opacity:.85;}to{transform:translate(-50%,-50%) scale(1.09);opacity:1;}}
+  @keyframes hazeB{from{transform:translate(-54%,-47%);}to{transform:translate(-46%,-53%);}}
+  @keyframes hazeC{from{transform:translate(-47%,-53%);}to{transform:translate(-53%,-46%);}}
+  .cardHaze b{position:absolute;width:2.5px;height:2.5px;border-radius:50%;background:#e9d5ff;opacity:.25;animation:speckT 3.4s ease-in-out infinite alternate;}
+  @keyframes speckT{from{opacity:.08;}to{opacity:.55;}}
+  .bcPhotoWrap{width:42%;min-height:330px;overflow:hidden;flex:none;}
+  .bcPhoto{width:100%;height:100%;object-fit:cover;object-position:center 16%;display:block;animation:bcBreathe 14s ease-in-out infinite alternate;}
+  @keyframes bcBreathe{from{transform:scale(1);}to{transform:scale(1.055);}}
+  .bcBody{flex:1;padding:30px 28px 26px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2;}
+  .bcName{font-size:31px;font-weight:600;color:#f7efdb;letter-spacing:.01em;line-height:1.12;}
+  .bcTitles{margin-top:11px;font-size:12.5px;letter-spacing:.13em;line-height:1.75;color:#d8c491;text-transform:uppercase;}
+  .bcLoc{margin-top:13px;font-size:14px;color:rgba(238,240,244,.72);letter-spacing:.06em;}
+  .bcMail{margin-top:20px;font-size:14.5px;color:#f0d9a0;text-decoration:none;align-self:flex-start;}
+  .bcMail:hover{color:#ffe9b8;}
+  .bcDoor{--prox:0;margin-top:28px;display:flex;flex-direction:column;align-items:center;gap:9px;text-decoration:none;align-self:flex-start;}
+  .bcDoorFrame{position:relative;display:block;width:150px;height:58px;border:1px solid rgba(255,220,150,.38);border-radius:29px 29px 4px 4px;animation:doorHalo 4.6s ease-in-out infinite alternate;}border:1px solid rgba(240,220,170,calc(.35 + var(--prox)*.6));outline:1px solid rgba(240,220,170,calc(.14 + var(--prox)*.3));outline-offset:3px;border-radius:17px 17px 3px 3px;background:linear-gradient(180deg,rgba(255,214,140,calc(.20 + var(--prox)*.45)),rgba(140,90,30,calc(.10 + var(--prox)*.2)));box-shadow:0 0 calc(10px + var(--prox)*30px) rgba(240,205,130,calc(.16 + var(--prox)*.5)),inset 0 0 12px rgba(255,220,150,calc(.12 + var(--prox)*.3));transition:box-shadow .25s ease;}
+  .bcDoorLabel{font-size:12.5px;letter-spacing:.44em;text-transform:none;width:auto;display:block;text-align:center;margin-right:-.44em;box-sizing:border-box;color:rgba(247,239,219,calc(.55 + var(--prox)*.45));transition:color .25s ease;}
+  .bcDoorGlow{display:block;width:100%;height:100%;border-radius:inherit;background:radial-gradient(ellipse at 50% 78%,rgba(255,226,160,.55),transparent 65%),linear-gradient(150deg,rgba(255,120,200,.20),rgba(120,200,255,.20) 55%,rgba(170,255,190,.16));animation:bcDoorBreathe 4.6s ease-in-out infinite alternate,doorHolo 10.35s ease-in-out infinite,doorShift 10.35s ease-in-out infinite;}
+  @keyframes doorHolo{0%{filter:hue-rotate(-38deg) saturate(1.15);}50%{filter:hue-rotate(38deg) saturate(1.3);}100%{filter:hue-rotate(-38deg) saturate(1.15);}}
+  @keyframes doorShift{0%{transform:translateX(-1.2px);}50%{transform:translateX(1.2px);}100%{transform:translateX(-1.2px);}}
+  .bcDoorDepth{position:absolute;inset:6px 9px;border:1px solid rgba(235,245,255,.55);border-radius:23px 23px 3px 3px;background:radial-gradient(ellipse at 50% 82%,rgba(160,220,255,.22),transparent 70%);animation:doorDepth 10.35s ease-in-out infinite;pointer-events:none;}
+  @keyframes doorDepth{0%{transform:translateX(-2.6px);}50%{transform:translateX(2.6px);}100%{transform:translateX(-2.6px);}}
+  .bcDoorFoil{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 22%,rgba(140,220,255,.30) 38%,rgba(255,150,220,.30) 52%,rgba(190,255,170,.26) 66%,transparent 84%);background-size:250% 100%;mix-blend-mode:screen;animation:doorFoil 10.35s ease-in-out infinite;pointer-events:none;}
+  @keyframes doorFoil{0%{background-position:92% 0;}50%{background-position:8% 0;}100%{background-position:92% 0;}}
+  @keyframes bcDoorBreathe{from{opacity:.28;}to{opacity:.95;}}
+  @keyframes doorHalo{from{filter:drop-shadow(0 0 3px rgba(240,205,130,.22));}to{filter:drop-shadow(0 0 13px rgba(240,205,130,.55));}}
+  .bcDoorFrame::before{content:"";position:absolute;inset:-1px;border:1px solid rgba(255,220,150,.45);border-radius:inherit;opacity:0;animation:doorRing 7.5s ease-out infinite;}
+  @keyframes doorRing{0%{transform:scale(1);opacity:.5;}32%{transform:scale(1.38);opacity:0;}100%{transform:scale(1.38);opacity:0;}}
+  .bcDoorFrame::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);width:66px;height:15px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,214,140,.42),transparent 70%);filter:blur(3px);animation:bcDoorBreathe 4.6s ease-in-out infinite alternate;}
+  .bcShine{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(115deg,transparent 32%,rgba(255,240,200,.13) 48%,rgba(255,255,255,.05) 52%,transparent 68%);background-size:260% 100%;animation:bcShine 10.35s ease-in-out infinite;}
+  @keyframes bcShine{0%{background-position:125% 0;}50%{background-position:-45% 0;}100%{background-position:125% 0;}}
+  .bcSpec{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(100deg,transparent 28%,rgba(255,246,220,.16) 50%,transparent 72%);background-size:230% 100%;mix-blend-mode:screen;animation:bcSpec 10.35s ease-in-out infinite;}
+  @keyframes bcSpec{0%,50%,100%{opacity:.12;background-position:64% 0;}25%,75%{opacity:.85;background-position:36% 0;}}
+  @media(max-width:560px){ .bizCard{flex-direction:column;} .bcPhotoWrap{width:100%;height:235px;min-height:0;} .bcBody{padding:24px 22px 22px;} .bcName{font-size:27px;} }
+  #variantTag{position:fixed;bottom:52px;left:16px;z-index:90;font-size:10.5px;letter-spacing:.16em;color:#79839a;
+    border:1px solid rgba(121,131,154,.4);border-radius:999px;padding:5px 10px;background:rgba(16,22,40,.7);}
+</style>
+<style>
+  /* ---------- the visiting butterfly (Workstream 4) ---------- */
+  #visitorFly{position:fixed;left:0;top:0;width:58px;height:48px;margin:-22px 0 0 -29px;pointer-events:none;z-index:70;opacity:0;transition:opacity .45s ease;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35));will-change:transform;}
+  #visitorFly.on{opacity:.96;}
+  #visitorFly .vpskin{position:absolute;left:0;top:10px;width:58px;height:41px;pointer-events:none;}
+  #visitorFly .vpskin img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;}
+  #visitorFly .vpskin .vwL,#visitorFly .vpskin .vwR{transform-box:border-box;}
+  /* his shadow on the business card: a soft ellipse living INSIDE the
+     card, so the card's own 3D transform leans, scales and keystones
+     it with his station exactly as it does him (see the card shadow
+     system in the script) */
+  #cardShadow{position:absolute;left:0;top:0;width:64px;height:30px;margin:-15px 0 0 -32px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.85) 0%,rgba(0,0,0,.45) 45%,rgba(0,0,0,0) 72%);pointer-events:none;z-index:2;opacity:0;}
+  #visitorDialBox{position:fixed;left:16px;bottom:14px;z-index:85;display:flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.14em;color:#79839a;border:1px solid rgba(121,131,154,.4);border-radius:999px;padding:5px 8px 5px 12px;background:rgba(16,22,40,.7);}
+  #visitorDialBox select{font:inherit;letter-spacing:.08em;color:#c8cfdd;background:rgba(10,14,26,.6);border:1px solid rgba(121,131,154,.35);border-radius:999px;padding:2px 6px;cursor:pointer;}
+</style>
+</head>
+<body>
+<section class="view on" id="cardView">
+    <div class="cardHaze"><i class="hz1"></i><i class="hz2"></i><i class="hz3"></i><b style="left:38%;top:30%;animation-delay:.2s"></b><b style="left:61%;top:24%;animation-delay:1.1s"></b><b style="left:66%;top:58%;animation-delay:.6s"></b><b style="left:33%;top:64%;animation-delay:1.7s"></b><b style="left:52%;top:18%;animation-delay:2.3s"></b><b style="left:47%;top:74%;animation-delay:.9s"></b></div>
+  <div class="bizCard" id="bizCard" role="link" aria-label="Enter Gregory Alexander's site">
+    <div class="bcPhotoWrap"><img class="bcPhoto" src="assets/coy-card.jpg" alt="Gregory Alexander"></div>
+    <div class="bcBody">
+      <div class="bcName">Gregory Alexander</div>
+      <div class="bcTitles"><span style="white-space:nowrap">Musician</span> · <span style="white-space:nowrap">Interdisciplinary Artist</span> · <span style="white-space:nowrap">Teaching Artist</span> · <span style="white-space:nowrap">Coach</span> · <span style="white-space:nowrap">Facilitator</span></div>
+      <div class="bcLoc">Austin, Texas</div>
+      <a class="bcMail" href="mailto:gregalexanderheartsyou@gmail.com">gregalexanderheartsyou@gmail.com</a>
+      <a class="bcDoor" id="bcDoor" href="index.html#portal" aria-label="Step through to the site"><span class="bcDoorFrame"><span class="bcDoorDepth"></span><span class="bcDoorGlow"></span><span class="bcDoorFoil"></span></span><span class="bcDoorLabel">Step through</span></a>
+    </div>
+    <div class="bcShine"></div>
+    <div class="bcSpec"></div>
+  </div>
+</section>
+<div id="variantTag">variant: shadow</div>
+<div id="draftTag">DRAFT — FOR GREG &amp; AVRIL</div>
+<div id="visitorFly" aria-hidden="true"><div class="vpskin"><img class="vwL" style="transform-origin:50% 33.45%" src="assets/photo-monarch-l.png" alt=""><img class="vwR" style="transform-origin:50% 33.45%" src="assets/photo-monarch-r.png" alt=""><img src="assets/photo-monarch-b.png" alt=""></div></div>
+<div id="visitorDialBox"><label for="visitorDialSel">Butterfly visits:</label><select id="visitorDialSel"><option>Generous</option><option>Occasional</option><option>Rare</option><option>Off</option></select></div>
+<script>
+(function(){
+  var cv = document.getElementById('cardView'), door = document.getElementById('bcDoor');
+  if(!cv || !door) return;
+  cv.addEventListener('pointermove', function(e){
+    var r = door.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+    var d = Math.sqrt(Math.pow(e.clientX - cx, 2) + Math.pow(e.clientY - cy, 2));
+    var p = Math.max(0, Math.min(1, 1 - d / 340));
+    door.style.setProperty('--prox', (p*p).toFixed(3));
+  });
+  cv.addEventListener('pointerleave', function(){ door.style.setProperty('--prox', 0); });
+})();
+</script>
+<script>
+'use strict';
+/* ============ THE VISITING BUTTERFLY (proof of concept) ============
+   A lighter engine wearing the field animal's photographic skin and
+   manners: steering toward a goal with arrive-slowing, soft orbits
+   at stations, a leg-led rise off a perch, bask at rest. The full
+   homeostatic simulation lives in the field and the laboratory;
+   this visitor is a distilled flight model, named as such.
+   He is a persistent layer of the shell on every view except the
+   field, where the field's own animal serves. He is always aware
+   of the pointer; whether he investigates it is his own choice. */
+(function(){
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+  function rand(a,b){ return a+Math.random()*(b-a); }
+  var DIALS=['Generous','Occasional','Rare','Off'];
+  var dial='Generous';
+  try{ var saved=localStorage.getItem('visitorDial'); if(DIALS.indexOf(saved)>=0) dial=saved; }catch(e){}
+  var sel=document.getElementById('visitorDialSel');
+  if(sel) sel.value=dial;
+  var box=document.getElementById('visitorFly');
+  var wL=box?box.querySelector('.vwL'):null, wR=box?box.querySelector('.vwR'):null;
+  if(!box||!wL||!wR) return;
+  var VIEWIDS={card:'cardView',portal:'portalView',cover:'cover',field:'fieldView',basics:'basicsView',everything:'everythingView',about:'aboutView',room:'roomView'};
+  function curView(){ var h=(location.hash||'#card').slice(1); var n=h.split('/')[0]||'card'; if(!VIEWIDS[n]) n='card'; return n; }
+  function activeSection(){ return document.getElementById(VIEWIDS[view]); }
+
+  var view=curView(), prevView=null;
+  var present=false, mode='absent';
+  var x=0,y=0,vx=0,vy=0, headSm=0, headTgt=null;
+  var intent='idle'; /* idle|fly|orbit|takeoff|depart */
+  var flyTarget=null, flySpeed=240, flyKind=null, onArrive=null;
+  var flyVia=null; /* the north preference: an approach-shaping waypoint (see goPerch) */
+  var orbit=null; /* {cx,cy,cxFn,r,ang,until,kiss,t0,dur,after} */
+  var perched=false, perchEl=null, perchFrac=.5, perchDesc=null, perchCustom=null, perchUntil=0, perchAfter=null;
+  var takeoff=null; /* {t0,baseX,baseY,then} */
+  var takeoffEl=null, takeoffFrac=.5; /* the element he is rising from, and his anchor fraction in it */
+  var spawnTimer=null, rafId=null, lastT=0, flapPhase=0, angSm=18, fastFlapUntil=0;
+  var pointer={x:-9999,y:-9999,seen:false};
+  var nextInvestigate=Infinity, wanderLegs=0;
+  var cardStage=null, cardDone=false;
+  var perchCard=null, takeoffCard=null; /* {u,v} anchors in business-card coordinates */
+
+  /* ---------------- card-space anchors ----------------
+     The business card sways in 3D (a ruled ±15° circuit), so a perch
+     ON it cannot live in screen space: the card's bounding rect is
+     not its surface, and a screen-space perch floats beside the edge
+     and drifts against the sway. Card perches are therefore defined
+     in card coordinates and projected every frame through three
+     hidden markers riding inside the card itself, so the browser's
+     own transform (perspective included) places him: he rides the
+     sway, and the card's perspective scales him — foreground edge
+     larger, background edge smaller — exactly as his position on
+     the card implies. */
+  var cardEl=document.getElementById('bizCard');
+  var rig=null;
+  function makeRig(){
+    if(rig || !cardEl) return rig;
+    var mk=function(){ var s=document.createElement('span'); s.setAttribute('aria-hidden','true');
+      s.style.cssText='position:absolute;width:2px;height:2px;visibility:hidden;pointer-events:none;';
+      cardEl.appendChild(s); return s; };
+    rig={m0:mk(), m1:mk(), m2:mk()};
+    return rig;
+  }
+  function projectCard(u, v){
+    var r=makeRig(); if(!r) return null;
+    var W=cardEl.offsetWidth, H=cardEl.offsetHeight;
+    u=clamp(u,0,W); v=clamp(v,0,H);
+    var sx=(u+40<=W)?1:-1, sy=(v+40<=H)?1:-1;
+    r.m0.style.left=(u-1)+'px'; r.m0.style.top=(v-1)+'px';
+    r.m1.style.left=(u+sx*40-1)+'px'; r.m1.style.top=(v-1)+'px';
+    r.m2.style.left=(u-1)+'px'; r.m2.style.top=(v+sy*40-1)+'px';
+    var q0=r.m0.getBoundingClientRect(), q1=r.m1.getBoundingClientRect(), q2=r.m2.getBoundingClientRect();
+    var px=q0.left+q0.width/2, py=q0.top+q0.height/2;
+    return { x:px, y:py,
+      a:(q1.left+q1.width/2-px)/(sx*40), b:(q1.top+q1.height/2-py)/(sx*40),
+      c:(q2.left+q2.width/2-px)/(sy*40), d:(q2.top+q2.height/2-py)/(sy*40) };
+  }
+  function offsetWithinCard(elm){
+    var ox=0, oy=0, n=elm;
+    while(n && n!==cardEl){ ox+=n.offsetLeft; oy+=n.offsetTop; n=n.offsetParent; }
+    return n===cardEl ? {x:ox, y:oy} : null;
+  }
+  function cardAnchorFor(elm, frac){
+    if(!cardEl || !elm) return null;
+    if(elm===cardEl) return {u:frac*cardEl.offsetWidth, v:-2};
+    if(!cardEl.contains(elm)) return null;
+    var oa=offsetWithinCard(elm); if(!oa) return null;
+    return {u:oa.x+frac*elm.offsetWidth, v:oa.y-2};
+  }
+
+  /* ---------------- perch candidates ---------------- */
+  function describeEl(elm){
+    var tag=elm.tagName.toLowerCase();
+    var s=tag;
+    if(elm.id) s+='#'+elm.id;
+    else if(elm.className && typeof elm.className==='string' && elm.className.trim()) s+='.'+elm.className.trim().split(/\s+/)[0];
+    if(tag==='img'){ var src=elm.getAttribute('src')||''; s+=' '+src.split('/').pop(); }
+    else { var tx=(elm.textContent||'').trim().replace(/\s+/g,' ').slice(0,32); if(tx) s+=' "'+tx+'"'; }
+    return s+' in #'+VIEWIDS[view];
+  }
+  function collectPerches(){
+    var sec=activeSection(); if(!sec) return [];
+    var els=sec.querySelectorAll('img, h2, h3, h4, .bizCard, .hireCard, .albumBox, .btn, .pEnter');
+    var out=[], seen=[];
+    for(var i=0;i<els.length;i++){
+      var elm=els[i];
+      if(seen.indexOf(elm)>=0) continue; seen.push(elm);
+      var r=elm.getBoundingClientRect();
+      if(r.width<28||r.height<6) continue;
+      if(r.bottom<30||r.top>window.innerHeight-10||r.right<10||r.left>window.innerWidth-10) continue;
+      out.push({el:elm, desc:describeEl(elm)});
+    }
+    return out;
+  }
+  function perchPoint(){
+    if(perchCard && cardEl){
+      var pr=projectCard(perchCard.u, perchCard.v);
+      if(pr) return {x:pr.x, y:pr.y, rect:cardEl.getBoundingClientRect(), proj:pr};
+    }
+    if(perchCustom) return perchCustom();
+    if(!perchEl) return null;
+    var r=perchEl.getBoundingClientRect();
+    return {x:r.left+perchFrac*r.width, y:r.top-2, rect:r};
+  }
+  function goPerch(p, dwellMs, after, flyMode){
+    perchEl=p.el; perchFrac=rand(.18,.82); perchDesc=p.desc; perchCustom=p.custom||null;
+    if(p.frac!=null) perchFrac=p.frac;
+    perchCard=p.cardAnchor||cardAnchorFor(p.el, perchFrac);
+    /* THE NORTH PREFERENCE (Greg's ruling, Dec 7): the animal
+       prefers to arrive facing north, toward the horizon. When a
+       perch flight is more than a short hop and the direct line
+       would deliver him facing far from north, the approach is
+       shaped — a waypoint on the horizon side of the perch, an
+       overshoot and a swing, so the final leg travels northward
+       into the rest. A preference in the path, never a pivot at
+       rest and never a scripted loop. Card-anchored perches are
+       exempt: the card's own geometry (and the guide beat's
+       doorway facing, which outranks this preference) rules
+       there. */
+    flyVia=null;
+    if(!perchCard){
+      var pt0=perchPoint();
+      if(pt0){
+        var dx0=pt0.x-x, dy0=pt0.y-y, dist0=Math.sqrt(dx0*dx0+dy0*dy0);
+        var off0=Math.abs(Math.atan2(dx0,-dy0))*180/Math.PI;
+        if(dist0>240 && off0>95){
+          flyVia={ x:clamp(pt0.x+clamp(dx0*0.3,-110,110), 40, Math.max(41,window.innerWidth-40)),
+                   y:clamp(pt0.y+clamp(dist0*0.5,130,320), 60, Math.max(61,window.innerHeight-50)) };
+        }
+      }
+    }
+    intent='fly'; flyKind='perch'; flySpeed=265; onArrive=null;
+    perchAfter=after||null;
+    if(flyMode) mode=flyMode; else if(mode!=='guide') mode='wander';
+    perchDwellNext=dwellMs;
+  }
+  var perchDwellNext=9000;
+  function landOnPerch(){
+    flyVia=null;
+    var pt=perchPoint(); if(!pt){ startWander(); return; }
+    x=pt.x; y=pt.y; vx=0; vy=0; perched=true; intent='idle';
+    mode='perch';
+    perchUntil=performance.now()+(perchDwellNext||rand(6000,14000));
+  }
+  function defaultPerchExit(){
+    var cands=collectPerches(), near=[];
+    for(var i=0;i<cands.length;i++){
+      if(cands[i].el===perchEl) continue;
+      var r=cands[i].el.getBoundingClientRect();
+      var cx=r.left+r.width/2, cy=r.top;
+      if(Math.sqrt((cx-x)*(cx-x)+(cy-y)*(cy-y))<280) near.push(cands[i]);
+    }
+    if(near.length && Math.random()<.55){ goPerch(near[Math.floor(Math.random()*near.length)], rand(6000,14000), null); }
+    else startWander();
+  }
+  function liftOff(then){
+    if(!perched){ then&&then(); return; }
+    perched=false;
+    takeoffCard=perchCard;
+    takeoffEl=perchEl; takeoffFrac=perchFrac;
+    takeoff={t0:performance.now(), baseX:x, baseY:y, then:then||null};
+    intent='takeoff'; perchEl=null; perchCustom=null;
+    fastFlapUntil=performance.now()+650;
+  }
+
+  /* ---------------- flight intents ---------------- */
+  function startWander(){
+    flyVia=null;
+    mode='wander'; intent='fly'; flyKind='wander'; flySpeed=235; onArrive=null;
+    flyTarget={x:rand(70,Math.max(90,window.innerWidth-70)), y:rand(90,Math.max(110,window.innerHeight-60))};
+  }
+  function wanderOrPerch(){
+    var cands=collectPerches();
+    if(cands.length && Math.random()<.6){ goPerch(cands[Math.floor(Math.random()*cands.length)], rand(6000,14000), null); }
+    else startWander();
+  }
+  function startOrbit(o){ orbit=o; intent='orbit'; }
+  function resumeVisiting(){ orbit=null; wanderOrPerch(); }
+
+  /* ---------------- the card sequence ---------------- */
+  function doorEl(){ return document.getElementById('bcDoor'); }
+  function doorCentre(){ var d=doorEl(); if(!d) return null; var r=d.getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2, rect:r}; }
+  function besideCardAnchor(){
+    var d=doorEl(); if(!d||!cardEl) return null;
+    var oa=offsetWithinCard(d); if(!oa) return null;
+    var W=cardEl.offsetWidth, doorR=oa.x+d.offsetWidth;
+    var px=(W-doorR>95) ? doorR+38 : oa.x-38;
+    px=clamp(px, 16, W-16);
+    return {u:px, v:oa.y+d.offsetHeight/2, doorCxU:oa.x+d.offsetWidth/2};
+  }
+  function startCardSequence(){
+    if(cardDone || cardStage) return;
+    var card=document.getElementById('bizCard'); if(!card) return;
+    cardStage='toCard';
+    goPerch({el:card, desc:describeEl(card), frac:rand(.3,.7)}, rand(4000,7000), function(){
+      /* the guide beat: flutter around the doorway, never entering it */
+      cardStage='guide';
+      var dc=doorCentre(); if(!dc){ cardStage=null; cardDone=true; startWander(); return; }
+      mode='guide';
+      startOrbit({cxFn:function(){ var c=doorCentre(); return c?{x:c.x,y:c.y-6}:null; }, cx:dc.x, cy:dc.y-6, r:48,
+        ang:Math.atan2(y-dc.y, x-dc.x), until:performance.now()+rand(2600,3900), kiss:false,
+        after:function(){
+          cardStage='toBeside';
+          var ba=besideCardAnchor();
+          var bp=ba?projectCard(ba.u, ba.v):null;
+          if(!ba||!bp){ cardStage=null; cardDone=true; startWander(); return; }
+          /* stage outboard of the rest point, then make the final
+             approach travelling toward the doorway itself, so the
+             heading the heading law keeps at rest is the heading of
+             an animal arriving face-first at what fascinates him —
+             the living way: no pivot, no rotate-at-rest */
+          var sgn=ba.u>=ba.doorCxU?1:-1;
+          mode='guide'; intent='fly'; flyKind='arrive'; flySpeed=265; onArrive=null;
+          flyTarget={x:bp.x+sgn*118, y:bp.y};
+          onArrive=function(){
+            goPerch({el:doorEl(), desc:'beside the Step through doorway on the card', cardAnchor:{u:ba.u, v:ba.v}}, rand(8000,15000), function(){
+              cardStage=null; cardDone=true; startWander();
+            }, 'guide');
+          };
+        }});
+    }, 'arrive');
+  }
+
+  /* ---------------- spawning, departing, crossing ---------------- */
+  function spawn(){
+    if(present || view==='field' || dial==='Off') return;
+    present=true; mode='arrive'; perched=false; perchEl=null; perchCustom=null; orbit=null;
+    var side=Math.floor(rand(0,3)); /* left, right, top */
+    if(side===0){ x=-34; y=rand(90,window.innerHeight*.7); }
+    else if(side===1){ x=window.innerWidth+34; y=rand(90,window.innerHeight*.7); }
+    else { x=rand(80,window.innerWidth-80); y=-34; }
+    vx=0; vy=0;
+    box.classList.add('on');
+    nextInvestigate=performance.now()+rand(8000,13000);
+    if(view==='card'){ startCardSequence(); }
+    else {
+      intent='fly'; flyKind='arrive'; flySpeed=295; flyTarget={x:rand(100,window.innerWidth-100), y:rand(110,window.innerHeight-110)};
+      onArrive=function(){ wanderOrPerch(); };
+    }
+    startLoop();
+  }
+  function scheduleSpawn(boost){
+    clearTimeout(spawnTimer);
+    if(present || dial==='Off' || view==='field') return;
+    var prob=1, delay;
+    if(view==='card'){
+      delay=rand(9600,10400);
+      if(dial==='Occasional') prob=.35; else if(dial==='Rare') prob=.12;
+    } else if(dial==='Generous'){ delay=boost?rand(1500,4000):rand(2000,6000); }
+    else if(dial==='Occasional'){
+      if(boost){ prob=1; delay=rand(1500,4000); } else { prob=.35; delay=rand(8000,20000); }
+    } else { /* Rare */
+      prob=.12; delay=boost?rand(1500,4000):rand(20000,45000);
+    }
+    if(Math.random()>prob) return;
+    spawnTimer=setTimeout(function(){ spawn(); }, delay);
+  }
+  function startDepart(upOnly){
+    if(!present) return;
+    clearTimeout(spawnTimer);
+    perched=false; perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; takeoffEl=null; orbit=null; cardStage=null; flyVia=null;
+    mode='depart'; intent='depart';
+    if(upOnly){ flyTarget={x:x, y:-90}; }
+    else {
+      var dl=x, dr=window.innerWidth-x, dt2=y, db=window.innerHeight-y, m=Math.min(dl,dr,dt2,db);
+      if(m===dl) flyTarget={x:-90,y:y}; else if(m===dr) flyTarget={x:window.innerWidth+90,y:y};
+      else if(m===dt2) flyTarget={x:x,y:-90}; else flyTarget={x:x,y:window.innerHeight+90};
+    }
+    flySpeed=335;
+    startLoop();
+  }
+  function despawn(){
+    present=false; mode='absent'; intent='idle'; perched=false;
+    perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; perchDesc=null; orbit=null;
+    box.classList.remove('on');
+  }
+  /* removal in the same frame, with no fade: the field handoff.
+     The opacity transition that serves his ordinary arrivals and
+     departures is suspended for one forced reflow, so he does not
+     linger as a ghost over the field he has just become */
+  function despawnSnap(){
+    clearTimeout(spawnTimer);
+    present=false; mode='absent'; intent='idle'; perched=false;
+    perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; takeoffEl=null; perchDesc=null; orbit=null; takeoff=null; cardStage=null; flyVia=null;
+    box.style.transition='none';
+    box.classList.remove('on');
+    void box.offsetWidth;
+    box.style.transition='';
+  }
+  function onViewChange(nv, pv){
+    view=nv; prevView=pv;
+    clearTimeout(spawnTimer);
+    cardStage=null;
+    if(nv!=='card') cardDone=false; else cardDone=false;
+    if(nv==='field'){
+      if(present){
+        /* the handoff: the field's animal is this animal,
+           continued. His position, velocity and heading pass over
+           and this layer is removed in the same frame — no
+           departure flight north over the field, no second
+           butterfly, no ghost */
+        if(window.__field && window.__field.handoffIn) window.__field.handoffIn(x, y, vx, vy, headSm);
+        despawnSnap();
+      }
+      return;
+    }
+    if(present){
+      /* the crossing: he comes with the visitor, continuous — the
+         same animal at the same screen position, with his velocity
+         and heading intact. If he is flying, he simply continues
+         mid-flight under a new errand. If he was PERCHED, the
+         vanished perch is an event he answers: a leg-led takeoff
+         from the exact spot he sat, the rise anchored to that
+         fixed point (his surface is gone, so the rise cannot read
+         it), and only then flight in the new room — never a
+         teleport, never an instant re-perch on the new page */
+      var cont=function(){
+        if(nv==='card'){ mode='wander'; startCardSequence(); }
+        else { mode='wander'; wanderOrPerch(); }
+      };
+      if(perched){
+        perchAfter=null;
+        liftOff(cont);
+        takeoffEl=null; takeoffCard=null; /* the rise holds the captured base point */
+      } else {
+        perchEl=null; perchCustom=null; perchCard=null; takeoffCard=null; takeoffEl=null; orbit=null; takeoff=null; flyVia=null;
+        cont();
+      }
+      startLoop();
+    } else {
+      scheduleSpawn(pv==='field');
+    }
+  }
+
+  /* ---------------- pointer awareness ---------------- */
+  window.addEventListener('pointermove', function(e){
+    pointer.x=e.clientX; pointer.y=e.clientY; pointer.seen=true;
+  }, {passive:true});
+  window.addEventListener('pointerdown', function(e){
+    pointer.x=e.clientX; pointer.y=e.clientY; pointer.seen=true;
+    if(!present || document.hidden) return;
+    var d=Math.sqrt((e.clientX-x)*(e.clientX-x)+(e.clientY-y)*(e.clientY-y));
+    if(d>110) return;
+    if(cardStage==='guide' || cardStage==='toBeside') return; /* the guide beat is his errand */
+    var cx=e.clientX, cy=e.clientY;
+    var attend=function(){
+      mode='attend';
+      startOrbit({cx:cx, cy:cy, r:52, ang:Math.atan2(y-cy,x-cx), until:performance.now()+2100, kiss:false,
+        after:function(){ resumeVisiting(); }});
+    };
+    if(perched) liftOff(attend); else attend();
+  }, {passive:true});
+  sel.addEventListener('change', function(){
+    dial=sel.value;
+    try{ localStorage.setItem('visitorDial', dial); }catch(e){}
+    if(dial==='Off'){ clearTimeout(spawnTimer); if(present) startDepart(false); }
+    else if(!present && view!=='field'){
+      clearTimeout(spawnTimer);
+      var delay = view==='card' ? 3000 : rand(1500,4000);
+      spawnTimer=setTimeout(function(){ spawn(); }, delay);
+    }
+  });
+
+  /* ---------------- the perched lock ----------------
+     While he is perched on an ordinary element, his position is
+     not steered, eased or cached: it is read off the element's
+     current rendered rect and placed, every animation frame in
+     moveStep — and again inside the scroll event itself, because
+     a composited scroll can move his surface in frames the rAF
+     loop has not yet seen. Greg's standard: the exact point he
+     landed on, at the page's exact speed. (Card perches are
+     already locked by construction, through the marker
+     projection, and the card view does not scroll.) */
+  function applyPlainTransform(bobPx){
+    box.style.transform='translate('+x.toFixed(1)+'px,'+(y+(bobPx||0)).toFixed(1)+'px) rotate('+(-headSm*180/Math.PI).toFixed(1)+'deg)';
+  }
+  function pinPerched(){
+    if(!present || !perched || perchCard) return;
+    var pt=perchPoint();
+    if(!pt) return;
+    x=pt.x; y=pt.y;
+    applyPlainTransform(0);
+  }
+  window.addEventListener('scroll', pinPerched, {capture:true, passive:true});
+  window.addEventListener('resize', pinPerched);
+
+  /* ---------------- the card shadow ----------------
+     His shadow on the business card, as ONE system in card space.
+     A single declared virtual light serves both halves of it:
+
+       CARD_LIGHT — the direction the light TRAVELS, in world axes
+       (x right, y down, z toward the viewer); only its direction
+       matters. The default puts the light upper-left, in front of
+       the card's plane, at a moderate elevation, so his shadow
+       falls lower-right on the card. This constant is the whole
+       philosophy of the light: to move the light (for instance to
+       the beholder's eye, where the shadow hides behind him and
+       the contact shadow does nearly all the work) change this one
+       value — nothing else in the system knows where the light is.
+
+     The shadow itself is an element INSIDE the card, so the card's
+     own 3D transform leans, scales and keystones it with his
+     station exactly as it does him. Perched, his altitude is zero
+     and the projection collapses to a contact shadow at his feet,
+     replacing his flat screen-space drop shadow (which fades out
+     as this fades in). In flight over the card face the same
+     projection runs at a declared pseudo-altitude, SHADOW_ALT:
+     his true distance from the plane is not modeled, so the cast
+     shadow is computed as if he cruised a fixed height above the
+     surface — named here as an approximation, chosen so the
+     shadow's offset reads as "just above the surface." Descending
+     to a card perch, the altitude bleeds to zero across the final
+     approach, so cast becomes contact with no pop at touchdown;
+     the leg-led rise reverses it. Off the card there is no surface
+     and no card shadow; the flat shadow returns. */
+  var CARD_LIGHT={x:0.42, y:0.55, z:-0.72};
+  var SHADOW_ALT=36; /* pseudo-altitude in card px (see above) */
+  var shadowEl=null, shadowW=0, shadowH=0, shadowUV=null;
+  function makeShadow(){
+    if(shadowEl || !cardEl) return shadowEl;
+    shadowEl=document.createElement('div');
+    shadowEl.id='cardShadow'; shadowEl.setAttribute('aria-hidden','true');
+    cardEl.appendChild(shadowEl);
+    return shadowEl;
+  }
+  function cardTheta(){
+    /* the card's current sway angle, out of its computed transform */
+    var t=window.getComputedStyle(cardEl).transform;
+    if(!t || t==='none') return 0;
+    var n=t.match(/matrix3d\(([^)]+)\)/);
+    if(n){ var p=n[1].split(',').map(Number); return Math.atan2(p[8], p[0]); }
+    var m=t.match(/matrix\(([^)]+)\)/);
+    if(m){ var q=m[1].split(',').map(Number); return Math.atan2(q[1], q[0]); }
+    return 0;
+  }
+  function shadowOffset(h){
+    /* the in-plane offset (card px) of the shadow of a point h px
+       above the card face, cast along CARD_LIGHT onto the plane at
+       its current sway angle: exact geometry for a directional
+       light and a plane turning on a vertical axis */
+    if(h<=0) return {du:0, dv:0};
+    var th=cardTheta(), s=Math.sin(th), c=Math.cos(th);
+    var L=CARD_LIGHT, ll=Math.sqrt(L.x*L.x+L.y*L.y+L.z*L.z)||1;
+    var dx=L.x/ll, dy=L.y/ll, dz=L.z/ll;
+    var dn=dx*s+dz*c; /* light direction · plane normal (sinθ, 0, cosθ) */
+    if(dn>=-0.05) return {du:0, dv:0}; /* the light has gone behind the plane */
+    var tt=-h/dn;
+    var wx=h*s+tt*dx, wy=tt*dy, wz=h*c+tt*dz;
+    return { du:wx*c-wz*s, dv:wy };
+  }
+  function screenToCard(sx, sy){
+    /* invert the marker projection: which card point sits under a
+       screen point (Newton steps on projectCard's own Jacobian) */
+    var W=cardEl.offsetWidth, H=cardEl.offsetHeight;
+    var u=shadowUV?shadowUV.u:W/2, v=shadowUV?shadowUV.v:H/2;
+    for(var i=0;i<3;i++){
+      var pr=projectCard(u, v); if(!pr) return null;
+      var ex=sx-pr.x, ey=sy-pr.y, det=pr.a*pr.d-pr.b*pr.c;
+      if(Math.abs(det)<1e-6) break;
+      u+=(ex*pr.d-ey*pr.c)/det; v+=(pr.a*ey-pr.b*ex)/det;
+    }
+    return {u:u, v:v};
+  }
+  function updateCardShadow(now, dt){
+    var el=makeShadow(); if(!el) return;
+    var target=0, targetH=0, au=null, av=null, edge=1;
+    if(present && view==='card'){
+      var W=cardEl.offsetWidth, H=cardEl.offsetHeight;
+      if(perched && perchCard){
+        au=perchCard.u; av=perchCard.v; target=1; targetH=0;
+      } else if(intent==='takeoff' && takeoffCard && takeoff){
+        au=takeoffCard.u; av=takeoffCard.v; target=1;
+        targetH=SHADOW_ALT*Math.min(1,(now-takeoff.t0)/280);
+      } else if(!perched){
+        var uv=screenToCard(x, y);
+        if(uv){
+          var ox=Math.max(0,-uv.u,uv.u-W), oy=Math.max(0,-uv.v,uv.v-H);
+          var od=Math.sqrt(ox*ox+oy*oy), m=44;
+          if(od<m){
+            au=uv.u; av=uv.v; edge=1-od/m; target=1; targetH=SHADOW_ALT;
+            if(intent==='fly'){
+              /* descending to land: bleed the altitude to zero over
+                 the final approach, so the cast shadow converges
+                 into the contact shadow before he touches */
+              var dest=null;
+              if(perchCard && flyKind==='perch') dest=perchPoint();
+              else if(cardStage && flyTarget) dest=flyTarget;
+              if(dest){
+                var dd=Math.sqrt((dest.x-x)*(dest.x-x)+(dest.y-y)*(dest.y-y));
+                targetH=SHADOW_ALT*clamp(dd/110,0,1);
+              }
+            }
+          }
+        }
+      }
+    }
+    shadowW+=(target-shadowW)*Math.min(1,dt*7);
+    if(target===0 && shadowW<0.01) shadowW=0;
+    shadowH+=(targetH-shadowH)*Math.min(1,dt*6);
+    if(au===null && shadowUV && shadowW>0){ au=shadowUV.u; av=shadowUV.v; }
+    if(au===null || shadowW<=0){
+      el.style.opacity='0';
+      if(shadowW<=0){ box.style.filter=''; shadowUV=null; shadowH=0; }
+      return;
+    }
+    shadowUV={u:au, v:av};
+    var off=shadowOffset(shadowH), hf=SHADOW_ALT>0?shadowH/SHADOW_ALT:0;
+    el.style.left=(au+off.du).toFixed(1)+'px';
+    el.style.top=(av+off.dv).toFixed(1)+'px';
+    el.style.opacity=((0.52-0.20*hf)*shadowW*edge).toFixed(3);
+    el.style.filter='blur('+(1.5+4.5*hf).toFixed(1)+'px)';
+    el.style.transform='rotate('+(-headSm*180/Math.PI).toFixed(1)+'deg) scale('+(1+0.45*hf).toFixed(3)+')';
+    /* his flat screen-space shadow yields to the card's own light */
+    box.style.filter='drop-shadow(0 2px 5px rgba(0,0,0,'+(0.35*(1-shadowW*edge)).toFixed(3)+'))';
+  }
+
+  /* ---------------- the frame ---------------- */
+  function steer(tx,ty,maxSp,dt,slowDist){
+    var dx=tx-x, dy=ty-y, dist=Math.sqrt(dx*dx+dy*dy);
+    var sp=maxSp*clamp(dist/(slowDist||110), .16, 1);
+    var dvx=dist>0.01?dx/dist*sp:0, dvy=dist>0.01?dy/dist*sp:0;
+    var acc=1050*dt;
+    vx+=clamp(dvx-vx,-acc,acc); vy+=clamp(dvy-vy,-acc,acc);
+    x+=vx*dt; y+=vy*dt;
+    return dist;
+  }
+  function frame(now){
+    rafId=null;
+    if(!present) return;
+    rafId=requestAnimationFrame(frame);
+    var dt=Math.min(.5,(now-(lastT||now))/1000); lastT=now;
+    if(document.hidden) return;
+    var t=now/1000;
+
+    /* cursor investigations: awareness is constant, response is his choice */
+    if(now>nextInvestigate){
+      nextInvestigate=now+rand(7000,16000);
+      if(pointer.seen && !cardStage && (mode==='wander'||mode==='perch') && Math.random()<.72){
+        var px=pointer.x, py=pointer.y, dur=rand(3600,5000), kiss=Math.random()<.5;
+        var inv=function(){
+          mode='investigate';
+          startOrbit({cx:px, cy:py, r:56, ang:Math.atan2(y-py,x-px), until:performance.now()+dur, kiss:kiss, t0:performance.now(), dur:dur,
+            after:function(){ resumeVisiting(); }});
+        };
+        if(perched) liftOff(inv); else inv();
+      }
+    }
+
+    /* movement runs in substeps of at most 60ms of real elapsed time,
+       so he keeps real time even on views whose own rendering makes
+       the frame rate crawl (the card's haze, the field's sim) */
+    var steps=Math.max(1,Math.min(9,Math.ceil(dt/0.06))), sdt=dt/steps;
+    for(var si=0; si<steps && present; si++) moveStep(sdt, now);
+    if(!present) return;
+
+    /* wings, heading, bob: the field's rendering spirit */
+    var speed=Math.sqrt(vx*vx+vy*vy);
+    var ang;
+    if(perched || intent==='takeoff'){
+      var bask=15+5*Math.sin(t*.9)+7*Math.pow(Math.max(0,Math.sin(t*.21)),3);
+      angSm+=(bask-angSm)*Math.min(1,dt*3.5); ang=angSm;
+    } else {
+      var freq=now<fastFlapUntil?10.5:5.1;
+      flapPhase+=dt*freq*Math.PI*2;
+      ang=34+27*Math.sin(flapPhase);
+      angSm+=(ang-angSm)*Math.min(1,dt*30); ang=angSm;
+    }
+    wL.style.transform='perspective(95px) rotateY('+clamp(ang,6,88).toFixed(1)+'deg)';
+    wR.style.transform='perspective(95px) rotateY('+(-clamp(ang,6,88)).toFixed(1)+'deg)';
+    if(speed>40) headTgt=Math.atan2(-vx,-vy);
+    if(headTgt!==null){
+      var hdd=((headTgt-headSm+Math.PI*3)%(Math.PI*2))-Math.PI;
+      headSm+=hdd*Math.min(1,dt*4);
+    }
+    var bob=(perched||intent==='takeoff')?0:Math.sin(flapPhase)*1.7;
+    var anch=perched?perchCard:(intent==='takeoff'?takeoffCard:null);
+    var pr3=anch?projectCard(anch.u, anch.v):null;
+    if(pr3){
+      /* adhered to the card: the card's own projection places him, so
+         he rides the sway and takes the perspective of his station */
+      var txp=pr3.x, typ=pr3.y;
+      if(intent==='takeoff' && takeoff){
+        var rp=Math.min(1,(now-takeoff.t0)/280);
+        txp+=pr3.c*(-9*rp); typ+=pr3.d*(-9*rp);
+      }
+      box.style.transform='translate('+txp.toFixed(1)+'px,'+typ.toFixed(1)+'px) matrix('+pr3.a.toFixed(4)+','+pr3.b.toFixed(4)+','+pr3.c.toFixed(4)+','+pr3.d.toFixed(4)+',0,0) rotate('+(-headSm*180/Math.PI).toFixed(1)+'deg)';
+    } else {
+      applyPlainTransform(bob);
+    }
+    updateCardShadow(now, dt);
+  }
+  function moveStep(dt, now){
+    if(intent==='takeoff' && takeoff){
+      /* the rise stays glued to the perch he is leaving: for an
+         ordinary element perch the base is re-read from the
+         element's current rect every substep, so a scroll during
+         the 280ms rise carries him with his surface exactly */
+      if(!takeoffCard && takeoffEl){
+        var tr=takeoffEl.getBoundingClientRect();
+        takeoff.baseX=tr.left+takeoffFrac*tr.width; takeoff.baseY=tr.top-2;
+      }
+      var prog=(now-takeoff.t0)/280;
+      if(prog>=1){ var then=takeoff.then; var bx=takeoff.baseX, by=takeoff.baseY-9; takeoff=null; takeoffCard=null; takeoffEl=null; intent='idle'; x=bx; y=by; then&&then(); }
+      else { x=takeoff.baseX; y=takeoff.baseY-9*prog; vx=0; vy=0; }
+    }
+    else if(perched){
+      var pt=perchPoint();
+      if(!pt || pt.rect.bottom<-10 || pt.rect.top>window.innerHeight+10 || pt.rect.right<-10 || pt.rect.left>window.innerWidth+10){
+        liftOff(function(){ startWander(); });
+      } else {
+        x=pt.x; y=pt.y; vx=0; vy=0;
+        if(now>perchUntil){
+          var cb=perchAfter; perchAfter=null;
+          liftOff(cb||defaultPerchExit);
+        }
+      }
+    }
+    else if(intent==='orbit' && orbit){
+      var c=orbit.cxFn?orbit.cxFn():null;
+      if(c){ orbit.cx=c.x; orbit.cy=c.y; }
+      if(now>orbit.until){ var af=orbit.after; orbit=null; intent='idle'; af&&af(); }
+      else {
+        orbit.ang+=dt*2.3;
+        var rr=orbit.r;
+        if(orbit.kiss){ var pr=(now-orbit.t0)/orbit.dur; rr=orbit.r*(0.08+0.92*Math.abs(2*pr-1)); }
+        steer(orbit.cx+Math.cos(orbit.ang)*rr, orbit.cy+Math.sin(orbit.ang)*rr*.82, 295, dt, 60);
+      }
+    }
+    else if(intent==='depart'){
+      var dd=steer(flyTarget.x, flyTarget.y, flySpeed, dt, 40);
+      if(x<-46||x>window.innerWidth+46||y<-46||y>window.innerHeight+46){ despawn(); return; }
+    }
+    else if(intent==='fly'){
+      var tgt=(flyKind==='perch')?(flyVia||perchPoint()):flyTarget;
+      if(!tgt){ if(flyKind!=='perch') startWander(); }
+      else {
+        var d2=steer(tgt.x, tgt.y, flySpeed, dt, flyKind==='perch'?90:110);
+        if(flyKind==='perch' && flyVia && d2<30){ flyVia=null; }
+        else if(flyKind==='perch' && d2<9) landOnPerch();
+        else if(flyKind==='wander' && d2<24){
+          wanderLegs++;
+          if(wanderLegs>=2 && Math.random()<.65){ wanderLegs=0; wanderOrPerch(); } else startWander();
+        }
+        else if(flyKind==='arrive' && d2<26){ var oa=onArrive; onArrive=null; oa&&oa(); }
+      }
+    }
+  }
+  function startLoop(){ if(rafId===null && present){ lastT=0; rafId=requestAnimationFrame(frame); } }
+
+  window.__visitor={ state:function(){
+    return { present:present, mode:mode, x:+x.toFixed(1), y:+y.toFixed(1), view:view, dial:dial,
+      perched:perched, headDeg:+(headSm*180/Math.PI).toFixed(1), cardStage:cardStage,
+      cardAnchor: perchCard?{u:+perchCard.u.toFixed(1), v:+perchCard.v.toFixed(1)}:null,
+      perchDesc: perched?perchDesc:null };
+  } };
+
+  window.addEventListener('hashchange', function(){
+    var nv=curView(); if(nv!==view) onViewChange(nv, view);
+  });
+  setInterval(function(){
+    var nv=curView(); if(nv!==view) onViewChange(nv, view);
+  }, 250);
+  if(view!=='field') scheduleSpawn(false);
+})();
+</script>
+</body>
+</html>
