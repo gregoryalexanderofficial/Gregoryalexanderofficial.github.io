@@ -123,6 +123,7 @@
     <li>The 3D animal is built as a <strong>species profile</strong>: body, wing pattern, and its parameter row &mdash; the monarch&rsquo;s stroke amplitude of 103&ndash;124 degrees, its base rate, its glide ratio of about 4 &mdash; travel together in one object, and the engine reads the profile instead of scattering monarch numbers through the code. Two monarch bodies are aboard (the photograph and the drawing, switchable below left); the morpho and the blue will drop into the same engine later, bringing their own data with them.</li>
     <li>The flight volume is a shallow stage in front of the camera, and the geometry is the laboratory&rsquo;s stage geometry (down the screen is down). The radial geometry lives on the laboratory page, not here.</li>
     <li><strong>The flower&rsquo;s depth is honest.</strong> The animal&rsquo;s wandering depth used to carry it through the flower head&rsquo;s own volume, and the seat&rsquo;s glow — a disc nearly twice the petal ring&rsquo;s width, with nothing visible at its edges — veiled any pass behind the seat plane, so the flower hid the animal across a shape larger than itself. Both are repaired: the glow now hugs the head it belongs to, and near the flower the flight&rsquo;s depth eases to a floor clear in front of the head, so passes by the flower are consistently in front of it, and passes behind it happen only on the far transits, occluded by the head itself.</li>
+    <li><strong>The seat is a stance, not a socket.</strong> The body used to rest half sunk into the head — the dome crossed its lower half and the wings swept through the petals as they eased through the rest cycle. The seat is now at true leg height on the crown&rsquo;s near shoulder: the four working legs reach down and plant on the head, the body stands clear above it, and the wings&rsquo; whole rest sweep clears the head at every point of the bask cycle and at any heading the animal keeps from its arrival — turned side-on over the dome, it holds its wings a little higher, the way a real animal clears what it stands on.</li>
   </ul>
 </div>
 <div id="loadErr"></div>
@@ -233,10 +234,18 @@ STARS.forEach(function(s){
 
 /* the one perch: a flower at the base. PERCH is the seat — the
    crown of the flower's head, where the feet land. The body rests
-   REST_LIFT above the seat, standing ON the head; the head never
-   rises through the body. */
+   REST_LIFT above the crown, standing ON the head at leg height,
+   and the seat's depth (SEAT_Z) puts the body's plane on the
+   crown's camera-side shoulder, in front of the dome's bulge —
+   so the head never rises through the body, and the wings'
+   rest sweep, which lives in the body's plane, clears the head
+   at every point of the bask cycle and at any resting heading.
+   (Measured, Dec 6: at the old seat — lift 0.55, depth 0.6 — the
+   abdomen speared the dome, the drawn thorax grazed it, and
+   1.3–2.2k wing samples sat inside it at every rest pose.) */
 var PERCH={ x:0.72*W, y:H-175, name:'the flower' };
-var REST_LIFT=0.55;
+var REST_LIFT=1.02;
+var SEAT_Z=1.25;
 var flower=new THREE.Group();
 (function buildFlower(){
   var seat=new THREE.Vector3(wX(PERCH.x), wY(PERCH.y), 0.6);
@@ -522,7 +531,7 @@ function buildLeg(side, hipY, hipX, brush){
   var knee=new THREE.Group(); knee.position.y=-0.36; hip.add(knee);
   var lower=new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.008,brush?0.20:0.42,5), darkMat);
   lower.position.y=brush?-0.10:-0.21; knee.add(lower);
-  var L={hip:hip,knee:knee,side:side,brush:brush};
+  var L={hip:hip,knee:knee,upper:upper,lower:lower,side:side,brush:brush,hipY:hipY};
   LEGS.push(L); return L;
 }
 buildLeg( 1, 0.30,0.13,true);  buildLeg(-1, 0.30,0.13,true);
@@ -535,8 +544,23 @@ function poseLegs(e){
       L.hip.rotation.set(-0.5-0.5*e, 0, s*(0.5-0.25*e));
       L.knee.rotation.set(1.5-0.9*e, 0, 0);
     } else {
-      L.hip.rotation.set(-0.25-0.95*e, 0, s*(0.55-0.30*e));
-      L.knee.rotation.set(1.9-1.35*e, 0, 0);
+      /* the working legs PLANT: at full reach they angle down and
+         back onto the dome's crown shoulder and lengthen as they
+         extend — femur a little, tibia more — so the feet meet
+         the surface the body stands over, instead of splaying
+         toward the camera and floating (or burying) as they did
+         at the old seat. The hind pair, hung lower, bends deeper
+         for the same ground. Tucked (e=0) is the old pose. (The
+         angles and lengths are fitted numerically, Dec 6, so the
+         four working feet meet the dome's surface at the seat's
+         mean height; the slow rest bob breathes the contact by
+         a fraction of a pixel either way.) */
+      var hind=L.hipY<-0.1;
+      L.hip.rotation.set(hind?(-0.25+1.17*e):(-0.25+0.58*e), 0, s*(0.55-0.45*e));
+      L.knee.rotation.set(hind?(1.9-2.21*e):(1.9-2.16*e), 0, 0);
+      var su=1+0.18*e, sl=1+0.66*e;
+      L.upper.scale.y=su; L.lower.scale.y=sl;
+      L.knee.position.y=-0.36*su; L.lower.position.y=-0.21*sl;
     }
   });
 }
@@ -1011,18 +1035,42 @@ window.addEventListener('resize',function(){
    panels fold at their hinge (the cup) so the tips converge over
    the back. The fold is the same rotation carried to its end:
    wings upright, ventral sides out — no picture is swapped. */
-var thetaHist=[], restBlend=0, legExtSm=0, yawSm=0, thetaSm=null;
+var thetaHist=[], restBlend=0, legExtSm=0, yawSm=0, thetaSm=null, liftSm=0;
 var lastClapGap=-1, lastClapGapPx=-1, beatMinGap=1e9, beatMinGapPx=1e9;
 var _tv1=new THREE.Vector3(), _tv2=new THREE.Vector3();
 function projectPx(obj){
   obj.getWorldPosition(_tv1); _tv1.project(camera);
   return { x:(_tv1.x*0.5+0.5)*window.innerWidth, y:(-_tv1.y*0.5+0.5)*window.innerHeight };
 }
+/* the rest sweep's floor, in wingPos units, as a function of the
+   resting heading: a real animal's wings do not pass through what
+   it stands on. Facing the camera (or away) the bask may fall to
+   its natural base; turned side-on over the dome, the down-wing's
+   low arc would meet the head, so the sweep's lowest excursion is
+   floored at the surface — highest around a three-quarter turn,
+   easing off toward head-down, where the wings point up-screen
+   and clear on their own. Fitted from measured clearances at the
+   seat (Dec 6); the bask's rhythm and period are untouched — only
+   its floor rises, and only while side-on. */
+function restFloorWp(yaw){
+  var a=Math.abs(Math.atan2(Math.sin(yaw),Math.cos(yaw)));
+  function ss(x){ x=Math.min(1,Math.max(0,x)); return x*x*(3-2*x); }
+  if(a<0.18) return -0.60;
+  if(a<0.42) return -0.60+0.70*ss((a-0.18)/0.24);
+  if(a<1.45) return 0.10;
+  if(a<1.95) return 0.10-0.45*ss((a-1.45)/0.50);
+  if(a<2.35) return -0.35-0.25*ss((a-1.95)/0.40);
+  return -0.60;
+}
 function articulate(dt, now, S){
   /* wing elevation, degrees */
   var theta;
   if(S.glidePose){ theta=13+Math.sin(now/700)*1.5; }
   else { theta=S.wingPos*SPECIES.ampDeg + S.clapProf*74 + restBlend*24; }
+  if(restBlend>0&&S.foldAmt<0.5){
+    var flDeg=restFloorWp(yawSm)*SPECIES.ampDeg+24;
+    if(flDeg>theta) theta=theta+(flDeg-theta)*restBlend;
+  }
   theta=theta*(1-S.foldAmt)+93*S.foldAmt;
   if(thetaSm===null) thetaSm=theta;
   var cupDeg=(S.clapProf*22 + Math.max(0,Math.sin(S.phase))*4)*(1-S.foldAmt) + S.foldAmt*6;
@@ -1159,8 +1207,8 @@ function poseState(name){
   if(name==='clap'){ S.phase=0.13; S.wingPos=Math.sin(0.13); S.clapProf=1; S.pitch=-10*Math.sin(0.13-0.8); S.abdPhase=0.13; S.abdDepth=1.25; S.legExt=0.15; }
   else if(name==='spread'){ S.phase=3.05; S.wingPos=Math.sin(3.05); S.pitch=-10*Math.sin(3.05-0.8); S.abdPhase=3.05; S.py3=wY(H*0.37); }
   else if(name==='glide'){ S.glidePose=true; S.pitch=3; S.wingPos=-0.72; S.px3=wX(W*0.47); S.py3=wY(H*0.33); S.pz3=1.8; S.yawTarget=0.25; }
-  else if(name==='rest'){ S.px3=wX(PERCH.x); S.py3=wY(PERCH.y)+REST_LIFT; S.pz3=0.6; S.wingPos=-0.35; S.legExt=1; restBlend=1; }
-  else if(name==='fold'){ S.px3=wX(PERCH.x); S.py3=wY(PERCH.y)+REST_LIFT; S.pz3=0.6; S.foldAmt=1; S.wingPos=0.9; S.legExt=1; restBlend=1; }
+  else if(name==='rest'){ S.px3=wX(PERCH.x); S.py3=wY(PERCH.y)+REST_LIFT; S.pz3=SEAT_Z; S.wingPos=-0.35; S.legExt=1; restBlend=1; }
+  else if(name==='fold'){ S.px3=wX(PERCH.x); S.py3=wY(PERCH.y)+REST_LIFT; S.pz3=SEAT_Z; S.foldAmt=1; S.wingPos=0.9; S.legExt=1; restBlend=1; }
   return S;
 }
 
@@ -1195,9 +1243,14 @@ function frame(){
   }
   var R=simStep(dt,now);
   restBlend+=(((mode==='rest')?1:0)-restBlend)*Math.min(1,dt*3);
+  /* the seat's lift eases in through the catch and the settle —
+     the body rises onto its legs instead of popping the last
+     stretch in the frame the rest begins */
+  liftSm+=((((mode==='rest')||catchT>=0)?REST_LIFT:0)-liftSm)*Math.min(1,dt*2.5);
   var tz;
   if(mode==='goal'||mode==='hold') tz=-1.4;
-  else if(mode==='fly'||mode==='rest'||grounded) tz=0.6;
+  else if(mode==='fly'||mode==='rest') tz=SEAT_Z;
+  else if(grounded) tz=0.6;
   else {
     tz=1.2*Math.sin(now*0.00016)+0.7*Math.sin(now*0.000043+1.7);
     /* depth respect for the flower: the free depth wander used to
@@ -1226,9 +1279,15 @@ function frame(){
   var yawT=(mode==='rest'||catchT>=0)?yawLast:(sp2>40?yawLast:null);
   var legT=0;
   if(mode==='rest'||catchT>=0) legT=1; else if(mode==='fly'&&lastDist<170) legT=0.85; else if(grounded) legT=0.75;
+  /* at the seat the legs hold the body: the rest bob may sway it
+     and lift it, but it does not sink below the fitted stance —
+     the floor under the lift rises with the lift itself, so the
+     catch has no pop and the stance never dips into the head */
+  var liftTot=R.bob/PXU*1.5+liftSm;
+  if(liftSm>0.01) liftTot=Math.max(liftTot, 0.90*(liftSm/REST_LIFT));
   var S2={ wingPos:wingPos, clapProf:clapProf, foldAmt:foldAmt, pitch:R.pitch, bank:R.bank,
            legExt:legT, phase:phase, abdPhase:phase, abdDepth:beatDepth,
-           px3:wX(bx), py3:wY(by)+R.bob/PXU*1.5+((mode==='rest')?REST_LIFT:0), pz3:depthZ, yawTarget:yawT, glidePose:gliding };
+           px3:wX(bx), py3:wY(by)+liftTot, pz3:depthZ, yawTarget:yawT, glidePose:gliding };
   var beatIdx=Math.floor(phase/(2*Math.PI));
   articulate(dt,now,S2);
   if(beatIdx>lastBeatIdx){ lastClapGap=beatMinGap; lastClapGapPx=beatMinGapPx; beatMinGap=1e9; beatMinGapPx=1e9; lastBeatIdx=beatIdx; }
