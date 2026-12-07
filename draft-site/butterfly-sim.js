@@ -463,6 +463,7 @@ function createButterflySim(env){
     for(var i=0;i<PERCHES.length;i++){ var p=PERCHES[i];
       if(samePerch(p,exclude)) continue;
       if(p._off) continue;
+      if(env.perchKinds&&env.perchKinds.indexOf(p.kind)<0) continue;
       if(!flowersOn&&(p.kind==='flower'||p.kind==='grass')) continue;
       if(pointInOpenDrawer(p.x/100*env.W(), p.y/100*env.H())) continue;
       opts.push(p);
@@ -1246,7 +1247,7 @@ function createButterflySim(env){
     }
     if(mode==='goal'&&dist<10&&Math.sqrt(vx*vx+vy*vy)<95){ mode='hold'; holdSince=now; holdBeat=1600+env.rand()*1600; }
     if(mode==='rest'){
-      if(restPerch&&restPerch._dyn){ var rp=hostPoint(restPerch.hostId); if(rp){ bx=rp.x; by=rp.y; restPos={x:rp.x,y:rp.y}; } else { mode='follow'; restPerch=null; restPos=null; } }
+      if(restPerch&&restPerch._dyn&&!restPerch._walk){ var rp=hostPoint(restPerch.hostId); if(rp){ bx=rp.x; by=rp.y; restPos={x:rp.x,y:rp.y}; } else { mode='follow'; restPerch=null; restPos=null; } }
       clapProf=0; gliding=false;
       altA+=(0.92-altA)*Math.min(1,dt*2); va=0;
       var rt2=(now-restSince)/1000;
