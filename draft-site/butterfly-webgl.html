@@ -144,10 +144,42 @@ function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
 /* ================= the stage =================
    The sim runs in the laboratory's own units: a 1280 x 800 px
    stage, y down, exactly as on the worlds page. The 3D world is a
-   mapping of that stage: 55 px to a unit, the flight plane at z=0. */
-var W=1280, H=800, PXU=62;
-function wX(px){ return (px-W/2)/PXU; }
+   mapping of that stage onto the flight plane at z=0 — and the
+   mapping is FIT TO THE VIEW at load: PXU is chosen from the
+   default camera's own numbers (fov 42, distance 68) and the
+   window's aspect so the stage fills the frame, the way the
+   laboratory's stage fills its window. The fit leans past the
+   frame (a factor of 1.15) on purpose, and the whole stage is
+   set a few units left in the world (WOFF): the camera views
+   the plane at an angle (the icon's view, above and to the
+   side), so the stage projects as a trapezoid whose right side
+   looms larger than its left, and a stage fit exactly to the
+   rectangle leaves wedge corners of the window the light can
+   enter but the animal cannot — while a stage enlarged about
+   its centre until the left wedge closes pushes the right-side
+   composition (Albireo, the flower) out of frame. The lean plus
+   the shift balance the trapezoid's overhang on all four sides
+   with every named star and the flower inside the frame. The
+   stage's own edges are not drawn on this page — the sky is the
+   page's, the flight volume is the animal's — so the overlap
+   costs nothing visible. (At the old fixed 62 px/unit the stage rendered as a
+   ~316x198 px patch at the centre of a 1280x800 window: the light
+   could roam the other three quarters of the screen, where its
+   ray met the flight plane far outside the stage, the target
+   clamped to the stage's edge, and the animal parked at that edge
+   hundreds of pixels from the light, forever — Greg's photographs,
+   Dec 6. The sim said "on target" the whole time; it was, at the
+   wrong target.) PXU is fit once, at load: the wheel's dolly
+   stays a pure view zoom, and the built world (stars, flower)
+   keeps the scale it was built with. */
+var W=1280, H=800, PXU=62, WOFF=-2.9;
+function wX(px){ return (px-W/2)/PXU+WOFF; }
 function wY(py){ return (H/2-py)/PXU; }
+PXU=(function(){
+  var visH=2*68*Math.tan(42*Math.PI/360);
+  var visW=visH*(window.innerWidth/Math.max(1,window.innerHeight));
+  return Math.max(W/(visW*1.15), H/(visH*1.15));
+})();
 
 var container=document.getElementById('gl');
 var renderer=new THREE.WebGLRenderer({antialias:true, alpha:true});
@@ -822,7 +854,18 @@ function simStep(dt, now){
   var freqRatioT=0.88+0.27*demand;
   if(grounded){
     by=floorY(); vy=0; vx*=Math.exp(-3*dt);
-    if(canFly()&&gy<by-50){ grounded=false; takeoffUntil=now+1100; }
+    /* the doors out of the ground: the old one (the target high
+       above) and the laboratory's wider one — a target beyond
+       arrival distance in ANY direction is a reason to fly, even
+       if it sits near the floor itself. Without the second door,
+       a light parked low and to the side stranded the animal on
+       the floor short of it: the target was never 50px above, so
+       it never took off again. Arrival distance is this brain's
+       own soft zone (~20px): grounded within that of the light,
+       the animal has arrived and the ground is a fair station;
+       grounded farther off, it flies. canFly() still gates
+       both doors: where there is no air, the ground keeps it. */
+    if(canFly()&&(gy<by-50||dist>20)){ grounded=false; takeoffUntil=now+1100; }
     else {
       flapTime+=dt;
       var foldTarget=(rhoRel<0.005)?1:0;
@@ -927,13 +970,15 @@ function screenToSim(cx, cy, planeZ){
   var o=raycaster.ray.origin, d=raycaster.ray.direction;
   var t=(planeZ-o.z)/d.z;
   var wx=o.x+d.x*t, wy=o.y+d.y*t;
-  return { x: wx*PXU+W/2, y: H/2-wy*PXU };
+  return { x: (wx-WOFF)*PXU+W/2, y: H/2-wy*PXU };
 }
 var depthZ=0.8;
+var lastCx=-1, lastCy=-1, ptrLive=false;
 function onMove(cx, cy){
   ptrEl.style.opacity='1';
   ptrEl.style.transform='translate('+cx+'px,'+cy+'px)';
   ptrNX=(cx/window.innerWidth)*2-1; ptrNY=(cy/window.innerHeight)*2-1;
+  lastCx=cx; lastCy=cy; ptrLive=true;
   var p=screenToSim(cx,cy,depthZ);
   tx=clamp(p.x,20,W-20); ty=clamp(p.y,30,H-40);
   if(mode==='goal'||mode==='hold'){ mode='follow'; goal=null; }
@@ -1134,6 +1179,20 @@ function frame(){
     if(now-telePrev>200){ telePrev=now; if(POSE==='rest'||POSE==='fold'){ tState.textContent=POSE==='rest'?'resting — the flower (posed)':'folded at rest (posed)'; } }
     return;
   }
+  /* While following, the target is re-derived from the pointer
+     every frame with the camera as it now stands. The pointer
+     event alone computed it with the camera a frame behind —
+     before the pointer's own parallax had settled and at
+     whatever depth the animal then had — so a fast flick to an
+     edge left the animal attending a point tens of pixels from
+     the light it rendered, forever. Re-deriving keeps the target
+     pinned to the light Greg actually sees. sendTo (the
+     diagnostic hook) clears ptrLive so a scripted target is
+     never overridden. */
+  if(ptrLive&&mode==='follow'&&!grounded){
+    var rp=screenToSim(lastCx,lastCy,depthZ);
+    tx=clamp(rp.x,20,W-20); ty=clamp(rp.y,30,H-40);
+  }
   var R=simStep(dt,now);
   restBlend+=(((mode==='rest')?1:0)-restBlend)*Math.min(1,dt*3);
   var tz;
@@ -1202,7 +1261,7 @@ window.__gl={
      be staged at known depths and the glow isolated. */
   depthZ:function(){ return depthZ; },
   setDepthZ:function(z){ depthZ=z; },
-  sendTo:function(x,y){ tx=x; ty=y; },
+  sendTo:function(x,y){ tx=x; ty=y; ptrLive=false; },
   project:function(x,y,z){ var v=new THREE.Vector3(wX(x),wY(y),z); v.project(camera); return { x:Math.round((v.x*0.5+0.5)*window.innerWidth), y:Math.round((0.5-v.y*0.5)*window.innerHeight) }; },
   flower:flower
 };
