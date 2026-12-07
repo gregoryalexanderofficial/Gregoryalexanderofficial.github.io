@@ -1889,6 +1889,11 @@ requestAnimationFrame(frame);
   #visitorFly .vpskin{position:absolute;left:0;top:10px;width:58px;height:41px;pointer-events:none;}
   #visitorFly .vpskin img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;}
   #visitorFly .vpskin .vwL,#visitorFly .vpskin .vwR{transform-box:border-box;}
+  /* his shadow on the business card: a soft ellipse living INSIDE the
+     card, so the card's own 3D transform leans, scales and keystones
+     it with his station exactly as it does him (see the card shadow
+     system in the script) */
+  #cardShadow{position:absolute;left:0;top:0;width:64px;height:30px;margin:-15px 0 0 -32px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.85) 0%,rgba(0,0,0,.45) 45%,rgba(0,0,0,0) 72%);pointer-events:none;z-index:2;opacity:0;}
   #visitorDialBox{position:fixed;left:16px;bottom:14px;z-index:85;display:flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.14em;color:#79839a;border:1px solid rgba(121,131,154,.4);border-radius:999px;padding:5px 8px 5px 12px;background:rgba(16,22,40,.7);}
   #visitorDialBox select{font:inherit;letter-spacing:.08em;color:#c8cfdd;background:rgba(10,14,26,.6);border:1px solid rgba(121,131,154,.35);border-radius:999px;padding:2px 6px;cursor:pointer;}
 </style>
@@ -2300,6 +2305,136 @@ requestAnimationFrame(frame);
   window.addEventListener('scroll', pinPerched, {capture:true, passive:true});
   window.addEventListener('resize', pinPerched);
 
+  /* ---------------- the card shadow ----------------
+     His shadow on the business card, as ONE system in card space.
+     A single declared virtual light serves both halves of it:
+
+       CARD_LIGHT — the direction the light TRAVELS, in world axes
+       (x right, y down, z toward the viewer); only its direction
+       matters. The default puts the light upper-left, in front of
+       the card's plane, at a moderate elevation, so his shadow
+       falls lower-right on the card. This constant is the whole
+       philosophy of the light: to move the light (for instance to
+       the beholder's eye, where the shadow hides behind him and
+       the contact shadow does nearly all the work) change this one
+       value — nothing else in the system knows where the light is.
+
+     The shadow itself is an element INSIDE the card, so the card's
+     own 3D transform leans, scales and keystones it with his
+     station exactly as it does him. Perched, his altitude is zero
+     and the projection collapses to a contact shadow at his feet,
+     replacing his flat screen-space drop shadow (which fades out
+     as this fades in). In flight over the card face the same
+     projection runs at a declared pseudo-altitude, SHADOW_ALT:
+     his true distance from the plane is not modeled, so the cast
+     shadow is computed as if he cruised a fixed height above the
+     surface — named here as an approximation, chosen so the
+     shadow's offset reads as "just above the surface." Descending
+     to a card perch, the altitude bleeds to zero across the final
+     approach, so cast becomes contact with no pop at touchdown;
+     the leg-led rise reverses it. Off the card there is no surface
+     and no card shadow; the flat shadow returns. */
+  var CARD_LIGHT={x:0.42, y:0.55, z:-0.72};
+  var SHADOW_ALT=36; /* pseudo-altitude in card px (see above) */
+  var shadowEl=null, shadowW=0, shadowH=0, shadowUV=null;
+  function makeShadow(){
+    if(shadowEl || !cardEl) return shadowEl;
+    shadowEl=document.createElement('div');
+    shadowEl.id='cardShadow'; shadowEl.setAttribute('aria-hidden','true');
+    cardEl.appendChild(shadowEl);
+    return shadowEl;
+  }
+  function cardTheta(){
+    /* the card's current sway angle, out of its computed transform */
+    var t=window.getComputedStyle(cardEl).transform;
+    if(!t || t==='none') return 0;
+    var n=t.match(/matrix3d\(([^)]+)\)/);
+    if(n){ var p=n[1].split(',').map(Number); return Math.atan2(p[8], p[0]); }
+    var m=t.match(/matrix\(([^)]+)\)/);
+    if(m){ var q=m[1].split(',').map(Number); return Math.atan2(q[1], q[0]); }
+    return 0;
+  }
+  function shadowOffset(h){
+    /* the in-plane offset (card px) of the shadow of a point h px
+       above the card face, cast along CARD_LIGHT onto the plane at
+       its current sway angle: exact geometry for a directional
+       light and a plane turning on a vertical axis */
+    if(h<=0) return {du:0, dv:0};
+    var th=cardTheta(), s=Math.sin(th), c=Math.cos(th);
+    var L=CARD_LIGHT, ll=Math.sqrt(L.x*L.x+L.y*L.y+L.z*L.z)||1;
+    var dx=L.x/ll, dy=L.y/ll, dz=L.z/ll;
+    var dn=dx*s+dz*c; /* light direction · plane normal (sinθ, 0, cosθ) */
+    if(dn>=-0.05) return {du:0, dv:0}; /* the light has gone behind the plane */
+    var tt=-h/dn;
+    var wx=h*s+tt*dx, wy=tt*dy, wz=h*c+tt*dz;
+    return { du:wx*c-wz*s, dv:wy };
+  }
+  function screenToCard(sx, sy){
+    /* invert the marker projection: which card point sits under a
+       screen point (Newton steps on projectCard's own Jacobian) */
+    var W=cardEl.offsetWidth, H=cardEl.offsetHeight;
+    var u=shadowUV?shadowUV.u:W/2, v=shadowUV?shadowUV.v:H/2;
+    for(var i=0;i<3;i++){
+      var pr=projectCard(u, v); if(!pr) return null;
+      var ex=sx-pr.x, ey=sy-pr.y, det=pr.a*pr.d-pr.b*pr.c;
+      if(Math.abs(det)<1e-6) break;
+      u+=(ex*pr.d-ey*pr.c)/det; v+=(pr.a*ey-pr.b*ex)/det;
+    }
+    return {u:u, v:v};
+  }
+  function updateCardShadow(now, dt){
+    var el=makeShadow(); if(!el) return;
+    var target=0, targetH=0, au=null, av=null, edge=1;
+    if(present && view==='card'){
+      var W=cardEl.offsetWidth, H=cardEl.offsetHeight;
+      if(perched && perchCard){
+        au=perchCard.u; av=perchCard.v; target=1; targetH=0;
+      } else if(intent==='takeoff' && takeoffCard && takeoff){
+        au=takeoffCard.u; av=takeoffCard.v; target=1;
+        targetH=SHADOW_ALT*Math.min(1,(now-takeoff.t0)/280);
+      } else if(!perched){
+        var uv=screenToCard(x, y);
+        if(uv){
+          var ox=Math.max(0,-uv.u,uv.u-W), oy=Math.max(0,-uv.v,uv.v-H);
+          var od=Math.sqrt(ox*ox+oy*oy), m=44;
+          if(od<m){
+            au=uv.u; av=uv.v; edge=1-od/m; target=1; targetH=SHADOW_ALT;
+            if(intent==='fly'){
+              /* descending to land: bleed the altitude to zero over
+                 the final approach, so the cast shadow converges
+                 into the contact shadow before he touches */
+              var dest=null;
+              if(perchCard && flyKind==='perch') dest=perchPoint();
+              else if(cardStage && flyTarget) dest=flyTarget;
+              if(dest){
+                var dd=Math.sqrt((dest.x-x)*(dest.x-x)+(dest.y-y)*(dest.y-y));
+                targetH=SHADOW_ALT*clamp(dd/110,0,1);
+              }
+            }
+          }
+        }
+      }
+    }
+    shadowW+=(target-shadowW)*Math.min(1,dt*7);
+    if(target===0 && shadowW<0.01) shadowW=0;
+    shadowH+=(targetH-shadowH)*Math.min(1,dt*6);
+    if(au===null && shadowUV && shadowW>0){ au=shadowUV.u; av=shadowUV.v; }
+    if(au===null || shadowW<=0){
+      el.style.opacity='0';
+      if(shadowW<=0){ box.style.filter=''; shadowUV=null; shadowH=0; }
+      return;
+    }
+    shadowUV={u:au, v:av};
+    var off=shadowOffset(shadowH), hf=SHADOW_ALT>0?shadowH/SHADOW_ALT:0;
+    el.style.left=(au+off.du).toFixed(1)+'px';
+    el.style.top=(av+off.dv).toFixed(1)+'px';
+    el.style.opacity=((0.52-0.20*hf)*shadowW*edge).toFixed(3);
+    el.style.filter='blur('+(1.5+4.5*hf).toFixed(1)+'px)';
+    el.style.transform='rotate('+(-headSm*180/Math.PI).toFixed(1)+'deg) scale('+(1+0.45*hf).toFixed(3)+')';
+    /* his flat screen-space shadow yields to the card's own light */
+    box.style.filter='drop-shadow(0 2px 5px rgba(0,0,0,'+(0.35*(1-shadowW*edge)).toFixed(3)+'))';
+  }
+
   /* ---------------- the frame ---------------- */
   function steer(tx,ty,maxSp,dt,slowDist){
     var dx=tx-x, dy=ty-y, dist=Math.sqrt(dx*dx+dy*dy);
@@ -2373,6 +2508,7 @@ requestAnimationFrame(frame);
     } else {
       applyPlainTransform(bob);
     }
+    updateCardShadow(now, dt);
   }
   function moveStep(dt, now){
     if(intent==='takeoff' && takeoff){
