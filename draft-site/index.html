@@ -1049,6 +1049,9 @@ requestAnimationFrame(frame);
   var BORDER_OFF=14, borderX=null, borderWalk={ next:0, stepAt:0, stepsLeft:0, dir:1 };
   var goal=null;
   var px=-9999, py=-9999, tx=0, ty=0, bx=0, by=0, seen=false, t0=performance.now();
+  /* the station-keeping territory: the follow aim's slow circuit
+     around the light (see the follow branch of simStep) */
+  var terrTh=Math.random()*6.283, terrPrec=Math.random()*6.283;
   var fieldOn=false, wasOn=false;
 
   function fieldRect(){ return fv.getBoundingClientRect(); }
@@ -1580,6 +1583,26 @@ requestAnimationFrame(frame);
       var sox=gx-sugg.x, soy=gy-sugg.y, sod=Math.sqrt(sox*sox+soy*soy);
       if(sod<105&&sod>0.01){ gx=sugg.x+sox/sod*105; gy=sugg.y+soy/sod*105; }
     }
+    else if(mode==='follow'){
+      /* STAYING IS A PLACE, NOT A POINT (Greg, Dec 7): the follow
+         aim rides a slow precessing circuit around the light — the
+         same ellipse machinery as attendance and the amble — so
+         station-keeping holds a small living territory whose MEAN
+         is the attended point: the point is the intention, the
+         circuit is the life around it. The circuit's weight fades
+         in only as he settles near the light, so a transit to a
+         moved light stays a clean arrive; and every motion still
+         comes through the controller below, never a jitter pasted
+         onto the render. Arrivals, perches and the box sit are
+         other modes entirely and keep their exactness. */
+      terrTh+=dt*(2*Math.PI/16); terrPrec+=dt*(2*Math.PI/75);
+      var tdxL=tx-bx, tdyL=ty-by, tDistL=Math.sqrt(tdxL*tdxL+tdyL*tdyL);
+      var terrW=clamp(1-tDistL/120,0,1); terrW=terrW*terrW*(3-2*terrW);
+      var tMaj=38, tMin=tMaj*0.58;
+      var tct=Math.cos(terrTh), tst=Math.sin(terrTh), tcp=Math.cos(terrPrec), tsp=Math.sin(terrPrec);
+      gx=clamp(tx+(tcp*tMaj*tct-tsp*tMin*tst)*terrW, r.left+30, Math.max(r.left+31, r.right-30));
+      gy=clamp(ty+(tsp*tMaj*tct+tcp*tMin*tst)*terrW, r.top+36, Math.max(r.top+37, r.bottom-30));
+    }
     else { gx=tx; gy=ty; }
     var dx=gx-bx, dy=gy-by, dist=Math.sqrt(dx*dx+dy*dy);
     /* the destination's own distance, kept apart from the
@@ -2009,7 +2032,18 @@ requestAnimationFrame(frame);
     if(pendingHandoff && now-pendingHandoff.at<2500) applyHandoff(pendingHandoff);
     pendingHandoff=null;
     if(typeof rx!=='undefined'&&rx>-9000&&(rx>0||ry>0)){ tx=rx; ty=ry; px=rx; py=ry; seen=true; }
-    else { tx=r.left+r.width/2; ty=r.top+r.height/2; }
+    else { tx=r.left+r.width/2; ty=r.top+r.height/2; seen=true; }
+    /* entering the field is being met: a visitor who loads the
+       field and never touches the pointer is still company, so
+       `seen` is set on entry either way. Without it, a no-input
+       visitor left seen=false for the life of the page, the
+       engagement gate in engageTick (and the volition gate in
+       wanderTick) never opened, and his own time never arrived —
+       he station-kept at the field's centre indefinitely, which
+       is what Greg watched for a full minute (Dec 7). The throttle
+       clock starts here (lastEngage, below), so his own life now
+       begins on the throttle's schedule; the first real pointer
+       movement still ends it at once through aim/noteEngage. */
     lastEngage=now; lastMode='follow';
     bf.classList.add('on');
   }
