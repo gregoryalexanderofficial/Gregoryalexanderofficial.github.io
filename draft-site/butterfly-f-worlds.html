@@ -737,6 +737,9 @@
   function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
   /* shared shell state */
   var ptr=document.getElementById('ptr'), bf=document.getElementById('bfly');
+  /* the release door, host side: true while the sky card's close
+     is held for the animal's departure (see the cardClose emit) */
+  var cardCloseHeld=false;
   var speciesKey='monarch', skinKey='monarch-photo';
   var wL=null, wR=null, hindIns=[], abdG=null, legsG=null, legEls={}, shimL=null, shimR=null;
   function bindSkinRefs(){
@@ -791,15 +794,28 @@
     defer:function(fn){ requestAnimationFrame(fn); },
     wallText:function(){ return new Date().toLocaleTimeString('en-GB'); },
     emit:function(type, data){
-      if(!pageReady&&type!=='seen'&&type!=='goal'&&type!=='cardOpen'&&type!=='cardClose') return;
+      if(!pageReady&&type!=='seen'&&type!=='goal'&&type!=='cardOpen'&&type!=='cardClose'&&type!=='perchDeparted') return;
       if(type==='seen'){ bf.classList.add('on'); ptr.classList.add('on'); }
+      else if(type==='perchDeparted'){
+        onDrawerPerchDeparted(data);
+        if(cardCloseHeld&&data&&data.target==='box'){ cardCloseHeld=false; card.classList.remove('open'); }
+      }
       else if(type==='goal'){
         if(data){ goalMark.style.left=data.x+'px'; goalMark.style.top=data.y+'px'; goalNameEl.textContent=data.name; goalMark.classList.add('on'); }
         else goalMark.classList.remove('on');
         resetModeBtn();
       }
       else if(type==='cardOpen'){ cardTitle.textContent=data.title; cardBody.textContent=data.body; card.classList.add('open'); }
-      else if(type==='cardClose'){ card.classList.remove('open'); }
+      else if(type==='cardClose'){
+        /* the release door: when closing the card retired the box
+           from under a service sit, the sim has warned him and he
+           is departing — the card completes its close only once
+           he has left (the perchDeparted branch above). Any other
+           close is the blunt path and lands at once. */
+        var rt=sim.retireState();
+        if(rt.pending&&rt.target==='box') cardCloseHeld=true;
+        else card.classList.remove('open');
+      }
       else if(type==='world'){ onWorldEvent(data); }
       else if(type==='grav'){
         gravStageBtn.classList.toggle('on', data==='stage');
@@ -2053,6 +2069,24 @@ function articulate(dt, now, S){
     var d=DRAWERS[name]; if(!d) return;
     clearTimeout(d.timer); d.open=true; d.el.classList.add('open');
   }
+  /* the release door, drawer side (Greg's ruling, Dec 7): a menu
+     he is sitting on is shelved only once the sim signals his
+     departure (perchDeparted) — never on a timer. The fixed
+     480ms shelve this replaces held at the reigning 300ms push
+     and failed the door's letter at any longer one (at PUSH_MS
+     900 it shelved at ~488ms with him still mid-push). */
+  var drawerShelvePending={};
+  function shelveDrawerEl(name){
+    var d=DRAWERS[name]; if(!d) return;
+    if(d.el.classList.contains('open')){ d.lastRect=d.el.getBoundingClientRect(); d.visUntil=performance.now()+320; d.el.classList.remove('open'); }
+  }
+  function onDrawerPerchDeparted(data){
+    if(!data||!data.target||data.target.kind!=='menu') return;
+    var name=data.target.menu;
+    if(!drawerShelvePending[name]) return;
+    drawerShelvePending[name]=false;
+    shelveDrawerEl(name);
+  }
   function closeDrawer(name,hard){
     var d=DRAWERS[name]; if(!d) return;
     clearTimeout(d.timer); d.timer=null;
@@ -2066,17 +2100,17 @@ function articulate(dt, now, S){
     }
     if(d.open&&sim.animalOnDrawer(name)){
       /* a menu the butterfly is sitting on is never shelved out
-         from under it. The animal leaves first — departMenuPerch
-         is a plain mode change, so the takeoff is its own natural
-         one, clap and all — and only once it is away does the
-         panel move. It is never startled; the leaving is always
-         its idea, even when the close control is what asked. */
-      sim.departMenuPerch();
+         from under it. The animal is warned first through the
+         release door — he leaves in character (leg-led push,
+         then the takeoff) — and only when the sim answers
+         perchDeparted for this menu does the panel move (see
+         onDrawerPerchDeparted). It is never startled; the
+         leaving is always its idea, even when the close control
+         is what asked. */
+      var rr=sim.retirePerch({ kind:'menu', menu:name });
       d.open=false;
-      setTimeout(function(){
-        d.lastRect=d.el.getBoundingClientRect(); d.visUntil=performance.now()+320;
-        d.el.classList.remove('open');
-      },480);
+      if(rr==='departing'){ drawerShelvePending[name]=true; return; }
+      shelveDrawerEl(name);
       return;
     }
     d.open=false;
