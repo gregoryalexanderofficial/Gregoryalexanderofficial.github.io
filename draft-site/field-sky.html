@@ -79,6 +79,9 @@
     box-shadow:0 0 0 0 rgba(242,214,140,0),0 18px 50px rgba(0,0,0,.55);}
   #card.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1);
     box-shadow:0 0 90px 14px rgba(242,214,140,.20),0 18px 50px rgba(0,0,0,.55);}
+  /* the release door's closing hold: the card wears this outline
+     from the warning until he has departed and the close completes */
+  #card.retiring{ outline:1px dashed rgba(240,201,90,.8); outline-offset:4px;}
   #card{cursor:pointer;}
   #card h3{font-size:19px;font-weight:normal;color:#f2d68c;margin-bottom:8px;padding-right:26px;text-decoration:underline dotted rgba(242,214,140,.65);text-underline-offset:4px;}
   #card p{font-size:14.5px;line-height:1.55;color:#ddd8ca;}
@@ -1377,10 +1380,10 @@ function settleBurst(){
 var _openCardLS = openCard, _closeCardLS = closeCard;
 openCard = function(p){ _openCardLS(p); igniteBurst(p); };
 closeCard = function(){ _closeCardLS(); settleBurst(); };
-document.getElementById('cardClose').addEventListener('click', closeCard);
-card.addEventListener('click', function(e){ if(e.target.id === 'cardClose') return; closeCard(); location.hash = '#room/' + cardRoom; });
-document.getElementById('cardMore').addEventListener('click', function(){ closeCard(); location.hash = '#room/' + cardRoom; });
-document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeCard(); });
+document.getElementById('cardClose').addEventListener('click', function(){ requestCardClose(); });
+card.addEventListener('click', function(e){ if(e.target.id === 'cardClose') return; requestCardClose(function(){ location.hash = '#room/' + cardRoom; }); });
+document.getElementById('cardMore').addEventListener('click', function(){ requestCardClose(function(){ location.hash = '#room/' + cardRoom; }); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') requestCardClose(); });
 
 /* ================= ROOMS / EVERYTHING / ABOUT ================= */
 var SIDEWAYS = [['study','Study'],['ceremony','Ceremonies'],['stage','Stage & screen'],['create','Create'],['listen','Listen & watch'],['studio','Studio']];
@@ -1438,7 +1441,7 @@ function route(){
   document.body.classList.toggle('fieldOn', name === 'field');
   document.body.classList.toggle('portalOn', name === 'portal');
   document.body.classList.toggle('cardOn', name === 'card');
-  closeCard();
+  if(window.requestCardClose) requestCardClose(); else closeCard();
   var pv = document.querySelector('#portalView video');
   if(pv){ if(name === 'portal'){ var pr = pv.play(); if(pr && pr.catch) pr.catch(function(){}); } else pv.pause(); }
   if(name === 'room') renderRoom(parts[1] || 'study');
@@ -1615,7 +1618,8 @@ requestAnimationFrame(frame);
     wallText:function(){ return new Date().toLocaleTimeString(); },
     perchKinds:[],
     emit:function(type,data){
-      if(type==='burst') auricBurst();
+      if(type==='burst'){ auricBurst(); return; }
+      if(type==='perchDeparted'){ onPerchDeparted(data); return; }
       /* every other emit — 'seen', 'goal', 'cardOpen', 'cardClose',
          'tele', 'world', 'grav', 'layout', 'closeDrawersSoft',
          'drawerHousekeep' — is a no-op on this page. In
@@ -1684,19 +1688,12 @@ requestAnimationFrame(frame);
   /* the card's edges: opening starts no flight by itself (the
      phrase click does), but a card that opens without a fresh
      summons (the touch sticky path, a room's phrase button) still
-     gets its answer; closing always releases the animal back to
-     the light */
+     gets its answer. Closing is the release door's business now
+     (requestCardClose below): the card never vanishes from under
+     him — he is warned, departs in character, and only then does
+     the close complete. The old release shove (a goal set and
+     cleared in the same breath) is retired with the door's port. */
   var prevCardOpen=false;
-  function releaseToFollow(){
-    /* the shared sim has no release door of its own; a goal set
-       and cleared in the same breath supersedes an attendance,
-       a box flight and a box rest (the goal machinery clears
-       attend and takes the mode), and lands on plain following */
-    var rs=sim.renderState();
-    sim.goalTo(rs.px>-9000?rs.px:rs.bx, rs.py>-9000?rs.py:rs.by, 'the light itself');
-    sim.clearGoal();
-    sim.clearVolition();
-  }
   function cardTick(now){
     var open=cardOpenNow();
     if(open&&!prevCardOpen){
@@ -1720,17 +1717,48 @@ requestAnimationFrame(frame);
         }
       }
     }
-    if(!open&&prevCardOpen){
-      var rs2=sim.renderState();
-      if((rs2.mode==='rest'&&rs2.restOnBox)
-        || (rs2.mode==='fly'&&rs2.flyDestName==='the box')
-        || rs2.mode==='attend'
-        || ((rs2.mode==='goal'||rs2.mode==='hold')&&rs2.wanderActive&&rs2.restOnBox)){
-        releaseToFollow();
-      }
-    }
     prevCardOpen=open;
   }
+
+  /* ============ the release door, host side (Greg's ruling,
+     Dec 7) ============
+     The page NEVER lets the card vanish from under him. Every
+     close path — the × , clicking the card (which then steps
+     into the room), "Step into the room →", Escape, a route
+     change — comes through requestCardClose: the sim is warned
+     first (retirePerch), he departs in character (the leg-led
+     push, then the takeoff), the sim answers 'perchDeparted',
+     and only then — plus a small host margin — does the card
+     complete closing. While the close is held the card wears
+     its .retiring outline. If he is nowhere near the card, the
+     sim answers 'clear' and the close completes at once. */
+  var RETIRE_MARGIN_MS=60;   /* the host's margin after his departure signal: one tunable number */
+  var retireLog=[], retirePendingClose=false, retireAfter=null, retireWarnWall=0;
+  function requestCardClose(after){
+    if(!cardOpenNow()){ if(after) after(); return; }
+    if(retirePendingClose){ if(after) retireAfter=after; return; }
+    var r=sim.retirePerch('box');
+    if(r==='clear'){ finishCardClose(after); return; }
+    retirePendingClose=true; retireAfter=after||null; retireWarnWall=performance.now();
+    cardEl.classList.add('retiring');
+  }
+  function onPerchDeparted(data){
+    if(!retirePendingClose) return;
+    retireLog.push({ target:(data&&data.target)||null, simLatencyMs:(data&&typeof data.latencyMs==='number')?data.latencyMs:null,
+      wallLatencyMs:Math.round(performance.now()-retireWarnWall) });
+    var after=retireAfter;
+    setTimeout(function(){ finishCardClose(after); }, RETIRE_MARGIN_MS);
+  }
+  function finishCardClose(after){
+    retirePendingClose=false; retireAfter=null;
+    cardEl.classList.remove('retiring');
+    closeCard();
+    if(after) after();
+  }
+  window.requestCardClose=requestCardClose;
+  window.__retire={ log:retireLog, marginMs:RETIRE_MARGIN_MS,
+    state:function(){ return sim.retireState(); },
+    request:function(){ requestCardClose(); } };
   /* the border point holds still for the whole of a flight to
      it and the rest on it: re-rolled only at the moment a new
      border flight begins */
