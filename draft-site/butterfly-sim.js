@@ -21,7 +21,8 @@
      env.wallText()   a wall-clock string for the sentinel's log line
      env.emit(type, data)  view events: 'seen', 'goal', 'cardOpen',
         'cardClose', 'world', 'grav', 'tele', 'burst', 'layout',
-        'closeDrawersSoft', 'drawerHousekeep'
+        'closeDrawersSoft', 'drawerHousekeep',
+        'perchRetiring', 'perchDeparted' (the release door)
    ===================================================================== */
 'use strict';
 function createButterflySim(env){
@@ -95,7 +96,7 @@ function createButterflySim(env){
        the anchor 4px above the edge line so the edge passes under the thorax */
     return { x: env.W()/2 - w/2 + w*0.68, y: env.H()/2 - h/2 - 4 };
   }
-  function startFlight(summoned){ flyStart=env.now(); flightSummoned=!!summoned; flyDest={box:true}; flyDestName='the box'; restPos=null;
+  function startFlight(summoned){ if(retireBlocksBox()) return; flyStart=env.now(); flightSummoned=!!summoned; flyDest={box:true}; flyDestName='the box'; restPos=null;
     var bpN=boxPerch(); flyDest.wp=northWaypoint(bpN.x,bpN.y); flyDest.wpDone=false; flyDest.wpF=1; flyDest.wpT0=env.now();
     mode='fly'; }
   /* ===== 3I/ATLAS — the visitor's card, kept apart on purpose =====
@@ -213,6 +214,18 @@ function createButterflySim(env){
     return true;
   }
   function closeCard(){
+    /* a box sit in service does not end by this blunt door. The
+       card still closes — that is the host's business, and the
+       'cardClose' emit still fires — but the departure itself is
+       routed through the release door, so the leaving is his:
+       retirePerch warns, he pushes off in character, and the
+       host reads the departed signal, exactly as if the host had
+       spoken to the door itself. */
+    if(mode==='rest'&&restOnBox&&restBoxService){
+      retirePerch('box');
+      cardOpen=false; env.emit('cardClose');
+      return;
+    }
     if(!cardOpen) return;
     cardOpen=false; env.emit('cardClose');
     if(mode==='rest'||mode==='fly'){ mode='follow'; flyDest=null; }
@@ -728,6 +741,7 @@ function createButterflySim(env){
     return { x:wx, y:wy };
   }
   function flyToPerch(p,summoned){
+    if(retireBlocksFlightTo(p)) return;   /* a retiring perch cannot be landed on while its retirement is armed */
     /* a summons supersedes a recommendation outright, and settles
        the deferred press: the recommendation is discarded on the
        spot, and its own time, if this is its own time, ends */
@@ -802,6 +816,27 @@ function createButterflySim(env){
      window renews) or go. restOnBox marks a sit on the open box,
      whose volition is kept local to the box. */
   var DWELL_MIN=5000, DWELL_MAX=10000, dwellEnd=0, restOnBox=false;
+  /* the box sit in service (Greg's ruling, Dec 7 ~6:51pm —
+     door #4): when a summons has put him on the open box — the
+     constellation sequence's endpoint: transit, acknowledgment,
+     the flight to the box, the landing — the sit is service, not
+     a perch stay. There is no dwell to expire and no volition
+     that leaves: he stays, happily offering his support and
+     presence, until the box is done. The sit stays alive while
+     it lasts — the weathers, the sway, the small adjustments all
+     keep running, because simStep's rest branch is untouched;
+     what is removed is only the exit. The one exit is the host's
+     word through the release door (retirePerch('box'), below),
+     and that departure is the shared leg-led rest-exit. A box
+     landing his own volition chose — the box-gravity return, an
+     unsummoned flight — is not service: restBoxService stays
+     false for it and the ordinary dwell above governs it, as at
+     any perch. The flag is taken at the landing, restOnBox &&
+     restSummoned; the grounded case is carved out where the
+     dwell runs (wanderTick), a rest the ground has claimed
+     keeping its dwell as a live exit, the same honest limit the
+     release door states for itself. */
+  var restBoxService=false;
   /* the two weathers of rest (Greg, Dec 5): a rest is not one
      behaviour but a mode the animal settles into as each stay
      begins, drawn alongside the dwell. S — the settled bask: the
@@ -1235,9 +1270,18 @@ function createButterflySim(env){
       var bankS=catchBank+(rbankS-catchBank)*se;
       if(su>=1){
         mode='rest'; grounded=false; bx=gx; by=gy; restPos={x:gx,y:gy}; restName=flyDestName;
+        /* the rest-exit above samples lastMode before this flip,
+           so without this the sample stays 'fly' for a frame —
+           and a departure asked for in that first frame-gap
+           (a host's warning through the release door, a menu's
+           duty) would lose its leg-led push entirely. The stored
+           sample is corrected to the frame's true end state.
+           (Found by the release door's proof battery, Dec 7.) */
+        lastMode='rest';
         restPerch=(flyDest&&flyDest.perchObj)?flyDest.perchObj:null; restSince=now; catchT=-1; pitchRot=0;
         restOnBox=!!(flyDest&&flyDest.box);
         restSummoned=flightSummoned;
+        restBoxService=restOnBox&&restSummoned;
         dwellEnd=now+((restPerch&&restPerch._dwellMin!=null)?restPerch._dwellMin:DWELL_MIN)+env.rand()*(((restPerch&&restPerch._dwellMax!=null)?restPerch._dwellMax:DWELL_MAX)-((restPerch&&restPerch._dwellMin!=null)?restPerch._dwellMin:DWELL_MIN));
         chooseRestMode(false);
         if(wanderActive&&(wanderLeg===1||wanderLeg===3)){ wanderActive=false; wanderLeg=0; wanderHomeBox=false; wanderFromPerch=false; wanderNext=now+50000+env.rand()*40000; }
@@ -1715,6 +1759,14 @@ function createButterflySim(env){
       /* the dwell: nothing but the animal's own clock runs here.
          The light may do what it likes; it is not consulted. */
       if(!canFly()){ dwellEnd=Math.max(dwellEnd,now+3000); return; }
+      /* the box sit in service does not run on this clock at
+         all: no expiry, no renewal draw, no volition flight —
+         he stays until the box is done and the release door
+         speaks. The ground's claim is the one carve-out: a rest
+         set down at the base is not on the box any more in any
+         way that matters, and it keeps the dwell below as its
+         live exit (see groundTick). */
+      if(restBoxService&&restOnBox&&!grounded) return;
       if(now<dwellEnd||walkX!==null){ menuWalkTick(now); return; }
       if(env.rand()<0.5){ dwellEnd=now+DWELL_MIN+env.rand()*(DWELL_MAX-DWELL_MIN);
         chooseRestMode(true);
@@ -2153,6 +2205,7 @@ function createButterflySim(env){
     groundTick(now);
     wallTick(now);
     var r=simStep(dt, now);
+    retireTick(now);
     if(mode==='amble'&&sugg){
       if(sugg.phase==='going'&&sugg.lastX!==undefined)
         sugg.pathPx+=Math.sqrt((bx-sugg.lastX)*(bx-sugg.lastX)+(by-sugg.lastY)*(by-sugg.lastY));
@@ -2188,7 +2241,7 @@ function createButterflySim(env){
       gliding:gliding, glideKind:glideKind, foldAmt:foldAmt, clapProf:clapProf,
       beatDepth:beatDepth, beatFreqRatio:beatFreqRatio, depthCmd:depthCmd, mode:mode,
       catchT:catchT, restMode:restMode, restCycP:restCycP, restCycA:restCycA,
-      restPerch:restPerch, restName:restName, restOnBox:restOnBox, restSummoned:restSummoned,
+      restPerch:restPerch, restName:restName, restOnBox:restOnBox, restSummoned:restSummoned, restBoxService:restBoxService,
       dwellEnd:dwellEnd, attend:attend, sugg:sugg, goal:goal, flyDestName:flyDestName,
       legExt:legExt, legOff:legOff, tasteOff:tasteOff, legWin:legWin, tasteLeg:tasteLeg,
       tasteAmp:tasteAmp, tasteAt:tasteAt, walkX:walkX, walkRollNow:walkRollNow, walkBobNow:walkBobNow,
@@ -2213,9 +2266,10 @@ function createButterflySim(env){
       glideShare:glideShare(), floorY:floorY(), canFly:canFly(), maxMeanLift:maxMeanLift(), catching:catchT>=0, wanderActive:wanderActive, wanderOn:wanderOn, idleMs:Math.round(env.now()-lastInteract),
       ownThing:ownThing, ownMs:ownThing?Math.round(env.now()-ownSince):0, engageIdleMs:Math.round(env.now()-lastEngage), throttleMs:throttleMs, restSummoned:restSummoned,
       sentStirs:sentCount, sentEpisodeMs:Math.round(env.now()-sentSince), sentPatienceMs:Math.round(sentPatience), sentMaxDev:Math.round(sentMaxDev), wanderBudgetMs:Math.round(wanderBudget), holdBeatMs:Math.round(holdBeat),
+      retire: retirePending?{ target:retirePending.label, pending:retirePending.armed, departed:retirePending.departed, latencyMs:retirePending.latencyMs }:null,
       wingPos:wingPos, bob:prevBob, headSm:+headSm.toFixed(3), headTgt:(headTgt===null?null:+headTgt.toFixed(3)), headLast:(headLast===null?null:+headLast.toFixed(3)), pushMs:pushUntil?Math.max(0,Math.round(pushUntil-env.now())):0,
       gravMode:gravMode, altA:altA, va:va, rScale:rScale, abdAng:abdAng, legExt:legExt,
-      dwellMs:(mode==='rest')?Math.max(0,Math.round(dwellEnd-env.now())):null, restOnBox:restOnBox,
+      dwellMs:(mode==='rest')?Math.max(0,Math.round(dwellEnd-env.now())):null, restOnBox:restOnBox, restBoxService:restBoxService,
       restMode:(mode==='rest')?restMode:null, restCycP:(mode==='rest')?+restCycP.toFixed(2):null, restCycA:(mode==='rest')?+restCycA.toFixed(2):null,
       fwAware:wallAware, fwGate:menuGate, fwMenu:lightMenuKey, fwDwellMs:lightMenuKey?Math.round(env.now()-lightMenuSince):0, fwLift:surfLift, fwInvest:investMenu, fwWalk:walkX!==null,
       restKind:restPerch?restPerch.kind:null, restMenu:(restPerch&&restPerch.kind==='menu')?restPerch.menu:null,
@@ -2361,6 +2415,184 @@ function createButterflySim(env){
       restKind:restPerch?restPerch.kind:null, restMenu:(restPerch&&restPerch.kind==='menu')?restPerch.menu:null };
   }
 
+  /* ============ the release door: a perch retires ============
+     Greg's ruling (Dec 7, ~6:46pm), generalised from the menus'
+     duty: a page NEVER lets a perch vanish from under the
+     animal. When a perch is about to be removed — the field's
+     box closing, a card going away, a menu shelving — the host
+     warns him first through this door, and completes the removal
+     only when the sim says he has departed. The warning is a
+     service fact, not a disturbance: perch tenacity does not
+     block it and the dwell is not waited out. But the departure
+     itself is entirely his: it runs the shared rest-exit, so the
+     leg-led push holds him on the perch for PUSH_MS (legs
+     extending, the body rising on them) and the takeoff clap
+     follows — never a teleport, never a state reset, never a
+     startle. (The sim's own closeCard() is the blunt ancestor of
+     this door: it flips the mode instantly and lets the host
+     discover the leaving afterwards. The index and field-sky
+     hosts both grew workarounds on top of it — openSkyCard raised
+     for one beat, a goal set and cleared in the same breath. This
+     door is what they asked for.)
+     retirePerch(ref) answers 'departing' when the animal is on
+     the perch, already leaving it under his own power, flying to
+     it (the flight is called off, as a menu shelving calls off
+     an inbound landing), or mid-summons to its card — and the
+     host must wait. It answers 'clear' when he is nowhere near
+     it: a no-op, and the host may proceed at once. The wait ends
+     on a signal, not a timer: when the push has completed and he
+     is airborne off the perch, the sim emits 'perchDeparted'
+     with the measured latency, and retireState().departed reads
+     true. A host that instead waits a fixed span — the
+     laboratory's 480ms — is betting the span outlasts the push;
+     this door removes the bet. While a retirement is armed he
+     cannot land on that perch again (flights to it are refused);
+     once he has departed, the door disarms and the perch, if it
+     reopens, is ordinary ground again. The ref may be 'box', a
+     perch object (from perches() / perchOptions()), {kind:'menu',
+     menu:name}, {kind:'host', hostId:id}, or a perch's name.
+     One honest limit: a grounded animal (a no-air world has set
+     him down) departs only when the ground itself releases him —
+     groundTick owns that leaving — so in such a world the
+     departed signal waits for the ground, as it should. */
+  var retirePending=null;
+  function retireIsBox(ref){ return ref==='box'||(ref!=null&&ref.box===true)||(ref!=null&&ref.kind==='box'); }
+  function retireMatchesPerch(ref,p){
+    if(!p||ref==null) return false;
+    if(typeof ref==='string') return p.n===ref;
+    if(ref.kind==='menu') return p.kind==='menu'&&p.menu===ref.menu;
+    if(ref.kind==='host'&&ref.hostId) return p.kind==='host'&&p.hostId===ref.hostId;
+    if(ref.kind&&ref.kind!=='box') return samePerch(p,ref);
+    return p===ref;
+  }
+  function retireLabel(ref){
+    if(retireIsBox(ref)) return 'the box';
+    if(ref!=null&&ref.kind==='menu') return menuPerchName(ref.menu);
+    if(typeof ref==='string') return ref;
+    if(ref!=null&&ref.n) return ref.n;
+    if(ref!=null&&ref.kind==='host') return 'a host perch';
+    return 'a perch';
+  }
+  function restingOnRetire(ref){
+    if(mode!=='rest') return false;
+    if(retireIsBox(ref)) return restOnBox;
+    return retireMatchesPerch(ref,restPerch);
+  }
+  function inboundToRetire(ref){
+    if(mode!=='fly'||!flyDest) return false;
+    if(retireIsBox(ref)) return !!flyDest.box;
+    return retireMatchesPerch(ref,flyDest.perchObj);
+  }
+  /* mid-push off the perch under his own power: restPerch /
+     restOnBox still name the perch being left until he lands
+     somewhere, and pushUntil marks the push itself */
+  function leavingRetire(ref){
+    if(!(pushUntil&&env.now()<pushUntil)) return false;
+    if(mode==='rest') return false;
+    if(retireIsBox(ref)) return restOnBox;
+    return retireMatchesPerch(ref,restPerch);
+  }
+  function departForRetire(){
+    /* the departure itself: the same clearing departMenuPerch
+       and exitOwnThing's rest branch perform. The mode change is
+       the takeoff; simStep's rest-exit runs the push. lastMode is
+       stated plainly because simStep's sample can lag a rest's
+       beginning by a frame — the settle flips the mode after the
+       sample is taken, and a host may also place a rest directly
+       (forceMenuRest) between frames — and a warning that lands
+       inside that frame-gap would otherwise lose the push the
+       same way. He is leaving a rest; the sample should say so. */
+    lastMode='rest';
+    if(ownThing){ ownThing=false; ownSince=0; }
+    clearVolition();
+    walkX=null; walkEvT0=0; pushFrom=null;
+    restPerch=null; restOnBox=false; restSummoned=false; restBoxService=false;
+    mode='follow';
+  }
+  function retirePerch(ref){
+    if(retirePending&&retirePending.armed&&retirePending.ref===ref) return 'departing';
+    var label=retireLabel(ref);
+    if(restingOnRetire(ref)){
+      retirePending={ ref:ref, label:label, warnedAt:env.now(), departed:false, latencyMs:null, armed:true, pushSeen:false };
+      if(retireIsBox(ref)) cardOpen=false;   /* the box is going: lower the sim's own flag silently — no 'cardClose' emit; the host owns its card's closing, on the departed signal */
+      departForRetire();
+      env.emit('perchRetiring',{ target:label });
+      return 'departing';
+    }
+    if(leavingRetire(ref)){
+      /* already going, by his own choice: the host simply waits
+         on the same signal. The push is already running, so it
+         counts as seen. */
+      retirePending={ ref:ref, label:label, warnedAt:env.now(), departed:false, latencyMs:null, armed:true, pushSeen:true };
+      if(retireIsBox(ref)) cardOpen=false;
+      env.emit('perchRetiring',{ target:label });
+      return 'departing';
+    }
+    if(inboundToRetire(ref)){
+      /* never on it, so no push is owed: the departed signal
+         follows on the next frame */
+      retirePending={ ref:ref, label:label, warnedAt:env.now(), departed:false, latencyMs:null, armed:true, pushSeen:true };
+      if(retireIsBox(ref)) cardOpen=false;
+      flyDest=null; catchT=-1;
+      if(wanderActive){ wanderActive=false; wanderLeg=0; wanderHome=null; wanderHomeBox=false; wanderFromPerch=false; }
+      mode='follow';
+      env.emit('perchRetiring',{ target:label });
+      return 'departing';
+    }
+    if(retireIsBox(ref)&&mode==='attend'&&cardOpen){
+      /* a summons sequence is running toward the box's card:
+         end it, as the sim's own closeCard ends it, but through
+         the door, so the host still gets its signal */
+      retirePending={ ref:ref, label:label, warnedAt:env.now(), departed:false, latencyMs:null, armed:true, pushSeen:true };
+      cardOpen=false; attend=null; mode='follow';
+      env.emit('perchRetiring',{ target:label });
+      return 'departing';
+    }
+    return 'clear';
+  }
+  function retireTick(now){
+    if(!retirePending||!retirePending.armed) return;
+    if(pushUntil){ retirePending.pushSeen=true; return; }   /* the push is running or queued: he is leaving, not yet gone */
+    if(mode==='rest'){
+      if(restingOnRetire(retirePending.ref)){
+        /* he is sitting on the retiring perch again (a landing
+           the flight guards did not see — a host placing him,
+           say): the perch is still retiring, so he departs
+           again, and a fresh push is owed */
+        retirePending.pushSeen=false;
+        departForRetire();
+      } else if(retirePending.pushSeen){
+        /* he has landed somewhere else entirely: the departure
+           the host was waiting on is long complete */
+        retirePending.departed=true;
+        retirePending.armed=false;
+        retirePending.latencyMs=Math.round(now-retirePending.warnedAt);
+        env.emit('perchDeparted',{ target:retirePending.label, latencyMs:retirePending.latencyMs });
+      }
+      return;
+    }
+    if(!retirePending.pushSeen) return;   /* the warning landed between frames: the rest-exit has not registered its push yet */
+    retirePending.departed=true;
+    retirePending.armed=false;
+    retirePending.latencyMs=Math.round(now-retirePending.warnedAt);
+    env.emit('perchDeparted',{ target:retirePending.label, latencyMs:retirePending.latencyMs });
+  }
+  function retireState(){
+    if(!retirePending) return { pending:false, departed:false, target:null, latencyMs:null, warnedMs:null };
+    return { pending:retirePending.armed, departed:retirePending.departed, target:retirePending.label,
+      latencyMs:retirePending.latencyMs, warnedMs:Math.round(env.now()-retirePending.warnedAt) };
+  }
+  /* while a retirement is armed, flights to the retiring perch
+     are refused: he cannot land on ground that is leaving */
+  function retireBlocksFlightTo(p){
+    if(!retirePending||!retirePending.armed) return false;
+    if(p&&p.box) return retireIsBox(retirePending.ref);
+    return retireMatchesPerch(retirePending.ref,p);
+  }
+  function retireBlocksBox(){
+    return !!(retirePending&&retirePending.armed&&retireIsBox(retirePending.ref));
+  }
+
   /* ===== the genome surface: disposition values, read and written ===== */
   var PARAM_DEFS=['DWELL_MIN','DWELL_MAX','ACK_MIN','ACK_MAX','NORTH_MIN_TRIP','NORTH_TRIGGER',
     'PUSH_MS','SETTLE_T','KP','KI','DEPTH_MIN','DEPTH_MAX','SUGG_RMIN','SUGG_RMAX','SUGG_TTL',
@@ -2409,6 +2641,7 @@ function createButterflySim(env){
     menuPerchGo:menuPerchGo, menuPerchPoint:menuPerchObj, menuHeld:menuHeld,
     flyingToMenu:flyingToMenu, callOffMenuFlight:callOffMenuFlight,
     animalOnDrawer:animalOnDrawer, departMenuPerch:departMenuPerch,
+    retirePerch:retirePerch, retireState:retireState,
     startMenuWalk:startMenuWalk, forceMenuRest:forceMenuRest,
     walkState:walkState, legsState:legsState, wallState:wallState,
     sentinelState:sentinelState, forceTrap:forceTrap,
