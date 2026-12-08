@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Territorial follow — preview (staged brain)</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#04070f;
+    font-family: Georgia, 'Times New Roman', serif; color:#d8e2f0; }
+  #stage { position:fixed; inset:0; display:block; cursor:none; }
+  .panel { position:fixed; left:18px; top:16px; max-width:400px; z-index:5;
+    background:rgba(6,10,20,.72); border:1px solid rgba(150,175,220,.25);
+    border-radius:10px; padding:14px 18px 12px; backdrop-filter: blur(3px); }
+  .panel h1 { font-size:19px; margin:0 0 4px; font-weight:normal; letter-spacing:.04em; color:#f2e7c9; }
+  .panel .tag { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#e8a33d; margin-bottom:9px; }
+  .panel p { font-size:14px; line-height:1.5; margin:0 0 8px; color:#c3cfe0; }
+  .panel p b { color:#f2e7c9; font-weight:normal; }
+  .tele { font-size:13px; color:#9fb4d8; border-top:1px solid rgba(150,175,220,.18);
+    padding-top:8px; margin-top:9px; line-height:1.65; }
+  .tele span { color:#f2e7c9; }
+  .opts { font-size:13px; color:#9fb4d8; margin-top:7px; }
+  .opts label { margin-right:14px; cursor:pointer; }
+  .foot { position:fixed; right:18px; bottom:14px; z-index:5; font-size:12px; color:#7286a5;
+    letter-spacing:.05em; text-align:right; line-height:1.6; }
+  .foot a { color:#9fb4d8; }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div class="panel">
+  <h1>Territorial follow</h1>
+  <div class="tag">Preview · staged brain — not the live site animal</div>
+  <p>Move the light, then <b>hold it still</b>. He will not sit on it.
+  Your light is the <b>centre</b> of his territory, never a spot he
+  occupies: he keeps a loose circuit around it — curious, supportive,
+  endorsing — the ring breathing, the circuit slowly turning.</p>
+  <p>Give him half a minute at a resting light and watch: the mean of
+  his path is your point; the variance is the life.</p>
+  <p style="font-size:12.5px; color:#8fa3c4;">One stage-management note: this page
+  quietly re-asserts your light every couple of seconds, the way the
+  gymnasium's protocol does, so he stays in attendance while you
+  watch. Left entirely alone he would take his own time after a
+  while — that wandering is the laboratory's show, not this page's.</p>
+  <div class="tele" id="tele">waking…</div>
+  <div class="opts">
+    <label><input type="checkbox" id="optTrail" checked> his trail</label>
+    <label><input type="checkbox" id="optRing" checked> territory ring</label>
+  </div>
+</div>
+
+<div class="foot">
+  staged sim: self-recovery organ + territorial follow<br>
+  live laboratory: <a href="butterfly-f-worlds.html">butterfly-f-worlds.html</a>
+</div>
+
+<script src="butterfly-sim-staged.js"></script>
+<script>
+'use strict';
+/* The preview host: the smallest honest stage for the staged brain.
+   Real clock, real pointer, no menus, no cards — nothing here for a
+   click to summon, so nothing here can interrupt the attendance
+   this page exists to show. */
+var canvas = document.getElementById('stage');
+var ctx = canvas.getContext('2d');
+var DPR = Math.min(2, window.devicePixelRatio || 1);
+function fitCanvas(){
+  canvas.width = Math.round(window.innerWidth * DPR);
+  canvas.height = Math.round(window.innerHeight * DPR);
+  canvas.style.width = window.innerWidth + 'px';
+  canvas.style.height = window.innerHeight + 'px';
+}
+fitCanvas();
+
+var env = {
+  now: function(){ return performance.now(); },
+  rand: Math.random,
+  W: function(){ return window.innerWidth; },
+  H: function(){ return window.innerHeight; },
+  cardSize: function(){ return { w: 300, h: 120 }; },
+  drawer: function(){ return null; },
+  drawers: function(){ return {}; },
+  surfaces: function(){ return []; },
+  defer: function(fn){ fn(); },
+  wallText: function(){ return new Date().toLocaleTimeString(); },
+  emit: function(){}
+};
+var sim = createButterflySim(env);
+sim.pointer(window.innerWidth / 2, window.innerHeight / 2, false);
+
+var mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+/* the presence heartbeat: a visitor watching a screen holds their
+   light still, and stillness past the throttle would hand the
+   animal his own time — a fine law, and the laboratory's show.
+   This page exists to show attendance, so, like the gymnasium's
+   holdLight protocol, it re-asserts the light every ~2.4 s with a
+   ±1 px breathing jiggle: present, not prodding. */
+var heartFlip = 1;
+setInterval(function(){
+  heartFlip = -heartFlip;
+  sim.pointer(mouseX + heartFlip, mouseY, false);
+}, 2400);
+window.addEventListener('mousemove', function(e){
+  mouseX = e.clientX; mouseY = e.clientY;
+  sim.pointer(e.clientX, e.clientY, false);
+});
+window.addEventListener('touchmove', function(e){
+  if (e.touches.length){ var t = e.touches[0]; mouseX = t.clientX; mouseY = t.clientY; sim.pointer(t.clientX, t.clientY, false); }
+}, { passive: true });
+window.addEventListener('resize', function(){ fitCanvas(); sim.onResize(); });
+
+var trail = [];
+var teleEl = document.getElementById('tele');
+var optTrail = document.getElementById('optTrail');
+var optRing = document.getElementById('optRing');
+var stars = [];
+for (var i = 0; i < 130; i++) stars.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.3 + 0.3, a: 0.25 + Math.random() * 0.5 });
+
+function wingPath(side, sweep, fold){
+  /* one wing pair (fore + hind as a single lobe) in the animal's
+     own frame: head north, body along -y. side: -1 left, +1 right.
+     sweep rotates the lobe around the thorax; fold narrows it. */
+  var spread = (1 - fold * 0.78);
+  ctx.save();
+  ctx.rotate(side * sweep);
+  ctx.beginPath();
+  ctx.moveTo(0, -4);
+  ctx.bezierCurveTo(side * 26 * spread, -20, side * 34 * spread, -6, side * 30 * spread, 6);
+  ctx.bezierCurveTo(side * 27 * spread, 15, side * 12 * spread, 16, side * 3, 8);
+  ctx.bezierCurveTo(side * 1, 2, side * 1, -2, 0, -4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawAnimal(rs, r){
+  var size = 62; /* the monarch's, from the sim's SPECIES table */
+  ctx.save();
+  ctx.translate(rs.bx * DPR, (rs.by + (r ? r.bob : 0)) * DPR);
+  ctx.rotate(-rs.headSm);
+  var bankSquash = 1 - Math.min(0.35, Math.abs(r ? r.bank : 0) * 0.012);
+  ctx.scale(bankSquash * DPR * (size / 62), DPR * (size / 62));
+  /* wings: the flap reads in the plane — the lobes sweep forward
+     and back with wingPos; gliding holds them at the glide pose */
+  var sweep = 0.30 + rs.wingPos * 0.85;
+  ctx.fillStyle = rs.gliding ? 'rgba(232,134,46,0.92)' : 'rgba(238,146,52,0.96)';
+  wingPath(-1, sweep, rs.foldAmt);
+  wingPath(1, -sweep, rs.foldAmt);
+  ctx.strokeStyle = 'rgba(30,16,6,0.85)';
+  ctx.lineWidth = 1.1;
+  wingPath(-1, sweep, rs.foldAmt); ctx.stroke();
+  /* body: thorax and abdomen, head north */
+  ctx.fillStyle = '#241407';
+  ctx.beginPath(); ctx.ellipse(0, 6, 3.4, 13, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, -6, 4.2, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, -13, 3.1, 0, Math.PI * 2); ctx.fill();
+  /* antennae */
+  ctx.strokeStyle = '#241407'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(-1.5, -15); ctx.quadraticCurveTo(-6, -22, -9, -23); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(1.5, -15); ctx.quadraticCurveTo(6, -22, 9, -23); ctx.stroke();
+  ctx.restore();
+}
+
+var lastTele = 0;
+function frame(now){
+  var r = sim.frame(now);
+  var rs = sim.renderState();
+  var st = sim.state();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  /* the deep field */
+  var g = ctx.createRadialGradient(canvas.width * 0.5, canvas.height * 0.42, 60, canvas.width * 0.5, canvas.height * 0.5, canvas.width * 0.75);
+  g.addColorStop(0, '#0a1224'); g.addColorStop(1, '#030509');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#cfe0ff';
+  for (var i = 0; i < stars.length; i++){ var s = stars[i]; ctx.globalAlpha = s.a; ctx.beginPath(); ctx.arc(s.x * canvas.width, s.y * canvas.height, s.r * DPR, 0, Math.PI * 2); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  /* his trail — the circuit made visible */
+  trail.push({ x: rs.bx, y: rs.by, t: now });
+  while (trail.length && now - trail[0].t > 9000) trail.shift();
+  if (optTrail.checked && trail.length > 2){
+    ctx.beginPath();
+    for (var j = 0; j < trail.length; j++){
+      var p = trail[j];
+      if (j === 0) ctx.moveTo(p.x * DPR, p.y * DPR); else ctx.lineTo(p.x * DPR, p.y * DPR);
+    }
+    ctx.strokeStyle = 'rgba(232,164,61,0.35)'; ctx.lineWidth = 1.4 * DPR; ctx.stroke();
+  }
+  /* the territory ring: the nominal radius around the light */
+  if (optRing.checked && st.follTerritoryPx){
+    ctx.beginPath();
+    ctx.arc(rs.px * DPR, rs.py * DPR, st.follTerritoryPx * DPR, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(160,190,240,0.28)'; ctx.lineWidth = 1 * DPR;
+    ctx.setLineDash([5 * DPR, 7 * DPR]); ctx.stroke(); ctx.setLineDash([]);
+  }
+  /* the light itself — a point of awareness, never covered for long */
+  var lg = ctx.createRadialGradient(rs.px * DPR, rs.py * DPR, 0, rs.px * DPR, rs.py * DPR, 46 * DPR);
+  lg.addColorStop(0, 'rgba(255,246,214,0.95)');
+  lg.addColorStop(0.25, 'rgba(255,232,170,0.45)');
+  lg.addColorStop(1, 'rgba(255,232,170,0)');
+  ctx.fillStyle = lg;
+  ctx.beginPath(); ctx.arc(rs.px * DPR, rs.py * DPR, 46 * DPR, 0, Math.PI * 2); ctx.fill();
+  drawAnimal(rs, r);
+  if (now - lastTele > 400){
+    lastTele = now;
+    var d = (st.follCentreDistPx === null || st.follCentreDistPx === undefined) ? '—' : st.follCentreDistPx + ' px from your light';
+    teleEl.innerHTML = 'mode <span>' + st.mode + '</span> · ' + d +
+      '<br>territory <span>' + st.follTerritoryPx + ' px</span> · circuit <span>' + (st.follPeriodMs / 1000).toFixed(0) + ' s</span>' +
+      (st.gliding ? ' · <span>gliding</span>' : '');
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
