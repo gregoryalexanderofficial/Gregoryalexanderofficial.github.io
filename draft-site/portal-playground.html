@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gregory Alexander — portal parameter playground</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{min-height:100%;}
+  body{background:#070b16;color:#e8e4d8;font-family:Georgia,'Times New Roman',serif;-webkit-font-smoothing:antialiased;}
+  a{color:#f2d68c;}
+  header{padding:26px 22px 6px;text-align:center;}
+  header .kick{font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:rgba(233,240,246,.75);text-indent:.42em;margin-bottom:10px;}
+  header h1{font-weight:600;font-size:clamp(26px,4.4vw,40px);color:#fbfdff;letter-spacing:.01em;}
+  header p{max-width:760px;margin:12px auto 0;font-size:15.5px;line-height:1.55;color:#c9cfda;}
+  #stageWrap{max-width:1060px;margin:20px auto 0;padding:0 14px;}
+  #stageBox{position:relative;border:1px solid rgba(240,246,250,.30);outline:1px solid rgba(240,246,250,.10);outline-offset:5px;background:#000;}
+  canvas#stage{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;}
+  #stageNote{max-width:1060px;margin:10px auto 0;padding:0 14px;font-size:13px;color:#79839a;text-align:center;letter-spacing:.04em;}
+  #panel{max-width:1060px;margin:22px auto 40px;padding:0 14px;display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .group{border:1px solid rgba(121,131,154,.35);border-radius:10px;padding:16px 18px 8px;background:rgba(16,22,40,.55);}
+  .group.wide{grid-column:1 / -1;}
+  .group h2{font-size:12px;letter-spacing:.30em;text-transform:uppercase;color:#f2d68c;margin-bottom:12px;font-weight:600;}
+  .row{display:flex;align-items:center;gap:10px;margin-bottom:11px;font-size:14.5px;}
+  .row label{flex:0 0 168px;color:#dfe5ee;}
+  .row input[type=range]{flex:1;min-width:90px;height:28px;accent-color:#c9a227;}
+  .row .val{flex:0 0 62px;text-align:right;font-variant-numeric:tabular-nums;color:#f2d68c;font-size:13.5px;}
+  .row select{flex:1;background:#0d1425;color:#e8e4d8;border:1px solid rgba(121,131,154,.5);border-radius:6px;padding:7px 8px;font-size:14.5px;font-family:inherit;}
+  .row input[type=checkbox]{width:22px;height:22px;accent-color:#c9a227;}
+  .checkrow label{flex:1;}
+  .presets{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;}
+  button{background:rgba(240,248,252,.08);color:#fdfefe;border:1px solid rgba(244,249,252,.45);border-radius:999px;
+    padding:10px 18px;font-size:13.5px;letter-spacing:.08em;font-family:inherit;cursor:pointer;transition:all .25s ease;}
+  button:hover{background:rgba(240,248,252,.18);}
+  button:active{transform:translateY(1px);}
+  #exportBox{width:100%;min-height:190px;background:#0a0f1e;color:#bfe3c0;border:1px solid rgba(121,131,154,.5);
+    border-radius:8px;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;white-space:pre;}
+  .fineprint{font-size:13px;color:#79839a;line-height:1.55;margin-bottom:10px;}
+  #copyMsg{font-size:13.5px;color:#bfe3c0;margin-left:8px;}
+  #draftTag{position:fixed;bottom:14px;right:16px;z-index:90;font-size:10.5px;letter-spacing:.16em;color:#79839a;
+    border:1px solid rgba(121,131,154,.4);border-radius:999px;padding:5px 10px;background:rgba(16,22,40,.7);}
+  @media (max-width:760px){
+    #panel{grid-template-columns:1fr;}
+    .row label{flex-basis:128px;font-size:13.5px;}
+    header{padding-top:20px;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="kick">Portal playground</div>
+  <h1>The tuning stage</h1>
+  <p>This is where the portal art is tuned by hand &mdash; Greg&rsquo;s own hands. The man in the centre is the fixed point:
+     no effect ever touches him. Play with the water, the mirrors, the speeds and the grade around him until it looks right,
+     then copy the settings below. The publishable loop is rendered from those exported settings; this page is the stage, not the pressing.</p>
+</header>
+
+<div id="stageWrap"><div id="stageBox"><canvas id="stage" width="1280" height="720"></canvas></div></div>
+<div id="stageNote">live shader composite over <em>assets/lake-clip.mp4</em> &mdash; genuine frames only, shown at the rates you choose; nothing is interpolated</div>
+
+<div id="panel">
+  <div class="group">
+    <h2>Centre &mdash; the fixed point</h2>
+    <div class="row"><label for="cStart">Segment start (s)</label><input type="range" id="cStart" min="1.00" max="2.20" step="0.01"><span class="val" id="cStart_v"></span></div>
+    <div class="row"><label for="cEnd">Segment end (s)</label><input type="range" id="cEnd" min="1.60" max="2.60" step="0.01"><span class="val" id="cEnd_v"></span></div>
+    <div class="row"><label for="cSpeed">Centre speed</label><input type="range" id="cSpeed" min="0.10" max="1.00" step="0.01"><span class="val" id="cSpeed_v"></span></div>
+    <div class="row"><label for="cLoop">Loop mode</label><select id="cLoop">
+      <option value="dissolve">Dissolve loop (forward only)</option>
+      <option value="pingpong">Ping-pong (forward, then back)</option>
+    </select></div>
+    <div class="row"><label for="cDissolve">Dissolve length (s)</label><input type="range" id="cDissolve" min="0" max="3" step="0.1"><span class="val" id="cDissolve_v"></span></div>
+    <div class="row checkrow"><label for="showMasks">Show masks (fields + protection zone)</label><input type="checkbox" id="showMasks"></div>
+  </div>
+
+  <div class="group">
+    <h2>Grade &mdash; the whole frame</h2>
+    <div class="row"><label for="gBright">Brightness</label><input type="range" id="gBright" min="-0.10" max="0.20" step="0.005"><span class="val" id="gBright_v"></span></div>
+    <div class="row"><label for="gContrast">Contrast</label><input type="range" id="gContrast" min="0.80" max="1.30" step="0.01"><span class="val" id="gContrast_v"></span></div>
+    <div class="row"><label for="gSat">Saturation</label><input type="range" id="gSat" min="0" max="2" step="0.01"><span class="val" id="gSat_v"></span></div>
+    <div class="row"><label for="gWarm">Warmth (cool &harr; warm)</label><input type="range" id="gWarm" min="-1" max="1" step="0.02"><span class="val" id="gWarm_v"></span></div>
+    <p class="fineprint">Warmth is a red&ndash;blue balance in the spirit of the treatments&rsquo; colour grade:
+       the Treat&nbsp;4 cooling sits at about &minus;0.6.</p>
+  </div>
+
+  <div class="group" id="grpL">
+    <h2>Water field &mdash; left</h2>
+    <div class="row checkrow"><label>Field on</label><input type="checkbox" class="fOn"></div>
+    <div class="row"><label>Source</label><select class="fSrc">
+      <option value="own">Its own water, this moment</option>
+      <option value="donorL">Donor &mdash; pedal boats (7.21&ndash;9.61s)</option>
+      <option value="donorR">Donor &mdash; paddleboarders (19.19&ndash;21.59s)</option>
+    </select></div>
+    <div class="row"><label>Speed</label><input type="range" class="fSpeed" min="0" max="2" step="0.05"><span class="val fv"></span></div>
+    <div class="row checkrow"><label>Mirror</label><input type="checkbox" class="fMirror"></div>
+    <div class="row"><label>Kaleidoscope segments</label><select class="fKal">
+      <option value="0">Off</option><option value="2">2</option><option value="4">4</option><option value="6">6</option><option value="8">8</option>
+    </select></div>
+    <div class="row"><label>Kaleido share of mix</label><input type="range" class="fShare" min="0" max="1" step="0.01"><span class="val fv"></span></div>
+    <div class="row"><label>Branch over base</label><input type="range" class="fBranch" min="0" max="1" step="0.01"><span class="val fv"></span></div>
+    <div class="row"><label>Field strength</label><input type="range" class="fStrength" min="0" max="1" step="0.01"><span class="val fv"></span></div>
+    <div class="row"><label>Geometry</label><select class="fGeo">
+      <option value="narrow">Narrower</option><option value="treat4">Treat 4 geometry</option><option value="wide">Wider</option>
+    </select></div>
+    <div class="row"><label>Feather (px)</label><input type="range" class="fFeather" min="0" max="160" step="1"><span class="val fv"></span></div>
+    <div class="row"><label>Edge undulation</label><input type="range" class="fUnd" min="0" max="1" step="0.01"><span class="val fv"></span></div>
+    <div class="row"><label>Shimmer</label><input type="range" class="fShimmer" min="0" max="1" step="0.01"><span class="val fv"></span></div>
+  </div>
+
+  <div class="group" id="grpR">
+    <h2>Water field &mdash; right</h2>
+    <div class="row checkrow"><label>Field on</label><input type="checkbox" class="fOn"></div>
+    <div class="row"><label>Source</label><select class="fSrc">
+      <option value="own">Its own water, this moment</option>
+      <option value="donorL">Donor &mdash; pedal boats (7.21&ndash;9.61s)</option>
+      <option value="donorR">Donor &mdash; paddleboarders (19.19&ndash;21.59s)</option>
+    </select></div>
+    <div class="row"><label>Speed</label><input type="range" class="fSpeed" min="0" max="2" step="0.05"><span class="val fv"></span></div>
+    <div class="row checkrow"><label>Mirror</label><input type="checkbox" class="fMirror"></div>
+    <div class="row"><label>Kaleidoscope segments</label><select class="fKal">
+      <option value="0">Off</option><option value="2">2</option><option value="4">4</option><option value="6">6</option><option value="8">8</option>
+    </select></div>
+    <div class="row"><label>Kaleido share of mix</label><input type="range" class="fShare" min="0" max="1" step="0.01"><span class="val fv"></span></div>
+    <div class="row"><label>Branch over base</label><input type="range" class="fBranch" min="0" max="1" step="0.01"><span class="val fv"></span></div>
+    <div class="row"><label>Field strength</label><input type="range" class="fStrength" min="0" max="1" step="0.01"><span class="val fv"></span></div>
+    <div class="row"><label>Geometry</label><select class="fGeo">
+      <option value="narrow">Narrower</option><option value="treat4">Treat 4 geometry</option><option value="wide">Wider</option>
+    </select></div>
+    <div class="row"><label>Feather (px)</label><input type="range" class="fFeather" min="0" max="160" step="1"><span class="val fv"></span></div>
+    <div class="row"><label>Edge undulation</label><input type="range" class="fUnd" min="0" max="1" step="0.01"><span class="val fv"></span></div>
+    <div class="row"><label>Shimmer</label><input type="range" class="fShimmer" min="0" max="1" step="0.01"><span class="val fv"></span></div>
+  </div>
+
+  <div class="group wide">
+    <h2>Presets &mdash; live approximations of the offline renders</h2>
+    <div class="presets">
+      <button type="button" data-preset="treat4">Treat 4 &mdash; cosmic shore</button>
+      <button type="button" data-preset="treat5">Treat 5 &mdash; fixed point</button>
+      <button type="button" data-preset="treat6">Treat 6 &mdash; long smile (calm)</button>
+      <button type="button" data-preset="reset">Reset</button>
+    </div>
+    <p class="fineprint">Presets approximate the ffmpeg renders as closely as live playback allows; they are starting points for your eye, not the renders themselves.</p>
+  </div>
+
+  <div class="group wide">
+    <h2>Export &mdash; these settings are the art</h2>
+    <p class="fineprint">Every parameter, named and valued. Copy this and hand it back, and the identical art can be rendered
+       through the offline pipeline into the publishable loop.</p>
+    <textarea id="exportBox" readonly spellcheck="false"></textarea>
+    <div style="margin-top:12px;"><button type="button" id="copyBtn">Copy settings</button><span id="copyMsg"></span></div>
+  </div>
+</div>
+
+<div id="draftTag">DRAFT &mdash; FOR GREG &amp; AVRIL</div>
+
+<!-- hidden video sources: centre pair + one per field -->
+<video id="vidC0" muted playsinline preload="auto" loop="false" src="assets/lake-clip.mp4" style="display:none"></video>
+<video id="vidC1" muted playsinline preload="auto" loop="false" src="assets/lake-clip.mp4" style="display:none"></video>
+<video id="vidFL" muted playsinline preload="auto" loop="false" src="assets/lake-clip.mp4" style="display:none"></video>
+<video id="vidFR" muted playsinline preload="auto" loop="false" src="assets/lake-clip.mp4" style="display:none"></video>
+
+<script>
+(function(){
+"use strict";
+var SRC_W = 1280, SRC_H = 720;
+
+/* ---------------- state ---------------- */
+var DONORS = { own:null, donorL:[7.21,9.61], donorR:[19.19,21.59] };
+var GEO = { /* field rects in source px, y from top; notch: [x, yFromTop] or null */
+  L: { treat4:[0,120,285,348],   narrow:[10,135,235,335],  wide:[-40,95,365,385] },
+  R: { treat4:[895,110,1280,470], narrow:[945,125,1270,450], wide:[825,85,1300,505] }
+};
+var NOTCH = { L:null, R:[960,360] }; /* right field steps in to x>=960 below y=360 (treat4/wide/narrow scale the notch x by same delta) */
+
+function fieldDefaults(side){
+  return { on:true, src:'own', speed:1.0, mirror:true, kal:4, share:(side==='L'?0.70:0.35),
+           branch:0.63, strength:1.0, geo:'treat4', feather:95, und:1.0, shimmer:0 };
+}
+var P = {
+  centre: { start:1.168, end:2.503, speed:0.25, loop:'dissolve', dissolve:1.5 },
+  grade:  { bright:0.06, contrast:1.02, sat:1.05, warm:-0.6 },
+  L: fieldDefaults('L'),
+  R: fieldDefaults('R'),
+  showMasks:false
+};
+var DEFAULTS = JSON.parse(JSON.stringify(P));
+
+var PRESETS = {
+  treat4: { centre:{start:1.5015,end:2.5017,speed:0.23,loop:'dissolve',dissolve:1.5},
+            grade:{bright:0.06,contrast:1.02,sat:1.05,warm:-0.6},
+            L:{on:true,src:'own',speed:1,mirror:true,kal:4,share:0.70,branch:0.85,strength:0.63,geo:'treat4',feather:40,und:0.15,shimmer:0.5},
+            R:{on:true,src:'own',speed:1,mirror:true,kal:4,share:0.35,branch:0.85,strength:0.63,geo:'treat4',feather:40,und:0.15,shimmer:0.5} },
+  treat5: { centre:{start:1.5015,end:2.5017,speed:0.42,loop:'pingpong',dissolve:1.5},
+            grade:{bright:0.06,contrast:1.02,sat:1.05,warm:-0.6},
+            L:{on:true,src:'donorL',speed:1,mirror:true,kal:4,share:0.70,branch:0.45,strength:1.0,geo:'treat4',feather:60,und:0.2,shimmer:0.25},
+            R:{on:true,src:'donorR',speed:1,mirror:true,kal:4,share:0.35,branch:0.40,strength:1.0,geo:'treat4',feather:60,und:0.2,shimmer:0.25} },
+  treat6: { centre:{start:1.168,end:2.503,speed:0.25,loop:'dissolve',dissolve:1.5},
+            grade:{bright:0.06,contrast:1.02,sat:1.05,warm:-0.6},
+            L:{on:true,src:'own',speed:1,mirror:true,kal:4,share:0.70,branch:0.63,strength:1.0,geo:'treat4',feather:95,und:1.0,shimmer:0},
+            R:{on:true,src:'own',speed:1,mirror:true,kal:4,share:0.35,branch:0.63,strength:1.0,geo:'treat4',feather:95,und:1.0,shimmer:0} }
+};
+
+/* ---------------- controls binding ---------------- */
+function $(id){ return document.getElementById(id); }
+function bindRange(id, get, set, fmt){
+  var el = $(id), val = $(id+'_v');
+  function sync(){ el.value = get(); if(val) val.textContent = fmt(get()); }
+  el.addEventListener('input', function(){ set(parseFloat(el.value)); if(val) val.textContent = fmt(get()); refresh(); });
+  return sync;
+}
+var syncs = [];
+var f2 = function(v){ return (+v).toFixed(2); }, f3 = function(v){ return (+v).toFixed(3); },
+    fx = function(v){ return (+v).toFixed(2)+'×'; }, fs = function(v){ return (+v).toFixed(2)+'s'; },
+    fi = function(v){ return Math.round(v)+''; }, fp = function(v){ return Math.round(v*100)+'%'; };
+
+syncs.push(bindRange('cStart', function(){return P.centre.start;}, function(v){P.centre.start=v; centreSeekDirty=true;}, fs));
+syncs.push(bindRange('cEnd',   function(){return P.centre.end;},   function(v){P.centre.end=v;}, fs));
+syncs.push(bindRange('cSpeed', function(){return P.centre.speed;}, function(v){P.centre.speed=v;}, fx));
+syncs.push(bindRange('cDissolve', function(){return P.centre.dissolve;}, function(v){P.centre.dissolve=v;}, fs));
+syncs.push(bindRange('gBright', function(){return P.grade.bright;}, function(v){P.grade.bright=v;}, f3));
+syncs.push(bindRange('gContrast', function(){return P.grade.contrast;}, function(v){P.grade.contrast=v;}, f2));
+syncs.push(bindRange('gSat', function(){return P.grade.sat;}, function(v){P.grade.sat=v;}, f2));
+syncs.push(bindRange('gWarm', function(){return P.grade.warm;}, function(v){P.grade.warm=v;}, f2));
+$('cLoop').addEventListener('change', function(){ P.centre.loop = this.value; centreModeDirty = true; refresh(); });
+$('showMasks').addEventListener('change', function(){ P.showMasks = this.checked; refresh(); });
+
+function bindField(grpId, side){
+  var g = $(grpId);
+  function F(){ return P[side]; }   /* live lookup: presets swap P wholesale */
+  var on = g.querySelector('.fOn'), src = g.querySelector('.fSrc'), mirror = g.querySelector('.fMirror'),
+      kal = g.querySelector('.fKal'), geo = g.querySelector('.fGeo');
+  function rng(cls, key, fmt){
+    var el = g.querySelector('.'+cls), val = el.parentNode.querySelector('.fv');
+    function sync(){ el.value = F()[key]; if(val) val.textContent = fmt(F()[key]); }
+    el.addEventListener('input', function(){ F()[key] = parseFloat(el.value); if(val) val.textContent = fmt(F()[key]); refresh(); });
+    return sync;
+  }
+  var out = {};
+  out.syncs = [
+    rng('fSpeed','speed', fx), rng('fShare','share', fp), rng('fBranch','branch', fp),
+    rng('fStrength','strength', fp), rng('fFeather','feather', fi), rng('fUnd','und', fp),
+    rng('fShimmer','shimmer', fp)
+  ];
+  out.syncChecks = function(){ var f = F(); on.checked = f.on; src.value = f.src; mirror.checked = f.mirror; kal.value = String(f.kal); geo.value = f.geo; };
+  on.addEventListener('change', function(){ F().on = this.checked; refresh(); });
+  src.addEventListener('change', function(){ F().src = this.value; fieldSeekDirty[side] = true; refresh(); });
+  mirror.addEventListener('change', function(){ F().mirror = this.checked; refresh(); });
+  kal.addEventListener('change', function(){ F().kal = parseInt(this.value,10); refresh(); });
+  geo.addEventListener('change', function(){ F().geo = this.value; refresh(); });
+  return out;
+}
+var bindL = bindField('grpL','L'), bindR = bindField('grpR','R');
+syncs = syncs.concat(bindL.syncs, bindR.syncs);
+
+function syncAll(){
+  syncs.forEach(function(s){ s(); });
+  $('cLoop').value = P.centre.loop;
+  $('showMasks').checked = P.showMasks;
+  bindL.syncChecks(); bindR.syncChecks();
+}
+document.querySelectorAll('[data-preset]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var name = btn.getAttribute('data-preset');
+    var src = (name === 'reset') ? DEFAULTS : PRESETS[name];
+    P = JSON.parse(JSON.stringify(src)); P.showMasks = false;
+    syncAll(); centreModeDirty = true; centreSeekDirty = true;
+    fieldSeekDirty.L = fieldSeekDirty.R = true; refresh();
+  });
+});
+
+/* ---------------- export ---------------- */
+function exportText(){
+  function fobj(F, side){
+    var r = GEO[side][F.geo];
+    return { on:F.on, source:F.src, sourceWindow:(F.src==='own' ? [P.centre.start,P.centre.end] : DONORS[F.src]),
+      speed:F.speed, mirror:F.mirror, kaleidoscopeSegments:F.kal, kaleidoShareOfMix:F.share,
+      branchOverBase:F.branch, fieldStrength:F.strength, geometryPreset:F.geo,
+      rectPx:{x0:r[0],y0:r[1],x1:r[2],y1:r[3]}, notchPx:(side==='R' ? NOTCH.R : null),
+      featherPx:F.feather, edgeUndulation:F.und, shimmer:F.shimmer };
+  }
+  var out = {
+    portalPlaygroundSettings: 1,
+    sourceFile: "assets/lake-clip.mp4 (1280x720)",
+    centre: { segmentStartSec:P.centre.start, segmentEndSec:P.centre.end, speed:P.centre.speed,
+              loopMode:P.centre.loop, dissolveSec:P.centre.dissolve,
+              note:"genuine frames only; slowed by frame repetition in the render, never interpolated" },
+    fields: { left: fobj(P.L,'L'), right: fobj(P.R,'R') },
+    protection: "figure zone x 300-900, y 40-720 (rounded) is invariant: field strength is multiplied to zero inside it; not a parameter",
+    grade: { brightness:P.grade.bright, contrast:P.grade.contrast, saturation:P.grade.sat,
+             warmth:P.grade.warm,
+             warmthNote:"-1..1 red-blue balance; Treat 4 colorbalance approx: warmth -0.6 with brightness +0.06 (v2) / +0.03 (v1), contrast 1.02, saturation 1.05; field-internal saturation 1.08 in Treat 4" }
+  };
+  return JSON.stringify(out, null, 2);
+}
+function refresh(){ $('exportBox').value = exportText(); }
+$('copyBtn').addEventListener('click', function(){
+  var box = $('exportBox'); box.select(); box.setSelectionRange(0, box.value.length);
+  function done(){ $('copyMsg').textContent = 'copied — hand it back and it can be rendered'; }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(box.value).then(done, function(){ document.execCommand('copy'); done(); }); }
+  else { document.execCommand('copy'); done(); }
+});
+
+/* ---------------- videos / playback engine ---------------- */
+var vidC = [$('vidC0'), $('vidC1')], vidF = { L:$('vidFL'), R:$('vidFR') };
+var centreSeekDirty = true, centreModeDirty = true, fieldSeekDirty = { L:true, R:true };
+var activeC = 0, centreMix = 0, fading = false, fadeT0 = 0, ppDir = 1, lastTs = 0;
+
+function tryPlay(v){ var p = v.play(); if(p && p.catch) p.catch(function(){}); }
+function fieldWindow(side){
+  var F = P[side];
+  return F.src === 'own' ? [P.centre.start, P.centre.end] : DONORS[F.src];
+}
+function driveVideos(now){
+  var C = P.centre;
+  /* centre */
+  if(C.loop === 'pingpong'){
+    var v = vidC[0];
+    vidC[1].pause(); centreMix = 0; activeC = 0;
+    if(centreSeekDirty || centreModeDirty){ v.currentTime = C.start; ppDir = 1; centreSeekDirty = centreModeDirty = false; }
+    v.playbackRate = C.speed;
+    if(ppDir > 0){
+      if(v.paused) tryPlay(v);
+      if(v.currentTime >= C.end - 0.02){ ppDir = -1; v.pause(); }
+    } else {
+      var dt = Math.min(0.1, (now - lastTs)/1000 || 0.016);
+      v.currentTime = Math.max(C.start, v.currentTime - dt * C.speed);
+      if(v.currentTime <= C.start + 0.001){ ppDir = 1; tryPlay(v); }
+    }
+  } else {
+    var a = vidC[activeC], b = vidC[1 - activeC];
+    a.playbackRate = C.speed;
+    if(centreSeekDirty || centreModeDirty){
+      a.currentTime = C.start; tryPlay(a); centreMix = 0; fading = false;
+      if(b.readyState >= 1){ b.currentTime = C.start; if(!b.paused) b.pause(); }
+      centreSeekDirty = centreModeDirty = false;
+    }
+    if(a.paused) tryPlay(a);
+    var fadeSrc = Math.max(0.01, C.dissolve * C.speed);
+    if(!fading && C.dissolve > 0 && b.readyState >= 2 && a.currentTime >= C.end - fadeSrc){
+      if(Math.abs(b.currentTime - C.start) > 0.15) b.currentTime = C.start;
+      b.playbackRate = C.speed; tryPlay(b); fading = true; fadeT0 = now;
+    }
+    if(fading){
+      var t = (now - fadeT0) / (C.dissolve * 1000);
+      if(t >= 1){ centreMix = (activeC === 0) ? 1 : 0; activeC = 1 - activeC; fading = false; a.pause(); }
+      else centreMix = (activeC === 0) ? t : 1 - t;   /* weight of vidC1 */
+    }
+    if(!fading && a.currentTime >= C.end - 0.01){ a.currentTime = C.start; }
+  }
+  /* fields */
+  ['L','R'].forEach(function(side){
+    var F = P[side], v = vidF[side], w = fieldWindow(side);
+    if(fieldSeekDirty[side]){ v.currentTime = w[0]; fieldSeekDirty[side] = false; }
+    if(F.speed === 0){ if(!v.paused) v.pause(); return; }   /* frozen frame stays as texture */
+    if(!F.on) return;
+    v.playbackRate = F.speed;
+    if(v.paused) tryPlay(v);
+    if(v.currentTime >= w[1] - 0.03 || v.currentTime < w[0] - 0.05) v.currentTime = w[0];
+  });
+  lastTs = now;
+}
+
+/* ---------------- WebGL ---------------- */
+var canvas = $('stage'), gl = canvas.getContext('webgl', { preserveDrawingBuffer:true });
+var VS = 'attribute vec2 aPos; varying vec2 vUv; void main(){ vUv = aPos*0.5+0.5; gl_Position = vec4(aPos,0.,1.); }';
+var FS = [
+'precision highp float;',
+'varying vec2 vUv;',
+'uniform sampler2D uC0, uC1, uFL, uFR;',
+'uniform float uMix, uTime, uShowMasks;',
+'uniform vec3 uGrade;',      /* bright, contrast, sat */
+'uniform float uWarm;',
+'uniform vec4 uRectL, uRectR;',   /* x0,y0,x1,y1 px, y from top */
+'uniform vec3 uFLp;',        /* feather, undulation, shimmer */
+'uniform vec3 uFRp;',
+'uniform vec4 uFLt;',        /* kal, share, branch, strength */
+'uniform vec4 uFRt;',
+'uniform vec3 uFLm;',        /* mirror on, field on, spare */
+'uniform vec3 uFRm;',
+'uniform vec2 uNotchR;',     /* x, yFromTop ; x<0 disables */
+'',
+'vec2 pix(){ return vec2(vUv.x*1280.0, (1.0-vUv.y)*720.0); }',
+'vec3 samp(sampler2D t, vec2 p){ return texture2D(t, vec2(p.x/1280.0, 1.0 - p.y/720.0)).rgb; }',
+'',
+'float rectMask(vec2 p, vec4 r, float fe, vec2 notch){',
+'  float m = smoothstep(r.x-fe, r.x+fe, p.x) * smoothstep(r.z+fe, r.z-fe, p.x)',
+'          * smoothstep(r.y-fe, r.y+fe, p.y) * smoothstep(r.w+fe, r.w-fe, p.y);',
+'  if(notch.x >= 0.0){',
+'    float excl = (1.0 - smoothstep(notch.x-fe, notch.x+fe, p.x)) * smoothstep(notch.y-fe, notch.y+fe, p.y);',
+'    m *= 1.0 - excl;',
+'  }',
+'  return m;',
+'}',
+'float protectMask(vec2 p){',
+'  vec2 c = vec2(600.0, 380.0); vec2 b = vec2(300.0, 340.0); float rad = 120.0;',
+'  vec2 d = abs(p - c) - (b - rad);',
+'  float dist = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - rad;',
+'  return smoothstep(-30.0, 30.0, dist);',  /* 1 outside protection, 0 inside */
+'}',
+'vec2 foldK(vec2 q, float segs){',
+'  if(segs < 1.5) return q;',
+'  float ang = atan(q.y, q.x); float len = length(q);',
+'  float seg = 6.2831853 / segs;',
+'  ang = mod(ang, seg); if(ang > seg*0.5) ang = seg - ang;',
+'  return len * vec2(cos(ang), sin(ang));',
+'}',
+'vec3 fieldCol(sampler2D tex, vec2 p, vec4 rect, vec3 prm, vec4 tr, vec3 md, vec2 notch, vec3 base){',
+'  if(md.y < 0.5) return base;',
+'  vec2 pw = p + prm.y * 26.0 * vec2(sin(p.y*0.045+1.7), sin(p.x*0.038+0.4));',
+'  float m = rectMask(pw, rect, max(prm.x, 0.5), notch) * protectMask(p);',
+'  if(m <= 0.001) return base;',
+'  vec2 c = (rect.xy + rect.zw) * 0.5; vec2 q = p - c;',
+'  vec2 qm = q; if(md.x > 0.5) qm = vec2(abs(q.x), q.y);',
+'  vec2 qk = foldK(q, tr.x);',
+'  vec2 qt = (tr.x > 0.5) ? mix(qm, qk, tr.y) : qm;',
+'  vec3 fc = samp(tex, c + qt);',
+'  fc = mix(base, fc, tr.z);',                       /* branch over base */
+'  fc *= 1.0 + prm.z * 0.04 * sin(uTime*0.452 + p.x*0.010 + p.y*0.013);', /* shimmer */
+'  return mix(base, fc, m * tr.w);',
+'}',
+'void main(){',
+'  vec2 p = pix();',
+'  vec3 base = mix(samp(uC0, p), samp(uC1, p), uMix);',
+'  vec3 col = base;',
+'  col = fieldCol(uFL, p, uRectL, uFLp, uFLt, uFLm, vec2(-1.0), col);',
+'  col = fieldCol(uFR, p, uRectR, uFRp, uFRt, uFRm, uNotchR, col);',
+'  /* grade */',
+'  col = (col - 0.5) * uGrade.y + 0.5 + uGrade.x;',
+'  float luma = dot(col, vec3(0.299, 0.587, 0.114));',
+'  col = mix(vec3(luma), col, uGrade.z);',
+'  col.r += 0.045 * uWarm; col.b -= 0.055 * uWarm;',
+'  col = clamp(col, 0.0, 1.0);',
+'  if(uShowMasks > 0.5){',
+'    float mL = rectMask(p, uRectL, max(uFLp.x,0.5), vec2(-1.0));',
+'    float mR = rectMask(p, uRectR, max(uFRp.x,0.5), uNotchR);',
+'    float pr = 1.0 - protectMask(p);',
+'    col = col*0.35 + vec3(0.0,0.55,0.7)*mL*0.8 + vec3(0.75,0.2,0.6)*mR*0.8 + vec3(0.9,0.15,0.1)*pr*0.85;',
+'  }',
+'  gl_FragColor = vec4(col, 1.0);',
+'}'
+].join('\n');
+
+function sh(type, src){ var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+var prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
+gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+gl.linkProgram(prog); gl.useProgram(prog);
+var buf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+var loc = gl.getAttribLocation(prog, 'aPos');
+gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+
+function makeTex(unit){
+  var t = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0,0,0,255]));
+  return t;
+}
+var texC0 = makeTex(0), texC1 = makeTex(1), texFL = makeTex(2), texFR = makeTex(3);
+function upTex(tex, unit, v){
+  if(v.readyState < 2) return;
+  gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex);
+  try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); } catch(e){}
+}
+var U = {};
+['uC0','uC1','uFL','uFR','uMix','uTime','uShowMasks','uGrade','uWarm','uRectL','uRectR','uFLp','uFRp','uFLt','uFRt','uFLm','uFRm','uNotchR'].forEach(function(n){ U[n] = gl.getUniformLocation(prog, n); });
+gl.uniform1i(U.uC0, 0); gl.uniform1i(U.uC1, 1); gl.uniform1i(U.uFL, 2); gl.uniform1i(U.uFR, 3);
+
+function rectOf(side){ var r = GEO[side][P[side].geo]; return r; }
+function notchOf(side){
+  if(side === 'L') return [-1, 0];
+  var base = GEO.R.treat4, cur = GEO.R[P.R.geo];
+  return [NOTCH.R[0] + (cur[0] - base[0]), NOTCH.R[1]];
+}
+function draw(now){
+  driveVideos(now);
+  upTex(texC0, 0, vidC[0]); upTex(texC1, 1, vidC[1]);
+  if(P.L.on) upTex(texFL, 2, vidF.L);
+  if(P.R.on) upTex(texFR, 3, vidF.R);
+  gl.uniform1f(U.uMix, centreMix);
+  gl.uniform1f(U.uTime, now/1000);
+  gl.uniform1f(U.uShowMasks, P.showMasks ? 1 : 0);
+  gl.uniform3f(U.uGrade, P.grade.bright, P.grade.contrast, P.grade.sat);
+  gl.uniform1f(U.uWarm, P.grade.warm);
+  var rL = rectOf('L'), rR = rectOf('R'), nR = notchOf('R');
+  gl.uniform4f(U.uRectL, rL[0], rL[1], rL[2], rL[3]);
+  gl.uniform4f(U.uRectR, rR[0], rR[1], rR[2], rR[3]);
+  gl.uniform2f(U.uNotchR, nR[0], nR[1]);
+  gl.uniform3f(U.uFLp, P.L.feather, P.L.und, P.L.shimmer);
+  gl.uniform3f(U.uFRp, P.R.feather, P.R.und, P.R.shimmer);
+  gl.uniform4f(U.uFLt, P.L.kal, P.L.share, P.L.branch, P.L.strength);
+  gl.uniform4f(U.uFRt, P.R.kal, P.R.share, P.R.branch, P.R.strength);
+  gl.uniform3f(U.uFLm, P.L.mirror?1:0, P.L.on?1:0, 0);
+  gl.uniform3f(U.uFRm, P.R.mirror?1:0, P.R.on?1:0, 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  requestAnimationFrame(draw);
+}
+
+/* ---------------- go ---------------- */
+[vidC[0], vidC[1], vidF.L, vidF.R].forEach(function(v){
+  v.addEventListener('loadedmetadata', function(){ tryPlay(v); });
+  tryPlay(v);
+});
+/* prime the standby centre video: keep it playing (muted, unseen — its weight is 0)
+   until it has data at the segment start, so a dissolve never fades toward a black frame */
+var primeTimer = setInterval(function(){
+  var b = vidC[1 - activeC];
+  if(b.readyState >= 2){ if(!fading && b.currentTime > P.centre.start + 0.4){ b.currentTime = P.centre.start; } if(!fading) b.pause(); }
+  else tryPlay(b);
+  if(vidC[0].readyState >= 2 && vidC[1].readyState >= 2 && !fading){ /* keep checking cheaply; standby drifts are corrected above */ }
+}, 1200);
+syncAll(); refresh();
+requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
