@@ -798,7 +798,7 @@
       if(type==='seen'){ bf.classList.add('on'); ptr.classList.add('on'); }
       else if(type==='perchDeparted'){
         onDrawerPerchDeparted(data);
-        if(cardCloseHeld&&data&&data.target==='box'){ cardCloseHeld=false; card.classList.remove('open'); }
+        if(cardCloseHeld&&data&&data.target==='the box'){ cardCloseHeld=false; card.classList.remove('open'); }
       }
       else if(type==='goal'){
         if(data){ goalMark.style.left=data.x+'px'; goalMark.style.top=data.y+'px'; goalNameEl.textContent=data.name; goalMark.classList.add('on'); }
@@ -813,7 +813,7 @@
            he has left (the perchDeparted branch above). Any other
            close is the blunt path and lands at once. */
         var rt=sim.retireState();
-        if(rt.pending&&rt.target==='box') cardCloseHeld=true;
+        if(rt.pending&&rt.target==='the box') cardCloseHeld=true;
         else card.classList.remove('open');
       }
       else if(type==='world'){ onWorldEvent(data); }
@@ -2081,11 +2081,18 @@ function articulate(dt, now, S){
     if(d.el.classList.contains('open')){ d.lastRect=d.el.getBoundingClientRect(); d.visUntil=performance.now()+320; d.el.classList.remove('open'); }
   }
   function onDrawerPerchDeparted(data){
-    if(!data||!data.target||data.target.kind!=='menu') return;
-    var name=data.target.menu;
-    if(!drawerShelvePending[name]) return;
-    drawerShelvePending[name]=false;
-    shelveDrawerEl(name);
+    /* the departed signal's target is the perch's LABEL (the
+       sim's retireLabel: a menu answers to its perch name, the
+       box to 'the box'), not a structured ref — so the shelve
+       keys off the pending set itself: any drawer whose shelve
+       is waiting and whose animal is no longer on it shelves
+       now. Only one drawer can hold him at a time. */
+    for(var name in drawerShelvePending){
+      if(drawerShelvePending[name]&&!sim.animalOnDrawer(name)){
+        drawerShelvePending[name]=false;
+        shelveDrawerEl(name);
+      }
+    }
   }
   function closeDrawer(name,hard){
     var d=DRAWERS[name]; if(!d) return;
