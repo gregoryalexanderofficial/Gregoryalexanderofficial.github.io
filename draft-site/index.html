@@ -79,6 +79,9 @@
     box-shadow:0 0 0 0 rgba(242,214,140,0),0 18px 50px rgba(0,0,0,.55);}
   #card.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1);
     box-shadow:0 0 90px 14px rgba(242,214,140,.20),0 18px 50px rgba(0,0,0,.55);}
+  /* the release door's closing hold: the card wears this outline
+     from the warning until he has departed and the close completes */
+  #card.retiring{ outline:1px dashed rgba(240,201,90,.8); outline-offset:4px;}
   #card{cursor:pointer;}
   #card h3{font-size:19px;font-weight:normal;color:#f2d68c;margin-bottom:8px;padding-right:26px;text-decoration:underline dotted rgba(242,214,140,.65);text-underline-offset:4px;}
   #card p{font-size:14.5px;line-height:1.55;color:#ddd8ca;}
@@ -825,10 +828,16 @@ function openCard(p){
   card.classList.add('open'); card.setAttribute('aria-hidden','false');
 }
 function closeCard(){ card.classList.remove('open'); card.setAttribute('aria-hidden','true'); }
-document.getElementById('cardClose').addEventListener('click', closeCard);
-card.addEventListener('click', function(e){ if(e.target.id === 'cardClose') return; closeCard(); location.hash = '#room/' + cardRoom; });
-document.getElementById('cardMore').addEventListener('click', function(){ closeCard(); location.hash = '#room/' + cardRoom; });
-document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeCard(); });
+/* every card close goes through the release door (defined by the
+   field script below, which warns the animal and completes the
+   close only once he has departed). This fallback stands until
+   that script replaces it — and for any page state where the
+   field script never ran. */
+window.requestCardClose = function(after){ closeCard(); if(after) after(); };
+document.getElementById('cardClose').addEventListener('click', function(){ requestCardClose(); });
+card.addEventListener('click', function(e){ if(e.target.id === 'cardClose') return; requestCardClose(function(){ location.hash = '#room/' + cardRoom; }); });
+document.getElementById('cardMore').addEventListener('click', function(){ requestCardClose(function(){ location.hash = '#room/' + cardRoom; }); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') requestCardClose(); });
 
 /* ================= ROOMS / EVERYTHING / ABOUT ================= */
 var SIDEWAYS = [['study','Study'],['ceremony','Ceremonies'],['stage','Stage & screen'],['create','Create'],['listen','Listen & watch'],['studio','Studio']];
@@ -886,7 +895,7 @@ function route(){
   document.body.classList.toggle('fieldOn', name === 'field');
   document.body.classList.toggle('portalOn', name === 'portal');
   document.body.classList.toggle('cardOn', name === 'card');
-  closeCard();
+  if(window.requestCardClose) requestCardClose(); else closeCard();
   var pv = document.querySelector('#portalView video');
   if(pv){ if(name === 'portal'){ var pr = pv.play(); if(pr && pr.catch) pr.catch(function(){}); } else pv.pause(); }
   if(name === 'room') renderRoom(parts[1] || 'study');
@@ -991,7 +1000,6 @@ requestAnimationFrame(frame);
   function fieldRect(){ return fv.getBoundingClientRect(); }
   var fieldOn=false, wasOn=false, enteredAt=0;
   var borderX=null, borderWasFlyRest=false;
-  var swallowDefer=false;
 
   var sim=createButterflySim({
     now:function(){ return performance.now(); },
@@ -1004,11 +1012,12 @@ requestAnimationFrame(frame);
     drawer:function(){ return null; },
     drawers:function(){ return {}; },
     surfaces:function(){ return []; },
-    defer:function(fn){ if(swallowDefer){ swallowDefer=false; return; } requestAnimationFrame(fn); },
+    defer:function(fn){ requestAnimationFrame(fn); },
     wallText:function(){ return new Date().toLocaleTimeString('en-GB'); },
     perchKinds:[],
-    emit:function(type){
+    emit:function(type,data){
       if(type==='burst') auricBurst();
+      if(type==='perchDeparted') onPerchDeparted(data);
       if(type==='seen'){ /* the host marks the sprite live on entry, in enterField */ }
     }
   });
@@ -1105,24 +1114,14 @@ requestAnimationFrame(frame);
 
   /* the card's edges: opening starts no flight by itself (the phrase
      click does), but a card that opens without a fresh summons (the
-     touch sticky path, a room's phrase button) still gets its answer;
-     closing always releases the animal back to the light. The sim has
-     no public "release the box" door, so the release rides the sim's
-     own closeCard(): its internal card flag is raised for one
-     synchronous beat (openSkyCard, with its deferred attend swallowed
-     by this host's defer) and closeCard() then performs the release
-     (rest/fly -> follow, attend -> follow). See the port report:
-     a first-class release door is the sim change requested. */
+     touch sticky path, a room's phrase button) still gets its answer.
+     Closing is the release door's business (requestCardClose, below):
+     the card never vanishes from under him — he is warned, departs
+     in character, and only then does the close complete. The old
+     Polaris lever (raising the sim's card flag for one synchronous
+     beat through a sky-card call so its blunt close would perform
+     the release) is retired for good: the door is first-class now. */
   var prevCardOpen=false;
-  function releaseFromCard(){
-    var st=sim.state(), rs=sim.renderState();
-    var onBox=(st.mode==='rest'&&rs.restOnBox)||(st.mode==='fly'&&rs.flyDestName==='the box');
-    if(st.mode==='attend'||onBox||(st.mode==='goal'&&rs.wanderActive&&false)){
-      swallowDefer=true;
-      sim.openSkyCard('Polaris');
-      sim.closeCard();
-    }
-  }
   function cardTick(now){
     var open=cardEl.classList.contains('open');
     if(open&&!prevCardOpen){
@@ -1140,9 +1139,51 @@ requestAnimationFrame(frame);
         if(best) summonInstance(best);
       }
     }
-    if(!open&&prevCardOpen) releaseFromCard();
     prevCardOpen=open;
   }
+
+  /* ============ the release door, host side (Greg's ruling,
+     Dec 7) ============
+     The page NEVER lets the card vanish from under him. Every
+     close path — the × , clicking the card (which then steps
+     into the room), "Step into the room →", Escape, a route
+     change — comes through requestCardClose: the sim is warned
+     first (retirePerch), he departs in character (the leg-led
+     push, then the takeoff), the sim answers 'perchDeparted',
+     and only then — plus a small host margin — does the card
+     complete closing. While the close is held the card wears
+     its .retiring outline. If he is nowhere near the card, the
+     sim answers 'clear' and the close completes at once. This
+     definition replaces the fallback the card script installed
+     on window.requestCardClose. */
+  var RETIRE_MARGIN_MS=60;   /* the host's margin after his departure signal: one tunable number */
+  var retireLog=[], retirePendingClose=false, retireAfter=null, retireWarnWall=0;
+  function cardOpenNow(){ return cardEl.classList.contains('open'); }
+  function requestCardClose(after){
+    if(!cardOpenNow()){ if(after) after(); return; }
+    if(retirePendingClose){ if(after) retireAfter=after; return; }
+    var r=sim.retirePerch('box');
+    if(r==='clear'){ finishCardClose(after); return; }
+    retirePendingClose=true; retireAfter=after||null; retireWarnWall=performance.now();
+    cardEl.classList.add('retiring');
+  }
+  function onPerchDeparted(data){
+    if(!retirePendingClose) return;
+    retireLog.push({ target:(data&&data.target)||null, simLatencyMs:(data&&typeof data.latencyMs==='number')?data.latencyMs:null,
+      wallLatencyMs:Math.round(performance.now()-retireWarnWall) });
+    var after=retireAfter;
+    setTimeout(function(){ finishCardClose(after); }, RETIRE_MARGIN_MS);
+  }
+  function finishCardClose(after){
+    retirePendingClose=false; retireAfter=null;
+    cardEl.classList.remove('retiring');
+    closeCard();
+    if(after) after();
+  }
+  window.requestCardClose=requestCardClose;
+  window.__retire={ log:retireLog, marginMs:RETIRE_MARGIN_MS,
+    state:function(){ return sim.retireState(); },
+    request:function(){ requestCardClose(); } };
 
   /* the crossing handoff (unchanged contract): the visitor writes his
      position, velocity and heading here; held as pending if early,
