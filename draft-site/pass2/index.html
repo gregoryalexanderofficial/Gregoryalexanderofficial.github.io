@@ -297,7 +297,7 @@
   .fieldBtn .fbWords{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
     font-size:14.5px;letter-spacing:.24em;text-transform:lowercase;white-space:nowrap;padding-left:.24em;
     color:transparent;-webkit-background-clip:text;background-clip:text;
-    background-image:linear-gradient(100deg,rgba(190,205,255,0) 18%,rgba(220,232,255,.98) 42%,rgba(255,244,214,1) 50%,rgba(196,160,255,.95) 58%,rgba(190,205,255,0) 82%);
+    background-image:linear-gradient(100deg,rgba(190,205,255,.30) 18%,rgba(220,232,255,.98) 42%,rgba(255,244,214,1) 50%,rgba(196,160,255,.95) 58%,rgba(190,205,255,.30) 82%);
     background-size:280% 100%;background-position:calc(120% - var(--sweep,0)*140%) 0;
     opacity:var(--wop,0);filter:drop-shadow(0 0 6px rgba(190,200,255,.0));}
   .fieldBtn .fbHaze{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:var(--wop,0);
@@ -596,13 +596,13 @@ studio:{ kick:'Studio work', title:'In the studio', sub:'session work: his playi
 var field = document.getElementById('field');
 var instances = [];
 P.forEach(function(p){
-  var copies = p.e ? 10 : 7;
+  var copies = p.e ? 6 : 4;
   for(var i=0;i<copies;i++){
     var el = document.createElement('button');
     el.type = 'button'; el.className = 'phrase'; el.textContent = p.t;
     field.appendChild(el);
     var it = { p:p, el:el, x:0, y:0, hx:0, hy:0, z:0.9 + rnd()*0.2, f:0, lit:false, lastB:-1, ph:rnd()*6.28, sp:0.14 + rnd()*0.22, ax:8 + rnd()*16, ay:6 + rnd()*12 };
-    el.addEventListener('click', function(){ if(performance.now() < suppressTapUntil) return; openCard(p); });
+    el.addEventListener('click', function(){ if(performance.now() < suppressTapUntil) return; try{ el.animate([{ filter:'brightness(2.4)', color:'#ffe9a8' }, { filter:'brightness(1)' }], { duration:560, easing:'ease-out' }); }catch(e){} openCard(p); });
     instances.push(it);
   }
 });
@@ -619,8 +619,8 @@ function layout(){
   var fv = document.getElementById('fieldView');
   W = fv.clientWidth; H = fv.clientHeight;
   baseFS = Math.max(10.5, Math.min(13.5, W/95));
-  if(W < 640){ surgeK = 2.2; blurMax = 0.8; restO = 0.22; baseFS = Math.max(13, Math.min(14.5, W/27)); }
-  else { surgeK = 1.75; blurMax = 1.1; restO = 0.115; }
+  if(W < 640){ surgeK = 2.2; blurMax = 0.8; restO = 0.06; baseFS = Math.max(13, Math.min(14.5, W/27)); }
+  else { surgeK = 1.75; blurMax = 1.1; restO = 0.03; }
   var anchorPos = {};
   ANCHORS.forEach(function(a){ anchorPos[a.t.toLowerCase()] = { x: a.x/100*W, y: a.y/100*H }; });
   var homeOf = { study:'study', ceremony:'ceremony', stage:'stage', create:'create', listen:'listen', studio:'studio' };
@@ -633,23 +633,30 @@ function layout(){
     it.hidden = seenN[it.p] > quota;
     it.el.style.display = it.hidden ? 'none' : '';
     var home = anchorPos[homeOf[it.p.c]];
-    if(home && rnd() < 0.72){
+    if(home && rnd() < 0.86){
       it.hx = home.x + gauss()*W*0.185;
       it.hy = home.y + gauss()*H*0.155;
     } else {
       it.hx = 30 + rnd()*(W - 60);
       it.hy = 58 + rnd()*(H - 88);
     }
+    /* the quiet zone: a deliberate emptiness low in the centre of
+       the sky, above the hill, where nothing ever surfaces — a
+       place for awareness (and the fellow) to rest (Q4) */
+    var qx = (it.hx - W*0.5)/(W*0.30), qy = (it.hy - H*0.88)/(H*0.15);
+    var qd = qx*qx + qy*qy;
+    if(qd < 1 && qd > 0.0001){ var qs = 1/Math.sqrt(qd); it.hx = W*0.5 + (it.hx - W*0.5)*qs; it.hy = H*0.88 + (it.hy - H*0.88)*qs; }
     it.hx = Math.max(24, Math.min(W - 24, it.hx));
-    it.hy = Math.max(W < 640 ? 96 : 26, Math.min(H - 16, it.hy));
+    it.hy = Math.max(W < 640 ? 96 : 26, Math.min(H - 30, it.hy));
     it.x = it.hx; it.y = it.hy;
     it.el.style.fontSize = (baseFS*it.z*1.0) + 'px';
     it.w = it.el.offsetWidth;
     it.el.style.left = it.x + 'px'; it.el.style.top = it.y + 'px';
   });
-  anchorEls.forEach(function(o){
+  anchorEls.forEach(function(o, oi){
     o.el.style.left = (o.a.x/100*W) + 'px'; o.el.style.top = (o.a.y/100*H) + 'px';
     o.el.style.fontSize = Math.max(20, W/34) + 'px';
+    o.el.style.animationDelay = (oi * -1.31) + 's';
   });
   drawDust();
   fieldReady = true;
@@ -666,7 +673,7 @@ function drawDust(){
     var nx = drnd0()*W, ny = nb < 3 ? drnd0()*H*0.22 : drnd0()*H, nr = (0.28 + drnd0()*0.34) * W;
     var ng = nctx.createRadialGradient(nx, ny, 0, nx, ny, nr);
     var nc = nebCols[nb % nebCols.length];
-    ng.addColorStop(0, nc + '0.135)'); ng.addColorStop(1, nc + '0)');
+    ng.addColorStop(0, nc + '0.086)'); ng.addColorStop(1, nc + '0)');
     nctx.fillStyle = ng; nctx.fillRect(nx - nr, ny - nr, nr*2, nr*2);
   }
   for(var mb=0; mb<4; mb++){
@@ -675,6 +682,11 @@ function drawDust(){
     mgrad.addColorStop(0, 'rgba(168,188,235,0.05)'); mgrad.addColorStop(1, 'rgba(168,188,235,0)');
     nctx.fillStyle = mgrad; nctx.fillRect(mx - mr, my - mr, mr*2, mr*2);
   }
+  /* the bright heart: Greg's illumination placement — the sky is
+     lightest high, a little left of centre (38%, 0) */
+  var hg = nctx.createRadialGradient(W*0.38, -H*0.05, 0, W*0.38, -H*0.05, W*0.55);
+  hg.addColorStop(0, 'rgba(196,210,244,0.075)'); hg.addColorStop(1, 'rgba(196,210,244,0)');
+  nctx.fillStyle = hg; nctx.fillRect(0, 0, W, H);
   window._neb = neb;
   var glowC = document.createElement('canvas'); glowC.width = glowC.height = 64;
   var gctx = glowC.getContext('2d');
@@ -683,50 +695,135 @@ function drawDust(){
   gctx.fillStyle = gg; gctx.fillRect(0,0,64,64);
   window._glow = glowC;
   stars = [];
-  var drnd = mulberry32(777);
+  var drnd = mulberry32(86053);
+  window._speck = [];
+  var srnd = mulberry32(7777);
+  var speckCols = ['#ffffff', '#bcd0ff', '#ffe9c4'];
+  for(var spi=0; spi<2600; spi++){
+    var srr = srnd();
+    window._speck.push({ x: srnd()*W, y: srnd()*H, r: srnd()*0.5 + 0.3,
+      a: srnd()*0.08 + 0.04, c: speckCols[srr < 0.55 ? 0 : (srr < 0.83 ? 1 : 2)],
+      ph: srnd()*6.28, sp: srnd()*1.4 + 0.5 });
+  }
   for(var i=0;i<780;i++){
     var sr = drnd(), layer = sr < 0.68 ? 0 : (sr < 0.93 ? 1 : 2);
-    stars.push({ x: drnd()*W, y: drnd()*H,
+    stars.push({ x: drnd()*W, y: drnd()*H, rk: drnd(),
       r: layer === 0 ? (drnd()*0.45 + 0.15) : (layer === 1 ? (drnd()*0.7 + 0.4) : (drnd()*1.0 + 0.9)),
       a: layer === 0 ? (drnd()*0.26 + 0.08) : (layer === 1 ? (drnd()*0.36 + 0.18) : (drnd()*0.28 + 0.37)),
       ph: drnd()*6.28, sp: drnd()*1.7 + 0.4, amp: layer === 2 ? (drnd()*0.37 + 0.18) : (drnd()*0.32 + 0.10) });
   }
   for(var mi=0; mi<380; mi++){
     var mt = drnd(), mg = (drnd() + drnd() + drnd() - 1.5)/1.5;
-    stars.push({ x: W*(0.10 + 0.72*mt) + mg*W*0.055, y: H*(0.04 + 0.88*mt) + mg*H*0.055,
+    stars.push({ x: W*(0.10 + 0.72*mt) + mg*W*0.055, y: H*(0.04 + 0.88*mt) + mg*H*0.055, rk: drnd(),
       r: drnd()*0.4 + 0.12, a: drnd()*0.13 + 0.04, ph: drnd()*6.28, sp: drnd()*1.2 + 0.3, amp: drnd()*0.16 + 0.05 });
   }
 }
 function tickDust(t){
   if(!stars.length) return;
-  dctx.clearRect(0,0,W,H); if(window._neb) dctx.drawImage(window._neb, 0, 0); dctx.fillStyle = '#dfe6f4';
+  dctx.clearRect(0,0,W,H);
+  /* the deep layer, at Greg's depth of field (1.2px): the nebula
+     and the bright heart arrive slightly out of focus; the near
+     stars stay crisp. The glow swells on a slow 47s breath. */
+  if(window._neb){
+    try{ dctx.filter = 'blur(1.2px)'; }catch(e){}
+    dctx.globalAlpha = 0.94 + 0.06*Math.sin(t*6.2832/47000);
+    dctx.drawImage(window._neb, 0, 0);
+    try{ dctx.filter = 'none'; }catch(e){}
+    dctx.globalAlpha = 1;
+  }
+  var breath = 1 + 0.03*Math.sin(t*6.2832/7830);
+  dctx.fillStyle = '#dfe6f4';
   for(var i=0;i<stars.length;i++){
     var s = stars[i];
-    var sa = Math.max(0.02, s.a + Math.sin(t*0.001*s.sp + s.ph)*s.amp);
+    if(s.rk > 0.67) continue;   /* Greg's star density: 67 */
+    var sa = Math.max(0.02, s.a + Math.sin(t*0.001*s.sp + s.ph)*s.amp) * breath;
     if(s.r > 0.9 && window._glow){ var hs = s.r*7; dctx.globalAlpha = sa*0.55; dctx.drawImage(window._glow, s.x - hs/2, s.y - hs/2, hs, hs); }
     dctx.globalAlpha = sa;
     dctx.beginPath(); dctx.arc(s.x, s.y, s.r, 0, 7); dctx.fill();
   }
   dctx.globalAlpha = 1;
-  if(!window._met) window._met = { next: t + 7000, cur: null };
-  var M = window._met;
-  if(!M.cur && t >= M.next){
-    var ang = Math.random()*Math.PI*2;
-    M.cur = { x: W*(0.15 + Math.random()*0.7), y: H*(0.08 + Math.random()*0.45), dx: Math.cos(ang), dy: Math.sin(ang), spd: W*(0.38 + Math.random()*0.3), start: t, dur: 900 + Math.random()*500 };
+  /* the speckle: a mist of sub-pixel stars — foam from the valley,
+     distant stars up close; it breathes on a 31s period */
+  if(window._speck){
+    var mist = 0.82 + 0.18*Math.sin(t*6.2832/31000);
+    for(var si=0; si<window._speck.length; si++){
+      var sp2 = window._speck[si];
+      dctx.globalAlpha = sp2.a * mist * (0.72 + 0.28*Math.sin(t*0.001*sp2.sp + sp2.ph));
+      dctx.fillStyle = sp2.c;
+      dctx.fillRect(sp2.x, sp2.y, sp2.r, sp2.r);
+    }
+    dctx.globalAlpha = 1;
   }
-  if(M.cur){
-    var mp = (t - M.cur.start)/M.cur.dur;
-    if(mp >= 1){ M.cur = null; M.next = t + 15000 + Math.random()*5000; }
+  /* ============ shooting stars (Greg's spec, Dec 9) ============
+     some star every 6–15s on prime-flavoured timing; several
+     lengths and types; occasional clusters of 2–3 faint ones; a
+     big one no more often than once a minute or two; directions
+     radiate from a radiant that holds for a while, with an
+     anomaly every so often */
+  if(!window._met) window._met = { next: t + 6000, list: [], radiant: null, nextBig: t + 50000 };
+  var M = window._met;
+  function spawnMet(kind, delay){
+    var fromRad = M.radiant && Math.random() > 0.18;
+    var sx = W*(0.08 + Math.random()*0.84), sy = H*(0.04 + Math.random()*0.5), ang;
+    if(fromRad) ang = Math.atan2(sy - M.radiant.y, sx - M.radiant.x) + (Math.random() - 0.5)*0.55;
+    else ang = Math.random()*Math.PI*2;
+    if(Math.sin(ang) < -0.55) ang = -0.55 + Math.random()*0.3;
+    var K = { faint:  { f: 0.22 + Math.random()*0.12, dur: 700 + Math.random()*300,  tail: 0.13, a: 0.40, lw: 1.1, glow: 0 },
+              normal: { f: 0.34 + Math.random()*0.20, dur: 900 + Math.random()*400,  tail: 0.16, a: 0.85, lw: 1.6, glow: 0 },
+              big:    { f: 0.50 + Math.random()*0.25, dur: 1300 + Math.random()*400, tail: 0.22, a: 1.0,  lw: 2.6, glow: 1 } }[kind];
+    M.list.push({ x: sx, y: sy, dx: Math.cos(ang), dy: Math.sin(ang), spd: W*K.f, start: t + (delay || 0), dur: K.dur, tail: K.tail, a: K.a, lw: K.lw, glow: K.glow });
+  }
+  if(t >= M.next){
+    if(!M.radiant || t > M.radiant.until) M.radiant = { x: W*(0.2 + Math.random()*0.6), y: H*(0.06 + Math.random()*0.3), until: t + 90000 + Math.random()*90000 };
+    if(t >= M.nextBig){ spawnMet('big', 0); M.nextBig = t + 55000 + Math.random()*25000; }
+    else if(Math.random() < 0.3){ var cn = 2 + Math.floor(Math.random()*2); for(var ci=0; ci<cn; ci++) spawnMet('faint', ci*190 + Math.random()*90); }
+    else spawnMet(Math.random() < 0.55 ? 'normal' : 'faint', 0);
+    M.next = t + 6000 + [0, 997, 2011, 3013, 4013, 5023, 6011, 7013, 8009][Math.floor(Math.random()*9)];
+  }
+  M.list = M.list.filter(function(m){ return t - m.start < m.dur + 400; });
+  M.list.forEach(function(m){
+    var mp = (t - m.start)/m.dur;
+    if(mp < 0 || mp >= 1) return;
+    var trav = m.spd*(mp*m.dur/1000);
+    var hx2 = m.x + m.dx*trav, hy2 = m.y + m.dy*trav;
+    var txp = hx2 - m.dx*m.spd*m.tail, typ = hy2 - m.dy*m.spd*m.tail;
+    var fade = Math.sin(Math.PI*Math.min(1, mp*1.12));
+    var grd = dctx.createLinearGradient(txp, typ, hx2, hy2);
+    grd.addColorStop(0, 'rgba(255,255,255,0)');
+    grd.addColorStop(1, 'rgba(255,255,255,' + (m.a*fade).toFixed(3) + ')');
+    dctx.strokeStyle = grd; dctx.lineCap = 'round';
+    if(m.glow){ dctx.lineWidth = m.lw*2.6; dctx.globalAlpha = 0.16; dctx.beginPath(); dctx.moveTo(txp, typ); dctx.lineTo(hx2, hy2); dctx.stroke(); dctx.globalAlpha = 1; }
+    dctx.lineWidth = m.lw;
+    dctx.beginPath(); dctx.moveTo(txp, typ); dctx.lineTo(hx2, hy2); dctx.stroke();
+  });
+  /* ============ the owl (a swing, per Greg's trigger) ============
+     a distant silhouette crossing a corner — and it crosses only
+     when the fellow is on the opposite side of the sky, so the
+     depth is carried by layering and timing, not size alone */
+  if(!window._owl) window._owl = { next: t + 30000, cur: null };
+  var O = window._owl;
+  if(!O.cur && t >= O.next){
+    O.next = t + 45000 + Math.random()*50000;
+    var fx = null;
+    try{ if(window.__field && window.__field.state) fx = window.__field.state().x; }catch(e){}
+    if(fx === null || typeof fx !== 'number') fx = (typeof rx !== 'undefined' && rx > -9000) ? rx : W/2;
+    O.cur = { start: t, dur: 14000, fromLeft: fx > W/2, yBase: H*(0.10 + Math.random()*0.13), amp: H*0.028 };
+  }
+  if(O.cur){
+    var op = (t - O.cur.start)/O.cur.dur;
+    if(op >= 1) O.cur = null;
     else {
-      var trav = M.cur.spd*(mp*M.cur.dur/1000);
-      var hx2 = M.cur.x + M.cur.dx*trav, hy2 = M.cur.y + M.cur.dy*trav;
-      var txp = hx2 - M.cur.dx*M.cur.spd*0.16, typ = hy2 - M.cur.dy*M.cur.spd*0.16;
-      var fade = Math.sin(Math.PI*Math.min(1, mp*1.12));
-      var grd = dctx.createLinearGradient(txp, typ, hx2, hy2);
-      grd.addColorStop(0, 'rgba(255,255,255,0)');
-      grd.addColorStop(1, 'rgba(255,255,255,' + (0.85*fade).toFixed(3) + ')');
-      dctx.strokeStyle = grd; dctx.lineWidth = 1.6; dctx.lineCap = 'round';
-      dctx.beginPath(); dctx.moveTo(txp, typ); dctx.lineTo(hx2, hy2); dctx.stroke();
+      var ox = O.cur.fromLeft ? -70 + (W + 140)*op : W + 70 - (W + 140)*op;
+      var oy = O.cur.yBase + Math.sin(op*Math.PI*2.2)*O.cur.amp;
+      var flap = Math.sin(t*0.0062)*0.55;
+      dctx.save(); dctx.translate(ox, oy); if(!O.cur.fromLeft) dctx.scale(-1, 1);
+      dctx.fillStyle = 'rgba(2,3,7,0.88)';
+      dctx.beginPath(); dctx.ellipse(0, 0, 7.5, 4.4, 0, 0, 7); dctx.fill();
+      dctx.beginPath(); dctx.arc(8.2, -1.1, 3.3, 0, 7); dctx.fill();
+      dctx.beginPath(); dctx.moveTo(2, -1); dctx.quadraticCurveTo(-12, -6 - flap*5, -29, -10 - flap*7); dctx.quadraticCurveTo(-14, 1.5, -2, 2.4); dctx.closePath(); dctx.fill();
+      dctx.beginPath(); dctx.moveTo(4, -0.5); dctx.quadraticCurveTo(13, -5 - flap*4, 23, -7 - flap*7); dctx.quadraticCurveTo(11, 2, 2, 2.2); dctx.closePath(); dctx.fill();
+      dctx.beginPath(); dctx.moveTo(-6, 0.5); dctx.lineTo(-13.5, 2.8); dctx.lineTo(-12.6, -1.6); dctx.closePath(); dctx.fill();
+      dctx.restore();
     }
   }
 }
@@ -787,7 +884,7 @@ function frame(){
         for(qi=0; qi<instances.length; qi++){ if(instances[qi].tw) actN++; }
         if(actN < 2){
           var cand2 = instances[Math.floor(Math.random() * instances.length)];
-          if(cand2 && !cand2.tw && !cand2.hidden && cand2 !== lastTw){ cand2.tw = { start: nowF, dur: 900 + Math.random()*1100, peak: 0.28 + Math.random()*0.12 }; lastTw = cand2; }
+          if(cand2 && !cand2.tw && !cand2.hidden && cand2 !== lastTw){ cand2.tw = { start: nowF, dur: 900 + Math.random()*1100, peak: 0.15 + Math.random()*0.08 }; lastTw = cand2; }
         }
         nextTw = nowF + 900 + Math.random()*1400;
       }
@@ -815,6 +912,14 @@ function frame(){
       }
     }
     winner = best;
+    /* the pillars' presence answers attention (the Q7 exploration):
+       a constellation brightens a little where awareness rests */
+    for(var ai2=0; ai2<anchorEls.length; ai2++){
+      var ao2 = anchorEls[ai2], ax2 = ao2.a.x/100*W, ay2 = ao2.a.y/100*H;
+      var ad2 = Math.sqrt((ax2-px)*(ax2-px) + (ay2-py)*(ay2-py));
+      var ap2 = pointerOn ? Math.max(0, 1 - ad2/(W*0.32)) : 0;
+      ao2.el.style.color = 'rgba(206,214,238,' + (0.13 + ap2*0.30).toFixed(3) + ')';
+    }
     var dtF = Math.min(50, nowF - (frame._pt || (nowF - 16.7))); frame._pt = nowF;
     for(var k=0;k<instances.length;k++){
       var o = instances[k], target = 0;
@@ -877,7 +982,7 @@ function openCard(p){
   cardRoom = p.c;
   document.getElementById('cardTitle').textContent = p.t;
   document.getElementById('cardBody').textContent = BLURBS[p.t] || FALLBACK[p.c];
-  document.getElementById('cardMore').textContent = 'Step into the room → ' + ROOMNAMES[p.c];
+  document.getElementById('cardMore').textContent = ROOMNAMES[p.c] + ' →';
   card.classList.add('open'); card.setAttribute('aria-hidden','false');
 }
 function closeCard(){ card.classList.remove('open'); card.setAttribute('aria-hidden','true'); }
@@ -892,7 +997,7 @@ card.addEventListener('click', function(e){ if(e.target.id === 'cardClose') retu
 document.getElementById('cardMore').addEventListener('click', function(){ requestCardClose(function(){ location.hash = '#room/' + cardRoom; }); });
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') requestCardClose(); });
 
-/* ================= ROOMS / EVERYTHING / ABOUT ================= */
+/* ================= ROOMS ================= */
 var SIDEWAYS = [['study','Study'],['ceremony','Ceremonies'],['stage','Stage & screen'],['create','Create'],['listen','Listen & watch'],['studio','Studio']];
 function renderRoom(id){
   var r = ROOMS[id]; if(!r){ location.hash = '#field'; return; }
@@ -905,7 +1010,7 @@ function renderRoom(id){
     '<div class="kick">' + r.kick + '</div><h2>' + r.title + '</h2><div class="sub">' + r.sub + '</div>'
     + '<img class="hero" src="' + r.img + '" alt="">' + r.body + (r.img2 ? '<img class="hero" src="' + r.img2 + '" alt="">' : '')
     + '<h4>Phrases that live here</h4><div class="waysIn">' + ways + '</div>'
-    + REACH + '<div class="sideways">Sideways: ' + side + ' · <a href="#field">back to the field</a> · <a href="#everything">everything</a></div>';
+    + REACH + '<div class="sideways">Sideways: ' + side + ' · <a href="#field">back to the field</a> · <a href="#basics">the basics</a></div>';
   Array.prototype.forEach.call(document.querySelectorAll('#roomWrap .waysIn button'), function(b){
     b.addEventListener('click', function(){
       var found = null; P.forEach(function(q){ if(q.t === b.getAttribute('data-t')) found = q; });
@@ -914,37 +1019,17 @@ function renderRoom(id){
   });
   window.scrollTo(0,0);
 }
-function renderEverything(){
-  var groups = [['study','Study — lessons, sessions & coaching'],['ceremony','Ceremonies & weddings'],['stage','Stage & screen'],['create','Make something together'],['listen','Listen & watch'],['studio','In the studio']];
-  var html = '<h2>Everything</h2><p class="lede">Every way in, plainly. The field, without the weather.</p>';
-  groups.forEach(function(g){
-    html += '<h3><a href="#room/' + g[0] + '">' + g[1] + '</a></h3>';
-    P.forEach(function(p){ if(p.c === g[0]) html += '<button class="phr" type="button" data-t="' + p.t.replace(/"/g,'&quot;') + '">' + p.t + '</button>'; });
-  });
-  html += REACH;
-  document.getElementById('everythingWrap').innerHTML = html;
-  Array.prototype.forEach.call(document.querySelectorAll('#everythingWrap .phr'), function(b){
-    b.addEventListener('click', function(){
-      var found = null; P.forEach(function(q){ if(q.t === b.getAttribute('data-t')) found = q; });
-      if(found) openCard(found);
-    });
-  });
-}
-function renderAbout(){
-  document.getElementById('aboutWrap').innerHTML =
-    '<h2>About</h2><img class="hero" src="../assets/gregory.jpg" alt="Gregory Alexander">'
-    + '<p>Gregory Alexander is a creative facilitator, interdisciplinary artist, and devotee of the improvised moment. A singer and multi-instrumentalist described as a "deeply gifted vocalist" and "magician," he co-creates Austin\u2019s quarterly Community Singing Rituals, accompanies dancers and storytellers with live improvised music, and is currently music-directing Sarah Bentley\u2019s Impermanence album project. His play spans theater, dance, ceremony, and performance art, with an emphasis on helping people explore confidence, creativity, collaboration, and authentic expression.</p>'
-    + REACH;
-}
-
 /* ================= ROUTING ================= */
-var VIEWS = { card:'cardView', portal:'portalView', cover:'cover', field:'fieldView', basics:'basicsView', everything:'everythingView', about:'aboutView', room:'roomView' };
+var VIEWS = { card:'cardView', portal:'portalView', cover:'cover', field:'fieldView', basics:'basicsView', room:'roomView' };
 function route(){
   var h = (location.hash || '#card').slice(1);
   var parts = h.split('/'), name = parts[0] || 'cover';
+  /* the Everything page is cut (Greg's ruling, Dec 9) and About is
+     folded into the basics: old links land on the basics layer */
+  if(name === 'everything' || name === 'about') name = 'basics';
   if(!VIEWS[name]) name = 'card';
   Object.keys(VIEWS).forEach(function(k){ document.getElementById(VIEWS[k]).classList.toggle('on', k === name); });
-  document.body.classList.toggle('lightnav', ['room','everything','about','basics'].indexOf(name) >= 0);
+  document.body.classList.toggle('lightnav', ['room','basics'].indexOf(name) >= 0);
   document.body.classList.toggle('fieldOn', name === 'field');
   document.body.classList.toggle('portalOn', name === 'portal');
   document.body.classList.toggle('cardOn', name === 'card');
@@ -980,7 +1065,7 @@ window.addEventListener('hashchange', route);
   function step(d){ if(list.length){ idx = (idx + d + list.length) % list.length; show(); } }
   document.addEventListener('click', function(e){
     var t = e.target;
-    if(t.tagName === 'IMG' && !lb.contains(t) && !t.closest('a') && t.closest('#roomView,#basicsView,#aboutView,#everythingView')){ open(t); }
+    if(t.tagName === 'IMG' && !lb.contains(t) && !t.closest('a') && t.closest('#roomView,#basicsView')){ open(t); }
   });
   im.addEventListener('click', function(){ step(1); });
   document.getElementById('lbClose').addEventListener('click', close);
@@ -1015,10 +1100,81 @@ window.addEventListener('resize', function(){ clearTimeout(resizeTimer); resizeT
   draw(); window.addEventListener('resize', draw);
 })();
 
-renderEverything();
-renderAbout();
 route();
 requestAnimationFrame(frame);
+</script>
+<script>
+'use strict';
+/* ============ PASS 2: the hologram button + the wash ============
+   The field door's words live in the foil: a specular layer whose
+   light is the cursor's approach. At rest the layer is dark and the
+   button is wordless; as the light nears, the band sweeps with the
+   cursor's bearing and the words flare legible; as it leaves, they
+   subside into the foil again. Left alone, the button dreams: a
+   slow autonomous sweep crosses it every ~19s at half strength, so
+   the words ghost once to a patient visitor and are gone. */
+(function(){
+  var btn = document.getElementById('fieldBtn');
+  if(btn){
+    var prox = 0, pTarget = 0, sweep = 0.5, sTarget = 0.5;
+    var autoStart = -1, nextAuto = performance.now() + 9000;
+    window.addEventListener('pointermove', function(e){
+      var r = btn.getBoundingClientRect();
+      if(!r.width) return;
+      var cx = r.left + r.width/2, cy = r.top + r.height/2;
+      var d = Math.sqrt(Math.pow(e.clientX - cx, 2) + Math.pow(e.clientY - cy, 2));
+      pTarget = Math.max(0, Math.min(1, 1 - d/360));
+      sTarget = Math.max(-0.2, Math.min(1.2, (e.clientX - r.left)/r.width));
+    }, { passive:true });
+    (function loop(now){
+      requestAnimationFrame(loop);
+      now = now || performance.now();
+      var auto = 0, aSweep = sweep;
+      if(autoStart < 0 && now >= nextAuto && pTarget < 0.05){ autoStart = now; }
+      if(autoStart >= 0){
+        var ap = (now - autoStart)/2600;
+        if(ap >= 1){ autoStart = -1; nextAuto = now + 19000; }
+        else { auto = Math.sin(Math.PI*ap)*0.55; aSweep = ap; }
+      }
+      var tgt = Math.max(pTarget, auto);
+      prox += (tgt - prox)*0.08;
+      var sw = (autoStart >= 0 && pTarget < 0.05) ? aSweep : sTarget;
+      sweep += (sw - sweep)*0.1;
+      btn.style.setProperty('--wop', Math.pow(Math.max(0, prox), 1.4).toFixed(3));
+      btn.style.setProperty('--sweep', sweep.toFixed(3));
+    })(performance.now());
+  }
+  /* the wash: preload is free (one document, every view already
+     home); the crossing is a pause, a swell of light at the point
+     of the press, a white flash, and the arrival — as if you were
+     there all along. Transformation doors only: the card's step
+     through, the portal's Enter, the field door. The basics door
+     is a task door and stays quick, per the two-doors law. */
+  var wash = document.getElementById('wash'), swell = document.getElementById('washSwell'), busy = false;
+  function cross(href, x, y){
+    if(busy) return; busy = true;
+    swell.style.setProperty('--wx', (x/window.innerWidth*100).toFixed(1) + '%');
+    swell.style.setProperty('--wy', (y/window.innerHeight*100).toFixed(1) + '%');
+    swell.animate([{ opacity:0, transform:'scale(.9)' }, { opacity:1, transform:'scale(1.06)' }], { duration:480, easing:'cubic-bezier(.3,.7,.4,1)', fill:'forwards' });
+    wash.animate([{ opacity:0 }, { opacity:1 }], { duration:260, delay:430, easing:'ease-in', fill:'forwards' });
+    setTimeout(function(){
+      if(location.hash !== href) location.hash = href;
+      if(typeof route === 'function') route();
+      setTimeout(function(){
+        wash.animate([{ opacity:1 }, { opacity:0 }], { duration:650, easing:'ease-out', fill:'forwards' });
+        swell.animate([{ opacity:1 }, { opacity:0 }], { duration:520, easing:'ease-out', fill:'forwards' });
+        setTimeout(function(){ busy = false; }, 720);
+      }, 130);
+    }, 720);
+  }
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('#bcDoor, .pEnter, #fieldBtn') : null;
+    if(!a) return;
+    var href = a.getAttribute('href'); if(!href) return;
+    e.preventDefault(); e.stopPropagation();
+    cross(href, e.clientX || window.innerWidth/2, e.clientY || window.innerHeight/2);
+  }, true);
+})();
 </script>
 <script src="../butterfly-sim.js"></script>
 <script>
@@ -1381,7 +1537,7 @@ requestAnimationFrame(frame);
   var box=document.getElementById('visitorFly');
   var wL=box?box.querySelector('.vwL'):null, wR=box?box.querySelector('.vwR'):null;
   if(!box||!wL||!wR||typeof createButterflySim!=='function') return;
-  var VIEWIDS={card:'cardView',portal:'portalView',cover:'cover',field:'fieldView',basics:'basicsView',everything:'everythingView',about:'aboutView',room:'roomView'};
+  var VIEWIDS={card:'cardView',portal:'portalView',cover:'cover',field:'fieldView',basics:'basicsView',room:'roomView'};
   function curView(){ var h=(location.hash||'#card').slice(1); var n=h.split('/')[0]||'card'; if(!VIEWIDS[n]) n='card'; return n; }
   function activeSection(){ return document.getElementById(VIEWIDS[view]); }
 
@@ -1547,6 +1703,20 @@ requestAnimationFrame(frame);
     });
     sim.setHostPerches(list.map(function(e){ return { id:e.id, name:e.name, point:e.point, dwell:e.dwell, volition:true }; }));
   }
+  /* the crossroads (a swing, from Greg's fascination notes): on the
+     cover, the fork itself is a perch — the fellow may sit between
+     the two doors, as if saying: here's a choice; which one today? */
+  function forkPoint(){
+    var b1 = document.querySelector('#cover .basicsBtn'), b2 = document.getElementById('fieldBtn');
+    if(!b1 || !b2) return null;
+    var r1 = b1.getBoundingClientRect(), r2 = b2.getBoundingClientRect();
+    if(!r1.width || !r2.width) return null;
+    return { x: (Math.min(r1.left, r2.left) + Math.max(r1.right, r2.right))/2, y: Math.min(r1.top, r2.top) - 2 };
+  }
+  function viewExtras(){
+    if(view !== 'cover') return [];
+    return [makeEntry('fork', 'between the two doors on the cover', null, { customPt: forkPoint, dwell: [7000, 13000] })];
+  }
   function currentEntry(){
     var rs=sim.renderState(), st=sim.state();
     if(st.mode==='rest'&&rs.restName) return entryByName[rs.restName]||null;
@@ -1640,7 +1810,7 @@ requestAnimationFrame(frame);
   function spawn(){
     if(present || view==='field' || dial==='Off') return;
     present=true; perched0=false;
-    registerPerches([]);
+    registerPerches(viewExtras());
     var side=Math.floor(rand(0,3)); /* left, right, top */
     var sx, sy;
     if(side===0){ sx=14; sy=rand(90,window.innerHeight*.7); }
@@ -1722,7 +1892,7 @@ requestAnimationFrame(frame);
          as the new room's errand is issued; a flying animal is
          placed at his exact state and re-erranded. */
       var rs=sim.renderState(), st=sim.state();
-      registerPerches([]);
+      registerPerches(viewExtras());
       if(st.mode==='rest'){
         if(nv==='card') startCardSequence(); else resumeVisiting();
       } else {
