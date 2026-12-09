@@ -862,50 +862,242 @@ function tickDust(t){
   /* ============ the owl (a swing, per Greg's trigger) ============
      a distant silhouette crossing a corner — and it crosses only
      when the fellow is on the opposite side of the sky, so the
-     depth is carried by layering and timing, not size alone */
-  if(!window._owl) window._owl = { next: t + 30000, cur: null };
+     depth is carried by layering and timing, not size alone.
+     Owl pass 2 (Greg, Dec 9): the outline is derived from real
+     owls — measured ventral planforms of gliding barn and tawny
+     owls (Cheney et al. 2021) cross-checked against a great
+     horned owl photographed from below (Hake). The head is not
+     a knob: the face is the body's own front, one continuous
+     curve running into the wings' leading edges. The flight is
+     theirs too: a steady glide at ~10 degrees of anhedral (barn
+     -7.1, tawny -12.5), broken by bursts of 4 Hz wingbeats
+     (Boonman et al.) whose fold narrows the span ~13% and lags
+     the tips back. Spawning is meteor-organic — long varied
+     gaps, sometimes a long absence. And he never simply
+     traverses: each crossing is a slow curve generated at spawn
+     from this sky's real edges — a surveying run along the crag
+     or the hill's rim, a short emergence that curves back
+     behind its edge, a bowed diagonal from corner to far lower
+     corner — with the pace surging a little on each burst of
+     wingbeats and settling in the glides between. The full
+     record stands in verify-scratch/owl-trace/SOURCES.md */
+  /* OWL-SHAPE-BEGIN — unit-space outline (x forward, y span,
+     half-span = 1), drawn at OWL_S px per unit. Wing points run
+     leading edge root to tip, then trailing edge tip to root. */
+  var OWL_S = 26;
+  var OWL_WING = [[0.345,0.030],[0.338,0.180],[0.305,0.42],[0.255,0.65],[0.185,0.85],[0.135,1.00],
+                  [0.030,0.975],[-0.045,0.85],[-0.085,0.66],[-0.105,0.45],[-0.125,0.26],[-0.150,0.12],[-0.165,0.035]];
+  var OWL_BODY = [[0.388,0],[0.380,0.074],[0.326,0.136],[0.236,0.150],[0.050,0.132],[-0.080,0.104],[-0.170,0.092],
+                  [-0.170,-0.092],[-0.080,-0.104],[0.050,-0.132],[0.236,-0.150],[0.326,-0.136],[0.380,-0.074]];
+  var OWL_TAIL = [[-0.120,0.100],[-0.260,0.148],[-0.322,0.152],[-0.336,0.068],[-0.342,0],
+                  [-0.336,-0.068],[-0.322,-0.152],[-0.260,-0.148],[-0.120,-0.100]];
+  function owlSmooth(c, pts){
+    var n = pts.length, mx = (pts[0][0] + pts[n-1][0])/2, my = (pts[0][1] + pts[n-1][1])/2;
+    c.beginPath(); c.moveTo(mx, my);
+    for(var i = 0; i < n; i++){
+      var p = pts[i], q = pts[(i+1)%n];
+      c.quadraticCurveTo(p[0], p[1], (p[0]+q[0])/2, (p[1]+q[1])/2);
+    }
+    c.closePath();
+  }
+  function owlShape(c, spanK, sweepK, tailK){
+    c.save(); c.scale(OWL_S, OWL_S);
+    for(var ws = -1; ws <= 1; ws += 2){
+      var wp = [];
+      for(var i = 0; i < OWL_WING.length; i++){
+        var ay = Math.abs(OWL_WING[i][1]);
+        wp.push([OWL_WING[i][0] - sweepK*0.16*ay*ay, ws*OWL_WING[i][1]*spanK]);
+      }
+      owlSmooth(c, wp); c.fill();
+    }
+    var tp = [];
+    for(var j = 0; j < OWL_TAIL.length; j++) tp.push([OWL_TAIL[j][0], OWL_TAIL[j][1]*tailK]);
+    owlSmooth(c, tp); c.fill();
+    owlSmooth(c, OWL_BODY); c.fill();
+    c.restore();
+  }
+  /* OWL-SHAPE-END */
+  /* OWL-PATH-BEGIN — the crossing repertoire. Every path is
+     built at spawn from the real edges of this sky: the crag's
+     jagged lower edge up top and the hill's rim along the
+     bottom, both parsed from their own SVGs. Both paint above
+     this canvas (the crag rides inside the nav at z 50; the
+     hill sits at z 1 over the dust canvas at z 0), so a path
+     end tucked into an edge is a true occlusion, never a pop.
+     Curvature, entry point, speed swells and exit are all
+     randomised per spawn — an irrational layer over the math,
+     so no two crossings read as the same mechanism. */
+  var OWL_GEO = null;
+  function owlEdgePts(sel, idx){
+    try{
+      var svg = document.querySelector(sel);
+      var path = svg.querySelectorAll('path')[idx];
+      var nums = (path.getAttribute('d') || '').match(/-?\d+\.?\d*/g).map(Number);
+      var pts = [];
+      for(var i = 0; i + 1 < nums.length; i += 2) pts.push([nums[i], nums[i+1]]);
+      return { svg: svg, pts: pts };
+    }catch(e){ return null; }
+  }
+  function owlEdgeY(geo, x, vbH){
+    if(!geo || !geo.pts.length) return null;
+    var r = geo.svg.getBoundingClientRect();
+    if(!r.height) return null;
+    var vx = x/W*1440, pts = geo.pts, yv = pts[pts.length-1][1];
+    for(var i = 0; i < pts.length; i++){
+      if(pts[i][0] >= vx){
+        if(i === 0){ yv = pts[0][1]; break; }
+        var a = pts[i-1], b = pts[i];
+        yv = a[1] + (b[1]-a[1]) * (vx - a[0]) / Math.max(1, b[0]-a[0]);
+        break;
+      }
+    }
+    return r.top + yv/vbH * r.height;
+  }
+  function owlGeoInit(){
+    if(OWL_GEO === null) OWL_GEO = { hill: owlEdgePts('#hillSvg', 1), crag: owlEdgePts('.cragSvg', 1) };
+  }
+  function owlHillY(x){
+    owlGeoInit();
+    var y = OWL_GEO.hill && owlEdgeY(OWL_GEO.hill, x, 64);
+    return (y === null || y === undefined || isNaN(y)) ? H - 10 : y;
+  }
+  function owlCragY(x){
+    owlGeoInit();
+    var y = OWL_GEO.crag && owlEdgeY(OWL_GEO.crag, x, 48);
+    return (y === null || y === undefined || isNaN(y)) ? 96 : y;
+  }
+  function owlSeg(x0,y0,x1,y1,x2,y2,x3,y3){
+    var w = Math.hypot(x1-x0,y1-y0) + Math.hypot(x2-x1,y2-y1) + Math.hypot(x3-x2,y3-y2);
+    return { p: [x0,y0,x1,y1,x2,y2,x3,y3], w: w };
+  }
+  function owlMakePath(kind){
+    var R = Math.random, segs = [], dur = 16000;
+    if(kind === 'rimrun' || kind === 'lowrun'){
+      var top = kind === 'rimrun';
+      var edge = top ? owlCragY : owlHillY, s = top ? 1 : -1;
+      var x0 = W*(0.04 + R()*0.22), len = W*(0.48 + R()*0.24);
+      var survey = R() < 0.45;
+      var dip = survey ? 9 + R()*8 : 24 + R()*22;
+      var dA = dip*(0.85 + R()*0.3), dB = dip*(0.85 + R()*0.3);
+      segs.push(owlSeg(x0, edge(x0) - s*4,
+        x0 + len*0.30, edge(x0 + len*0.30) + s*dA,
+        x0 + len*0.68, edge(x0 + len*0.68) + s*dB,
+        x0 + len, edge(x0 + len) - s*4));
+      dur = (top ? 17000 : 16000) + R()*6000;
+    } else if(kind === 'short'){
+      var top2 = R() < 0.5;
+      var edge2 = top2 ? owlCragY : owlHillY, s2 = top2 ? 1 : -1;
+      var sx = W*(0.06 + R()*0.24), out = W*(0.20 + R()*0.13), back = W*(0.06 + R()*0.10);
+      var dep = 34 + R()*40, mx = sx + out, ex = mx + back;
+      segs.push(owlSeg(sx, edge2(sx) - s2*5,
+        sx + out*0.35, edge2(sx + out*0.35) + s2*dep*0.45,
+        sx + out*0.82, edge2(sx + out*0.82) + s2*dep*0.95,
+        mx, edge2(mx) + s2*dep));
+      segs.push(owlSeg(mx, edge2(mx) + s2*dep,
+        mx + back*0.25, edge2(mx + back*0.25) + s2*dep*0.88,
+        mx + back*0.70, edge2(mx + back*0.70) + s2*dep*0.36,
+        ex, edge2(ex) - s2*5));
+      dur = 10000 + R()*4000;
+    } else { /* diagonal — corner to far lower corner, bowed high */
+      var dx0 = W*(0.02 + R()*0.12);
+      segs.push(owlSeg(dx0, owlCragY(dx0) - 4,
+        W*0.30, owlCragY(W*0.30) + 26 + R()*20,
+        W*(0.60 + R()*0.08), H*(0.26 + R()*0.08),
+        W + 70, H*(0.50 + R()*0.18)));
+      dur = 14000 + R()*4000;
+    }
+    var tot = 0, i;
+    for(i = 0; i < segs.length; i++) tot += segs[i].w;
+    for(i = 0; i < segs.length; i++) segs[i].w /= tot;
+    return { segs: segs, dur: dur };
+  }
+  function owlPathEval(segs, p){
+    var acc = 0, sg = segs[segs.length-1], u = 1, i;
+    for(i = 0; i < segs.length; i++){
+      if(p <= acc + segs[i].w || i === segs.length-1){ sg = segs[i]; u = segs[i].w > 0 ? (p - acc)/segs[i].w : 0; break; }
+      acc += segs[i].w;
+    }
+    u = Math.max(0, Math.min(1, u));
+    var q = sg.p, v = 1 - u;
+    return {
+      x: v*v*v*q[0] + 3*v*v*u*q[2] + 3*v*u*u*q[4] + u*u*u*q[6],
+      y: v*v*v*q[1] + 3*v*v*u*q[3] + 3*v*u*u*q[5] + u*u*u*q[7],
+      dx: 3*v*v*(q[2]-q[0]) + 6*v*u*(q[4]-q[2]) + 3*u*u*(q[6]-q[4]),
+      dy: 3*v*v*(q[3]-q[1]) + 6*v*u*(q[5]-q[3]) + 3*u*u*(q[7]-q[5])
+    };
+  }
+  /* OWL-PATH-END */
+  if(!window._owl) window._owl = { next: t + 20000 + Math.random()*30000, cur: null };
   var O = window._owl;
   if(!O.cur && t >= O.next){
-    O.next = t + 45000 + Math.random()*50000;
     var fx = null;
     try{ if(window.__field && window.__field.state) fx = window.__field.state().x; }catch(e){}
     if(fx === null || typeof fx !== 'number') fx = (typeof rx !== 'undefined' && rx > -9000) ? rx : W/2;
-    O.cur = { start: t, dur: 14000, fromLeft: fx > W/2, yBase: H*(0.10 + Math.random()*0.13), amp: H*0.028 };
+    if(Math.abs(fx - W/2) < W*0.08){
+      /* the fellow is mid-sky, the halves unclear — the owl waits
+         for a cleaner sky rather than forcing the moment */
+      O.next = t + 9000 + Math.random()*14000;
+    } else {
+      var kind = window._owlForce || null;
+      if(kind){ window._owlForce = null; }
+      else { var kR = Math.random(); kind = kR < 0.30 ? 'rimrun' : (kR < 0.65 ? 'short' : (kR < 0.85 ? 'diagonal' : 'lowrun')); }
+      var dir = fx > W/2 ? 1 : -1;
+      var made = owlMakePath(kind);
+      if(dir < 0){
+        for(var mi = 0; mi < made.segs.length; mi++){
+          var mp = made.segs[mi].p;
+          for(var mj = 0; mj < 8; mj += 2) mp[mj] = W - mp[mj];
+        }
+      }
+      var nbR = Math.random(), bursts = [];
+      var nB = nbR < 0.25 ? 0 : (nbR < 0.75 ? 1 : 2);
+      for(var bi = 0; bi < nB; bi++){
+        bursts.push({ at: (nB === 2 && bi === 1) ? 0.62 + Math.random()*0.23 : 0.15 + Math.random()*0.50,
+                      beats: 3 + Math.floor(Math.random()*3) });
+      }
+      var gapR = Math.random();
+      O.next = t + (gapR < 0.18 ? 240000 + Math.random()*240000 : 40000 + Math.random()*110000);
+      O.cur = { start: t, dur: made.dur, vt: 0, lastT: t, segs: made.segs, kind: kind,
+                dev: 0, bursts: bursts, ph1: Math.random()*6.28, ph2: Math.random()*6.28 };
+    }
   }
   if(O.cur){
-    var op = (t - O.cur.start)/O.cur.dur;
+    var oc = O.cur;
+    var dt = Math.min(60, Math.max(0, t - oc.lastT)); oc.lastT = t;
+    /* the stroke, while a burst runs: the fold peaks at the top
+       of the upstroke (span narrowest, tips lagged back), full
+       extension at the downstroke's end, the body rising a
+       breath through the downstroke and settling after */
+    var spanK = 0.985, sweepK = 0.015, tailK = 1, bob = 0, envNow = 0;
+    for(var bj = 0; bj < oc.bursts.length; bj++){
+      var bu = oc.bursts[bj];
+      var bl = oc.vt - bu.at*oc.dur, bdur = bu.beats*250;
+      if(bl >= 0 && bl <= bdur){
+        var env = Math.min(1, bl/125, (bdur - bl)/125);
+        env = env*env*(3 - 2*env);
+        var ph = bl/250*Math.PI*2, fold = 0.5 + 0.5*Math.cos(ph);
+        spanK = 0.985 + env*((1 - 0.13*fold) - 0.985);
+        sweepK = 0.015 + env*fold*0.985;
+        tailK = 1 + env*(1 - fold)*0.12;
+        bob = -1.1*env*Math.sin(ph);
+        envNow = Math.max(envNow, env);
+      }
+    }
+    /* the pace breathes: a small surge rides each burst, and two
+       slow irrational swells keep the glide from metronoming */
+    var rate = (0.90 + 0.30*envNow) * (1 + 0.07*Math.sin(oc.vt*0.0011 + oc.ph1) + 0.05*Math.sin(oc.vt*0.00037 + oc.ph2));
+    oc.vt += dt*rate;
+    var op = oc.vt/oc.dur;
     if(op >= 1) O.cur = null;
     else {
-      var ox = O.cur.fromLeft ? -70 + (W + 140)*op : W + 70 - (W + 140)*op;
-      var oy = O.cur.yBase + Math.sin(op*Math.PI*2.2)*O.cur.amp;
-      var flap = Math.sin(t*0.0062)*0.55;
-      dctx.save(); dctx.translate(ox, oy); if(!O.cur.fromLeft) dctx.scale(-1, 1);
+      var ev = owlPathEval(oc.segs, op);
+      var base = ev.dx >= 0 ? 0 : Math.PI;
+      var devT = Math.atan2(ev.dy, Math.abs(ev.dx)) * (ev.dx >= 0 ? 1 : -1);
+      devT = Math.max(-0.6, Math.min(0.6, devT));
+      oc.dev += (devT - oc.dev) * Math.min(1, dt/170);
+      dctx.save(); dctx.translate(ev.x, ev.y + bob); dctx.rotate(base + oc.dev);
       dctx.fillStyle = 'rgba(2,3,7,0.88)';
-      /* the owl from below (Greg, Dec 9): no longer a side profile —
-         seen from underneath in a glide, wings outstretched across
-         the line of flight in a broad shallow arc, tips swept a
-         little back, a slim teardrop body, a small round head at
-         the front centre, a short fanned tail behind. Span ~53px. */
-      var flex = 1 - flap*0.045, sweep = flap*0.9;
-      for(var ws = -1; ws <= 1; ws += 2){
-        dctx.beginPath();
-        dctx.moveTo(4.2, ws*1.0);
-        dctx.quadraticCurveTo(2.6, ws*12, 0.2, ws*23.5*flex);
-        dctx.quadraticCurveTo(-0.8, ws*26.8*flex, -4.6 + sweep, ws*25.6*flex);
-        dctx.quadraticCurveTo(-8.6 + sweep*0.4, ws*13, -5.6, ws*2.2);
-        dctx.closePath(); dctx.fill();
-      }
-      dctx.beginPath(); dctx.moveTo(8.6, 0);
-      dctx.quadraticCurveTo(3.0, 3.3, -8.2, 1.4);
-      dctx.quadraticCurveTo(-9.6, 0, -8.2, -1.4);
-      dctx.quadraticCurveTo(3.0, -3.3, 8.6, 0);
-      dctx.closePath(); dctx.fill();
-      dctx.beginPath(); dctx.arc(8.0, 0, 3.0, 0, 7); dctx.fill();
-      dctx.beginPath(); dctx.moveTo(-7.2, -1.7);
-      dctx.quadraticCurveTo(-13.8, -5.2, -14.4, -0.9);
-      dctx.quadraticCurveTo(-14.6, 0, -14.4, 0.9);
-      dctx.quadraticCurveTo(-13.8, 5.2, -7.2, 1.7);
-      dctx.closePath(); dctx.fill();
+      owlShape(dctx, spanK, sweepK, tailK);
       dctx.restore();
     }
   }
