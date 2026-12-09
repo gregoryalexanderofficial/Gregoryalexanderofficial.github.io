@@ -17,7 +17,10 @@
   #cvNear{z-index:2;}
   #rimGlow{position:absolute;left:0;right:0;bottom:0;height:26vh;z-index:1;pointer-events:none;
     background:radial-gradient(120% 100% at 50% 100%,rgba(96,72,196,.20) 0%,rgba(64,44,150,.08) 45%,rgba(0,0,0,0) 72%);}
-  #topCrag{position:absolute;left:0;top:0;width:100%;height:40px;z-index:6;pointer-events:none;}
+  /* the real page's top menu zone, mirrored: the nav's measured height (44px)
+     and its field-state colour (#04060c), the crag hanging from its bottom edge */
+  #navBand{position:absolute;left:0;right:0;top:0;height:44px;background:#04060c;z-index:7;pointer-events:none;}
+  #topCrag{position:absolute;left:0;top:44px;width:100%;height:40px;z-index:6;pointer-events:none;}
   #topCrag svg{display:block;width:100%;height:100%;}
   #hillSvg{position:absolute;left:0;bottom:0;width:100%;height:100px;z-index:4;pointer-events:none;}
   #pillars{position:absolute;inset:0;z-index:3;pointer-events:none;}
@@ -27,40 +30,47 @@
   .pillarStars i{position:absolute;border-radius:50%;background:#e9efff;display:block;animation:pTw 3.4s ease-in-out infinite alternate;}
   @keyframes pTw{from{opacity:.25;}to{opacity:1;}}
 
-  /* ---------- the panel (portal-playground pattern) ---------- */
-  #panelToggle{position:fixed;right:16px;bottom:16px;z-index:95;background:rgba(16,22,40,.82);color:#fdfefe;
+  /* ---------- the panel: a slim docked column, so the sky dominates ---------- */
+  #panelToggle{position:fixed;left:16px;bottom:16px;z-index:95;background:rgba(16,22,40,.82);color:#fdfefe;
     border:1px solid rgba(244,249,252,.45);border-radius:999px;padding:9px 18px;font-size:13px;letter-spacing:.1em;
     font-family:inherit;cursor:pointer;}
   #panelToggle:hover{background:rgba(240,248,252,.18);}
-  #panel{position:fixed;left:0;right:0;bottom:0;z-index:90;max-height:46vh;overflow-y:auto;
-    background:rgba(7,10,20,.90);border-top:1px solid rgba(121,131,154,.35);backdrop-filter:blur(6px);
-    padding:16px 18px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px 22px;}
+  #panel{position:fixed;top:0;right:0;bottom:0;z-index:90;width:302px;overflow-y:auto;
+    background:rgba(7,10,20,.88);border-left:1px solid rgba(121,131,154,.35);backdrop-filter:blur(6px);
+    padding:14px 16px 20px;}
   #panel.hidden{display:none;}
-  .group{border:1px solid rgba(121,131,154,.30);border-radius:10px;padding:12px 16px 4px;background:rgba(16,22,40,.45);}
+  #panelStrip{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:95;display:none;width:34px;
+    padding:16px 0;background:rgba(16,22,40,.82);color:#fdfefe;border:1px solid rgba(244,249,252,.45);
+    border-right:none;border-radius:10px 0 0 10px;font-family:inherit;font-size:12.5px;letter-spacing:.28em;
+    writing-mode:vertical-rl;cursor:pointer;}
+  #panelStrip.show{display:block;}
+  #panelStrip:hover{background:rgba(240,248,252,.18);}
+  .panelHead{display:flex;justify-content:flex-end;margin-bottom:10px;}
+  .bank{font-size:11.5px;letter-spacing:.30em;text-transform:uppercase;color:#79839a;padding:6px 2px 8px;}
+  .group{border:1px solid rgba(121,131,154,.30);border-radius:10px;padding:12px 14px 4px;background:rgba(16,22,40,.45);margin-bottom:12px;}
   .group h2{font-size:11.5px;letter-spacing:.30em;text-transform:uppercase;color:#f2d68c;margin-bottom:10px;font-weight:600;}
-  .row{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:14px;}
-  .row label{flex:0 0 168px;color:#dfe5ee;}
+  .row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-bottom:10px;font-size:14px;}
+  .row label{flex:1 1 100%;color:#dfe5ee;font-size:13.5px;}
   .row input[type=range]{flex:1;min-width:80px;height:26px;accent-color:#c9a227;}
-  .row .val{flex:0 0 58px;text-align:right;font-variant-numeric:tabular-nums;color:#f2d68c;font-size:13px;}
+  .row .val{flex:0 0 44px;text-align:right;font-variant-numeric:tabular-nums;color:#f2d68c;font-size:13px;}
   .row .hex{flex:0 0 74px;text-align:right;font-variant-numeric:tabular-nums;color:#bfe3c0;font-size:13.5px;font-family:ui-monospace,Menlo,Consolas,monospace;}
   .presets{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:10px;}
   button.preset{background:rgba(240,248,252,.08);color:#fdfefe;border:1px solid rgba(244,249,252,.45);border-radius:999px;
     padding:9px 16px;font-size:13px;letter-spacing:.06em;font-family:inherit;cursor:pointer;transition:all .25s ease;}
   button.preset:hover{background:rgba(240,248,252,.18);}
   button.preset.on{border-color:#f2d68c;color:#f2d68c;}
-  #exportBox{width:100%;min-height:158px;background:#0a0f1e;color:#bfe3c0;border:1px solid rgba(121,131,154,.5);
-    border-radius:8px;padding:11px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;white-space:pre;}
   #copyBtn{background:rgba(240,248,252,.08);color:#fdfefe;border:1px solid rgba(244,249,252,.45);border-radius:999px;
-    padding:9px 16px;font-size:13px;letter-spacing:.06em;font-family:inherit;cursor:pointer;margin-top:10px;}
+    padding:9px 16px;font-size:13px;letter-spacing:.06em;font-family:inherit;cursor:pointer;margin-bottom:10px;}
   #copyBtn:hover{background:rgba(240,248,252,.18);}
   #copyMsg{font-size:13px;color:#bfe3c0;margin-left:8px;}
-  @media (max-width:760px){ .row label{flex-basis:132px;font-size:13px;} }
+  @media (max-width:760px){ #panel{width:min(302px,88vw);} }
 </style>
 </head>
 <body>
 
 <div id="stage">
   <canvas id="cvDeep"></canvas>
+  <div id="navBand" aria-hidden="true"></div>
   <div id="rimGlow"></div>
   <canvas id="cvNear"></canvas>
   <div id="pillars"></div>
@@ -74,6 +84,8 @@
 <button id="panelToggle" type="button">Dials</button>
 
 <div id="panel">
+  <div class="panelHead"><button type="button" class="preset" id="panelMin">Minimise</button></div>
+  <div class="bank">Bank one — colour &amp; substance</div>
   <div class="group">
     <h2>Hill</h2>
     <div class="row"><label for="hillHue">Hue (blue-black ↔ brown)</label><input type="range" id="hillHue" min="0" max="100" step="1"><span class="val" id="hillHue_v"></span><span class="hex" id="hillHex"></span></div>
@@ -93,6 +105,29 @@
     <h2>Pillars</h2>
     <div class="row"><label for="pillarPresence">Presence (subtle ↔ present)</label><input type="range" id="pillarPresence" min="0" max="100" step="1"><span class="val" id="pillarPresence_v"></span></div>
   </div>
+  <div class="bank">Bank two — arrangement &amp; light</div>
+  <div class="group">
+    <h2>Star layout</h2>
+    <div class="presets">
+      <button type="button" class="preset" data-layout="field">Field's own</button>
+      <button type="button" class="preset" data-layout="banded">Banded</button>
+      <button type="button" class="preset" data-layout="clustered">Clustered</button>
+    </div>
+    <div class="row"><label>Arrangement seed</label><button type="button" class="preset" id="reseedBtn">Reseed</button><span class="val" id="layoutSeed_v"></span></div>
+  </div>
+  <div class="group">
+    <h2>Illumination</h2>
+    <div class="row"><label for="lightX">Light centre — horizontal</label><input type="range" id="lightX" min="0" max="100" step="1"><span class="val" id="lightX_v"></span></div>
+    <div class="row"><label for="lightY">Light centre — vertical</label><input type="range" id="lightY" min="0" max="100" step="1"><span class="val" id="lightY_v"></span></div>
+  </div>
+  <div class="group">
+    <h2>Nebula design</h2>
+    <div class="presets">
+      <button type="button" class="preset" data-neb="A">Nebula A — field's own</button>
+      <button type="button" class="preset" data-neb="B">Nebula B — filaments</button>
+      <button type="button" class="preset" data-neb="C">Nebula C — cloud field</button>
+    </div>
+  </div>
   <div class="group">
     <h2>Presets</h2>
     <div class="presets">
@@ -103,10 +138,11 @@
   </div>
   <div class="group">
     <h2>Export</h2>
-    <textarea id="exportBox" readonly spellcheck="false"></textarea>
     <div><button type="button" id="copyBtn">Copy settings</button><span id="copyMsg"></span></div>
   </div>
 </div>
+
+<button id="panelStrip" type="button">Dials</button>
 
 <script>
 (function(){
@@ -115,14 +151,19 @@ function $(id){ return document.getElementById(id); }
 function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
 function lerp(a,b,t){ return a + (b-a)*t; }
+function gauss(rnd){ return (rnd() + rnd() + rnd() - 1.5)/1.5; }   /* ~[-1,1], centre-weighted */
 
 /* ---------------- state ---------------- */
-var P = { hillHue:82, hillValue:56, starDensity:74, dof:1.1, nebGlow:100, nebSpread:70, pillarPresence:58 };
+var P = { hillHue:82, hillValue:56, starDensity:74, dof:1.1, nebGlow:100, nebSpread:70, pillarPresence:58,
+          starLayout:'field', layoutSeed:777, lightX:50, lightY:62, nebDesign:'A' };
 var lastPreset = 'magicalRealism';
 var PRESETS = {
-  trueNight:      { hillHue:8,  hillValue:46, starDensity:62, dof:0.6, nebGlow:55,  nebSpread:35, pillarPresence:42 },
-  magicalRealism: { hillHue:82, hillValue:56, starDensity:74, dof:1.1, nebGlow:100, nebSpread:70, pillarPresence:58 },
-  deepInk:        { hillHue:30, hillValue:26, starDensity:30, dof:1.8, nebGlow:30,  nebSpread:25, pillarPresence:24 }
+  trueNight:      { hillHue:8,  hillValue:46, starDensity:62, dof:0.6, nebGlow:55,  nebSpread:35, pillarPresence:42,
+                    starLayout:'field', layoutSeed:777, lightX:50, lightY:58, nebDesign:'A' },
+  magicalRealism: { hillHue:82, hillValue:56, starDensity:74, dof:1.1, nebGlow:100, nebSpread:70, pillarPresence:58,
+                    starLayout:'field', layoutSeed:777, lightX:50, lightY:62, nebDesign:'A' },
+  deepInk:        { hillHue:30, hillValue:26, starDensity:30, dof:1.8, nebGlow:30,  nebSpread:25, pillarPresence:24,
+                    starLayout:'field', layoutSeed:777, lightX:50, lightY:66, nebDesign:'A' }
 };
 
 /* ---------------- the hill colour ---------------- */
@@ -184,21 +225,66 @@ var W = 0, H = 0, starsDeep = [], starsNear = [], nebCanvas = null, glowSprite =
 
 function buildStars(){
   starsDeep = []; starsNear = [];
-  var drnd = mulberry32(777), rank = mulberry32(778);
-  for(var i=0;i<780;i++){
+  var seed = P.layoutSeed|0;
+  var drnd = mulberry32(seed), rank = mulberry32(seed + 1);
+  function attrs(){
     var sr = drnd(), layer = sr < 0.68 ? 0 : (sr < 0.93 ? 1 : 2);
-    var s = { x: drnd(), y: drnd(),
+    return { layer: layer,
       r: layer === 0 ? (drnd()*0.45 + 0.15) : (layer === 1 ? (drnd()*0.7 + 0.4) : (drnd()*1.0 + 0.9)),
       a: layer === 0 ? (drnd()*0.26 + 0.08) : (layer === 1 ? (drnd()*0.36 + 0.18) : (drnd()*0.28 + 0.37)),
       ph: drnd()*6.28, sp: drnd()*1.7 + 0.4, amp: layer === 2 ? (drnd()*0.37 + 0.18) : (drnd()*0.32 + 0.10),
       rk: rank() };
-    (layer === 0 ? starsDeep : starsNear).push(s);
   }
-  for(var mi=0; mi<380; mi++){
-    var mt = drnd(), mg = (drnd() + drnd() + drnd() - 1.5)/1.5;
-    starsDeep.push({ x: 0.10 + 0.72*mt + mg*0.055, y: 0.04 + 0.88*mt + mg*0.055,
-      r: drnd()*0.4 + 0.12, a: drnd()*0.13 + 0.04, ph: drnd()*6.28, sp: drnd()*1.2 + 0.3, amp: drnd()*0.16 + 0.05,
-      rk: rank() });
+  function push(x, y, faintDeep){
+    if(faintDeep){
+      starsDeep.push({ x:x, y:y, r: drnd()*0.4 + 0.12, a: drnd()*0.13 + 0.04,
+        ph: drnd()*6.28, sp: drnd()*1.2 + 0.3, amp: drnd()*0.16 + 0.05, rk: rank() });
+      return;
+    }
+    var at = attrs();
+    var s = { x:x, y:y, r:at.r, a:at.a, ph:at.ph, sp:at.sp, amp:at.amp, rk:at.rk };
+    (at.layer === 0 ? starsDeep : starsNear).push(s);
+  }
+  var i, mt, mg;
+  if(P.starLayout === 'banded'){
+    /* every star belongs to a milky band on the field's own diagonal, or to a sparse field */
+    for(i=0;i<780;i++){
+      if(drnd() < 0.78){ mt = drnd(); mg = gauss(drnd); push(0.10 + 0.72*mt + mg*0.075, 0.04 + 0.88*mt + mg*0.075, false); }
+      else push(drnd(), drnd(), false);
+    }
+    for(i=0; i<380; i++){ mt = drnd(); mg = gauss(drnd); push(0.10 + 0.72*mt + mg*0.05, 0.04 + 0.88*mt + mg*0.05, true); }
+  } else if(P.starLayout === 'clustered'){
+    /* loose groupings with genuinely empty sky between — the quiet quadrants */
+    var centres = [], wsum = 0;
+    for(i=0;i<14;i++){
+      var cc = { x: 0.08 + drnd()*0.84, y: 0.08 + drnd()*0.80,
+                 sx: 0.020 + drnd()*0.038, sy: 0.016 + drnd()*0.028, w: 0.5 + drnd() };
+      centres.push(cc); wsum += cc.w;
+    }
+    for(i=0;i<780;i++){
+      if(drnd() < 0.12){ push(drnd(), drnd(), false); continue; }
+      var pick = drnd()*wsum, ci = 0;
+      while(pick > centres[ci].w){ pick -= centres[ci].w; ci++; }
+      var c0 = centres[ci];
+      push(c0.x + gauss(drnd)*c0.sx*2.1, c0.y + gauss(drnd)*c0.sy*2.1, false);
+    }
+  } else {
+    /* the field's own seeded layout, verbatim (seed 777 reproduces v1 exactly) */
+    for(i=0;i<780;i++){
+      var sr = drnd(), layer = sr < 0.68 ? 0 : (sr < 0.93 ? 1 : 2);
+      var s = { x: drnd(), y: drnd(),
+        r: layer === 0 ? (drnd()*0.45 + 0.15) : (layer === 1 ? (drnd()*0.7 + 0.4) : (drnd()*1.0 + 0.9)),
+        a: layer === 0 ? (drnd()*0.26 + 0.08) : (layer === 1 ? (drnd()*0.36 + 0.18) : (drnd()*0.28 + 0.37)),
+        ph: drnd()*6.28, sp: drnd()*1.7 + 0.4, amp: layer === 2 ? (drnd()*0.37 + 0.18) : (drnd()*0.32 + 0.10),
+        rk: rank() };
+      (layer === 0 ? starsDeep : starsNear).push(s);
+    }
+    for(i=0; i<380; i++){
+      mt = drnd(); mg = (drnd() + drnd() + drnd() - 1.5)/1.5;
+      starsDeep.push({ x: 0.10 + 0.72*mt + mg*0.055, y: 0.04 + 0.88*mt + mg*0.055,
+        r: drnd()*0.4 + 0.12, a: drnd()*0.13 + 0.04, ph: drnd()*6.28, sp: drnd()*1.2 + 0.3, amp: drnd()*0.16 + 0.05,
+        rk: rank() });
+    }
   }
 }
 /* the field's own nebula palette, as [r,g,b] */
@@ -217,14 +303,32 @@ function hslStr(h, s, l, a){ return 'hsla(' + h.toFixed(1) + ',' + (s*100).toFix
 function paintNebula(){
   nebCanvas = document.createElement('canvas'); nebCanvas.width = W; nebCanvas.height = H;
   var nx = nebCanvas.getContext('2d');
-  var drnd0 = mulberry32(4242);
-  var glow = P.nebGlow/100, spread = P.nebSpread/100, BASE_HUE = 262;
+  var glow = P.nebGlow/100, spread = P.nebSpread/100;
+  var lx = P.lightX/100 * W, ly = P.lightY/100 * H;
+  /* the illumination heart: where the sky is lightest, placed by the light-centre dials */
+  var hr = 0.62 * Math.max(W, H);
+  var hg = nx.createRadialGradient(lx, ly, 0, lx, ly, hr);
+  hg.addColorStop(0, 'hsla(258,48%,64%,' + (0.13 * clamp(glow, 0, 1.8)).toFixed(3) + ')');
+  hg.addColorStop(1, 'hsla(258,48%,64%,0)');
+  nx.fillStyle = hg; nx.fillRect(lx - hr, ly - hr, hr*2, hr*2);
+  if(P.nebDesign === 'B') paintNebFilaments(nx, glow, spread, lx, ly);
+  else if(P.nebDesign === 'C') paintNebClouds(nx, glow, spread, lx, ly);
+  else paintNebField(nx, glow, spread, lx, ly);
+  $('rimGlow').style.background = 'radial-gradient(120% 100% at ' + P.lightX + '% 100%,rgba(96,72,196,.20) 0%,rgba(64,44,150,.08) 45%,rgba(0,0,0,0) 72%)';
+  $('rimGlow').style.opacity = (0.25 + 0.75 * clamp(glow, 0, 1.4) / 1.4).toFixed(2);
+}
+/* Nebula A — the field's own: eight seeded blobs + milky-band glows,
+   their strength weighted by nearness to the light centre */
+function paintNebField(nx, glow, spread, lx, ly){
+  var drnd0 = mulberry32(4242), BASE_HUE = 262;
   for(var nb=0; nb<8; nb++){
     var bx = drnd0()*W, by = nb < 3 ? drnd0()*H*0.22 : drnd0()*H, br = (0.28 + drnd0()*0.34) * W;
     var hsl = rgbToHsl.apply(null, NEB_RGB[nb % NEB_RGB.length]);
     var hue = BASE_HUE + (hsl[0] - BASE_HUE) * spread;
+    var dn = Math.min(1, Math.hypot(bx - lx, by - ly) / (0.8 * Math.max(W, H)));
+    var boost = 1.3 - 0.55 * dn;
     var g = nx.createRadialGradient(bx, by, 0, bx, by, br);
-    g.addColorStop(0, hslStr(hue, hsl[1], hsl[2], 0.135 * glow));
+    g.addColorStop(0, hslStr(hue, hsl[1], hsl[2], 0.135 * glow * boost));
     g.addColorStop(1, hslStr(hue, hsl[1], hsl[2], 0));
     nx.fillStyle = g; nx.fillRect(bx - br, by - br, br*2, br*2);
   }
@@ -235,7 +339,57 @@ function paintNebula(){
     mgrad.addColorStop(1, 'rgba(168,188,235,0)');
     nx.fillStyle = mgrad; nx.fillRect(mx - mr, my - mr, mr*2, mr*2);
   }
-  $('rimGlow').style.opacity = (0.25 + 0.75 * clamp(glow, 0, 1.4) / 1.4).toFixed(2);
+}
+/* Nebula B — filaments: wispy curved strands of small puffs along bezier arcs,
+   gathered loosely around the light centre, additively lit */
+function paintNebFilaments(nx, glow, spread, lx, ly){
+  var rnd = mulberry32(5150), BASE_HUE = 262;
+  nx.globalCompositeOperation = 'lighter';
+  for(var f=0; f<13; f++){
+    var hsl = rgbToHsl.apply(null, NEB_RGB[f % NEB_RGB.length]);
+    var hue = BASE_HUE + (hsl[0] - BASE_HUE) * spread;
+    var sx = lx + (rnd()-0.5) * W * 1.15, sy = ly + (rnd()-0.5) * H * 1.15;
+    var ang = rnd() * Math.PI * 2, len = (0.30 + rnd()*0.38) * W;
+    var ex = sx + Math.cos(ang) * len, ey = sy + Math.sin(ang) * len * 0.62;
+    var cxp = (sx + ex)/2 + (rnd()-0.5) * len * 0.55, cyp = (sy + ey)/2 + (rnd()-0.5) * len * 0.55;
+    var baseR = (0.020 + rnd()*0.030) * W, steps = 30;
+    for(var st=0; st<=steps; st++){
+      var u = st/steps, iu = 1 - u;
+      var px = iu*iu*sx + 2*iu*u*cxp + u*u*ex, py = iu*iu*sy + 2*iu*u*cyp + u*u*ey;
+      var env = 0.4 + Math.sin(u * Math.PI) * 0.6;
+      var pr = baseR * (0.35 + Math.sin(u * Math.PI) * 1.15) * (0.8 + rnd()*0.4);
+      var pg = nx.createRadialGradient(px, py, 0, px, py, pr);
+      pg.addColorStop(0, hslStr(hue, hsl[1], Math.min(0.62, hsl[2] + 0.06), 0.030 * glow * env));
+      pg.addColorStop(1, hslStr(hue, hsl[1], hsl[2], 0));
+      nx.fillStyle = pg; nx.fillRect(px - pr, py - pr, pr*2, pr*2);
+    }
+  }
+  nx.globalCompositeOperation = 'source-over';
+}
+/* Nebula C — cloud field: many large, very soft diffuse clouds, denser toward
+   the light centre, with a few brighter cores */
+function paintNebClouds(nx, glow, spread, lx, ly){
+  var rnd = mulberry32(6160), BASE_HUE = 262, b, hsl, hue, bx, by, br, g;
+  for(b=0; b<46; b++){
+    hsl = rgbToHsl.apply(null, NEB_RGB[b % NEB_RGB.length]);
+    hue = BASE_HUE + (hsl[0] - BASE_HUE) * spread;
+    if(rnd() < 0.7){ bx = lx + gauss(rnd) * W * 0.30; by = ly + gauss(rnd) * H * 0.30; }
+    else { bx = rnd()*W; by = rnd()*H; }
+    br = (0.16 + rnd()*0.26) * W;
+    g = nx.createRadialGradient(bx, by, 0, bx, by, br);
+    g.addColorStop(0, hslStr(hue, hsl[1]*0.9, hsl[2], 0.052 * glow));
+    g.addColorStop(1, hslStr(hue, hsl[1], hsl[2], 0));
+    nx.fillStyle = g; nx.fillRect(bx - br, by - br, br*2, br*2);
+  }
+  for(b=0; b<6; b++){
+    hsl = rgbToHsl.apply(null, NEB_RGB[b % NEB_RGB.length]);
+    hue = BASE_HUE + (hsl[0] - BASE_HUE) * spread;
+    bx = lx + gauss(rnd) * W * 0.20; by = ly + gauss(rnd) * H * 0.20; br = (0.10 + rnd()*0.08) * W;
+    g = nx.createRadialGradient(bx, by, 0, bx, by, br);
+    g.addColorStop(0, hslStr(hue, hsl[1], Math.min(0.62, hsl[2] + 0.05), 0.07 * glow));
+    g.addColorStop(1, hslStr(hue, hsl[1], hsl[2], 0));
+    nx.fillStyle = g; nx.fillRect(bx - br, by - br, br*2, br*2);
+  }
 }
 function buildGlowSprite(){
   glowSprite = document.createElement('canvas'); glowSprite.width = glowSprite.height = 64;
@@ -344,8 +498,26 @@ var syncs = [
   bindRange('dof', function(){return P.dof;}, function(v){P.dof=v;}, fpx, function(){ cvD.style.filter = 'blur(' + P.dof.toFixed(1) + 'px)'; }),
   bindRange('nebGlow', function(){return P.nebGlow;}, function(v){P.nebGlow=v;}, fp, paintNebula),
   bindRange('nebSpread', function(){return P.nebSpread;}, function(v){P.nebSpread=v;}, fi, paintNebula),
-  bindRange('pillarPresence', function(){return P.pillarPresence;}, function(v){P.pillarPresence=v;}, fi, paintPillars)
+  bindRange('pillarPresence', function(){return P.pillarPresence;}, function(v){P.pillarPresence=v;}, fi, paintPillars),
+  bindRange('lightX', function(){return P.lightX;}, function(v){P.lightX=v;}, fi, paintNebula),
+  bindRange('lightY', function(){return P.lightY;}, function(v){P.lightY=v;}, fi, paintNebula)
 ];
+function bindChoice(attr, get, set, after){
+  var btns = document.querySelectorAll('[' + attr + ']');
+  function sync(){ btns.forEach(function(b){ b.classList.toggle('on', b.getAttribute(attr) === String(get())); }); }
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){ set(b.getAttribute(attr)); lastPreset = 'custom'; markPresets(); sync(); if(after) after(); refresh(); });
+  });
+  return sync;
+}
+syncs.push(bindChoice('data-layout', function(){ return P.starLayout; }, function(v){ P.starLayout = v; }, buildStars));
+syncs.push(bindChoice('data-neb', function(){ return P.nebDesign; }, function(v){ P.nebDesign = v; }, paintNebula));
+function syncSeed(){ $('layoutSeed_v').textContent = P.layoutSeed; }
+syncs.push(syncSeed);
+$('reseedBtn').addEventListener('click', function(){
+  P.layoutSeed = (P.layoutSeed * 7919 + 104729) % 90000 + 101;
+  lastPreset = 'custom'; markPresets(); syncSeed(); buildStars(); refresh();
+});
 function syncAll(){ syncs.forEach(function(s){ s(); }); }
 function markPresets(){
   document.querySelectorAll('[data-preset]').forEach(function(b){
@@ -357,6 +529,7 @@ document.querySelectorAll('[data-preset]').forEach(function(btn){
     var name = btn.getAttribute('data-preset');
     P = JSON.parse(JSON.stringify(PRESETS[name]));
     lastPreset = name;
+    buildStars();
     syncAll(); paintHill(); paintNebula(); paintPillars();
     cvD.style.filter = 'blur(' + P.dof.toFixed(1) + 'px)';
     markPresets(); refresh();
@@ -366,33 +539,51 @@ document.querySelectorAll('[data-preset]').forEach(function(btn){
 /* ---------------- export ---------------- */
 function exportText(){
   var out = {
-    fieldSkyLabSettings: 1,
+    fieldSkyLabSettings: 2,
     hill: { hue: +(P.hillHue/100).toFixed(2), hueScale: "0 = blue-black (true night), 1 = warm dark brown (magical realism)",
             value: P.hillValue, hex: hillHex() },
-    stars: { density: P.starDensity },
+    stars: { density: P.starDensity, layout: P.starLayout, layoutSeed: P.layoutSeed },
     depthOfField: { deepLayerBlurPx: P.dof },
-    nebula: { glow: +(P.nebGlow/100).toFixed(2), hueSpread: +(P.nebSpread/100).toFixed(2) },
+    illumination: { centreX: P.lightX, centreY: P.lightY, centreNote: "percent of width / height from top-left; where the sky is lightest" },
+    nebula: { glow: +(P.nebGlow/100).toFixed(2), hueSpread: +(P.nebSpread/100).toFixed(2),
+              design: P.nebDesign, designName: { A: "field's own", B: "filaments", C: "cloud field" }[P.nebDesign] },
     pillars: { presence: P.pillarPresence },
     lastPreset: lastPreset
   };
   return JSON.stringify(out, null, 2);
 }
-function refresh(){ $('exportBox').value = exportText(); }
+function refresh(){ window.__fieldSkyLab = JSON.parse(exportText()); }
 $('copyBtn').addEventListener('click', function(){
-  var box = $('exportBox'); box.select(); box.setSelectionRange(0, box.value.length);
+  var text = exportText();
   function done(){ $('copyMsg').textContent = 'copied'; }
-  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(box.value).then(done, function(){ document.execCommand('copy'); done(); }); }
-  else { document.execCommand('copy'); done(); }
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta); done();
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done, fallback); }
+  else fallback();
 });
 
 /* ---------------- panel toggle + URL params ---------------- */
-$('panelToggle').addEventListener('click', function(){ $('panel').classList.toggle('hidden'); });
+var panelEl = $('panel'), stripEl = $('panelStrip');
+function showPanel(){ panelEl.classList.remove('hidden'); stripEl.classList.remove('show'); }
+function hideAll(){ panelEl.classList.add('hidden'); stripEl.classList.remove('show'); }
+$('panelMin').addEventListener('click', function(){ panelEl.classList.add('hidden'); stripEl.classList.add('show'); });
+stripEl.addEventListener('click', showPanel);
+$('panelToggle').addEventListener('click', function(){
+  if(panelEl.classList.contains('hidden') && !stripEl.classList.contains('show')) showPanel(); else hideAll();
+});
 var qs = new URLSearchParams(location.search);
-if(qs.get('panel') === 'hide') $('panel').classList.add('hidden');
+if(qs.get('panel') === 'hide') hideAll();
 if(qs.get('preset') && PRESETS[qs.get('preset')]){ P = JSON.parse(JSON.stringify(PRESETS[qs.get('preset')])); lastPreset = qs.get('preset'); }
-['hillHue','hillValue','starDensity','dof','nebGlow','nebSpread','pillarPresence'].forEach(function(k){
+['hillHue','hillValue','starDensity','dof','nebGlow','nebSpread','pillarPresence','lightX','lightY','layoutSeed'].forEach(function(k){
   if(qs.get(k) !== null && !isNaN(parseFloat(qs.get(k)))){ P[k] = parseFloat(qs.get(k)); lastPreset = 'custom'; }
 });
+if(['field','banded','clustered'].indexOf(qs.get('starLayout')) >= 0){ P.starLayout = qs.get('starLayout'); lastPreset = 'custom'; }
+if(['A','B','C'].indexOf(qs.get('nebDesign')) >= 0){ P.nebDesign = qs.get('nebDesign'); lastPreset = 'custom'; }
 
 /* ---------------- go ---------------- */
 buildStars(); buildGlowSprite(); buildPillars();
