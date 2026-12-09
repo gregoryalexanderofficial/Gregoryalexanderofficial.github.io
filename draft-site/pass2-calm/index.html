@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gregory Alexander — musician · interdisciplinary artist · teaching artist · coach · facilitator</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{min-height:100%;}
+  body{background:#070b16;color:#e8e4d8;font-family:Georgia,'Times New Roman',serif;-webkit-font-smoothing:antialiased;}
+  a{color:#f2d68c;}
+  button{font-family:inherit;}
+
+  /* ---------- persistent quiet nav ---------- */
+  #nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;
+    padding:13px 20px;background:linear-gradient(rgba(7,11,22,.88),rgba(7,11,22,0));}
+  .cragSvg{display:none;}
+  body.fieldOn #nav{background:#04060c;}
+  body.fieldOn .cragSvg{display:block;position:absolute;left:0;top:100%;width:100%;height:40px;pointer-events:none;}
+  #nav .name{letter-spacing:.22em;text-transform:uppercase;font-size:14.7px;color:#ece7d9;text-decoration:none;}
+  #nav .links a{margin-left:18px;font-size:15.3px;font-style:italic;color:#b9c0d0;text-decoration:none;}
+  #nav .links a:hover{color:#f2d68c;}
+
+  .view{display:none;min-height:100vh;}
+  .view.on{display:block;}
+
+  /* ---------- cover ---------- */
+  #cover{position:relative;overflow:hidden;}
+  #cover .bg{position:absolute;inset:0;background:url('assets/fence.jpg') center 5%/cover no-repeat;opacity:.95;}
+  #cover .bgMain{position:absolute;inset:0;background:url('assets/fence.jpg') center 8%/cover no-repeat;}
+  @media(min-width:700px){
+    #cover .bg{filter:blur(22px) brightness(.5);transform:scale(1.06);}
+    #cover .bgMain{background-size:85% auto;background-position:center 8%;}
+  }
+  #cover .veil{position:absolute;inset:0;background:linear-gradient(to bottom, rgba(7,11,22,.20), rgba(7,11,22,0) 30%, rgba(7,11,22,.52) 76%, rgba(7,11,22,.80));}
+  #coverStars{position:absolute;inset:0;}
+  #cover .inner{position:relative;z-index:3;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:90px 22px 8.5vh;}
+  #cover h1{font-size:clamp(34px,6.2vw,60px);font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#f7f2e4;text-shadow:0 2px 6px rgba(0,0,0,.85),0 4px 34px rgba(0,0,0,.9);}
+  #cover .titles{margin-top:12px;font-size:clamp(13.5px,1.9vw,17.5px);letter-spacing:.12em;color:#d6dce9;text-shadow:0 1px 4px rgba(0,0,0,.9),0 2px 18px rgba(0,0,0,.85);}
+  #cover .knownfor{margin-top:24px;max-width:640px;font-style:italic;font-size:clamp(18px,2.5vw,22.5px);line-height:1.55;color:#efe9d8;text-shadow:0 1px 4px rgba(0,0,0,.9),0 2px 18px rgba(0,0,0,.9);}
+  #cover .enter{margin-top:32px;display:flex;flex-direction:column;gap:14px;align-items:center;}
+  .btn{display:inline-block;padding:12px 26px;border:1px solid rgba(242,214,140,.65);border-radius:999px;color:#f2d68c;
+    text-decoration:none;font-size:15.5px;letter-spacing:.04em;background:rgba(10,14,26,.55);cursor:pointer;}
+  .btn:hover{background:rgba(242,214,140,.14);}
+  .btn.plain{border-color:rgba(185,192,208,.4);color:#b9c0d0;}
+  #cover .where{margin-top:calc(30px + 1vh);font-size:13.5px;letter-spacing:.18em;color:#8b94a9;text-transform:uppercase;}
+  .basicsBtn{padding:15px 33px;font-size:19px;background:rgba(12,11,16,.47);box-shadow:0 0 26px rgba(242,214,140,.16),inset 0 0 12px rgba(242,214,140,.06);}
+  .fieldBtn{position:relative;display:inline-block;width:173px;height:46px;border-radius:999px;overflow:hidden;text-decoration:none;border:1px solid rgba(150,170,220,.5);background:radial-gradient(130% 170% at 30% 15%,#2a1a52 0%,#0e0a26 52%,#020204 100%);box-shadow:0 0 26px rgba(90,110,200,.20);-webkit-tap-highlight-color:transparent;}
+  .fbStars{position:absolute;inset:-8px;}
+  .fbS3{background-image:radial-gradient(.55px .55px at 9px 14px,#8f9cc0,transparent),radial-gradient(.5px .5px at 24px 30px,#aebadd,transparent),radial-gradient(.55px .55px at 37px 8px,#7e6bb0,transparent),radial-gradient(.5px .5px at 52px 24px,#8f9cc0,transparent),radial-gradient(.55px .55px at 66px 36px,#aebadd,transparent),radial-gradient(.5px .5px at 81px 12px,#8f9cc0,transparent),radial-gradient(.55px .55px at 94px 28px,#7e6bb0,transparent),radial-gradient(.5px .5px at 108px 18px,#aebadd,transparent),radial-gradient(.55px .55px at 123px 34px,#8f9cc0,transparent),radial-gradient(.5px .5px at 136px 10px,#aebadd,transparent),radial-gradient(.55px .55px at 150px 26px,#7e6bb0,transparent),radial-gradient(.5px .5px at 163px 16px,#8f9cc0,transparent),radial-gradient(.55px .55px at 177px 32px,#aebadd,transparent),radial-gradient(.5px .5px at 189px 12px,#8f9cc0,transparent);filter:blur(.5px);animation:fbTwkFar 7.83s ease-in-out infinite alternate,fbDriftFar 23s ease-in-out infinite alternate;}
+  .fbS1{background-image:radial-gradient(2.3px 2.3px at 88px 17px,#ffffff,transparent),radial-gradient(1.9px 1.9px at 33px 27px,#ffffff,transparent),radial-gradient(2px 2px at 152px 13px,#ffffff,transparent),radial-gradient(.8px .8px at 14px 10px,#fff,transparent),radial-gradient(.7px .7px at 30px 22px,#dfe8ff,transparent),radial-gradient(.9px .9px at 47px 8px,#ffeec9,transparent),radial-gradient(.7px .7px at 63px 26px,#fff,transparent),radial-gradient(.8px .8px at 79px 14px,#fff,transparent),radial-gradient(.7px .7px at 95px 28px,#dfe8ff,transparent),radial-gradient(.9px .9px at 112px 9px,#fff,transparent),radial-gradient(.7px .7px at 128px 20px,#ffeec9,transparent),radial-gradient(.8px .8px at 145px 12px,#fff,transparent),radial-gradient(.7px .7px at 160px 26px,#fff,transparent),radial-gradient(.8px .8px at 176px 16px,#dfe8ff,transparent),radial-gradient(.7px .7px at 190px 24px,#fff,transparent);animation:mpTwk 2.6s ease-in-out infinite alternate,fbDriftNear 11s ease-in-out infinite alternate;}
+  .fbS2{background-image:radial-gradient(.7px .7px at 22px 28px,#ffeec9,transparent),radial-gradient(.8px .8px at 39px 12px,#fff,transparent),radial-gradient(.7px .7px at 55px 30px,#fff,transparent),radial-gradient(.9px .9px at 71px 18px,#dfe8ff,transparent),radial-gradient(.7px .7px at 88px 8px,#fff,transparent),radial-gradient(.8px .8px at 104px 24px,#ffeec9,transparent),radial-gradient(.7px .7px at 120px 30px,#fff,transparent),radial-gradient(.8px .8px at 137px 10px,#fff,transparent),radial-gradient(.7px .7px at 152px 22px,#dfe8ff,transparent),radial-gradient(.9px .9px at 168px 28px,#fff,transparent),radial-gradient(.7px .7px at 183px 8px,#ffeec9,transparent),radial-gradient(.8px .8px at 197px 18px,#fff,transparent);animation:mpTwk 3.9s ease-in-out infinite alternate-reverse,fbDriftMid 17s ease-in-out infinite alternate;}
+  .fbGlow{position:absolute;inset:0;background:radial-gradient(60% 90% at 50% 55%,rgba(168,178,255,.36),rgba(124,92,246,.22) 52%,transparent 75%),radial-gradient(42% 70% at 76% 30%,rgba(150,80,220,.16),transparent 70%);animation:fbEbb 7.83s ease-in-out infinite alternate;}
+  @keyframes fbEbb{from{opacity:.35;}to{opacity:.85;}}
+  @keyframes mpTwk{from{opacity:.2;}to{opacity:1;}}
+  @keyframes fbTwkFar{from{opacity:.35;}to{opacity:.75;}}
+  @keyframes fbDriftNear{from{transform:translate(-3px,-1px);}to{transform:translate(3px,2px);}}
+  @keyframes fbDriftMid{from{transform:translate(2px,1px);}to{transform:translate(-2px,-2px);}}
+  @keyframes fbDriftFar{from{transform:translate(-1px,0);}to{transform:translate(1px,1px);}}
+  .fieldBtn:hover{filter:brightness(1.15);}
+  .fieldBtn:focus-visible{filter:brightness(1.25);outline:2px solid rgba(190,210,255,.85);outline-offset:3px;}
+
+  /* ---------- field ---------- */
+  #fieldView{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(2,4,12,.62) 0%,rgba(2,4,12,0) 24%),linear-gradient(180deg,#0a1329 0%,#070e20 30%,#050a16 62%,#04060f 100%);}
+  #dust{position:absolute;inset:0;z-index:0;}
+  #field{position:absolute;inset:0;z-index:2;cursor:crosshair;perspective:900px;}
+  .phrase{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:#aab4c8;background:none;border:none;
+    font-family:inherit;cursor:pointer;padding:2px 4px;will-change:transform,opacity;user-select:none;-webkit-user-select:none;}
+  .anchorWord{position:absolute;transform:translate(-50%,-50%);z-index:1;color:rgba(216,222,235,.32);letter-spacing:.3em;
+    text-transform:uppercase;white-space:nowrap;pointer-events:none;user-select:none;}
+  #fieldHead{position:absolute;top:78px;left:0;right:0;z-index:5;text-align:center;pointer-events:none;}
+  #fieldHead h2{font-size:clamp(20px,3vw,30px);font-weight:normal;letter-spacing:.22em;text-transform:uppercase;color:#ece7d9;animation:fieldPhase 6.5s ease-in-out infinite alternate;
+    text-shadow:0 0 22px rgba(7,11,22,.95);}
+  #fieldHead p{margin-top:5px;font-style:italic;font-size:clamp(12px,1.5vw,14.5px);color:#98a2b8;text-shadow:0 0 14px rgba(7,11,22,.95);}
+  #fieldHint{position:absolute;left:0;right:0;bottom:16px;z-index:5;text-align:center;font-style:italic;
+    font-size:clamp(11.5px,1.4vw,13.5px);color:#79839a;pointer-events:none;text-shadow:0 0 12px rgba(7,11,22,.95);}
+
+  @keyframes fieldPhase{from{opacity:.66;text-shadow:0 0 22px rgba(7,11,22,.95),0 0 10px rgba(236,231,217,.08);}to{opacity:1;text-shadow:0 0 22px rgba(7,11,22,.95),0 0 30px rgba(236,231,217,.30);}}
+
+  /* ---------- micro card ---------- */
+  #card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.86);width:min(480px,calc(100vw - 32px));
+    background:rgba(13,18,34,.97);border:1px solid rgba(242,214,140,.45);border-radius:14px;padding:20px 22px 16px;z-index:80;
+    opacity:0;pointer-events:none;transition:opacity .38s ease,transform .38s cubic-bezier(.22,1.36,.36,1),box-shadow .38s ease;
+    box-shadow:0 0 0 0 rgba(242,214,140,0),0 18px 50px rgba(0,0,0,.55);}
+  #card.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1);
+    box-shadow:0 0 90px 14px rgba(242,214,140,.20),0 18px 50px rgba(0,0,0,.55);}
+  /* the release door's closing hold: the card wears this outline
+     from the warning until he has departed and the close completes */
+  #card.retiring{ outline:1px dashed rgba(240,201,90,.8); outline-offset:4px;}
+  #card{cursor:pointer;}
+  #card h3{font-size:19px;font-weight:normal;color:#f2d68c;margin-bottom:8px;padding-right:26px;text-decoration:underline dotted rgba(242,214,140,.65);text-underline-offset:4px;}
+  #card p{font-size:14.5px;line-height:1.55;color:#ddd8ca;}
+  #card .more{display:inline-block;margin-top:13px;font-size:13.5px;font-style:italic;color:#f2d68c;text-decoration:none;border-bottom:1px dotted rgba(242,214,140,.6);cursor:pointer;background:none;border-top:none;border-left:none;border-right:none;padding:0;}
+  #cardClose{position:absolute;top:5px;right:8px;background:none;border:none;color:#98a2b8;font-size:19px;cursor:pointer;padding:6px 10px;}
+
+  /* ---------- rooms ---------- */
+  .roomWrap{max-width:760px;margin:0 auto;padding:110px 22px 70px;}
+  .roomWrap .kick{font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:#98a2b8;}
+  .roomWrap h2{font-size:clamp(26px,4vw,36px);font-weight:normal;color:#f4efe2;margin:10px 0 6px;}
+  .roomWrap .sub{font-style:italic;color:#c8cfdd;font-size:16.5px;margin-bottom:22px;}
+  .roomWrap img.hero{width:100%;max-height:340px;object-fit:cover;border-radius:10px;margin:8px 0 26px;opacity:.92;}
+  .roomWrap p{font-size:16.5px;line-height:1.68;color:#ddd8ca;margin-bottom:16px;}
+  .roomWrap h4{font-weight:normal;font-style:italic;color:#f2d68c;font-size:17.5px;margin:26px 0 8px;}
+  .roomWrap ul{margin:0 0 16px 20px;}
+  .roomWrap li{font-size:16px;line-height:1.6;color:#ddd8ca;margin-bottom:5px;}
+  .waysIn{display:flex;flex-wrap:wrap;gap:9px;margin:6px 0 20px;}
+  .waysIn button{background:rgba(16,22,40,.85);border:1px solid rgba(217,210,192,.3);border-radius:999px;color:#d9d2c0;
+    font-size:13.5px;padding:10px 15px;cursor:pointer;}
+  .waysIn button:hover{border-color:rgba(242,214,140,.8);color:#f2d68c;}
+  .reach{margin-top:34px;border-top:1px solid rgba(217,210,192,.22);padding-top:20px;}
+  .reach p{font-size:15.5px;}
+  .reach .big{font-size:17.5px;color:#f4efe2;}
+  .sideways{margin-top:26px;font-style:italic;font-size:14.5px;color:#98a2b8;}
+  .sideways a{color:#b9c0d0;}
+
+  /* ---------- everything / about ---------- */
+  .pageWrap{max-width:820px;margin:0 auto;padding:110px 22px 70px;}
+  .pageWrap h2{font-size:clamp(24px,3.6vw,32px);font-weight:normal;color:#f4efe2;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px;}
+  .pageWrap .lede{font-style:italic;color:#c8cfdd;margin-bottom:10px;font-size:16px;}
+  .pageWrap h3{font-weight:normal;font-size:25px;letter-spacing:.03em;color:#f2d68c;margin:38px 0 12px;}
+  .pageWrap h3 a{color:#f2d68c;text-decoration:none;border-bottom:1px dotted rgba(242,214,140,.5);}
+  .pageWrap .phr{display:inline-block;margin:0 14px 9px 0;font-size:15.5px;color:#d9d2c0;text-decoration:none;border-bottom:1px dotted rgba(217,210,192,.35);cursor:pointer;background:none;border-top:none;border-left:none;border-right:none;padding:7px 2px;}
+  .pageWrap .phr:hover{color:#f2d68c;}
+  .pageWrap p{font-size:16.5px;line-height:1.68;color:#ddd8ca;margin-bottom:16px;}
+  .pageWrap img.hero{width:100%;max-height:360px;object-fit:cover;border-radius:10px;margin:10px 0 24px;}
+  #draftTag{position:fixed;bottom:14px;right:16px;z-index:90;font-size:10.5px;letter-spacing:.16em;color:#79839a;
+    border:1px solid rgba(121,131,154,.4);border-radius:999px;padding:5px 10px;background:rgba(16,22,40,.7);}
+
+  /* ---------- light rooms: possibility, crystallized ---------- */
+  #roomView,#everythingView,#aboutView,#basicsView{background:linear-gradient(180deg,#faf2df,#f5e7cb 55%,#efdcba);color:#2e2119;}
+  #aboutView .pageWrap img.hero{width:min(300px,100%);height:auto;max-height:470px;object-fit:contain;display:block;margin:12px auto 22px;}
+  @media(min-width:760px){ #aboutView .pageWrap img.hero{float:right;margin:6px 0 18px 26px;} #aboutView .pageWrap .reach{clear:both;} }
+  #roomView img,#basicsView img,#aboutView img,#everythingView img{cursor:zoom-in;}
+  #lightbox{position:fixed;inset:0;z-index:200;background:rgba(4,5,10,.93);display:flex;align-items:center;justify-content:center;}
+  #lightbox[hidden]{display:none;}
+  #lbImg{max-width:92vw;max-height:86vh;border-radius:8px;box-shadow:0 24px 80px rgba(0,0,0,.6);cursor:pointer;}
+  .lbBtn{position:absolute;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#f3e9d2;width:46px;height:46px;border-radius:50%;font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .lbBtn:hover{background:rgba(255,255,255,.2);}
+  #lbClose{top:18px;right:18px;} #lbPrev{left:14px;top:50%;transform:translateY(-50%);} #lbNext{right:14px;top:50%;transform:translateY(-50%);}
+  #roomView .roomWrap h2,#everythingView .pageWrap h2,#aboutView .pageWrap h2,#basicsView .pageWrap h2{color:#33231a;}
+  .roomWrap .kick{color:#a05a2c;}
+  #roomView .roomWrap .sub,#everythingView .pageWrap .lede,#aboutView .pageWrap .lede,#basicsView .pageWrap .lede{color:#71563c;}
+  #roomView .roomWrap p,#roomView .roomWrap li,#everythingView .pageWrap p,#aboutView .pageWrap p,#basicsView .pageWrap p{color:#41321f;}
+  #roomView .roomWrap h4{color:#b3541e;}
+  #roomView .roomWrap img.hero{opacity:1;box-shadow:0 10px 34px rgba(90,55,15,.25);}
+  #everythingView .pageWrap img.hero,#aboutView .pageWrap img.hero,#basicsView .pageWrap img.hero{box-shadow:0 10px 34px rgba(90,55,15,.22);}
+  #roomView .waysIn button{background:rgba(255,252,244,.85);border-color:rgba(122,84,40,.45);color:#5a4028;}
+  #roomView .waysIn button:hover{border-color:#b3541e;color:#b3541e;}
+  #roomView .reach,#everythingView .reach,#aboutView .reach,#basicsView .reach{border-top-color:rgba(122,84,40,.35);}
+  #roomView .reach .big,#everythingView .reach .big,#aboutView .reach .big,#basicsView .reach .big{color:#33231a;}
+  #roomView a,#everythingView a,#aboutView a,#basicsView a{color:#9a4a12;}
+  #roomView .sideways{color:#8a6c4c;} #roomView .sideways a{color:#9a4a12;}
+  #everythingView .pageWrap h3{color:#8a3c0c;} #everythingView .pageWrap h3 a{color:#8a3c0c;border-bottom-color:rgba(154,74,18,.5);}
+  #everythingView .pageWrap .phr{color:#5a4632;border-bottom-color:rgba(122,84,40,.4);}
+  #everythingView .pageWrap .phr:hover{color:#b3541e;}
+  body.lightnav #nav{background:linear-gradient(rgba(250,242,223,.94),rgba(250,242,223,0));}
+  body.lightnav #nav .name{color:#4a3220;}
+  body.lightnav #nav .links a{color:#7a5a38;}
+  body.lightnav #nav .links a:hover{color:#b3541e;}
+  /* ---------- basics ---------- */
+  .hireCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;margin:22px 0 8px;}
+  .hireCard{display:block;background:rgba(255,252,244,.9);border:1px solid rgba(122,84,40,.35);border-radius:12px;overflow:hidden;text-decoration:none;box-shadow:0 6px 22px rgba(90,55,15,.13);}
+  .hireCard img{width:100%;height:130px;object-fit:cover;display:block;}
+  .hireCard .hc{padding:13px 16px 15px;}
+  .hireCard h4{font-weight:normal;font-size:19px;color:#8a3c0c;margin-bottom:4px;}
+  .hireCard p{font-size:14.5px;line-height:1.5;color:#5a4632;margin:0;}
+  .hireCard .go{display:inline-block;margin-top:9px;font-style:italic;font-size:13.5px;color:#b3541e;}
+  .albumBox{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;background:rgba(255,252,244,.9);border:1px solid rgba(122,84,40,.35);border-radius:12px;padding:18px;margin:14px 0 6px;box-shadow:0 6px 22px rgba(90,55,15,.13);}
+  .albumBox img{width:150px;height:150px;object-fit:cover;border-radius:8px;}
+  .albumBox .tracks{flex:1;min-width:240px;}
+  .albumBox .trk{margin-bottom:12px;}
+  .albumBox .trk .tt{font-size:15.5px;color:#41321f;margin-bottom:4px;}
+  .albumBox audio{width:100%;height:34px;}
+  .companyRow{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 14px;margin:8px 0 4px;}
+  .companyCard{flex:0 0 168px;background:rgba(255,252,244,.9);border:1px solid rgba(122,84,40,.3);border-radius:10px;overflow:hidden;}
+  .companyCard img{width:100%;height:110px;object-fit:cover;display:block;}
+  .companyCard .cn{padding:9px 12px;font-size:14.5px;color:#41321f;}
+  .companyNote{font-style:italic;color:#7a5a38;font-size:14.5px;margin:-4px 0 12px;}
+  .photoStrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 6px;}
+  .photoStrip img{width:100%;height:150px;object-fit:cover;border-radius:8px;display:block;}
+  .basicsSec{font-weight:normal;font-size:23px;color:#8a3c0c;margin:36px 0 6px;}
+  .vidWrap{position:relative;padding-top:56.25%;margin:8px 0 20px;}
+  .vidWrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px;box-shadow:0 10px 30px rgba(90,55,15,.22);}
+  .vidWrap video{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px;object-fit:cover;background:#000;box-shadow:0 10px 30px rgba(90,55,15,.22);}
+  #fieldView{touch-action:none;}
+  @media (max-width:640px){ .anchorWord{color:rgba(216,222,235,.41);} }
+  /* PORTAL */
+  #portalView{position:relative;overflow:hidden;background:#060809 url('assets/portal-poster.jpg') center/cover no-repeat;}
+  #portalView .pVid{position:absolute;inset:0;}
+  #portalView .pVid video{width:100%;height:100%;object-fit:cover;display:block;}
+  #portalView .pVeil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%, rgba(4,8,10,0) 30%, rgba(4,8,10,.38) 78%, rgba(3,6,8,.72) 100%),linear-gradient(rgba(4,8,10,.20), rgba(4,8,10,0) 30%, rgba(4,8,10,0) 62%, rgba(4,8,10,.45));}
+  #portalView .pFrame{position:absolute;inset:16px;border:1px solid rgba(240,246,250,.34);outline:1px solid rgba(240,246,250,.12);outline-offset:5px;pointer-events:none;}
+  #portalView .pInner{position:relative;z-index:3;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:0 20px 11vh;}
+  #portalView .pKick{font-size:11.5px;letter-spacing:.42em;text-transform:uppercase;color:rgba(233,240,246,.85);text-shadow:0 1px 8px rgba(0,0,0,.8);margin-bottom:14px;text-indent:.42em;}
+  #portalView h1{font-weight:600;font-size:clamp(34px,6vw,58px);color:#fbfdff;text-shadow:0 2px 6px rgba(0,0,0,.75),0 4px 34px rgba(0,0,0,.8);letter-spacing:.01em;}
+  #portalView .pTitles{margin-top:10px;font-size:clamp(12.5px,1.8vw,16.5px);letter-spacing:.12em;color:#e3ebf2;text-shadow:0 1px 4px rgba(0,0,0,.9),0 2px 18px rgba(0,0,0,.85);}
+  #portalView .pEnter{margin-top:34px;display:inline-block;font-size:17px;letter-spacing:.30em;text-indent:.30em;text-transform:uppercase;color:#fdfefe;text-decoration:none;padding:15px 40px;border:1px solid rgba(244,249,252,.75);background:rgba(10,16,20,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 0 0 1px rgba(255,255,255,.10) inset,0 0 26px rgba(190,220,240,.18);transition:all .35s ease;}
+  #portalView .pEnter:hover{background:rgba(240,248,252,.16);box-shadow:0 0 0 1px rgba(255,255,255,.22) inset,0 0 40px rgba(190,220,240,.35);}
+  body.portalOn #nav{display:none;}
+  body.cardOn #nav{display:none;}
+  #fieldView{cursor:none;}
+  #card{cursor:auto;}
+  #cardView{position:relative;overflow:hidden;perspective:1200px;background:radial-gradient(ellipse at 50% 36%, #111a22 0%, #060809 60%, #030409 100%);min-height:100vh;min-height:100svh;align-items:center;justify-content:center;}
+  #cardView.on{display:flex;}
+  .bizCard{position:relative;width:min(580px,92vw);background:linear-gradient(135deg,#141c24,#0a0e13 60%,#0d1219);border:1px solid rgba(240,220,170,.30);border-radius:14px;overflow:hidden;display:flex;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 46px rgba(190,160,90,.10),0 0 110px rgba(139,92,246,.30),0 0 230px rgba(109,40,217,.17);z-index:2;transform-origin:center center;animation:cardSway 10.35s ease-in-out infinite;will-change:transform;}
+  @keyframes cardSway{0%{transform:rotateY(-15deg);}50%{transform:rotateY(15deg);}100%{transform:rotateY(-15deg);}}
+  .cardHaze{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;}
+  .cardHaze i{position:absolute;display:block;border-radius:50%;}
+  .hz1{width:min(660px,130vw);height:min(660px,130vw);left:50%;top:47%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(124,58,237,.36),rgba(109,40,217,.15) 55%,transparent 72%);filter:blur(46px);animation:hazeA 9s ease-in-out infinite alternate;}
+  .hz2{width:min(430px,90vw);height:min(430px,90vw);left:57%;top:39%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(192,38,211,.21),transparent 70%);filter:blur(52px);animation:hazeB 13s ease-in-out infinite alternate;}
+  .hz3{width:min(540px,110vw);height:min(540px,110vw);left:43%;top:59%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(79,70,229,.22),transparent 70%);filter:blur(56px);animation:hazeC 11s ease-in-out infinite alternate;}
+  @keyframes hazeA{from{transform:translate(-50%,-50%) scale(1);opacity:.85;}to{transform:translate(-50%,-50%) scale(1.09);opacity:1;}}
+  @keyframes hazeB{from{transform:translate(-54%,-47%);}to{transform:translate(-46%,-53%);}}
+  @keyframes hazeC{from{transform:translate(-47%,-53%);}to{transform:translate(-53%,-46%);}}
+  .cardHaze b{position:absolute;width:2.5px;height:2.5px;border-radius:50%;background:#e9d5ff;opacity:.25;animation:speckT 3.4s ease-in-out infinite alternate;}
+  @keyframes speckT{from{opacity:.08;}to{opacity:.55;}}
+  .bcPhotoWrap{width:42%;min-height:330px;overflow:hidden;flex:none;}
+  .bcPhoto{width:100%;height:100%;object-fit:cover;object-position:center 16%;display:block;}
+  .bcBreatheWrap{position:relative;width:100%;height:100%;animation:bcBreathe 14s ease-in-out infinite alternate;}
+  @keyframes bcBreathe{from{transform:scale(1);}to{transform:scale(1.055);}}
+  .bcBody{flex:1;padding:30px 28px 26px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2;}
+  .bcName{font-size:31px;font-weight:600;color:#f7efdb;letter-spacing:.01em;line-height:1.12;}
+  .bcTitles{margin-top:11px;font-size:12.5px;letter-spacing:.13em;line-height:1.75;color:#d8c491;text-transform:uppercase;}
+  .bcLoc{margin-top:13px;font-size:14px;color:rgba(238,240,244,.72);letter-spacing:.06em;}
+  .bcMail{margin-top:20px;font-size:14.5px;color:#f0d9a0;text-decoration:none;align-self:flex-start;}
+  .bcMail:hover{color:#ffe9b8;}
+  .bcDoor{--prox:0;margin-top:28px;display:flex;flex-direction:column;align-items:center;gap:9px;text-decoration:none;align-self:flex-start;}
+  .bcDoorFrame{position:relative;display:block;width:150px;height:58px;border:1px solid rgba(255,220,150,.38);border-radius:29px 29px 4px 4px;animation:doorHalo 4.6s ease-in-out infinite alternate;}border:1px solid rgba(240,220,170,calc(.35 + var(--prox)*.6));outline:1px solid rgba(240,220,170,calc(.14 + var(--prox)*.3));outline-offset:3px;border-radius:17px 17px 3px 3px;background:linear-gradient(180deg,rgba(255,214,140,calc(.20 + var(--prox)*.45)),rgba(140,90,30,calc(.10 + var(--prox)*.2)));box-shadow:0 0 calc(10px + var(--prox)*30px) rgba(240,205,130,calc(.16 + var(--prox)*.5)),inset 0 0 12px rgba(255,220,150,calc(.12 + var(--prox)*.3));transition:box-shadow .25s ease;}
+  .bcDoorLabel{font-size:12.5px;letter-spacing:.44em;text-transform:none;width:auto;display:block;text-align:center;margin-right:-.44em;box-sizing:border-box;color:rgba(247,239,219,calc(.55 + var(--prox)*.45));transition:color .25s ease;}
+  .bcDoorGlow{display:block;width:100%;height:100%;border-radius:inherit;background:radial-gradient(ellipse at 50% 78%,rgba(255,226,160,.55),transparent 65%),linear-gradient(150deg,rgba(255,120,200,.20),rgba(120,200,255,.20) 55%,rgba(170,255,190,.16));animation:bcDoorBreathe 4.6s ease-in-out infinite alternate,doorHolo 10.35s ease-in-out infinite,doorShift 10.35s ease-in-out infinite;}
+  @keyframes doorHolo{0%{filter:hue-rotate(-38deg) saturate(1.15);}50%{filter:hue-rotate(38deg) saturate(1.3);}100%{filter:hue-rotate(-38deg) saturate(1.15);}}
+  @keyframes doorShift{0%{transform:translateX(-1.2px);}50%{transform:translateX(1.2px);}100%{transform:translateX(-1.2px);}}
+  .bcDoorDepth{position:absolute;inset:6px 9px;border:1px solid rgba(235,245,255,.55);border-radius:23px 23px 3px 3px;background:radial-gradient(ellipse at 50% 82%,rgba(160,220,255,.22),transparent 70%);animation:doorDepth 10.35s ease-in-out infinite;pointer-events:none;}
+  @keyframes doorDepth{0%{transform:translateX(-2.6px);}50%{transform:translateX(2.6px);}100%{transform:translateX(-2.6px);}}
+  .bcDoorFoil{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 22%,rgba(140,220,255,.30) 38%,rgba(255,150,220,.30) 52%,rgba(190,255,170,.26) 66%,transparent 84%);background-size:250% 100%;mix-blend-mode:screen;animation:doorFoil 10.35s ease-in-out infinite;pointer-events:none;}
+  @keyframes doorFoil{0%{background-position:92% 0;}50%{background-position:8% 0;}100%{background-position:92% 0;}}
+  @keyframes bcDoorBreathe{from{opacity:.28;}to{opacity:.95;}}
+  @keyframes doorHalo{from{filter:drop-shadow(0 0 3px rgba(240,205,130,.22));}to{filter:drop-shadow(0 0 13px rgba(240,205,130,.55));}}
+  .bcDoorFrame::before{content:"";position:absolute;inset:-1px;border:1px solid rgba(255,220,150,.45);border-radius:inherit;opacity:0;animation:doorRing 7.5s ease-out infinite;}
+  @keyframes doorRing{0%{transform:scale(1);opacity:.5;}32%{transform:scale(1.38);opacity:0;}100%{transform:scale(1.38);opacity:0;}}
+  .bcDoorFrame::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);width:66px;height:15px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,214,140,.42),transparent 70%);filter:blur(3px);animation:bcDoorBreathe 4.6s ease-in-out infinite alternate;}
+  .bcShine{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(115deg,transparent 32%,rgba(255,240,200,.13) 48%,rgba(255,255,255,.05) 52%,transparent 68%);background-size:260% 100%;animation:bcShine 10.35s ease-in-out infinite;}
+  @keyframes bcShine{0%{background-position:125% 0;}50%{background-position:-45% 0;}100%{background-position:125% 0;}}
+  .bcSpec{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(100deg,transparent 28%,rgba(255,246,220,.16) 50%,transparent 72%);background-size:230% 100%;mix-blend-mode:screen;animation:bcSpec 10.35s ease-in-out infinite;}
+  @keyframes bcSpec{0%,50%,100%{opacity:.12;background-position:64% 0;}25%,75%{opacity:.85;background-position:36% 0;}}
+  @media(max-width:560px){ .bizCard{flex-direction:column;} .bcPhotoWrap{width:100%;height:235px;min-height:0;} .bcBody{padding:24px 22px 22px;} .bcName{font-size:27px;} }
+  #bfly{position:fixed;left:0;top:0;width:62px;height:52px;margin:-23px 0 0 -31px;pointer-events:none;z-index:90;opacity:0;transition:opacity .45s ease;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35));will-change:transform;transform-origin:31px 26px;}
+  #bfly.on{opacity:.96;}
+  /* the photographic skin: layered specimen photographs, seated so
+     the frame's thorax anchor (50% 33.45%) lands on the body point,
+     as in the laboratory (monarch-photo: 1200x851 at 62px wide) */
+  #bfly .pskin{position:absolute;left:0;top:11.3px;width:62px;height:44px;pointer-events:none;}
+  #bfly .pskin img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;}
+  #bfly .pskin .wL,#bfly .pskin .wR{transform-box:border-box;}
+  /* the auric burst: a small purple halo that blooms at the animal
+     the moment its time becomes its own (the laboratory's layer) */
+  #auricBurst{position:fixed;left:0;top:0;width:180px;height:180px;margin:-90px 0 0 -90px;border-radius:50%;pointer-events:none;z-index:100;opacity:0;
+    background:radial-gradient(circle,rgba(190,150,255,0) 0%,rgba(178,132,255,.34) 42%,rgba(150,100,255,.15) 62%,rgba(150,100,255,0) 72%);}
+  @media (max-width:640px){ #portalView .pFrame{inset:10px;} #portalView .pInner{padding-bottom:9vh;} }
+  /* BASICS — lamplit cottage warmth (subtle pass, Nov 25) */
+  #basicsView{background:radial-gradient(1100px 480px at 50% -60px, rgba(255,193,105,.38), rgba(255,193,105,0) 62%),linear-gradient(180deg,#faeed4,#f4e1ba 55%,#eccd9f);}
+  #basicsView .pageWrap h2{color:#4a2c12;}
+  #basicsView .pageWrap h3{color:#7a4416;}
+  #basicsView .hireCard{border:1px solid rgba(166,98,32,.38);box-shadow:0 8px 26px rgba(150,84,18,.14);}
+  #basicsView .companyCard{border-color:rgba(166,98,32,.30);}
+  #basicsView .photoStrip img{box-shadow:0 4px 16px rgba(120,64,14,.20);}
+  /* BASICS all-media fold (backlog #18) */
+  .mediaFold{margin:24px 0 8px;background:rgba(255,252,244,.9);border:1px solid rgba(166,98,32,.38);border-radius:12px;padding:4px 18px 14px;box-shadow:0 8px 26px rgba(150,84,18,.14);}
+  .mediaFold summary{cursor:pointer;font-size:19.5px;color:#8a3c0c;padding:13px 0 8px;}
+  .mediaFold>p{font-size:15px;color:#5a4632;}
+  /* PHONE NAV REPAIR (Dec 6 pass): at phone width the name takes its own line and
+     the links take the next, so the two never interleave. Desktop is untouched. */
+  @media (max-width:640px){
+    #nav{flex-wrap:wrap;padding:10px 14px 9px;row-gap:2px;}
+    #nav .name{font-size:12.5px;letter-spacing:.18em;}
+    #nav .links{display:flex;flex-wrap:wrap;}
+    #nav .links a{margin-left:0;margin-right:15px;font-size:14.5px;padding:5px 0;}
+  }
+  /* ================= PASS 2 (Dec 9, 2026) ================= */
+  /* ---------- the wash: the crossing transition ---------- */
+  #wash{position:fixed;inset:0;z-index:300;pointer-events:none;opacity:0;background:#fff;}
+  #washSwell{position:fixed;inset:0;z-index:299;pointer-events:none;opacity:0;
+    background:radial-gradient(circle at var(--wx,50%) var(--wy,55%),rgba(255,246,220,.95) 0%,rgba(214,200,255,.55) 26%,rgba(140,120,220,0) 62%);}
+  /* ---------- the basics door: the lamplit register of the grammar ---------- */
+  .basicsBtn{position:relative;overflow:hidden;border-color:rgba(255,196,110,.55);color:#ffe1ae;
+    background:linear-gradient(160deg,rgba(74,44,18,.88),rgba(38,22,10,.92) 55%,rgba(24,13,6,.95));
+    box-shadow:0 0 26px rgba(255,170,80,.20),inset 0 0 18px rgba(255,180,90,.14);}
+  .basicsBtn:hover{background:linear-gradient(160deg,rgba(96,58,24,.9),rgba(48,28,12,.94) 55%,rgba(30,17,8,.96));}
+  .basicsBtn .lampGlow{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(70% 120% at 50% 88%,rgba(255,190,100,.5),rgba(255,150,60,.14) 55%,transparent 78%);
+    animation:fbEbb 7.83s ease-in-out infinite alternate;}
+  .basicsBtn .lampFoil{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+    background:linear-gradient(112deg,transparent 30%,rgba(255,170,90,.34) 44%,rgba(255,230,170,.42) 52%,rgba(190,120,255,.18) 62%,transparent 78%);
+    background-size:250% 100%;animation:doorFoil 11s ease-in-out infinite;}
+  .basicsBtn .bt{position:relative;z-index:1;}
+  /* ---------- the field door: the hologram button ---------- */
+  .fieldBtn .fbWords{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
+    font-size:14.5px;letter-spacing:.24em;text-transform:lowercase;white-space:nowrap;padding-left:.24em;
+    color:transparent;-webkit-background-clip:text;background-clip:text;
+    background-image:linear-gradient(100deg,rgba(190,205,255,.30) 18%,rgba(220,232,255,.98) 42%,rgba(255,244,214,1) 50%,rgba(196,160,255,.95) 58%,rgba(190,205,255,.30) 82%);
+    background-size:280% 100%;background-position:calc(120% - var(--sweep,0)*140%) 0;
+    opacity:var(--wop,0);filter:drop-shadow(0 0 6px rgba(190,200,255,.0));}
+  .fieldBtn .fbHaze{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:var(--wop,0);
+    background:radial-gradient(60% 90% at calc(14% + var(--sweep,0)*72%) 50%,rgba(210,220,255,.5),transparent 70%);}
+  /* ---------- the field: pillars barely there, stardust at the edges ---------- */
+  .anchorWord{color:rgba(206,214,238,.13);text-shadow:0 0 9px rgba(150,140,220,.20),0 0 2px rgba(220,226,255,.25);
+    animation:anchorTw 7.83s ease-in-out infinite alternate;}
+  @keyframes anchorTw{from{opacity:.72;}to{opacity:1;}}
+  /* ---------- the bowl-rim hill ---------- */
+  #hillSvg{position:absolute;left:0;right:0;bottom:0;width:100%;height:64px;z-index:1;pointer-events:none;}
+  /* ---------- the box, as a pearl: the charge carried by its sheen ---------- */
+  #card{border-color:rgba(240,220,180,.5);background:rgba(16,15,26,.97);overflow:hidden;}
+  #card::before{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.5;
+    background:linear-gradient(115deg,transparent 30%,rgba(150,220,255,.16) 44%,rgba(255,170,220,.16) 54%,rgba(190,255,180,.12) 64%,transparent 80%);
+    background-size:250% 100%;animation:doorFoil 13s ease-in-out infinite;}
+  #card h3{text-decoration:none;color:#f4e8c8;}
+  #card .more{font-size:14.5px;}
+  /* ---------- rooms: an arrival, and something moving ---------- */
+  .roomWrap>*{animation:roomIn .9s cubic-bezier(.22,.9,.3,1) both;}
+  .roomWrap>*:nth-child(2){animation-delay:.07s;} .roomWrap>*:nth-child(3){animation-delay:.14s;}
+  .roomWrap>*:nth-child(4){animation-delay:.21s;} .roomWrap>*:nth-child(5){animation-delay:.28s;}
+  .roomWrap>*:nth-child(6){animation-delay:.35s;} .roomWrap>*:nth-child(n+7){animation-delay:.42s;}
+  @keyframes roomIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+  .roomWrap img.hero{animation:heroDrift 26s ease-in-out infinite alternate;}
+  @keyframes heroDrift{from{transform:scale(1);}to{transform:scale(1.05) translate(-.6%,-.8%);}}
+  /* ---------- the portal's Enter: the grammar, in the water register ---------- */
+  #portalView .pEnter{position:relative;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14) inset,0 0 44px rgba(170,215,255,.4),0 0 110px rgba(140,110,255,.22);
+    animation:pEnterPulse 7.83s ease-in-out infinite alternate;}
+  @keyframes pEnterPulse{from{box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 0 30px rgba(170,215,255,.28),0 0 80px rgba(140,110,255,.15);}to{box-shadow:0 0 0 1px rgba(255,255,255,.2) inset,0 0 54px rgba(170,215,255,.5),0 0 130px rgba(140,110,255,.28);}}
+  #portalView .pEnter::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+    background:linear-gradient(112deg,transparent 30%,rgba(170,225,255,.4) 46%,rgba(255,190,230,.34) 56%,transparent 74%);
+    background-size:250% 100%;animation:doorFoil 10.35s ease-in-out infinite;}
+  @media (prefers-reduced-motion: reduce){
+    .roomWrap>*,.roomWrap img.hero,#portalView .pEnter,.basicsBtn .lampFoil,#card::before{animation:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a class="name" href="#cover">Gregory Alexander</a>
+  <div class="links">
+    <a href="#field">The field</a><a href="#basics">The basics</a><a href="mailto:gregalexanderheartsyou@gmail.com">Contact</a>
+  </div>
+
+  <svg class="cragSvg" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L1440,0 L1440,4.6 L1434,4.3 L1428,4.1 L1422,4 L1416,3.9 L1410,3.8 L1404,3.9 L1398,4.3 L1392,4.4 L1386,4.4 L1380,4.8 L1374,5.1 L1368,5.4 L1362,5.5 L1356,5.7 L1350,5.8 L1344,5.6 L1338,5.5 L1332,5.2 L1326,5.5 L1320,5.8 L1314,5.6 L1308,5.6 L1302,5.8 L1296,6 L1290,6.3 L1284,6.3 L1278,5.9 L1272,6 L1266,6.3 L1260,6.2 L1254,6.1 L1248,6 L1242,6 L1236,6.2 L1230,6.4 L1224,6.8 L1218,7 L1212,6.9 L1206,7 L1200,7.3 L1194,7.1 L1188,6.9 L1182,6.9 L1176,6.8 L1170,6.7 L1164,6.7 L1158,7 L1152,6.9 L1146,6.4 L1140,6.2 L1134,6 L1128,6 L1122,5.9 L1116,5.6 L1110,5.4 L1104,5.3 L1098,5.4 L1092,6 L1086,6.2 L1080,6 L1074,6.1 L1068,6.5 L1062,6.4 L1056,6.3 L1050,6.3 L1044,6.4 L1038,6.4 L1032,6.5 L1026,6.8 L1020,7 L1014,7.3 L1008,7.3 L1002,7 L996,7 L990,7.1 L984,7.4 L978,7.7 L972,7.4 L966,7.4 L960,7.6 L954,7.9 L948,8.7 L942,8.9 L936,9 L930,9 L924,9 L918,9.7 L912,10.2 L906,10.4 L900,10.5 L894,10.7 L888,10.7 L882,10.4 L876,10.4 L870,10.5 L864,10.4 L858,10.3 L852,9.9 L846,9.5 L840,9.2 L834,9 L828,8.8 L822,8.7 L816,8.3 L810,8.3 L804,8.3 L798,8 L792,7.7 L786,8.1 L780,8.4 L774,8 L768,7.9 L762,8.3 L756,8.3 L750,8.2 L744,8.1 L738,8.1 L732,7.8 L726,7.5 L720,7.5 L714,7.6 L708,7.2 L702,7.2 L696,7.4 L690,7.5 L684,7.8 L678,7.9 L672,8 L666,7.9 L660,7.8 L654,7.9 L648,8 L642,7.8 L636,7.6 L630,7.3 L624,7.2 L618,7.3 L612,7.1 L606,6.9 L600,7.1 L594,7.3 L588,7.4 L582,7.4 L576,7.4 L570,7.3 L564,7.4 L558,7.6 L552,8 L546,7.9 L540,7.5 L534,7.5 L528,7.4 L522,7.5 L516,7.4 L510,6.9 L504,6.6 L498,7 L492,6.8 L486,6 L480,5.6 L474,5.1 L468,4.8 L462,4.5 L456,4.4 L450,4.4 L444,4.7 L438,5 L432,5 L426,5.3 L420,5.7 L414,6 L408,6.5 L402,6.4 L396,6.3 L390,6.1 L384,6 L378,6.4 L372,6.6 L366,6.6 L360,6.5 L354,6.1 L348,6 L342,6 L336,5.8 L330,5.5 L324,5.6 L318,5.6 L312,5.6 L306,5.7 L300,6.1 L294,6.3 L288,6.5 L282,6.6 L276,6.6 L270,6.7 L264,6.7 L258,7 L252,7.3 L246,7.1 L240,7.1 L234,7.1 L228,7.2 L222,7.4 L216,7.2 L210,7 L204,6.6 L198,6.1 L192,5.8 L186,5.6 L180,5.4 L174,5.3 L168,5.7 L162,5.6 L156,4.8 L150,4.5 L144,4.3 L138,4.2 L132,4.2 L126,4.1 L120,4 L114,3.7 L108,3.6 L102,3.8 L96,3.9 L90,3.7 L84,3.7 L78,3.6 L72,4.1 L66,4.9 L60,5.1 L54,5.4 L48,6 L42,6.3 L36,6.2 L30,6.1 L24,5.8 L18,5.8 L12,6.1 L6,6 L0,5.9 Z" fill="#0a1428"/><path d="M0,0 L1440,0 L1440,28.5 L1434,28 L1428,27.9 L1422,28.6 L1416,28.6 L1410,28.2 L1404,28.3 L1398,29.1 L1392,28.6 L1386,28.1 L1380,26.3 L1374,24.8 L1368,25.2 L1362,25.1 L1356,24.9 L1350,24.8 L1344,25.3 L1338,25.2 L1332,24.8 L1326,24.6 L1320,24.2 L1314,23.8 L1308,23.3 L1302,21.8 L1296,21.2 L1290,22.1 L1284,23.1 L1278,24.5 L1272,25.4 L1266,25.8 L1260,26.5 L1254,26.7 L1248,26.2 L1242,25.7 L1236,27.1 L1230,27.3 L1224,25.9 L1218,25.2 L1212,25 L1206,23.7 L1200,21.7 L1194,20.9 L1188,20.2 L1182,17.6 L1176,15.7 L1170,16.6 L1164,17.1 L1158,17.2 L1152,17.1 L1146,16.3 L1140,16 L1134,15.7 L1128,16.4 L1122,17.6 L1116,16.3 L1110,15.5 L1104,16 L1098,16.8 L1092,18.3 L1086,19.5 L1080,20.6 L1074,21.4 L1068,22.6 L1062,22.7 L1056,22.2 L1050,21.6 L1044,20.7 L1038,19.7 L1032,18.8 L1026,17.5 L1020,17.3 L1014,18.1 L1008,18.2 L1002,18 L996,17.8 L990,17.4 L984,16.6 L978,15.8 L972,14.9 L966,14.1 L960,14 L954,13.4 L948,12.7 L942,12.1 L936,11.6 L930,10.9 L924,10.2 L918,9.7 L912,9.7 L906,9.4 L900,9.2 L894,9.3 L888,9.1 L882,8.7 L876,8.6 L870,8.8 L864,8.7 L858,8.6 L852,8.7 L846,8.9 L840,8.9 L834,8.9 L828,8.9 L822,9.2 L816,9.9 L810,10.3 L804,10.4 L798,10.5 L792,10.5 L786,10.9 L780,11.2 L774,11.1 L768,11 L762,10.5 L756,10.3 L750,9.9 L744,9.5 L738,9.1 L732,9 L726,9 L720,8.8 L714,8.6 L708,8.4 L702,8.2 L696,8.3 L690,8.1 L684,7.7 L678,7.6 L672,7.6 L666,7.8 L660,7.9 L654,7.9 L648,7.9 L642,7.7 L636,7.4 L630,7.2 L624,7 L618,7 L612,6.9 L606,7 L600,6.9 L594,6.8 L588,6.6 L582,6.5 L576,6.4 L570,6.4 L564,6.5 L558,6.5 L552,6.5 L546,6.9 L540,7.6 L534,7.7 L528,7.7 L522,7.3 L516,7.3 L510,8.2 L504,8.9 L498,8.8 L492,9.1 L486,9.4 L480,9.8 L474,10.3 L468,10.4 L462,10.5 L456,10.4 L450,10.6 L444,10.8 L438,11.4 L432,13.3 L426,14.1 L420,13.9 L414,14.5 L408,15.5 L402,16.6 L396,17.6 L390,19.4 L384,20.7 L378,20.4 L372,20 L366,18.9 L360,18.5 L354,18.4 L348,17.9 L342,17.9 L336,17.4 L330,17.1 L324,18.6 L318,20.2 L312,19.8 L306,20.5 L300,22.9 L294,23.9 L288,23 L282,24.5 L276,27.2 L270,28.3 L264,29.3 L258,29.5 L252,29.8 L246,29.6 L240,29.8 L234,30.8 L228,30.9 L222,30.1 L216,29.9 L210,30.4 L204,30.2 L198,30.2 L192,29 L186,28 L180,26.8 L174,25.8 L168,25.8 L162,25.3 L156,25 L150,24.9 L144,25.3 L138,24.4 L132,23.2 L126,22.9 L120,22.6 L114,21.9 L108,21.5 L102,21.3 L96,21.4 L90,21.6 L84,22.1 L78,23.2 L72,22.1 L66,20.4 L60,17.5 L54,14.8 L48,13.8 L42,12.7 L36,12.1 L30,11.5 L24,10.9 L18,10.7 L12,10.4 L6,11 L0,11.7 Z" fill="#010204"/></svg>
+</nav>
+
+<!-- PORTAL -->
+<section class="view" id="cardView">
+    <div class="cardHaze"><i class="hz1"></i><i class="hz2"></i><i class="hz3"></i><b style="left:38%;top:30%;animation-delay:.2s"></b><b style="left:61%;top:24%;animation-delay:1.1s"></b><b style="left:66%;top:58%;animation-delay:.6s"></b><b style="left:33%;top:64%;animation-delay:1.7s"></b><b style="left:52%;top:18%;animation-delay:2.3s"></b><b style="left:47%;top:74%;animation-delay:.9s"></b></div>
+  <div class="bizCard" id="bizCard" role="link" aria-label="Enter Gregory Alexander's site">
+    <div class="bcPhotoWrap"><div class="bcBreatheWrap"><img class="bcPhoto" src="assets/coy-card.jpg" alt="Gregory Alexander"></div></div>
+    <div class="bcBody">
+      <div class="bcName">Gregory Alexander</div>
+      <div class="bcTitles"><span style="white-space:nowrap">Musician</span> · <span style="white-space:nowrap">Interdisciplinary Artist</span> · <span style="white-space:nowrap">Teaching Artist</span> · <span style="white-space:nowrap">Coach</span> · <span style="white-space:nowrap">Facilitator</span></div>
+      <div class="bcLoc">Austin, Texas</div>
+      <a class="bcMail" href="mailto:gregalexanderheartsyou@gmail.com">gregalexanderheartsyou@gmail.com</a>
+      <a class="bcDoor" id="bcDoor" href="#portal" aria-label="Step through to the site"><span class="bcDoorFrame"><span class="bcDoorDepth"></span><span class="bcDoorGlow"></span><span class="bcDoorFoil"></span></span><span class="bcDoorLabel">Step through</span></a>
+    </div>
+    <div class="bcShine"></div>
+    <div class="bcSpec"></div>
+  </div>
+</section>
+<section class="view" id="portalView">
+  <div class="pVid"><video autoplay muted loop playsinline preload="auto" poster="assets/portal-poster.jpg"><source src="assets/portal-segment.mp4" type="video/mp4"></video></div>
+  <div class="pVeil"></div><div class="pFrame"></div>
+  <div class="pInner">
+    <a class="pEnter" href="#cover">Enter</a>
+  </div>
+</section>
+
+<!-- COVER -->
+<section class="view" id="cover">
+  <div class="bg"></div><div class="bgMain"></div><canvas id="coverStars"></canvas><div class="veil"></div>
+  <div class="inner">
+    <h1>Gregory Alexander</h1>
+    <div class="titles">Musician · Interdisciplinary Artist · Teaching Artist · Coach · Facilitator</div>
+    <p class="knownfor">Someone who sits with another person's creative process or creative identity, and helps make it more alive.</p>
+    <div class="enter">
+      <a class="btn basicsBtn" href="#basics"><span class="lampGlow"></span><span class="lampFoil"></span><span class="bt">The Basics</span></a>
+      <a class="fieldBtn" id="fieldBtn" href="#field" aria-label="Enter the field"><span class="fbStars fbS3"></span><span class="fbStars fbS1"></span><span class="fbStars fbS2"></span><span class="fbGlow"></span><span class="fbHaze"></span><span class="fbWords" aria-hidden="true">enter the field</span></a>
+    </div>
+    <div class="where">Austin, Texas</div>
+  </div>
+</section>
+
+<!-- FIELD -->
+<section class="view" id="fieldView">
+<div id="bfly"><div class="skin pskin" data-skin="monarch-photo"><img class="wL" style="transform-origin:50% 33.45%" src="assets/photo-monarch-l.png" alt=""><img class="wR" style="transform-origin:50% 33.45%" src="assets/photo-monarch-r.png" alt=""><img src="assets/photo-monarch-b.png" alt="Monarch butterfly specimen photograph"></div></div>
+<div id="auricBurst" aria-hidden="true"></div>
+  <canvas id="dust"></canvas>
+  <div id="field"></div>
+  <svg id="hillSvg" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0,48.9 L36,50.3 L72,50.1 L108,51.8 L144,52.3 L180,53.8 L216,54.6 L252,55 L288,55.7 L324,55.8 L360,56.1 L396,56.5 L432,57.1 L468,56.8 L504,58.2 L540,57.7 L576,57.7 L612,58.9 L648,58.2 L684,59.1 L720,58.9 L756,58.6 L792,58.5 L828,58.1 L864,57.8 L900,57.3 L936,56.4 L972,55.9 L1008,55.1 L1044,54.7 L1080,53.3 L1116,53.7 L1152,53.5 L1188,51.5 L1224,52.1 L1260,50.4 L1296,49.6 L1332,49.5 L1368,47.7 L1404,48.4 L1440,45.8 L1440,64 L0,64 Z" fill="#2a1a0e" opacity="0.55"/><path d="M0,43.3 L24,43.4 L48,45.4 L72,46.1 L96,46.8 L120,47 L144,46.9 L168,48.8 L192,49.4 L216,51.1 L240,51.7 L264,51.3 L288,52.9 L312,52.6 L336,54.5 L360,53.5 L384,54 L408,55.2 L432,57.2 L456,57.1 L480,58.2 L504,58.3 L528,59.2 L552,58.9 L576,60 L600,60.6 L624,59.6 L648,61.4 L672,61.5 L696,61.5 L720,61.2 L744,61.5 L768,61.2 L792,61.2 L816,61.5 L840,60.8 L864,60.9 L888,59.8 L912,59.7 L936,58.9 L960,58.3 L984,57.6 L1008,57.3 L1032,57.7 L1056,55.9 L1080,57 L1104,54.7 L1128,55.6 L1152,54.7 L1176,53.7 L1200,53.6 L1224,52.9 L1248,50.4 L1272,50.6 L1296,50.3 L1320,48.7 L1344,48 L1368,47.7 L1392,45.5 L1416,45.1 L1440,43.8 L1440,64 L0,64 Z" fill="#170f09"/></svg>
+</section>
+
+<!-- ROOM (filled by script) -->
+<section class="view" id="roomView"><div class="roomWrap" id="roomWrap"></div></section>
+
+<!-- BASICS -->
+<section class="view" id="basicsView"><div class="pageWrap basicsWrap">
+  <h2>The basics</h2>
+  <p class="lede">The straightforward page: what he does, what it sounds like, and how to hire him.</p>
+  <h3 class="basicsSec">Here&rsquo;s me</h3>
+  <p>Gregory Alexander is a creative facilitator, interdisciplinary artist, and devotee of the improvised moment. A singer and multi-instrumentalist described as a &ldquo;deeply gifted vocalist&rdquo; and &ldquo;magician,&rdquo; he co-creates Austin&rsquo;s quarterly Community Singing Rituals, accompanies dancers and storytellers with live improvised music, and is currently music-directing Sarah Bentley&rsquo;s Impermanence album project. His play spans theater, dance, ceremony, and performance art, with an emphasis on helping people explore confidence, creativity, collaboration, and authentic expression.</p>
+  <img class="hero" src="assets/rockwood.jpg" alt="Gregory Alexander live at Rockwood Music Hall">
+  <div class="hireCards">
+    <a class="hireCard" href="#room/study"><img src="assets/piano.jpg" alt=""><div class="hc"><h4>Lessons &amp; coaching</h4><p>Piano, voice, guitar, songwriting. Starting at $60/hour, times arranged individually.</p><span class="go">Ask about lessons →</span></div></a>
+    <a class="hireCard" href="#room/ceremony"><img src="assets/melodica.jpg" alt=""><div class="hc"><h4>Weddings &amp; ceremonies</h4><p>From improvising something beautiful while the bride walks down the aisle, to music-directing the whole day.</p><span class="go">Plan the music →</span></div></a>
+    <a class="hireCard" href="#room/stage"><img src="assets/barika.jpg" alt=""><div class="hc"><h4>Stages &amp; sessions</h4><p>Performance, accompaniment, music direction, and session playing on your record.</p><span class="go">Check availability →</span></div></a>
+  </div>
+  <p style="font-style:italic;color:#7a5a38;margin:2px 0 6px;">And the other ways in: <a href="#room/create">make something together</a> · <a href="#room/listen">listen &amp; watch</a> · <a href="#room/studio">in the studio</a></p>
+  <p style="font-style:italic;color:#7a5a38;margin:2px 0 6px;">And, for fun: <a href="assets/Gregory-Alexander-Resume.pdf" target="_blank" rel="noopener">the r&eacute;sum&eacute; (PDF)</a>.</p>
+  <h3 class="basicsSec">Hear him: Any Day</h3>
+  <p>Greg Alexander sings the songs of Ryan Fauber. Press play.</p>
+  <div class="albumBox">
+    <img src="assets/album.jpg" alt="Any Day album cover">
+    <div class="tracks">
+      <div class="trk"><div class="tt">Are You With Me</div><audio controls preload="none" src="assets/anyday-are-you-with-me.mp3"></audio></div>
+      <div class="trk"><div class="tt">Heart of the Matter</div><audio controls preload="none" src="assets/anyday-heart-of-the-matter.mp3"></audio></div>
+      <div class="trk"><div class="tt">I'm Letting You Go</div><audio controls preload="none" src="assets/anyday-letting-you-go.mp3"></audio></div>
+    </div>
+  </div>
+  <details class="mediaFold"><summary>All media, in one place</summary>
+    <p>The recordings and clips that live elsewhere on the site, gathered behind one opener: the Pirate songs from the listening room, and the one-take woods video.</p>
+    <div class="albumBox"><img src="assets/pirate.jpg" alt="The Absent-Minded Pirate artwork"><div class="tracks">
+      <div class="trk"><div class="tt">I Wanna Be Yours, from The Absent-Minded Pirate (written by Billy Lucas)</div><audio controls preload="none" src="assets/pirate-i-wanna-be-yours.mp3"></audio></div>
+      <div class="trk"><div class="tt">Dear Ida Mae, from The Absent-Minded Pirate (written by Billy Lucas)</div><audio controls preload="none" src="assets/pirate-dear-ida-mae.mp3"></audio></div>
+    </div></div>
+    <div class="vidWrap"><video controls preload="none" poster="assets/woods.jpg" src="assets/woods-clip.mp4"></video></div>
+  </details>
+  <h3 class="basicsSec">Here&rsquo;s some stuff I&rsquo;ve done</h3>
+  <p class="companyNote">Bands he is in, projects he has done, and friends he has joined on stage.</p>
+  <div class="companyRow">
+    <div class="companyCard"><img src="assets/mystic.jpg" alt=""><div class="cn">Mystic Revival</div></div>
+    <div class="companyCard"><img src="assets/awakened.jpg" alt=""><div class="cn">Awakened Hearts</div></div>
+    <div class="companyCard"><img src="assets/moveit.jpg" alt=""><div class="cn">The Move It Move It</div></div>
+    <div class="companyCard"><img src="assets/pirate.jpg" alt=""><div class="cn">The Absent-Minded Pirate</div></div>
+    <div class="companyCard"><img src="assets/starseed.jpg" alt=""><div class="cn">Starseed Scouts</div></div>
+    <div class="companyCard"><img src="assets/barika.jpg" alt=""><div class="cn">Barika Ensemble</div></div>
+    <div class="companyCard"><img src="assets/amyband.jpg" alt=""><div class="cn">With Amy Sue Berlin</div></div>
+  </div>
+  <h3 class="basicsSec">From the years</h3>
+  <div class="photoStrip">
+    <img src="assets/gregory.jpg" alt=""><img src="assets/fence2.jpg" alt=""><img src="assets/garden.jpg" alt=""><img src="assets/woods.jpg" alt=""><img src="assets/grass.jpg" alt=""><img src="assets/singing.jpg" alt=""><img src="assets/rockwood.jpg" alt=""><img src="assets/samstown.jpg" alt=""><img src="assets/gal-torch.jpg" alt=""><img src="assets/barika.jpg" alt=""><img src="assets/mystic.jpg" alt=""><img src="assets/awakened.jpg" alt=""><img src="assets/starseed.jpg" alt=""><img src="assets/amyband.jpg" alt=""><img src="assets/moveit.jpg" alt=""><img src="assets/island.jpg" alt=""><img src="assets/pirate.jpg" alt=""><img src="assets/melodica.jpg" alt=""><img src="assets/piano.jpg" alt=""><img src="assets/keys.jpg" alt=""><img src="assets/tg.jpg" alt=""><img src="assets/contact.jpg" alt=""><img src="assets/well.jpg" alt=""><img src="assets/img2203.jpg" alt=""><img src="assets/img2302.jpg" alt="">
+  </div>
+  <div class="reach"><p class="big">Reach out, and we will find a time that works.</p><p><a href="mailto:gregalexanderheartsyou@gmail.com">gregalexanderheartsyou@gmail.com</a> · 802-734-6148</p></div>
+  <div class="sideways" style="margin-top:22px;font-style:italic;">Or wander: <a href="#field">the field of possibilities</a></div>
+</div></section>
+
+<!-- MICRO CARD -->
+<div id="card" role="dialog" aria-hidden="true">
+  <button id="cardClose" type="button" aria-label="Close">×</button>
+  <h3 id="cardTitle"></h3>
+  <p id="cardBody"></p>
+  <button class="more" id="cardMore" type="button"></button>
+</div>
+
+<div id="lightbox" hidden><img id="lbImg" alt=""><button class="lbBtn" id="lbClose" aria-label="Close">×</button><button class="lbBtn" id="lbPrev" aria-label="Previous photo">‹</button><button class="lbBtn" id="lbNext" aria-label="Next photo">›</button></div>
+<div id="washSwell" aria-hidden="true"></div>
+<div id="wash" aria-hidden="true"></div>
+<div id="draftTag">DRAFT — FOR GREG &amp; AVRIL</div>
+
+<script>
+'use strict';
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var rnd = mulberry32(20261124);
+
+/* ================= FIELD DATA — interfaces only ================= */
+var P = [
+  {t:'piano lessons', c:'study', e:1},{t:'voice lessons', c:'study'},{t:'guitar lessons', c:'study'},
+  {t:'songwriting', c:'study'},{t:'composition', c:'study'},{t:'music theory', c:'study'},
+  {t:'ear training', c:'study'},{t:'improvisation', c:'study'},{t:"what's a pocket?", c:'study'},
+  {t:'I want to learn how to groove', c:'study'},{t:'help my kid love music', c:'study', e:1},
+  {t:'sing with me', c:'study'},{t:"let's get that song out of you", c:'study'},
+  {t:'music for our wedding', c:'ceremony', e:1},{t:'shape the whole sonic layer of the day', c:'ceremony'},
+  {t:'our first dance', c:'ceremony'},{t:'walk down the aisle', c:'ceremony'},
+  {t:'a singing ritual', c:'ceremony'},{t:'music for a memorial', c:'ceremony'},
+  {t:'a sound bath', c:'ceremony'},{t:'help curating the music', c:'ceremony'},
+  {t:'accompanist needed', c:'stage'},{t:'music for my dance piece', c:'stage'},
+  {t:'a music director for our show', c:'stage', e:1},{t:'audition coaching', c:'stage', e:1},{t:'music for film', c:'stage'},{t:'play for somebody to sing', c:'stage'},{t:'music for my theater piece', c:'stage'},{t:'live music for our production', c:'stage'},
+  {t:'commission something', c:'create'},{t:'devising together', c:'create'},
+  {t:'my band needs ears', c:'create'},{t:'an installation', c:'create'},{t:'a piece for our ensemble', c:'create'},{t:'write something for us', c:'create'},{t:'build a piece together', c:'create'},{t:'score our project', c:'create'},
+  {t:'creativity coaching', c:'study', e:1},{t:'sit with my creative process', c:'study'},
+  {t:'unblock the work', c:'study'},{t:'grow as an artist', c:'study'},{t:'support my practice', c:'study'},{t:'sit with my creative identity', c:'study'},{t:'help my work come alive', c:'study'},{t:'a witness for my process', c:'study'},
+  {t:'hear him play', c:'listen'},{t:'watch him perform', c:'listen'},
+  {t:'recordings', c:'listen'},{t:'live sets', c:'listen'},{t:'I used to play', c:'listen'},{t:'watch him play', c:'listen'},{t:'hear him sing', c:'listen'},{t:'see him live', c:'listen'},
+  {t:'in the studio', c:'studio'},{t:'sing on your record', c:'studio'},{t:'play on your album', c:'studio'},{t:'play keys on your album', c:'studio'},{t:'vocals for your track', c:'studio'},{t:'guitar for your session', c:'studio'},{t:'synth on your record', c:'studio'},{t:'a singer for your session', c:'studio'}
+];
+var ROOMNAMES = { study:'Study — lessons, sessions & coaching', ceremony:'Ceremonies & weddings', stage:'Stage & screen', create:'Make something together', listen:'Listen & watch', studio:'In the studio' };
+var FALLBACK = {
+  study:'Lessons and coaching shaped around the music you actually want to make: piano, voice, guitar, songwriting, improvisation, and ear training, any or all of them.',
+  ceremony:'Music shaped to the day, and the space held with you: ceremonies, gatherings, and other meaningful moments.',
+  stage:'Accompaniment, music direction, and performance: live improvised music for dancers and storytellers, and the sound of the whole production, held together.',
+  create:'Co-creation, not submissions: commissions, devising, and collaboration, and it begins with a conversation.',
+  listen:'Recordings, videos, and live sets: hear him sing, watch him play.',
+  studio:'Session work: his singing and playing on your record: vocals, guitar, piano, and synth.'
+};
+var BLURBS = {
+  'piano lessons':'Piano and keyboards, from first notes to fluent improvisation, shaped around the music you actually want to make. In person in Windsor Park, near Mueller, or at your home.',
+  'voice lessons':'Voice lessons and singing accompaniment, shaped around the music you actually want to make.',
+  'guitar lessons':'Guitar, from first chords to your own songs, shaped around the music you actually want to make.',
+  'songwriting':'He writes songs about life, love and the natural world, and helps other people get theirs out of them.',
+  'music theory':'Theory is a map of why music moves you: how chords lean, how melodies land, how to read what you hear. We build it from the music you already love, not from a workbook.',
+  "what's a pocket?":'The pocket is a mysterious place. As part of ensemble studies, working together, playing, exploring, listening, we will explore what the heck it is, and what to do with it.',
+  'I want to learn how to groove':'Groove is ensemble work: finding the pocket, holding rhythmic consistency, listening wider than your own part. We explore it by playing together, not by diagram.',
+  'help my kid love music':'Love of music cannot be made to happen. It can be encouraged: hanging out, following the child\u2019s lead, holding space for exploration. That is the honest shape of this work.',
+  'music for our wedding':'Music for the day as a whole, not just the moments everyone notices. I work with couples and planners to shape the sonic layer of the ceremony and celebration.',
+  'shape the whole sonic layer of the day':'There is a difference between booking songs and shaping a day. This is ceremony music direction: the arc of sound from the first guest arriving to the last dance.',
+  'audition coaching':'Coaching for actors and singers preparing to audition, including musical theater: the song, the cut, the room, and how to walk into it as yourself.',
+  'a music director for our show':'Music direction for theater and performance: ensemble leadership, live musicians, and the sound of the whole production, held together.',
+  'accompanist needed':'He accompanies dancers and storytellers with live improvised music, and singers at the piano. Accompaniment is listening, played.',
+  'creativity coaching':'Someone who sits with another person\u2019s creative process or creative identity and helps make it more alive and supports them. That is the coaching, whatever the medium.',
+  'in the studio':'Studio work means his singing and playing on your record: vocals, guitar, piano, and synth, recorded in your session, on your album.',
+  'sing on your record':'A singer and multi-instrumentalist, hireable to come in and record on your album: vocals, guitar, piano, synth.',
+  'a sound bath':'Sound healing at the front of the room: singing bowls, voice, and quiet instruments, holding the space while it happens.'
+};
+
+/* ================= ROOMS ================= */
+var REACH = '<div class="reach"><p class="big">Reach out, and we will find a time that works.</p>'
+  + '<p><a href="mailto:gregalexanderheartsyou@gmail.com">gregalexanderheartsyou@gmail.com</a> · 802-734-6148</p></div>';
+var ROOMS = {
+study:{ kick:'Study', title:'Lessons, sessions & coaching', sub:'shaped around the music you actually want to make', img:'assets/keys.jpg',
+  body:'<p>Gregory Alexander is a musician, performing artist, coach, and facilitator in Austin with a BFA in Musical Theatre. Private lessons and coaching in piano and keyboards, voice, guitar, songwriting and composition, improvisation, and ear training, shaped around the music you actually want to make. The intention is to cultivate play, joy, and curiosity.</p>'
+  + '<p>There is no split here between lessons for kids and lessons for adults. The work is individualized: we explore confidence, creativity, and collaboration, through what you actually want to play. What differs is the aim: learning an instrument, deepening a practice, or being coached and supported in the learning itself. And coaching reaches past any single instrument: practice, goals, dynamics, and passion can be coached whether or not it is an instrument he plays.</p>'
+  + '<h4>The pocket</h4><p>The pocket is a mysterious place. As part of ensemble studies, working together, playing, exploring, listening, we will explore what the heck it is, and what to do with it.</p>'
+  + '<h4>Help my kid love music</h4><p>Love of music cannot be made to happen. It can be encouraged: hanging out with a kid, following their lead, holding space for learning, growth, and exploration. If a parent hires him for that, that is the shape the work honestly takes.</p>'
+  + '<h4>Coaching</h4><p>Someone who sits with another person\u2019s creative process or creative identity and helps make it more alive and supports them: that is the coaching, whatever the medium. It allows for life coaching and spiritual coaching in there as well; his own ground is the arts: theater and dance and direction, composition and philosophy and poetry, piano and singing and harmony, with music and sound at the center.</p>'
+  + '<p>Much of what gets called lessons is, in his practice, individualized coaching that begins with what the student is genuinely excited by, curious about, or moving toward. The premise is not bringing life to something lifeless; it is helping what is already alive become more audible, embodied, and shareable.</p>'
+  + '<p>Starting at $60/hour. Lesson times are arranged individually.</p>',
+  ways:['piano lessons','voice lessons','guitar lessons','songwriting','music theory',"what's a pocket?",'I want to learn how to groove','help my kid love music','creativity coaching','sit with my creative process'], img2:'assets/piano.jpg' },
+ceremony:{ kick:'Ceremonies', title:'Ceremonies & weddings', sub:'music shaped to the day', img:'assets/melodica.jpg',
+  body:'<p>He works with couples and wedding planners to create the perfect sonic layer for their special day.</p>'
+  + '<p>It is a range, not a list. At one end, improvising something beautiful while the bride walks down the aisle. At the other, being the musical director of the whole wedding: choosing the music, finding the right players, deciding the processional, acting as the organizational musical voice with the couple and the planner.</p>'
+  + '<p>He holds the sacred space of the ceremony with you, even if he\u2019s singing a Tina Turner song or whatever, even if it\u2019s the cocktail hour as well. The work begins by discovering what the moment is meant to do, then finding what music can serve it.</p>'
+  + '<h4>Ways it can look</h4><ul><li>Help curating and music-directing the wedding</li><li>Playing for somebody to sing</li><li>Singing during cocktail hour, or singing the aisle song</li><li>Sound healing at the front, singing bowls during the processional</li></ul>'
+  + '<p>Some of these rooms are closed containers by nature, which is why so little footage of them exists.</p>'
+  + '<p>He also co-creates Austin\u2019s quarterly Community Singing Rituals, and plays music for memorials and gatherings where the room itself is the occasion.</p>'
+  + '<p>His work includes the co-design and facilitation of ceremonies, gatherings, and other meaningful moments.</p>',
+  ways:['music for our wedding','shape the whole sonic layer of the day','our first dance','walk down the aisle','a singing ritual','music for a memorial','a sound bath','help curating the music'], img2:'assets/island.jpg' },
+stage:{ kick:'Stage & screen', title:'Stage & screen work', sub:'accompaniment, music direction, coaching', img:'assets/gregory.jpg',
+  body:'<p>He accompanies dancers and storytellers with live improvised music, and is currently music-directing Sarah Bentley\u2019s Impermanence album project. His play spans theater, dance, ceremony, and performance art.</p>'
+  + '<p>The theater people who find him come in three shapes: an actor who wants audition coaching; a director who needs a music director; a production that needs an accompanist, for the run or for audition preparation.</p>'
+  + '<h4>Audition coaching</h4><p>He also coaches acting and audition preparation, including musical theater: the song, the cut, the room, and how to walk into it as yourself.</p><h4>On screen</h4><p><strong>Don\u2019t Let It Get to Your Head</strong>, Cracking Up in 5 (EP 3). A party where everyone\u2019s ego takes up literal room.</p><div class=\"vidWrap\"><iframe src=\"https://www.youtube-nocookie.com/embed/CGMKjnxAdg4\" title=\"Don\u2019t Let It Get to Your Head, Cracking Up in 5\" loading=\"lazy\" allowfullscreen></iframe></div><p><strong>Picking Up the Work</strong>, Cracking Up in 5 (EP 1). A blue collar construction guy goes looking for cheap labor in the wrong part of town.</p><div class=\"vidWrap\"><iframe src=\"https://player.vimeo.com/video/262725318\" title=\"Picking Up the Work, Cracking Up in 5\" loading=\"lazy\" allowfullscreen></iframe></div><p><strong>Encore</strong>, a sketch from Ringers at the Magnet Theater, March 2018. Written by Sean Flowers, directed by Jesse Mudrick.</p><div class=\"vidWrap\"><iframe src=\"https://www.youtube-nocookie.com/embed/bq_9yn-2V50\" title=\"Encore, Magnet Theater Ringers\" loading=\"lazy\" allowfullscreen></iframe></div><p><strong>Awkward White Guys in Shorts</strong>, Nice Peter (2012). He sings on the choruses and plays piano on the record.</p><div class=\"vidWrap\"><iframe src=\"https://www.youtube-nocookie.com/embed/dC3cnPqs3m4\" title=\"Awkward White Guys in Shorts, Nice Peter\" loading=\"lazy\" allowfullscreen></iframe></div>',
+  ways:['accompanist needed','music for my dance piece','a music director for our show','audition coaching','music for film','play for somebody to sing','music for my theater piece','live music for our production'], img2:'assets/tg.jpg' },
+create:{ kick:'Create', title:'Make something together', sub:'commissions, devising, collaboration', img:'assets/well.jpg',
+  body:'<p>Gregory Alexander is a creative facilitator, interdisciplinary artist, and devotee of the improvised moment. Commissions are an engine of his work: a theme, an occasion, a deadline, and something new exists that did not before.</p>'
+  + '<p>His own work has a bunch of different hands in a bunch of different little pots: music and theater, ensemble leadership, improvisation, recording, and community arts. Collaborators usually arrive by research and by word of mouth, and then connect; he is not collecting submissions.</p>'
+  + '<p>If you are making something and it needs ears, a deviser, or a composer in the room, the way in is a conversation.</p>',
+  ways:['commission something','devising together','my band needs ears','an installation','a piece for our ensemble','write something for us','build a piece together','score our project'], img2:'assets/barika.jpg' },
+listen:{ kick:'Witness', title:'Listen & watch', sub:'the work, as it exists so far', img:'assets/album.jpg',
+  body:'<p>A singer and multi-instrumentalist described as a "deeply gifted vocalist" and "magician." An easy way to find the recordings: hear him sing, watch him play, watch him perform.</p>'
+  + '<p>He recorded an album, "Any Day: Greg Alexander sings the songs of Ryan Fauber." He performs "The Absent-Minded Pirate," written by Billy Lucas. He plays with Sparrowji, Mystic Revival, and Awakened Hearts, and co-leads the song circles of Home Street Music.</p>'
+  + '<h4>The Absent-Minded Pirate: two songs, press play</h4><p>From Billy Lucas\u2019s musical "The Absent-Minded Pirate": words and music by Billy Lucas, performed by Greg, who sang lead on the cast recording.</p>'
+  + '<div class="albumBox"><img src="assets/pirate.jpg" alt="The Absent-Minded Pirate artwork"><div class="tracks">'
+  + '<div class="trk"><div class="tt">I Wanna Be Yours</div><audio controls preload="none" src="assets/pirate-i-wanna-be-yours.mp3"></audio></div>'
+  + '<div class="trk"><div class="tt">Dear Ida Mae</div><audio controls preload="none" src="assets/pirate-dear-ida-mae.mp3"></audio></div>'
+  + '</div></div>'
+  + '<h4>Any Day: three tracks, press play</h4><div class="albumBox"><img src="assets/album.jpg" alt="Any Day album cover"><div class="tracks">'
+  + '<div class="trk"><div class="tt">Are You With Me</div><audio controls preload="none" src="assets/anyday-are-you-with-me.mp3"></audio></div>'
+  + '<div class="trk"><div class="tt">Heart of the Matter</div><audio controls preload="none" src="assets/anyday-heart-of-the-matter.mp3"></audio></div>'
+  + '<div class="trk"><div class="tt">I\'m Letting You Go</div><audio controls preload="none" src="assets/anyday-letting-you-go.mp3"></audio></div>'
+  + '</div></div>'
+  + '<p><a href="https://www.reverbnation.com/gregoryalexanderofficial" target="_blank" rel="noopener">Listen on ReverbNation</a></p>'
+  + '<p>And a living-room one: Dante Cimadamore (Give Me Motion) and Greg jamming \u201cDon\u2019t Need a Map\u201d on one of Dante\u2019s Austin passes, Greg on mandolin. He sang on the original studio recording.</p>'
+  + '<div class="vidWrap"><iframe src="https://www.youtube-nocookie.com/embed/JGOfJaFoMdM" title="Don\u2019t Need a Map, Dante and Greg jamming" loading="lazy" allowfullscreen></iframe></div>'
+  + '<h4>Session work, to hear</h4><p>His session work, to hear: some of the marks he has left on other people\u2019s records.</p>'
+  + '<p><strong>Space Zombie</strong> (2012), the animated short by Mary Doodles; the score is his improvised piano.</p>'
+  + '<div class="vidWrap"><iframe src="https://www.youtube-nocookie.com/embed/qwD5r6xCxiM" title="Space Zombie, animated short by Mary Doodles" loading="lazy" allowfullscreen></iframe></div>'
+  + '<p><strong>Awkward White Guys in Shorts</strong> (2012), Nice Peter. Piano on the studio recording; he sings in the choruses.</p>'
+  + '<div class="vidWrap"><iframe src="https://www.youtube-nocookie.com/embed/dC3cnPqs3m4" title="Awkward White Guys in Shorts, Nice Peter" loading="lazy" allowfullscreen></iframe></div>'
+  + '<p><strong>Don\u2019t Need a Map</strong> (2018), Give Me Motion; the official video. His backing vocals are on the record.</p>'
+  + '<div class="vidWrap"><iframe src="https://www.youtube-nocookie.com/embed/K9grCHiujE4" title="Don\u2019t Need a Map, Give Me Motion (official video)" loading="lazy" allowfullscreen></iframe></div>'
+  + '<h4>In the woods, one take</h4><div class="vidWrap"><video controls preload="none" poster="assets/woods.jpg" src="assets/woods-clip.mp4"></video></div>',
+  ways:['hear him play','watch him perform','recordings','live sets','I used to play','watch him play','hear him sing','see him live'], img2:'assets/well.jpg' },
+studio:{ kick:'Studio work', title:'In the studio', sub:'session work: his playing and singing, on your record', img:'assets/piano.jpg',
+  body:'<p>Studio work, here, means session work: Gregory is hireable to come in and record on your album: vocals, guitar, piano, and synth.</p>'
+  + '<p>He performs on guitar, piano, harmonica, flute and melodica, and writes songs about life, love and the natural world. If your track needs a voice or an instrument played by someone listening as much as playing, that is the offer.</p>'
+  + '<p>In the studio his value is not only executing a part: listening, arranging, texture, harmony, and helping a track discover what it wants to be can all be part of the contribution.</p>'
+  + '<h4>Selected session work</h4>'
+  + '<p><strong>Space Zombie</strong>, Mary Doodles\u2019 animated short (2012). The score is his improvised piano, recorded in a professional studio; Dante added theremin and drums.</p>'
+  + '<div class="vidWrap"><iframe src="https://www.youtube-nocookie.com/embed/qwD5r6xCxiM" title="Space Zombie, animated short by Mary Doodles" loading="lazy" allowfullscreen></iframe></div>'
+  + '<p><strong>Awkward White Guys in Shorts</strong>, Nice Peter\u2019s single (Maker Studios, 2012). He plays piano on the studio recording, and he is one of the four awkward white guys on screen.</p>'
+  + '<div class="vidWrap"><iframe src="https://www.youtube-nocookie.com/embed/dC3cnPqs3m4" title="Awkward White Guys in Shorts, Nice Peter" loading="lazy" allowfullscreen></iframe></div>'
+  + '<p><strong>The Absent-Minded Pirate</strong>, Billy Lucas\u2019s musical. He sang lead on the cast recording: musical-theater singing, tracked in studio.</p>'
+  + '<div class="albumBox"><img src="assets/pirate.jpg" alt="The Absent-Minded Pirate artwork"><div class="tracks">'
+  + '<div class="trk"><div class="tt">I Wanna Be Yours</div><audio controls preload="none" src="assets/pirate-i-wanna-be-yours.mp3"></audio></div>'
+  + '<div class="trk"><div class="tt">Dear Ida Mae</div><audio controls preload="none" src="assets/pirate-dear-ida-mae.mp3"></audio></div>'
+  + '</div></div>'
+  + '<p><strong>I Don\u2019t Need a Map</strong>, Give Me Motion, Dante Cimadamore\u2019s project (There Goes Summer, 2018). Big backing vocals, sung in studio; the released credits list him by name: Gregory Alexander, background vocals.</p>'
+  + '<div class="vidWrap"><iframe src="https://www.youtube-nocookie.com/embed/K9grCHiujE4" title="Don\u2019t Need a Map, Give Me Motion (official video)" loading="lazy" allowfullscreen></iframe></div>'
+  + '<p>And his own album <strong>Any Day</strong> (2012), three tracks of which play on the Basics page and in the listening room.</p>',
+  ways:['in the studio','sing on your record','play on your album','play keys on your album','vocals for your track','guitar for your session','synth on your record','a singer for your session'], img2:'' }
+};
+
+/* ================= FIELD ENGINE (the Lens) ================= */
+var field = document.getElementById('field');
+var instances = [];
+P.forEach(function(p){
+  /* cloud thickness (second refinement, Dec 9): ONE instance per
+     phrase — 61 simultaneous instances against the previous pass's
+     128 (−52%). A full −60% would leave ~51 slots for 61 phrases,
+     so one-copy-per-phrase is the floor at which every phrase
+     still appears; featured phrases keep a whisper of prominence
+     through size, not through extra copies. */
+  var copies = 1;
+  for(var i=0;i<copies;i++){
+    var el = document.createElement('button');
+    el.type = 'button'; el.className = 'phrase'; el.textContent = p.t;
+    field.appendChild(el);
+    var it = { p:p, el:el, x:0, y:0, hx:0, hy:0, z:p.e ? 1.06 + rnd()*0.08 : 0.9 + rnd()*0.18, f:0, lit:false, lastB:-1, ph:rnd()*6.28, sp:0.14 + rnd()*0.22, ax:6 + rnd()*10, ay:5 + rnd()*7 };
+    el.addEventListener('click', function(){ if(performance.now() < suppressTapUntil) return; try{ el.animate([{ filter:'brightness(2.4)', color:'#ffe9a8' }, { filter:'brightness(1)' }], { duration:560, easing:'ease-out' }); }catch(e){} openCard(p); });
+    instances.push(it);
+  }
+});
+var ANCHORS = [
+  {t:'Study', x:20, y:30},{t:'Ceremony', x:78, y:26},{t:'Stage', x:22, y:74},
+  {t:'Create', x:76, y:72},{t:'Listen', x:50, y:50},{t:'Studio', x:90, y:50}
+];
+var anchorEls = ANCHORS.map(function(a){
+  var el = document.createElement('div'); el.className = 'anchorWord'; el.textContent = a.t;
+  document.getElementById('fieldView').appendChild(el); return {a:a, el:el};
+});
+var W = 0, H = 0, baseFS = 12, fieldReady = false;
+var PILLAR = {};
+function layout(){
+  var fv = document.getElementById('fieldView');
+  W = fv.clientWidth; H = fv.clientHeight;
+  baseFS = Math.max(10.5, Math.min(13.5, W/95));
+  if(W < 640){ surgeK = 2.2; blurMax = 0.8; restO = 0.06; SWELL_R = 62; baseFS = Math.max(13, Math.min(14.5, W/27)); }
+  else { surgeK = 1.75; blurMax = 1.1; restO = 0.03; SWELL_R = 54; }
+  var anchorPos = {};
+  ANCHORS.forEach(function(a){ anchorPos[a.t.toLowerCase()] = { x: a.x/100*W, y: a.y/100*H }; });
+  /* pillar radii of influence (second refinement, Dec 9): each
+     pillar's circle as large as the geometry allows — neighbouring
+     circles just about bump, leaving a thin corridor of
+     non-reactive space between every pair, and the quiet point
+     low-centre keeps a clear disc around it at least half a
+     radius across (the quiet cap: R <= dist(anchor, quiet)/1.5,
+     so the clear disc's radius is at least R/2). Solved by
+     relaxation: start at the caps, shrink violated pairs
+     proportionally until every pairwise constraint holds. */
+  var CORRIDOR = (W < 640) ? 18 : 24;
+  var QPT = { x: W*0.5, y: H*0.88 };
+  var PKEYS = ['study','ceremony','stage','create','listen','studio'];
+  var PRAD = {};
+  PKEYS.forEach(function(k2){
+    var a2 = anchorPos[k2];
+    var cap = Math.min(0.5*Math.min(W, H), Math.hypot(a2.x - QPT.x, a2.y - QPT.y)/1.5);
+    PRAD[k2] = Math.max(40, cap);
+  });
+  for(var ri = 0; ri < 400; ri++){
+    var viol = false;
+    for(var ii = 0; ii < PKEYS.length; ii++) for(var jj = ii + 1; jj < PKEYS.length; jj++){
+      var A1 = anchorPos[PKEYS[ii]], A2 = anchorPos[PKEYS[jj]];
+      var dij = Math.hypot(A1.x - A2.x, A1.y - A2.y), lim = dij - CORRIDOR;
+      var sum = PRAD[PKEYS[ii]] + PRAD[PKEYS[jj]];
+      if(sum > lim && sum > 0){ var sc9 = lim/sum; PRAD[PKEYS[ii]] *= sc9; PRAD[PKEYS[jj]] *= sc9; viol = true; }
+    }
+    if(!viol) break;
+  }
+  var POLD = PILLAR; PILLAR = {};
+  PKEYS.forEach(function(k3){
+    var a3 = anchorPos[k3], o3 = POLD[k3];
+    /* the mist sphere's rotation state rides along: orientation
+       (quaternion), its autonomous axis, and the mouse-fed spin —
+       all preserved across relayouts so the sphere never jumps. */
+    var axv = o3 && o3.axis ? o3.axis : (function(){
+      var vx = (rnd() - 0.5)*0.7, vy = 1, vz = (rnd() - 0.5)*0.45, vl = Math.hypot(vx, vy, vz);
+      return [vx/vl, vy/vl, vz/vl];
+    })();
+    PILLAR[k3] = { x: a3.x, y: a3.y, R: PRAD[k3], pg: (o3 ? o3.pg : 0),
+      q: (o3 && o3.q) ? o3.q : [0, 0, 0, 1], axis: axv,
+      mvx: (o3 ? o3.mvx : 0) || 0, mvy: (o3 ? o3.mvy : 0) || 0, maxF: 0, _mf: 0 };
+  });
+  window.PILLAR = PILLAR;
+  var homeOf = { study:'study', ceremony:'ceremony', stage:'stage', create:'create', listen:'listen', studio:'studio' };
+  function gauss(){ return (rnd() + rnd() + rnd() - 1.5) / 1.5; }
+  var totals = {}, seenN = {};
+  instances.forEach(function(q){ totals[q.p] = (totals[q.p] || 0) + 1; });
+  instances.forEach(function(it){
+    seenN[it.p] = (seenN[it.p] || 0) + 1;
+    var quota = (W < 640) ? Math.max(2, Math.round(totals[it.p] * 0.45)) : totals[it.p];
+    it.hidden = seenN[it.p] > quota;
+    it.el.style.display = it.hidden ? 'none' : '';
+    /* homes are the mist sphere's seats now (see the Fibonacci
+       assignment below); layout only needs the pillar's radius
+       on record for each word. */
+    it.Rp = PILLAR[it.p.c] ? PILLAR[it.p.c].R : 0;
+    it.el.style.fontSize = (baseFS*it.z*1.0) + 'px';
+    it.w = it.el.offsetWidth;
+  });
+  /* the mist sphere's seating (second refinement + the mist-sphere
+     amendment, Dec 9): each pillar's words sit ON a sphere around
+     the pillar's centre, distributed by the Fibonacci lattice —
+     even spacing over the surface by construction, which is what
+     the old dart-throwing bought in the plane. Layout only assigns
+     the seats (a unit vector per word); the frame loop rotates the
+     sphere and projects the seats every frame. hx/hy hold the
+     pillar's centre: the element's transform is measured from
+     there, and the sphere's bloom (0.8 × the influence radius,
+     gated by the pillar's pg) keeps every seat well clear of the
+     quiet point, whose protection now lives in the radii
+     themselves. */
+  var byPillar = {};
+  instances.forEach(function(it){ (byPillar[it.p.c] = byPillar[it.p.c] || []).push(it); });
+  Object.keys(byPillar).forEach(function(k4){
+    var arr = byPillar[k4], N = arr.length, homeA = anchorPos[homeOf[k4]];
+    arr.forEach(function(it, j){
+      var y = N > 1 ? 1 - (j/(N - 1))*2 : 0;
+      var rr = Math.sqrt(Math.max(0, 1 - y*y)), th = j*2.399963;
+      it.u = [rr*Math.cos(th), y, rr*Math.sin(th)];
+      it.hx = homeA.x; it.hy = homeA.y;
+      it.x = homeA.x; it.y = homeA.y; it.sx = homeA.x; it.sy = homeA.y;
+      it._ax = null; it._ay = null;
+      it.el.style.left = it.hx + 'px'; it.el.style.top = it.hy + 'px';
+    });
+  });
+  anchorEls.forEach(function(o, oi){
+    o.el.style.left = (o.a.x/100*W) + 'px'; o.el.style.top = (o.a.y/100*H) + 'px';
+    o.el.style.fontSize = Math.max(20, W/34) + 'px';
+    o.el.style.animationDelay = (oi * -1.31) + 's';
+  });
+  drawDust();
+  fieldReady = true;
+}
+var dust = document.getElementById('dust'), dctx = dust.getContext('2d');
+var stars = [];
+function drawDust(){
+  dust.width = W; dust.height = H;
+  var neb = document.createElement('canvas'); neb.width = W; neb.height = H;
+  var nctx = neb.getContext('2d');
+  var drnd0 = mulberry32(4242);
+  var nebCols = ['rgba(58,44,178,', 'rgba(18,96,164,', 'rgba(118,40,128,', 'rgba(26,66,178,', 'rgba(84,54,180,', 'rgba(14,116,150,'];
+  for(var nb=0; nb<8; nb++){
+    var nx = drnd0()*W, ny = nb < 3 ? drnd0()*H*0.22 : drnd0()*H, nr = (0.28 + drnd0()*0.34) * W;
+    var ng = nctx.createRadialGradient(nx, ny, 0, nx, ny, nr);
+    var nc = nebCols[nb % nebCols.length];
+    ng.addColorStop(0, nc + '0.086)'); ng.addColorStop(1, nc + '0)');
+    nctx.fillStyle = ng; nctx.fillRect(nx - nr, ny - nr, nr*2, nr*2);
+  }
+  for(var mb=0; mb<4; mb++){
+    var mt2 = 0.18 + mb*0.23, mx = W*(0.10 + 0.72*mt2), my = H*(0.04 + 0.88*mt2), mr = W*(0.15 + (mb % 2)*0.06);
+    var mgrad = nctx.createRadialGradient(mx, my, 0, mx, my, mr);
+    mgrad.addColorStop(0, 'rgba(168,188,235,0.05)'); mgrad.addColorStop(1, 'rgba(168,188,235,0)');
+    nctx.fillStyle = mgrad; nctx.fillRect(mx - mr, my - mr, mr*2, mr*2);
+  }
+  /* the bright heart: Greg's illumination placement — the sky is
+     lightest high, a little left of centre (38%, 0) */
+  var hg = nctx.createRadialGradient(W*0.38, -H*0.05, 0, W*0.38, -H*0.05, W*0.55);
+  hg.addColorStop(0, 'rgba(196,210,244,0.075)'); hg.addColorStop(1, 'rgba(196,210,244,0)');
+  nctx.fillStyle = hg; nctx.fillRect(0, 0, W, H);
+  window._neb = neb;
+  var glowC = document.createElement('canvas'); glowC.width = glowC.height = 64;
+  var gctx = glowC.getContext('2d');
+  var gg = gctx.createRadialGradient(32,32,0,32,32,32);
+  gg.addColorStop(0,'rgba(255,255,255,0.85)'); gg.addColorStop(0.25,'rgba(230,238,255,0.32)'); gg.addColorStop(0.6,'rgba(200,216,255,0.09)'); gg.addColorStop(1,'rgba(200,216,255,0)');
+  gctx.fillStyle = gg; gctx.fillRect(0,0,64,64);
+  window._glow = glowC;
+  stars = [];
+  var drnd = mulberry32(86053);
+  window._speck = [];
+  var srnd = mulberry32(7777);
+  var speckCols = ['#ffffff', '#bcd0ff', '#ffe9c4'];
+  for(var spi=0; spi<2600; spi++){
+    var srr = srnd();
+    window._speck.push({ x: srnd()*W, y: srnd()*H, r: srnd()*0.5 + 0.3,
+      a: srnd()*0.08 + 0.04, c: speckCols[srr < 0.55 ? 0 : (srr < 0.83 ? 1 : 2)],
+      ph: srnd()*6.28, sp: srnd()*1.4 + 0.5 });
+  }
+  for(var i=0;i<780;i++){
+    var sr = drnd(), layer = sr < 0.68 ? 0 : (sr < 0.93 ? 1 : 2);
+    stars.push({ x: drnd()*W, y: drnd()*H, rk: drnd(),
+      r: layer === 0 ? (drnd()*0.45 + 0.15) : (layer === 1 ? (drnd()*0.7 + 0.4) : (drnd()*1.0 + 0.9)),
+      a: layer === 0 ? (drnd()*0.26 + 0.08) : (layer === 1 ? (drnd()*0.36 + 0.18) : (drnd()*0.28 + 0.37)),
+      ph: drnd()*6.28, sp: drnd()*1.7 + 0.4, amp: layer === 2 ? (drnd()*0.37 + 0.18) : (drnd()*0.32 + 0.10) });
+  }
+  for(var mi=0; mi<380; mi++){
+    var mt = drnd(), mg = (drnd() + drnd() + drnd() - 1.5)/1.5;
+    stars.push({ x: W*(0.10 + 0.72*mt) + mg*W*0.055, y: H*(0.04 + 0.88*mt) + mg*H*0.055, rk: drnd(),
+      r: drnd()*0.4 + 0.12, a: drnd()*0.13 + 0.04, ph: drnd()*6.28, sp: drnd()*1.2 + 0.3, amp: drnd()*0.16 + 0.05 });
+  }
+}
+function tickDust(t){
+  if(!stars.length) return;
+  dctx.clearRect(0,0,W,H);
+  /* the deep layer, at Greg's depth of field (1.2px): the nebula
+     and the bright heart arrive slightly out of focus; the near
+     stars stay crisp. The glow swells on a slow 47s breath. */
+  if(window._neb){
+    try{ dctx.filter = 'blur(1.2px)'; }catch(e){}
+    dctx.globalAlpha = 0.94 + 0.06*Math.sin(t*6.2832/47000);
+    dctx.drawImage(window._neb, 0, 0);
+    try{ dctx.filter = 'none'; }catch(e){}
+    dctx.globalAlpha = 1;
+  }
+  var breath = 1 + 0.03*Math.sin(t*6.2832/7830);
+  dctx.fillStyle = '#dfe6f4';
+  for(var i=0;i<stars.length;i++){
+    var s = stars[i];
+    if(s.rk > 0.67) continue;   /* Greg's star density: 67 */
+    var sa = Math.max(0.02, s.a + Math.sin(t*0.001*s.sp + s.ph)*s.amp) * breath;
+    if(s.r > 0.9 && window._glow){ var hs = s.r*7; dctx.globalAlpha = sa*0.55; dctx.drawImage(window._glow, s.x - hs/2, s.y - hs/2, hs, hs); }
+    dctx.globalAlpha = sa;
+    dctx.beginPath(); dctx.arc(s.x, s.y, s.r, 0, 7); dctx.fill();
+  }
+  dctx.globalAlpha = 1;
+  /* the speckle: a mist of sub-pixel stars — foam from the valley,
+     distant stars up close; it breathes on a 31s period */
+  if(window._speck){
+    var mist = 0.82 + 0.18*Math.sin(t*6.2832/31000);
+    for(var si=0; si<window._speck.length; si++){
+      var sp2 = window._speck[si];
+      dctx.globalAlpha = sp2.a * mist * (0.72 + 0.28*Math.sin(t*0.001*sp2.sp + sp2.ph));
+      dctx.fillStyle = sp2.c;
+      dctx.fillRect(sp2.x, sp2.y, sp2.r, sp2.r);
+    }
+    dctx.globalAlpha = 1;
+  }
+  /* ============ shooting stars (Greg's spec, Dec 9) ============
+     some star every 6–15s on prime-flavoured timing; several
+     lengths and types; occasional clusters of 2–3 faint ones; a
+     big one no more often than once a minute or two; directions
+     radiate from a radiant that holds for a while, with an
+     anomaly every so often */
+  if(!window._met) window._met = { next: t + 6000, list: [], radiant: null, nextBig: t + 50000 };
+  var M = window._met;
+  function spawnMet(kind, delay){
+    var fromRad = M.radiant && Math.random() > 0.18;
+    var sx = W*(0.08 + Math.random()*0.84), sy = H*(0.04 + Math.random()*0.5), ang;
+    if(fromRad) ang = Math.atan2(sy - M.radiant.y, sx - M.radiant.x) + (Math.random() - 0.5)*0.55;
+    else ang = Math.random()*Math.PI*2;
+    if(Math.sin(ang) < -0.55) ang = -0.55 + Math.random()*0.3;
+    var K = { faint:  { f: 0.22 + Math.random()*0.12, dur: 700 + Math.random()*300,  tail: 0.13, a: 0.40, lw: 1.1, glow: 0 },
+              normal: { f: 0.34 + Math.random()*0.20, dur: 900 + Math.random()*400,  tail: 0.16, a: 0.85, lw: 1.6, glow: 0 },
+              big:    { f: 0.50 + Math.random()*0.25, dur: 1300 + Math.random()*400, tail: 0.22, a: 1.0,  lw: 2.6, glow: 1 } }[kind];
+    M.list.push({ x: sx, y: sy, dx: Math.cos(ang), dy: Math.sin(ang), spd: W*K.f, start: t + (delay || 0), dur: K.dur, tail: K.tail, a: K.a, lw: K.lw, glow: K.glow });
+  }
+  if(t >= M.next){
+    if(!M.radiant || t > M.radiant.until) M.radiant = { x: W*(0.2 + Math.random()*0.6), y: H*(0.06 + Math.random()*0.3), until: t + 90000 + Math.random()*90000 };
+    if(t >= M.nextBig){ spawnMet('big', 0); M.nextBig = t + 55000 + Math.random()*25000; }
+    else if(Math.random() < 0.3){ var cn = 2 + Math.floor(Math.random()*2); for(var ci=0; ci<cn; ci++) spawnMet('faint', ci*190 + Math.random()*90); }
+    else spawnMet(Math.random() < 0.55 ? 'normal' : 'faint', 0);
+    M.next = t + 6000 + [0, 997, 2011, 3013, 4013, 5023, 6011, 7013, 8009][Math.floor(Math.random()*9)];
+  }
+  M.list = M.list.filter(function(m){ return t - m.start < m.dur + 400; });
+  M.list.forEach(function(m){
+    var mp = (t - m.start)/m.dur;
+    if(mp < 0 || mp >= 1) return;
+    var trav = m.spd*(mp*m.dur/1000);
+    var hx2 = m.x + m.dx*trav, hy2 = m.y + m.dy*trav;
+    var txp = hx2 - m.dx*m.spd*m.tail, typ = hy2 - m.dy*m.spd*m.tail;
+    var fade = Math.sin(Math.PI*Math.min(1, mp*1.12));
+    var grd = dctx.createLinearGradient(txp, typ, hx2, hy2);
+    grd.addColorStop(0, 'rgba(255,255,255,0)');
+    grd.addColorStop(1, 'rgba(255,255,255,' + (m.a*fade).toFixed(3) + ')');
+    dctx.strokeStyle = grd; dctx.lineCap = 'round';
+    if(m.glow){ dctx.lineWidth = m.lw*2.6; dctx.globalAlpha = 0.16; dctx.beginPath(); dctx.moveTo(txp, typ); dctx.lineTo(hx2, hy2); dctx.stroke(); dctx.globalAlpha = 1; }
+    dctx.lineWidth = m.lw;
+    dctx.beginPath(); dctx.moveTo(txp, typ); dctx.lineTo(hx2, hy2); dctx.stroke();
+  });
+  /* ============ the owl (a swing, per Greg's trigger) ============
+     a distant silhouette crossing a corner — and it crosses only
+     when the fellow is on the opposite side of the sky, so the
+     depth is carried by layering and timing, not size alone */
+  if(!window._owl) window._owl = { next: t + 30000, cur: null };
+  var O = window._owl;
+  if(!O.cur && t >= O.next){
+    O.next = t + 45000 + Math.random()*50000;
+    var fx = null;
+    try{ if(window.__field && window.__field.state) fx = window.__field.state().x; }catch(e){}
+    if(fx === null || typeof fx !== 'number') fx = (typeof rx !== 'undefined' && rx > -9000) ? rx : W/2;
+    O.cur = { start: t, dur: 14000, fromLeft: fx > W/2, yBase: H*(0.10 + Math.random()*0.13), amp: H*0.028 };
+  }
+  if(O.cur){
+    var op = (t - O.cur.start)/O.cur.dur;
+    if(op >= 1) O.cur = null;
+    else {
+      var ox = O.cur.fromLeft ? -70 + (W + 140)*op : W + 70 - (W + 140)*op;
+      var oy = O.cur.yBase + Math.sin(op*Math.PI*2.2)*O.cur.amp;
+      var flap = Math.sin(t*0.0062)*0.55;
+      dctx.save(); dctx.translate(ox, oy); if(!O.cur.fromLeft) dctx.scale(-1, 1);
+      dctx.fillStyle = 'rgba(2,3,7,0.88)';
+      dctx.beginPath(); dctx.ellipse(0, 0, 7.5, 4.4, 0, 0, 7); dctx.fill();
+      dctx.beginPath(); dctx.arc(8.2, -1.1, 3.3, 0, 7); dctx.fill();
+      dctx.beginPath(); dctx.moveTo(2, -1); dctx.quadraticCurveTo(-12, -6 - flap*5, -29, -10 - flap*7); dctx.quadraticCurveTo(-14, 1.5, -2, 2.4); dctx.closePath(); dctx.fill();
+      dctx.beginPath(); dctx.moveTo(4, -0.5); dctx.quadraticCurveTo(13, -5 - flap*4, 23, -7 - flap*7); dctx.quadraticCurveTo(11, 2, 2, 2.2); dctx.closePath(); dctx.fill();
+      dctx.beginPath(); dctx.moveTo(-6, 0.5); dctx.lineTo(-13.5, 2.8); dctx.lineTo(-12.6, -1.6); dctx.closePath(); dctx.fill();
+      dctx.restore();
+    }
+  }
+}
+var px = -9999, py = -9999, pointerOn = false, winner = null;
+var rx = -9999, ry = -9999, rOn = false, lastAct = performance.now();
+var surgeK = 1.75, blurMax = 1.1, restO = 0.115;
+var autoMode = false, nextTw = 0, lastTw = null, twByP = {};
+var sticky = null, suppressTapUntil = 0;
+window.addEventListener('pointermove', function(e){ rx = e.clientX; ry = e.clientY; rOn = true; lastAct = performance.now(); window._ptouch = (e.pointerType === 'touch'); });
+window.addEventListener('pointerdown', function(e){
+  if(e.pointerType !== 'mouse' && sticky && performance.now() < sticky.until){
+    var sdx = e.clientX - sticky.it.x, sdy = e.clientY - sticky.it.y;
+    if(Math.sqrt(sdx*sdx + sdy*sdy) < 100){
+      var sp = sticky.p; sticky = null; suppressTapUntil = performance.now() + 500;
+      openCard(sp);
+    }
+  }
+  rx = e.clientX; ry = e.clientY; rOn = true; lastAct = performance.now();
+});
+window.addEventListener('pointerup', function(e){
+  if(e.pointerType !== 'mouse'){
+    rOn = false; lastAct = performance.now();
+    if(winner && !card.classList.contains('open')) sticky = { it: winner, p: winner.p, until: performance.now() + 1600 };
+  }
+});
+window.addEventListener('pointercancel', function(){ rOn = false; });
+document.addEventListener('mouseleave', function(){ rOn = false; });
+/* the swell's geometry (Q5/Q6, retuned Dec 9): SWELL_R is the word's
+   micro-radius — about half an inch of cursor travel beyond the word's
+   own box — inside which presence is earned on a curve; HALO_R bounds
+   the faint neighbour-shimmer zone beyond it. */
+var SWELL_R = 54, HALO_R = 150;
+/* the mist sphere's mathematics (Greg's mist-sphere amendment,
+   Dec 9): quaternions for the sphere's turning, and the projection
+   that seats each word on the surface — position by perspective,
+   scale/alpha/blur by depth, the word lying tangent to the surface
+   at its point (its normal rides on the instance for the render).
+   FOCAL matches the perspective on #field, so the CSS tilt and
+   the projected positions agree. The sphere's autonomous turn
+   takes 89 seconds — a Fibonacci period: just fast enough for
+   the eye to register rotation while stillness holds. */
+var FOCAL = 900;
+var MIST_O = 0.15, MIST_S = 0.42;
+var AUTO_W = 6.2832/89;
+function qMul(a, b){
+  return [ a[3]*b[0] + a[0]*b[3] + a[1]*b[2] - a[2]*b[1],
+           a[3]*b[1] - a[0]*b[2] + a[1]*b[3] + a[2]*b[0],
+           a[3]*b[2] + a[0]*b[1] - a[1]*b[0] + a[2]*b[3],
+           a[3]*b[3] - a[0]*b[0] - a[1]*b[1] - a[2]*b[2] ];
+}
+function qAxis(ax, ay, az, ang){
+  var il = 1/(Math.sqrt(ax*ax + ay*ay + az*az) || 1), s = Math.sin(ang/2);
+  return [ax*il*s, ay*il*s, az*il*s, Math.cos(ang/2)];
+}
+function qRot(q, v){
+  var ux = q[0], uy = q[1], uz = q[2], w = q[3];
+  var tx = 2*(uy*v[2] - uz*v[1]), ty = 2*(uz*v[0] - ux*v[2]), tz = 2*(ux*v[1] - uy*v[0]);
+  return [ v[0] + w*tx + (uy*tz - uz*ty), v[1] + w*ty + (uz*tx - ux*tz), v[2] + w*tz + (ux*ty - uy*tx) ];
+}
+function projectWord(it, PL){
+  var n = qRot(PL.q, it.u);
+  var bloom = PL.pg*PL.pg*(3 - 2*PL.pg);
+  var Rs = 0.8*PL.R*bloom;
+  var pz = n[2]*Rs, persp = FOCAL/(FOCAL - pz);
+  it.sx = PL.x + n[0]*Rs*persp;
+  it.sy = PL.y + n[1]*Rs*persp;
+  var dT = (n[2] + 1)/2;
+  it._ms = (0.26 + 0.16*dT)*persp;
+  it._ma = MIST_O*(0.30 + 0.70*dT);
+  it._mb = blurMax*(1.5 - 0.9*dT);
+  it._nx = n[0]; it._ny = n[1]; it._nz = n[2];
+}
+function frame(){
+  if(fieldReady && document.getElementById('fieldView').classList.contains('on')){
+    frame._dn = (frame._dn || 0) + 1;
+    if(frame._dn % 2 === 0) tickDust(performance.now());
+    var nowF = performance.now();
+    /* (word positions no longer drift around flat homes: they are
+       projected onto the mist spheres further down this frame.) */
+    if(card.classList.contains('open')){
+      px = rx; py = ry; pointerOn = rOn;
+    } else if(rOn){
+      px = rx; py = ry; pointerOn = true;
+      sticky = null;
+    } else if(sticky && nowF < sticky.until){
+      px = sticky.it.x; py = sticky.it.y; pointerOn = true;
+    } else {
+      pointerOn = false;
+    }
+    if(sticky && nowF >= sticky.until) sticky = null;
+    autoMode = !card.classList.contains('open') && (nowF - lastAct > 1800);
+    if(!autoMode){
+      for(var ti=0; ti<instances.length; ti++){ instances[ti].tw = null; instances[ti].twV = 0; }
+      twByP = {};
+    } else {
+      if(nowF >= nextTw && instances.length){
+        var actN = 0, qi;
+        for(qi=0; qi<instances.length; qi++){ if(instances[qi].tw) actN++; }
+        if(actN < 2){
+          var cand2 = instances[Math.floor(Math.random() * instances.length)];
+          if(cand2 && !cand2.tw && !cand2.hidden && cand2 !== lastTw && PILLAR[cand2.p.c] && PILLAR[cand2.p.c].pg > 0.25){ cand2.tw = { start: nowF, dur: 900 + Math.random()*1100, peak: 0.15 + Math.random()*0.08 }; lastTw = cand2; }
+        }
+        nextTw = nowF + 900 + Math.random()*1400;
+      }
+      twByP = {};
+      for(var tj=0; tj<instances.length; tj++){
+        var q2 = instances[tj];
+        if(q2.tw){
+          var pr2 = (nowF - q2.tw.start) / q2.tw.dur;
+          if(pr2 >= 1){ q2.tw = null; q2.twV = 0; }
+          else { q2.twV = q2.tw.peak * Math.sin(Math.PI * pr2); if(!twByP[q2.p] || q2.twV > twByP[q2.p]) twByP[q2.p] = q2.twV; }
+        }
+      }
+    }
+    /* ============ the mist sphere (second refinement + Greg's
+       mist-sphere amendment, Dec 9) ============
+       First the pillar gates: a pillar's words exist only inside
+       its radius of influence. pg is the pillar's smoothed gate —
+       mist condenses as awareness crosses in (the bloom), and
+       drains as it leaves. Outside every radius pg is 0 and the
+       words are literally invisible: stage zero. */
+    var dtG = Math.min(60, nowF - (frame._pgT || (nowF - 16.7))); frame._pgT = nowF;
+    var pdxF = pointerOn ? px - (frame._ppx != null ? frame._ppx : px) : 0;
+    var pdyF = pointerOn ? py - (frame._ppy != null ? frame._ppy : py) : 0;
+    frame._ppx = px; frame._ppy = py;
+    for(var gk2 in PILLAR){
+      var PL = PILLAR[gk2], tgtG = 0;
+      if(pointerOn){
+        var dg = Math.sqrt((px - PL.x)*(px - PL.x) + (py - PL.y)*(py - PL.y));
+        if(dg < PL.R){
+          var edge = Math.min(56, PL.R*0.35);
+          tgtG = dg <= PL.R - edge ? 1 : 1 - (dg - (PL.R - edge))/edge;
+          tgtG = tgtG*tgtG*(3 - 2*tgtG);
+        }
+      }
+      var tauG = tgtG > PL.pg ? 420 : 640;
+      PL.pg += (tgtG - PL.pg) * (1 - Math.exp(-dtG/tauG));
+      if(PL.pg < 0.002 && tgtG === 0) PL.pg = 0;
+    }
+    /* then the spheres turn: the slow autonomous drift (89
+       seconds a turn), fed by the visitor's own mouse motion,
+       easing to rest while any of the pillar's words is called —
+       the sphere stabilises for the phrase it has brought
+       forward. */
+    for(var rk2 in PILLAR){
+      var RP = PILLAR[rk2];
+      if(RP.pg <= 0.003) continue;
+      var stab = 1 - Math.min(1, (RP.maxF || 0)*1.15);
+      if(pointerOn && RP.pg > 0.3 && dtG > 0){
+        var ivx = pdxF/dtG*1000, ivy = pdyF/dtG*1000;
+        var txv = Math.max(-0.6, Math.min(0.6, ivx*0.0009));
+        var tyv = Math.max(-0.6, Math.min(0.6, -ivy*0.0009));
+        var kf = 1 - Math.exp(-dtG/250);
+        RP.mvy += (txv - RP.mvy)*kf;
+        RP.mvx += (tyv - RP.mvx)*kf;
+      } else {
+        var kd = Math.exp(-dtG/2400); RP.mvx *= kd; RP.mvy *= kd;
+      }
+      var wvx = (RP.axis[0]*AUTO_W + RP.mvx) * stab;
+      var wvy = (RP.axis[1]*AUTO_W + RP.mvy) * stab;
+      var wvz = (RP.axis[2]*AUTO_W) * stab;
+      var wm = Math.sqrt(wvx*wvx + wvy*wvy + wvz*wvz);
+      if(wm > 1e-5){
+        RP.q = qMul(qAxis(wvx, wvy, wvz, wm*dtG/1000), RP.q);
+        var qn2 = Math.hypot(RP.q[0], RP.q[1], RP.q[2], RP.q[3]) || 1;
+        RP.q = [RP.q[0]/qn2, RP.q[1]/qn2, RP.q[2]/qn2, RP.q[3]/qn2];
+      }
+    }
+    /* then every word is projected onto its pillar's sphere:
+       position, depth-driven mist scale/alpha/blur, and the
+       surface normal it lies tangent to. */
+    for(var qi2 = 0; qi2 < instances.length; qi2++){
+      var qo = instances[qi2]; if(qo.hidden) continue;
+      var QP = PILLAR[qo.p.c]; if(QP) projectWord(qo, QP);
+    }
+    var best = null, bestD = Infinity, i, it;
+    if(pointerOn){
+      var hitM = window._ptouch ? 22 : 12;
+      for(i=0;i<instances.length;i++){
+        it = instances[i]; if(it.hidden || !it.w) continue;
+        if(!PILLAR[it.p.c] || PILLAR[it.p.c].pg <= 0.02) continue;
+        var msI = (it._ms != null ? it._ms : MIST_S);
+        var scI = msI + (1 + it.f*surgeK - msI)*it.f, hwI = it.w*scI/2, hhI = baseFS*scI*0.62;
+        var dxr = Math.max(Math.abs(px - it.x) - hwI, 0), dyr = Math.max(Math.abs(py - it.y) - hhI, 0);
+        var rd = Math.sqrt(dxr*dxr + dyr*dyr);
+        if(rd > hitM) continue;
+        var score = (it === winner) ? rd - 2 : rd;
+        if(score < bestD){ bestD = score; best = it; }
+      }
+    }
+    winner = best;
+    /* swell pre-pass: every word's curve value this frame, and the
+       strongest of them — presence is competitive, so that just one
+       word is called into fullness at a time (Q5) */
+    var prMax = 0, prWinner = null;
+    if(pointerOn){
+      for(var pi2 = 0; pi2 < instances.length; pi2++){
+        var po = instances[pi2];
+        if(po.hidden){ po._pr = 0; po._dd = 999; continue; }
+        var hwP = po.w ? po.w/2 : 30, hhP = baseFS*0.62;
+        var bxP = Math.max(Math.abs(po.x - px) - hwP, 0), byP = Math.max(Math.abs(po.y - py) - hhP, 0);
+        var ddP = Math.sqrt(bxP*bxP + byP*byP);
+        var prP = Math.max(0, 1 - ddP/SWELL_R);
+        prP = prP*prP*(3 - 2*prP);
+        /* a word can only be called from inside its pillar's
+           influence: the gate tempers the curve, so the
+           microsphere wakes as the bloom opens and sleeps as
+           awareness leaves the radius. */
+        var gpP = PILLAR[po.p.c] ? PILLAR[po.p.c].pg : 0;
+        var grP = gpP <= 0.02 ? 0 : (gpP >= 0.25 ? 1 : (gpP - 0.02)/0.23);
+        po._pr = Math.pow(prP, 1.25) * grP; po._dd = ddP;
+        if(po._pr > prMax){ prMax = po._pr; prWinner = po; }
+      }
+    }
+    /* the sphere turns toward the word being called (shortest
+       arc): a candidate in its microsphere ring draws its own
+       pillar's sphere around until it faces the front, and the
+       unwrap rides that turning. Once the word is nearly called
+       (f >= 0.85) the turning stops — the sphere rests with the
+       phrase forward. */
+    if(pointerOn){
+      for(var hk in PILLAR){
+        var HP = PILLAR[hk];
+        /* while any of the pillar's words stands called, the
+           sphere does not turn at all — no homing for the next
+           word until this one has been released */
+        if(!HP || HP.pg <= 0.02 || (HP.maxF || 0) > 0.55) continue;
+        var cand = null, candPr = 0.03;
+        for(var hi2 = 0; hi2 < instances.length; hi2++){
+          var ho = instances[hi2];
+          if(ho.p.c === hk && !ho.hidden && ho._pr > candPr && ho.f < 0.85){ cand = ho; candPr = ho._pr; }
+        }
+        if(cand){
+          var cnz = Math.max(-1, Math.min(1, cand._nz || 0));
+          var axl = Math.sqrt(cand._ny*cand._ny + cand._nx*cand._nx);
+          if(axl > 0.05){
+            var hang = Math.acos(cnz) * Math.min(1, candPr*2.2) * (1 - Math.exp(-dtG/240));
+            HP.q = qMul(qAxis(cand._ny, -cand._nx, 0, hang), HP.q);
+            var qn3 = Math.hypot(HP.q[0], HP.q[1], HP.q[2], HP.q[3]) || 1;
+            HP.q = [HP.q[0]/qn3, HP.q[1]/qn3, HP.q[2]/qn3, HP.q[3]/qn3];
+            for(var hr = 0; hr < instances.length; hr++){
+              var hw2 = instances[hr]; if(hw2.p.c === hk && !hw2.hidden) projectWord(hw2, HP);
+            }
+          }
+        }
+      }
+    }
+    /* the pillars' presence answers attention (the Q7 exploration):
+       a constellation brightens a little where awareness rests */
+    for(var ai2=0; ai2<anchorEls.length; ai2++){
+      var ao2 = anchorEls[ai2], ax2 = ao2.a.x/100*W, ay2 = ao2.a.y/100*H;
+      var ad2 = Math.sqrt((ax2-px)*(ax2-px) + (ay2-py)*(ay2-py));
+      var ap2 = pointerOn ? Math.max(0, 1 - ad2/(W*0.32)) : 0;
+      ao2.el.style.color = 'rgba(206,214,238,' + (0.13 + ap2*0.30).toFixed(3) + ')';
+    }
+    var dtF = Math.min(50, nowF - (frame._pt || (nowF - 16.7))); frame._pt = nowF;
+    for(var k=0;k<instances.length;k++){
+      var o = instances[k], target = 0;
+      if(o.hidden) continue;
+      var PLk = PILLAR[o.p.c];
+      var pgO = PLk ? PLk.pg : 0;
+      if(pointerOn){
+        /* the swell (Q5/Q6): presence is earned inside the word's
+           micro-radius, measured from the word's own box — a
+           smoothstepped, slightly steepened curve, so the word
+           passes granularly through invisible, misty, clear,
+           bigger, fuller, present. Recession is the same curve
+           reversed: the target collapses the moment attention
+           moves off the word, and f follows it down. */
+        /* (curve computed in the pre-pass; here it is tempered by
+           competition, so fullness belongs to one word at a time:
+           every word but the pre-pass's winner — ties at the top
+           included — is held down in proportion to the winner's
+           strength. The rotating sphere can queue words at a
+           still cursor; the queue shimmers, it does not pile up
+           into fullness.) */
+        target = o._pr || 0;
+        if(prMax > 0 && o !== prWinner) target *= (1 - 0.85*prMax);
+        var dd = (o._dd != null ? o._dd : 999);
+        /* neighbours shimmer together in transition: a faint halo
+           beyond the bubble, capped low — shimmer, never presence;
+           and only inside the pillar's influence, like everything */
+        if(dd > SWELL_R && dd < HALO_R && pgO > 0.02){
+          var sh2 = 1 - (dd - SWELL_R)/(HALO_R - SWELL_R);
+          target = Math.max(target, sh2*sh2*0.12);
+        }
+      }
+      if(autoMode){
+        /* idle twinkles are mist-shimmers now: they belong to a
+           pillar whose gate is open, and nowhere else */
+        var tvv = (o.tw && pgO > 0.25) ? (o.twV || 0) : 0;
+        if(twByP[o.p] && pgO > 0.25) tvv = Math.max(tvv, twByP[o.p] * 0.1);
+        target = Math.max(target, tvv * ((pointerOn && winner) ? 0.7 : 1));
+      }
+      var tau = o.tw ? 60 : (target > o.f ? 85 : 130);
+      var rate = 1 - Math.exp(-dtF / tau);
+      o.f += (target - o.f) * rate;
+      if(o.f < 0.004 && target === 0) o.f = 0;
+      var f = o.f;
+      if(PLk && f > PLk._mf) PLk._mf = f;
+      if(pgO <= 0.003 && f <= 0.004){
+        /* stage zero: outside the radius the word does not exist */
+        if(o.lastOp !== '0.000'){ o.el.style.opacity = '0.000'; o.lastOp = '0.000'; }
+        o.x = o.sx; o.y = o.sy;
+        continue;
+      }
+      /* the unwrap (the precision amendment): w follows the
+         swell. The word leaves the sphere's surface — position
+         flies to the cursor, orientation flattens from tangent
+         to front-facing — and once called (f >= 0.9) it holds at
+         the spot where it was called, steady in space, until
+         attention leaves and it re-wraps. A mere twinkle (no
+         microsphere contact) barely leans off the surface: w is
+         capped and the mote stays a mote. */
+      var w = (o._pr > 0.001 || f > 0.55) ? f : Math.min(f, 0.18);
+      if(f >= 0.9){ if(o._ax == null){ o._ax = px; o._ay = py; } }
+      else if(f < 0.55){ o._ax = px; o._ay = py; }
+      if(f <= 0.01) o._ax = null;
+      var axT = (o._ax != null ? o._ax : px), ayT = (o._ay != null ? o._ay : py);
+      if(!pointerOn){ axT = o.sx; ayT = o.sy; }
+      o.x = o.sx + (axT - o.sx)*w;
+      o.y = o.sy + (ayT - o.sy)*w;
+      var msF = (o._ms != null ? o._ms : MIST_S);
+      var scF = msF + (1 + f*surgeK - msF)*f, shX = 0, shY = 0;
+      if(f > 0.03 && o.w){
+        var hwF = o.w * scF / 2;
+        if(o.x - hwF < 4) shX = 4 - (o.x - hwF);
+        else if(o.x + hwF > W - 4) shX = (W - 4) - (o.x + hwF);
+        var hhF = baseFS * scF * 0.62, topF = (W < 640 ? 128 : 66);
+        if(o.y - hhF < topF) shY = topF - (o.y - hhF);
+        else if(o.y + hhF > H - 18) shY = (H - 18) - (o.y + hhF);
+      }
+      var txF = (o.x - o.hx) + shX, tyF = (o.y - o.hy) + shY;
+      /* tangent on the surface, flat off it: the word's tilt is
+         its sphere normal's tilt, unwrapped away as w rises */
+      var rotY = Math.asin(Math.max(-1, Math.min(1, o._nx || 0)))*57.2958*(1 - w);
+      var rotX = -Math.asin(Math.max(-1, Math.min(1, o._ny || 0)))*57.2958*(1 - w);
+      var trS = 'translate(-50%,-50%) translate(' + txF.toFixed(0) + 'px,' + tyF.toFixed(0) + 'px) scale(' + scF.toFixed(2) + ') rotateY(' + rotY.toFixed(1) + 'deg) rotateX(' + rotX.toFixed(1) + 'deg)';
+      if(trS !== o.lastTr){ o.el.style.transform = trS; o.lastTr = trS; }
+      var opS = (pgO * Math.max((o._ma != null ? o._ma : 0), f)).toFixed(3);
+      if(opS !== o.lastOp){ o.el.style.opacity = opS; o.lastOp = opS; }
+      var ziS = 2 + Math.round(((o._nz != null ? o._nz + 1 : 1)/2)*8) + Math.round(f*40);
+      if(ziS !== o.lastZi){ o.el.style.zIndex = String(ziS); o.lastZi = ziS; }
+      /* blur rides the unwrap: on the surface a word carries its
+         depth blur (the back of the sphere more than the front);
+         unwrapped, it sharpens along the swell curve to none */
+      var blurV = (o._mb != null ? o._mb : blurMax)*(1 - w) + blurMax*(1 - f)*w;
+      var fsS = f > 0.97 ? 'none' : 'blur(' + blurV.toFixed(2) + 'px)';
+      var lit = f > 0.55;
+      if(lit !== o.lit){ o.lit = lit; o.el.style.color = lit ? '#f2d68c' : '#aab4c8'; }
+      if(o === winner && f > 0.9){
+        var pu = 0.5 + 0.5*Math.sin(nowF*0.0026 + o.ph);
+        o.el.style.filter = 'brightness(' + (1 + 0.14*pu).toFixed(3) + ')';
+        o.el.style.textShadow = '0 0 ' + (12 + 18*pu).toFixed(1) + 'px rgba(242,214,140,.55)';
+        o.shOn = true; o.lastFilt = 'pulse';
+      } else {
+        if(o.shOn){ o.el.style.textShadow = 'none'; o.shOn = false; }
+        if(fsS !== o.lastFilt){ o.el.style.filter = fsS; o.lastFilt = fsS; }
+      }
+    }
+    /* each sphere remembers how called its most-called word was,
+       so next frame's turning can ease to rest around it */
+    for(var mk in PILLAR){ PILLAR[mk].maxF = PILLAR[mk]._mf || 0; PILLAR[mk]._mf = 0; }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ================= CARD ================= */
+var card = document.getElementById('card'), cardRoom = 'study';
+function openCard(p){
+  cardRoom = p.c;
+  document.getElementById('cardTitle').textContent = p.t;
+  document.getElementById('cardBody').textContent = BLURBS[p.t] || FALLBACK[p.c];
+  document.getElementById('cardMore').textContent = ROOMNAMES[p.c] + ' →';
+  card.classList.add('open'); card.setAttribute('aria-hidden','false');
+}
+function closeCard(){ card.classList.remove('open'); card.setAttribute('aria-hidden','true'); }
+/* every card close goes through the release door (defined by the
+   field script below, which warns the animal and completes the
+   close only once he has departed). This fallback stands until
+   that script replaces it — and for any page state where the
+   field script never ran. */
+window.requestCardClose = function(after){ closeCard(); if(after) after(); };
+document.getElementById('cardClose').addEventListener('click', function(){ requestCardClose(); });
+card.addEventListener('click', function(e){ if(e.target.id === 'cardClose') return; requestCardClose(function(){ location.hash = '#room/' + cardRoom; }); });
+document.getElementById('cardMore').addEventListener('click', function(){ requestCardClose(function(){ location.hash = '#room/' + cardRoom; }); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') requestCardClose(); });
+
+/* ================= ROOMS ================= */
+var SIDEWAYS = [['study','Study'],['ceremony','Ceremonies'],['stage','Stage & screen'],['create','Create'],['listen','Listen & watch'],['studio','Studio']];
+function renderRoom(id){
+  var r = ROOMS[id]; if(!r){ location.hash = '#field'; return; }
+  var ways = r.ways.map(function(t){
+    var p = null; P.forEach(function(q){ if(q.t === t) p = q; });
+    return p ? '<button type="button" data-t="' + t.replace(/"/g,'&quot;') + '">' + t + '</button>' : '';
+  }).join('');
+  var side = SIDEWAYS.filter(function(s){ return s[0] !== id; }).map(function(s){ return '<a href="#room/' + s[0] + '">' + s[1] + '</a>'; }).join(' · ');
+  document.getElementById('roomWrap').innerHTML =
+    '<div class="kick">' + r.kick + '</div><h2>' + r.title + '</h2><div class="sub">' + r.sub + '</div>'
+    + '<img class="hero" src="' + r.img + '" alt="">' + r.body + (r.img2 ? '<img class="hero" src="' + r.img2 + '" alt="">' : '')
+    + '<h4>Phrases that live here</h4><div class="waysIn">' + ways + '</div>'
+    + REACH + '<div class="sideways">Sideways: ' + side + ' · <a href="#field">back to the field</a> · <a href="#basics">the basics</a></div>';
+  Array.prototype.forEach.call(document.querySelectorAll('#roomWrap .waysIn button'), function(b){
+    b.addEventListener('click', function(){
+      var found = null; P.forEach(function(q){ if(q.t === b.getAttribute('data-t')) found = q; });
+      if(found) openCard(found);
+    });
+  });
+  window.scrollTo(0,0);
+}
+/* ================= ROUTING ================= */
+var VIEWS = { card:'cardView', portal:'portalView', cover:'cover', field:'fieldView', basics:'basicsView', room:'roomView' };
+function route(){
+  var h = (location.hash || '#card').slice(1);
+  var parts = h.split('/'), name = parts[0] || 'cover';
+  /* the Everything page is cut (Greg's ruling, Dec 9) and About is
+     folded into the basics: old links land on the basics layer */
+  if(name === 'everything' || name === 'about') name = 'basics';
+  if(!VIEWS[name]) name = 'card';
+  Object.keys(VIEWS).forEach(function(k){ document.getElementById(VIEWS[k]).classList.toggle('on', k === name); });
+  document.body.classList.toggle('lightnav', ['room','basics'].indexOf(name) >= 0);
+  document.body.classList.toggle('fieldOn', name === 'field');
+  document.body.classList.toggle('portalOn', name === 'portal');
+  document.body.classList.toggle('cardOn', name === 'card');
+  if(window.requestCardClose) requestCardClose(); else closeCard();
+  var pv = document.querySelector('#portalView video');
+  if(pv){ if(name === 'portal'){ var pr = pv.play(); if(pr && pr.catch) pr.catch(function(){}); } else pv.pause(); }
+  if(name === 'room') renderRoom(parts[1] || 'study');
+  if(name === 'field'){ layout(); }
+  if(name !== 'field') window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', route);
+(function(){
+  var cv = document.getElementById('cardView'), door = document.getElementById('bcDoor');
+  if(!cv || !door) return;
+  cv.addEventListener('pointermove', function(e){
+    var r = door.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+    var d = Math.sqrt(Math.pow(e.clientX - cx, 2) + Math.pow(e.clientY - cy, 2));
+    var p = Math.max(0, Math.min(1, 1 - d / 340));
+    door.style.setProperty('--prox', (p*p).toFixed(3));
+  });
+  cv.addEventListener('pointerleave', function(){ door.style.setProperty('--prox', 0); });
+})();
+
+(function(){
+  var lb = document.getElementById('lightbox'), im = document.getElementById('lbImg'), list = [], idx = 0;
+  function show(){ if(list.length){ im.src = list[idx]; } }
+  function open(img){
+    var view = img.closest('section'); if(!view) return;
+    list = Array.prototype.map.call(view.querySelectorAll('img'), function(x){ return x.getAttribute('src'); }).filter(Boolean);
+    idx = Math.max(0, list.indexOf(img.getAttribute('src'))); lb.hidden = false; show();
+  }
+  function close(){ lb.hidden = true; im.removeAttribute('src'); }
+  function step(d){ if(list.length){ idx = (idx + d + list.length) % list.length; show(); } }
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(t.tagName === 'IMG' && !lb.contains(t) && !t.closest('a') && t.closest('#roomView,#basicsView')){ open(t); }
+  });
+  im.addEventListener('click', function(){ step(1); });
+  document.getElementById('lbClose').addEventListener('click', close);
+  document.getElementById('lbPrev').addEventListener('click', function(){ step(-1); });
+  document.getElementById('lbNext').addEventListener('click', function(){ step(1); });
+  lb.addEventListener('click', function(e){ if(e.target === lb) close(); });
+  document.addEventListener('keydown', function(e){ if(lb.hidden) return; if(e.key === 'Escape') close(); if(e.key === 'ArrowRight') step(1); if(e.key === 'ArrowLeft') step(-1); });
+})();
+/* Direct click routing: some preview viewers swallow hash changes, so internal
+   links also drive the router themselves. route() is idempotent. */
+document.addEventListener('click', function(e){
+  var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+  if(!a) return;
+  var h = a.getAttribute('href');
+  if(h && h.length > 1){ e.preventDefault(); if(location.hash !== h) location.hash = h; route(); }
+});
+var resizeTimer = null;
+window.addEventListener('resize', function(){ clearTimeout(resizeTimer); resizeTimer = setTimeout(function(){ if(document.getElementById('fieldView').classList.contains('on')) layout(); }, 180); });
+
+/* cover stars */
+(function(){
+  var c = document.getElementById('coverStars'), x = c.getContext('2d');
+  function draw(){
+    c.width = window.innerWidth; c.height = window.innerHeight;
+    var drnd = mulberry32(4242); x.clearRect(0,0,c.width,c.height);
+    for(var i=0;i<170;i++){
+      x.globalAlpha = drnd()*0.5 + 0.1; x.fillStyle = '#dfe6f2';
+      x.beginPath(); x.arc(drnd()*c.width, drnd()*c.height, drnd()*1.1 + 0.2, 0, 7); x.fill();
+    }
+    x.globalAlpha = 1;
+  }
+  draw(); window.addEventListener('resize', draw);
+})();
+
+route();
+requestAnimationFrame(frame);
+</script>
+<script>
+'use strict';
+/* ============ PASS 2: the hologram button + the wash ============
+   The field door's words live in the foil: a specular layer whose
+   light is the cursor's approach. At rest the layer is dark and the
+   button is wordless; as the light nears, the band sweeps with the
+   cursor's bearing and the words flare legible; as it leaves, they
+   subside into the foil again. Left alone, the button dreams: a
+   slow autonomous sweep crosses it every ~19s at half strength, so
+   the words ghost once to a patient visitor and are gone. */
+(function(){
+  var btn = document.getElementById('fieldBtn');
+  if(btn){
+    var prox = 0, pTarget = 0, sweep = 0.5, sTarget = 0.5;
+    var autoStart = -1, nextAuto = performance.now() + 9000;
+    window.addEventListener('pointermove', function(e){
+      var r = btn.getBoundingClientRect();
+      if(!r.width) return;
+      var cx = r.left + r.width/2, cy = r.top + r.height/2;
+      var d = Math.sqrt(Math.pow(e.clientX - cx, 2) + Math.pow(e.clientY - cy, 2));
+      pTarget = Math.max(0, Math.min(1, 1 - d/360));
+      sTarget = Math.max(-0.2, Math.min(1.2, (e.clientX - r.left)/r.width));
+    }, { passive:true });
+    (function loop(now){
+      requestAnimationFrame(loop);
+      now = now || performance.now();
+      var auto = 0, aSweep = sweep;
+      if(autoStart < 0 && now >= nextAuto && pTarget < 0.05){ autoStart = now; }
+      if(autoStart >= 0){
+        var ap = (now - autoStart)/2600;
+        if(ap >= 1){ autoStart = -1; nextAuto = now + 19000; }
+        else { auto = Math.sin(Math.PI*ap)*0.55; aSweep = ap; }
+      }
+      var tgt = Math.max(pTarget, auto);
+      prox += (tgt - prox)*0.08;
+      var sw = (autoStart >= 0 && pTarget < 0.05) ? aSweep : sTarget;
+      sweep += (sw - sweep)*0.1;
+      btn.style.setProperty('--wop', Math.pow(Math.max(0, prox), 1.4).toFixed(3));
+      btn.style.setProperty('--sweep', sweep.toFixed(3));
+    })(performance.now());
+  }
+  /* the wash: preload is free (one document, every view already
+     home); the crossing is a pause, a swell of light at the point
+     of the press, a white flash, and the arrival — as if you were
+     there all along. Transformation doors only: the card's step
+     through, the portal's Enter, the field door. The basics door
+     is a task door and stays quick, per the two-doors law. */
+  var wash = document.getElementById('wash'), swell = document.getElementById('washSwell'), busy = false;
+  function cross(href, x, y){
+    if(busy) return; busy = true;
+    swell.style.setProperty('--wx', (x/window.innerWidth*100).toFixed(1) + '%');
+    swell.style.setProperty('--wy', (y/window.innerHeight*100).toFixed(1) + '%');
+    swell.animate([{ opacity:0, transform:'scale(.9)' }, { opacity:1, transform:'scale(1.06)' }], { duration:480, easing:'cubic-bezier(.3,.7,.4,1)', fill:'forwards' });
+    wash.animate([{ opacity:0 }, { opacity:1 }], { duration:260, delay:430, easing:'ease-in', fill:'forwards' });
+    setTimeout(function(){
+      if(location.hash !== href) location.hash = href;
+      if(typeof route === 'function') route();
+      setTimeout(function(){
+        wash.animate([{ opacity:1 }, { opacity:0 }], { duration:650, easing:'ease-out', fill:'forwards' });
+        swell.animate([{ opacity:1 }, { opacity:0 }], { duration:520, easing:'ease-out', fill:'forwards' });
+        setTimeout(function(){ busy = false; }, 720);
+      }, 130);
+    }, 720);
+  }
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('#bcDoor, .pEnter, #fieldBtn') : null;
+    if(!a) return;
+    var href = a.getAttribute('href'); if(!href) return;
+    e.preventDefault(); e.stopPropagation();
+    cross(href, e.clientX || window.innerWidth/2, e.clientY || window.innerHeight/2);
+  }, true);
+})();
+</script>
+<script src="butterfly-sim.js"></script>
+<script>
+'use strict';
+/* ============ THE FIELD ANIMAL — on the shared sim ============
+   The laboratory animal (butterfly-sim.js, createButterflySim) hosted
+   by the Field of Possibilities. Fixed world: Earth, monarch,
+   photographic skin. Coordinates: the sim runs in viewport px (the
+   animal and the card are both fixed-position); window.__field.state()
+   reports field-local px.
+   Furniture mapping: the light is the field's window pointer tracking
+   (rx/ry); a phrase click is a summons (attendPoint at the phrase's
+   live position, a brief 1–2s attendance flutter, then — if the card
+   is open — flyToBox and a landing on its top edge at 68% of its
+   width, the seat riding the card's own live rect via env.boxRect);
+   an empty-field click is a recommendation (sim.suggest).
+   Greg's ontology ruling stands, enforced structurally: env.perchKinds
+   is [] (none of the sim's built-in perches is landable here) and the
+   ONLY host perch registered is the upper border (walkable, own-time
+   volition only in spirit — service reaches it never, because the
+   summons path is attendPoint + flyToBox only). Phrases and pillars
+   are possibilities, not perches. The Lens stays page-side, untouched. */
+(function(){
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+  var fv=document.getElementById('fieldView');
+  var bf=document.getElementById('bfly');
+  var cardEl=document.getElementById('card');
+  var auricEl=document.getElementById('auricBurst');
+  var wL=bf.querySelector('.pskin .wL'), wR=bf.querySelector('.pskin .wR');
+  if(!fv||!bf||!wL||!wR||typeof createButterflySim!=='function') return;
+
+  function fieldRect(){ return fv.getBoundingClientRect(); }
+  var fieldOn=false, wasOn=false, enteredAt=0;
+  var borderX=null, borderWasFlyRest=false;
+
+  var sim=createButterflySim({
+    now:function(){ return performance.now(); },
+    rand:Math.random,
+    W:function(){ return window.innerWidth; },
+    H:function(){ return window.innerHeight; },
+    cardSize:function(){ var r=cardEl.getBoundingClientRect(); return { w:r.width, h:r.height }; },
+    boxRect:function(){ return cardEl.classList.contains('open') ? cardEl.getBoundingClientRect() : null; },
+    boxFrac:0.68, boxDy:-4,
+    drawer:function(){ return null; },
+    drawers:function(){ return {}; },
+    surfaces:function(){ return []; },
+    defer:function(fn){ requestAnimationFrame(fn); },
+    wallText:function(){ return new Date().toLocaleTimeString('en-GB'); },
+    perchKinds:[],
+    emit:function(type,data){
+      if(type==='burst') auricBurst();
+      if(type==='perchDeparted') onPerchDeparted(data);
+      if(type==='seen'){ /* the host marks the sprite live on entry, in enterField */ }
+    }
+  });
+  sim.setWallAware(false);
+  sim.applyProfile('monarch','monarch-photo');
+  sim.setParams({ ACK_MIN:1000, ACK_MAX:2000, DWELL_MIN:5000, DWELL_MAX:10000,
+    SUGG_RMIN:120, SUGG_RMAX:180, SUGG_TTL:45000, NORTH_MIN_TRIP:210,
+    PUSH_MS:300, SETTLE_T:0.65 });
+  sim.setThrottleMs(7000);
+
+  /* the upper border: the field's one host perch. Its point is a live
+     function: y is the field's top + 14; x is borderX, re-rolled only
+     at the start of a flight to it (never while he flies to it or
+     rests on it — the sim's rest-ride reads point() every frame, so a
+     moving point would drag a resting animal). The sim's host-walk
+     machinery walks him along walkRange; after a walk, borderX is
+     re-synced to where he stands. */
+  function borderPoint(){
+    var r=fieldRect();
+    if(borderX===null) borderX=r.left+r.width/2;
+    return { x:borderX, y:r.top+14 };
+  }
+  sim.setHostPerches([{ id:'border', name:'the upper border', point:borderPoint,
+    dwell:[5000,10000], volition:true, walk:true,
+    walkRange:function(){ var r=fieldRect(); return { lo:r.left+40, hi:Math.max(r.left+41, r.right-40) }; } }]);
+
+  /* the summoned box sit is a reading perch: in the field's own
+     law its first dwell runs long (20–35s), while every other rest
+     draws the page's 5–10s. The sim reads DWELL_MIN/MAX at the
+     catch, so the glue arms the long dwell for the box flight and
+     restores the base values when the sit (or the flight) ends. */
+  var boxDwellArmed=false;
+  function armBoxDwell(){ boxDwellArmed=true; sim.setParams({ DWELL_MIN:20000, DWELL_MAX:35000 }); }
+  function restoreDwell(){ if(!boxDwellArmed) return; boxDwellArmed=false; sim.setParams({ DWELL_MIN:5000, DWELL_MAX:10000 }); }
+
+  /* the auric burst: the sim emits 'burst' as its own time begins */
+  var auricAnim=null;
+  function auricBurst(){
+    if(!auricEl) return;
+    var rs=sim.renderState();
+    auricEl.style.left=rs.bx+'px'; auricEl.style.top=rs.by+'px';
+    if(auricAnim) auricAnim.cancel();
+    auricAnim=auricEl.animate([
+      { transform:'scale(.35)', opacity:0 },
+      { transform:'scale(.85)', opacity:.9, offset:.3 },
+      { transform:'scale(1.6)', opacity:0 }
+    ],{ duration:2000, easing:'ease-out' });
+  }
+
+  /* the stroke: the laboratory's setWings for the photographic skin */
+  function setWings(rs){
+    var ang=32.5+21.5*clamp(rs.wingPos,-1.15,1.15);
+    ang+=(86-ang)*rs.clapProf;
+    if(rs.foldAmt>0.01){ ang=ang*(1-rs.foldAmt)+80*rs.foldAmt; }
+    ang=clamp(ang,8,88);
+    wL.style.transform='perspective(95px) rotateY('+ang.toFixed(1)+'deg)';
+    wR.style.transform='perspective(95px) rotateY('+(-ang).toFixed(1)+'deg)';
+  }
+  function renderBfly(rs,bob,bank,pitch){
+    bf.style.transform='translate('+rs.bx.toFixed(1)+'px,'+(rs.by+bob).toFixed(1)+'px) rotate('+(-rs.headSm*180/Math.PI+bank+pitch).toFixed(1)+'deg)';
+  }
+
+  /* ============ the field's speech acts ============ */
+  var lastSummonsAt=0;
+  function summonInstance(inst){
+    if(!inst||!fieldOn) return;
+    lastSummonsAt=performance.now();
+    sim.attendPoint(0,0,inst.p.t,{
+      anchor:function(){ var r=fieldRect(); return { x:r.left+inst.x, y:r.top+inst.y }; },
+      ackMin:1000, ackMax:2000,
+      onAck:function(){ if(cardEl.classList.contains('open')){ armBoxDwell(); sim.flyToBox(true); } }
+    });
+  }
+  var fieldEl=document.getElementById('field');
+  if(fieldEl) fieldEl.addEventListener('click',function(e){
+    var pel=e.target&&e.target.closest?e.target.closest('.phrase'):null;
+    if(!pel) return;
+    if(typeof instances==='undefined') return;
+    for(var i=0;i<instances.length;i++){ if(instances[i].el===pel){ summonInstance(instances[i]); return; } }
+  });
+  fv.addEventListener('click',function(e){
+    if(!fieldOn) return;
+    var t=e.target;
+    if(t===fv||t===fieldEl||t.id==='dust'){
+      /* a point at the empty field: a recommendation */
+      sim.suggest(e.clientX,e.clientY);
+    }
+  });
+  /* the light: the field's own window tracking (rx/ry) is fed to the
+     sim in the loop; presses are declared here so the sim's deferred-
+     press rule (a press during its own time waits for the click it
+     becomes) runs exactly as in the laboratory */
+  window.addEventListener('pointerdown',function(e){ if(fieldOn) sim.pointer(e.clientX,e.clientY,true); },true);
+
+  /* the card's edges: opening starts no flight by itself (the phrase
+     click does), but a card that opens without a fresh summons (the
+     touch sticky path, a room's phrase button) still gets its answer.
+     Closing is the release door's business (requestCardClose, below):
+     the card never vanishes from under him — he is warned, departs
+     in character, and only then does the close complete. The old
+     Polaris lever (raising the sim's card flag for one synchronous
+     beat through a sky-card call so its blunt close would perform
+     the release) is retired for good: the door is first-class now. */
+  var prevCardOpen=false;
+  function cardTick(now){
+    var open=cardEl.classList.contains('open');
+    if(open&&!prevCardOpen){
+      var st=sim.state(), rs=sim.renderState();
+      if(fieldOn&&now-lastSummonsAt>400&&st.mode!=='attend'&&!(st.mode==='fly'&&rs.flyDestName==='the box')&&!(st.mode==='rest'&&rs.restOnBox)){
+        var title=document.getElementById('cardTitle').textContent;
+        var best=null, bd=Infinity;
+        if(typeof instances!=='undefined'){
+          for(var i=0;i<instances.length;i++){ var it=instances[i];
+            if(it.hidden||it.p.t!==title) continue;
+            var ddx=it.x+fieldRect().left-rs.bx, ddy=it.y+fieldRect().top-rs.by, dd=ddx*ddx+ddy*ddy;
+            if(dd<bd){ bd=dd; best=it; }
+          }
+        }
+        if(best) summonInstance(best);
+      }
+    }
+    prevCardOpen=open;
+  }
+
+  /* ============ the release door, host side (Greg's ruling,
+     Dec 7) ============
+     The page NEVER lets the card vanish from under him. Every
+     close path — the × , clicking the card (which then steps
+     into the room), "Step into the room →", Escape, a route
+     change — comes through requestCardClose: the sim is warned
+     first (retirePerch), he departs in character (the leg-led
+     push, then the takeoff), the sim answers 'perchDeparted',
+     and only then — plus a small host margin — does the card
+     complete closing. While the close is held the card wears
+     its .retiring outline. If he is nowhere near the card, the
+     sim answers 'clear' and the close completes at once. This
+     definition replaces the fallback the card script installed
+     on window.requestCardClose. */
+  var RETIRE_MARGIN_MS=60;   /* the host's margin after his departure signal: one tunable number */
+  var retireLog=[], retirePendingClose=false, retireAfter=null, retireWarnWall=0;
+  function cardOpenNow(){ return cardEl.classList.contains('open'); }
+  function requestCardClose(after){
+    if(!cardOpenNow()){ if(after) after(); return; }
+    if(retirePendingClose){ if(after) retireAfter=after; return; }
+    var r=sim.retirePerch('box');
+    if(r==='clear'){ finishCardClose(after); return; }
+    retirePendingClose=true; retireAfter=after||null; retireWarnWall=performance.now();
+    cardEl.classList.add('retiring');
+  }
+  function onPerchDeparted(data){
+    if(!retirePendingClose) return;
+    retireLog.push({ target:(data&&data.target)||null, simLatencyMs:(data&&typeof data.latencyMs==='number')?data.latencyMs:null,
+      wallLatencyMs:Math.round(performance.now()-retireWarnWall) });
+    var after=retireAfter;
+    setTimeout(function(){ finishCardClose(after); }, RETIRE_MARGIN_MS);
+  }
+  function finishCardClose(after){
+    retirePendingClose=false; retireAfter=null;
+    cardEl.classList.remove('retiring');
+    closeCard();
+    if(after) after();
+  }
+  window.requestCardClose=requestCardClose;
+  window.__retire={ log:retireLog, marginMs:RETIRE_MARGIN_MS,
+    state:function(){ return sim.retireState(); },
+    request:function(){ requestCardClose(); } };
+
+  /* the crossing handoff (unchanged contract): the visitor writes his
+     position, velocity and heading here; held as pending if early,
+     applied directly if he arrives within the first moments while the
+     animal is still simply following the light */
+  var pendingHandoff=null, fedX=-9999, fedY=-9999;
+  function applyHandoff(h){
+    var r=fieldRect();
+    sim.place(clamp(h.x, r.left+16, Math.max(r.left+17, r.right-16)),
+              clamp(h.y, r.top+22, Math.max(r.top+23, r.bottom-30)),
+              h.vx||0, h.vy||0, (typeof h.head==='number')?h.head:null);
+  }
+  function enterField(now){
+    var r=fieldRect();
+    enteredAt=now;
+    sim.clearVolition(); sim.clearGoal();
+    /* the spawn fix, kept: place() marks him seen on entry, so a
+       no-input visitor's own time still arrives on the throttle's
+       schedule (the Dec 7 station-keeping bug) */
+    sim.place(r.left+26, r.top+r.height*0.38, 120, 0, null);
+    if(pendingHandoff && now-pendingHandoff.at<2500) applyHandoff(pendingHandoff);
+    pendingHandoff=null;
+    if(typeof rx!=='undefined'&&rx>-9000&&(rx>0||ry>0)){ sim.pointer(rx,ry,false); fedX=rx; fedY=ry; }
+    else { sim.pointer(r.left+r.width/2, r.top+r.height/2, false); fedX=-9999; fedY=-9999; }
+    bf.classList.add('on');
+  }
+
+  (function loop(now){
+    requestAnimationFrame(loop);
+    now=now||performance.now();
+    fieldOn=fv.classList.contains('on');
+    if(!fieldOn){
+      if(wasOn){ bf.classList.remove('on'); }
+      wasOn=false;
+      return;
+    }
+    if(!wasOn){ var er=fv.getBoundingClientRect(); if(er.height<100||er.width<100) return; enterField(now); wasOn=true; }
+    /* the light is fed to the sim only when it actually moves: a
+       pointer() call is engagement in the sim's law, so feeding the
+       stationary light every frame would hold his own time off
+       forever — the field's original loop likewise only re-aimed
+       on real pointer events, and read rx/ry silently otherwise */
+    if(typeof rx!=='undefined'&&rx>-9000&&(rx>0||ry>0)&&(rx!==fedX||ry!==fedY)){ fedX=rx; fedY=ry; sim.pointer(rx,ry,false); }
+    cardTick(now);
+    /* borderX stewardship: re-roll once at the start of a flight to
+       the border; re-sync to his standing point after a walk */
+    var rs0=sim.renderState(), st0=sim.state();
+    var flyRestBorder=(st0.mode==='fly'&&rs0.flyDestName==='the upper border')||(st0.mode==='rest'&&st0.restKind==='host');
+    if(flyRestBorder&&!borderWasFlyRest&&st0.mode==='fly'){
+      var r0=fieldRect();
+      borderX=clamp(rs0.bx+(Math.random()*2-1)*280, r0.left+56, Math.max(r0.left+57, r0.right-56));
+    }
+    if(st0.mode==='rest'&&st0.restKind==='host'&&!sim.walkState().active) borderX=rs0.bx;
+    borderWasFlyRest=flyRestBorder;
+    if(boxDwellArmed && st0.mode!=='attend' && !(st0.mode==='fly'&&rs0.flyDestName==='the box') && !(st0.mode==='rest'&&rs0.restOnBox)) restoreDwell();
+    /* the sim's frame() clamps dt to 33ms per call (its laboratory
+       contract); this host substeps it across the real elapsed time,
+       as the field's original loop substepped its integrator, so the
+       animal keeps real time even when the page's frame rate crawls */
+    var fdt=Math.min(0.25,(now-(loop.lastF||now))/1000); loop.lastF=now;
+    var fsteps=Math.max(1,Math.min(8,Math.ceil(fdt/0.033))), fr=null;
+    for(var fi=0;fi<fsteps;fi++) fr=sim.frame(now-fdt*1000+(fi+1)*(fdt*1000/fsteps));
+    var rs=sim.renderState();
+    setWings(rs);
+    renderBfly(rs, fr.bob, fr.bank, fr.pitch);
+  })(performance.now());
+
+  window.__field={ state:function(){
+    var r=fieldRect();
+    var st=sim.state(), rs=sim.renderState();
+    var goalName = st.mode==='attend' ? (st.attendName||'a phrase')
+      : (st.mode==='fly'||st.mode==='rest') ? (rs.flyDestName||st.restName||'the box')
+      : (st.mode==='goal'||st.mode==='hold') ? 'a notion of its own'
+      : st.mode==='amble' ? 'the empty sky, pointed at' : 'the light itself';
+    if((st.mode==='goal'||st.mode==='hold')&&rs.goal&&rs.goal.name) goalName=rs.goal.name;
+    return {
+      mode:st.mode,
+      x:+(rs.bx-r.left).toFixed(1), y:+(rs.by-r.top).toFixed(1),
+      headingDeg:+(((-rs.headSm*180/Math.PI)%360+360)%360).toFixed(1),
+      ownTime:!!rs.ownThing,
+      resting:st.mode==='rest',
+      restKind: st.mode==='rest' ? (rs.restOnBox ? 'box' : (st.restKind==='host' ? 'border' : st.restKind)) : null,
+      restWeather:rs.restMode,
+      goalName:goalName,
+      flyWp: st.flyWp ? { x:+(st.flyWp.x-r.left).toFixed(1), y:+(st.flyWp.y-r.top).toFixed(1) } : null,
+      depth:+st.beatDepth.toFixed(3)
+    };
+  },
+    handoffIn:function(x,y,hvx,hvy,head){
+      var h={ x:x, y:y, vx:hvx, vy:hvy, head:head, at:performance.now() };
+      var st=sim.state();
+      if(fieldOn && wasOn && performance.now()-enteredAt<2500 && st.mode==='follow') applyHandoff(h);
+      else pendingHandoff=h;
+    },
+    handoffOut:function(){ var rs=sim.renderState(); return { x:rs.bx, y:rs.by, vx:rs.vx, vy:rs.vy, head:rs.headSm }; }
+  };
+})();
+</script>
+</body>
+</html>
+
+<style>
+  /* ---------- the visiting butterfly (Workstream 4) ---------- */
+  #visitorFly{position:fixed;left:0;top:0;width:58px;height:48px;margin:-22px 0 0 -29px;pointer-events:none;z-index:70;opacity:0;transition:opacity .45s ease;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35));will-change:transform;}
+  #visitorFly.on{opacity:.96;}
+  #visitorFly .vpskin{position:absolute;left:0;top:10px;width:58px;height:41px;pointer-events:none;}
+  #visitorFly .vpskin img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;}
+  #visitorFly .vpskin .vwL,#visitorFly .vpskin .vwR{transform-box:border-box;}
+  /* his shadow on the business card: a soft ellipse living INSIDE the
+     card, so the card's own 3D transform leans, scales and keystones
+     it with his station exactly as it does him (see the card shadow
+     system in the script) */
+  #cardShadow{position:absolute;left:0;top:0;width:64px;height:30px;margin:-15px 0 0 -32px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.85) 0%,rgba(0,0,0,.45) 45%,rgba(0,0,0,0) 72%);pointer-events:none;z-index:2;opacity:0;}
+  #visitorDialBox{position:fixed;left:16px;bottom:14px;z-index:85;display:flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.14em;color:#79839a;border:1px solid rgba(121,131,154,.4);border-radius:999px;padding:5px 8px 5px 12px;background:rgba(16,22,40,.7);}
+  #visitorDialBox select{font:inherit;letter-spacing:.08em;color:#c8cfdd;background:rgba(10,14,26,.6);border:1px solid rgba(121,131,154,.35);border-radius:999px;padding:2px 6px;cursor:pointer;}
+</style>
+<div id="visitorFly" aria-hidden="true"><div class="vpskin"><img class="vwL" style="transform-origin:50% 33.45%" src="assets/photo-monarch-l.png" alt=""><img class="vwR" style="transform-origin:50% 33.45%" src="assets/photo-monarch-r.png" alt=""><img src="assets/photo-monarch-b.png" alt=""></div></div>
+<div id="visitorDialBox"><label for="visitorDialSel">Butterfly visits:</label><select id="visitorDialSel"><option>Generous</option><option>Occasional</option><option>Rare</option><option>Off</option></select></div>
+<script>
+/* ============ THE VISITING BUTTERFLY — on the shared sim ============
+   Greg's overnight commission (Dec 7): the visitor's distilled steer()
+   engine is REPLACED by the laboratory animal on the shared module
+   (butterfly-sim.js) — a deliberate behaviour change; the acceptance
+   standard is the Roomba battery (visitor-flight-diagnosis.md), not
+   preservation of the steer() feel. What stays page-side is the
+   lifecycle, as glue: the dial + spawn scheduling, the guide beat as
+   a choreographed sequence of sim doors, view routing + crossing
+   continuity, the field handoff-out, the marker-rig perch anchors
+   (card/photo projection functions now serve as host-perch point()
+   sources, and the sim's rest-ride holds him on the moving card),
+   and the card shadow system, fed from sim state.
+   He is a persistent layer of the shell on every view except the
+   field, where the field's own animal serves. */
+(function(){
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+  function rand(a,b){ return a+Math.random()*(b-a); }
+  var DIALS=['Generous','Occasional','Rare','Off'];
+  var dial='Generous';
+  try{ var saved=localStorage.getItem('visitorDial'); if(DIALS.indexOf(saved)>=0) dial=saved; }catch(e){}
+  var sel=document.getElementById('visitorDialSel');
+  if(sel) sel.value=dial;
+  var box=document.getElementById('visitorFly');
+  var wL=box?box.querySelector('.vwL'):null, wR=box?box.querySelector('.vwR'):null;
+  if(!box||!wL||!wR||typeof createButterflySim!=='function') return;
+  var VIEWIDS={card:'cardView',portal:'portalView',cover:'cover',field:'fieldView',basics:'basicsView',room:'roomView'};
+  function curView(){ var h=(location.hash||'#card').slice(1); var n=h.split('/')[0]||'card'; if(!VIEWIDS[n]) n='card'; return n; }
+  function activeSection(){ return document.getElementById(VIEWIDS[view]); }
+
+  var view=curView(), prevView=null;
+  var present=false;
+  var spawnTimer=null, rafId=null;
+  var pointer={x:-9999,y:-9999,seen:false};
+  var nextInvestigate=Infinity;
+  var cardStage=null, cardDone=false;
+  /* glue bookkeeping over the sim: modeOverride in
+     'arrive'|'depart'|'attend'|'investigate'|null (guide is read off
+     cardStage); stagePt is the guide beat's staging point */
+  var modeOverride=null, stagePt=null, departPt=null;
+  var guideRestSeen=false, guideStageAt=0;
+
+  /* ---------------- the sim instance ---------------- */
+  var sim=createButterflySim({
+    now:function(){ return performance.now(); },
+    rand:Math.random,
+    W:function(){ return window.innerWidth; },
+    H:function(){ return window.innerHeight; },
+    cardSize:function(){ return { w:0, h:0 }; },
+    drawer:function(){ return null; },
+    drawers:function(){ return {}; },
+    surfaces:function(){ return []; },
+    defer:function(fn){ requestAnimationFrame(fn); },
+    wallText:function(){ return new Date().toLocaleTimeString('en-GB'); },
+    perchKinds:[],
+    emit:function(){}
+  });
+  sim.setWallAware(false);
+  sim.applyProfile('monarch','monarch-photo');
+  sim.setThrottleMs(7000);
+  function goalTo(x,y,n){ sim.goalTo(x,y,n); }
+
+  /* ---------------- card-space anchors (unchanged rigs) ----------------
+     The business card sways in 3D, so a perch ON it cannot live in
+     screen space: card perches are defined in card coordinates and
+     projected every frame through three hidden markers riding inside
+     the card itself. The photo is a second host with its own motion
+     (its breathe). These projection functions now serve as the
+     point() sources of host perches: the sim re-reads them per frame
+     in flight and at rest, so the rest-ride holds him on the moving
+     card exactly as the old perched lock did. Anchors name the card
+     point under his thorax; (x, y) is the translate point and the
+     rotation centre renders at (x, y+2), so a hosted anchor's
+     translate is its projection minus that 2px. */
+  var cardEl=document.getElementById('bizCard');
+  var photoWrapEl=document.querySelector('.bcBreatheWrap');
+  function makeRigIn(host){
+    var mk=function(){ var s=document.createElement('span'); s.setAttribute('aria-hidden','true');
+      s.style.cssText='position:absolute;width:2px;height:2px;visibility:hidden;pointer-events:none;';
+      host.appendChild(s); return s; };
+    return {m0:mk(), m1:mk(), m2:mk()};
+  }
+  var rig=null;
+  function makeRig(){ if(rig || !cardEl) return rig; rig=makeRigIn(cardEl); return rig; }
+  var photoRig=null;
+  function makePhotoRig(){ if(photoRig || !photoWrapEl) return photoRig; photoRig=makeRigIn(photoWrapEl); return photoRig; }
+  function projectIn(r, host, u, v){
+    var W=host.offsetWidth, H=host.offsetHeight;
+    u=clamp(u,0,W); v=clamp(v,0,H);
+    var sx=(u+40<=W)?1:-1, sy=(v+40<=H)?1:-1;
+    r.m0.style.left=(u-1)+'px'; r.m0.style.top=(v-1)+'px';
+    r.m1.style.left=(u+sx*40-1)+'px'; r.m1.style.top=(v-1)+'px';
+    r.m2.style.left=(u-1)+'px'; r.m2.style.top=(v+sy*40-1)+'px';
+    var q0=r.m0.getBoundingClientRect(), q1=r.m1.getBoundingClientRect(), q2=r.m2.getBoundingClientRect();
+    var px=q0.left+q0.width/2, py=q0.top+q0.height/2;
+    return { x:px, y:py,
+      a:(q1.left+q1.width/2-px)/(sx*40), b:(q1.top+q1.height/2-py)/(sx*40),
+      c:(q2.left+q2.width/2-px)/(sy*40), d:(q2.top+q2.height/2-py)/(sy*40) };
+  }
+  function projectCard(u, v){ var r=makeRig(); if(!r) return null; return projectIn(r, cardEl, u, v); }
+  function projectPhoto(u, v){ var r=makePhotoRig(); if(!r) return null; return projectIn(r, photoWrapEl, u, v); }
+  function offsetWithinCard(elm){
+    var ox=0, oy=0, n=elm;
+    while(n && n!==cardEl){ ox+=n.offsetLeft; oy+=n.offsetTop; n=n.offsetParent; }
+    return n===cardEl ? {x:ox, y:oy} : null;
+  }
+  function cardAnchorFor(elm, frac){
+    if(!cardEl || !elm) return null;
+    if(elm===cardEl) return {u:frac*cardEl.offsetWidth, v:0};
+    if(!cardEl.contains(elm)) return null;
+    var oa=offsetWithinCard(elm); if(!oa) return null;
+    return {u:oa.x+frac*elm.offsetWidth, v:oa.y};
+  }
+
+  /* ---------------- perch candidates -> host perches ---------------- */
+  function describeEl(elm){
+    var tag=elm.tagName.toLowerCase();
+    var s=tag;
+    if(elm.id) s+='#'+elm.id;
+    else if(elm.className && typeof elm.className==='string' && elm.className.trim()) s+='.'+elm.className.trim().split(/\s+/)[0];
+    if(tag==='img'){ var src=elm.getAttribute('src')||''; s+=' '+src.split('/').pop(); }
+    else { var tx=(elm.textContent||'').trim().replace(/\s+/g,' ').slice(0,32); if(tx) s+=' "'+tx+'"'; }
+    return s+' in #'+VIEWIDS[view];
+  }
+  function collectPerches(){
+    var sec=activeSection(); if(!sec) return [];
+    var els=sec.querySelectorAll('img, h2, h3, h4, .bizCard, .hireCard, .albumBox, .btn, .pEnter');
+    var out=[], seen=[];
+    for(var i=0;i<els.length;i++){
+      var elm=els[i];
+      if(seen.indexOf(elm)>=0) continue; seen.push(elm);
+      /* EXPLICIT EXCLUSION (side-edge diagnosis, commit 137b98f): the
+         generic selector sweep must never decide what is a surface.
+         Decorative copies are not perches: the card reflection's
+         sprite images, ghost images, image-rendered shadows, anything
+         inside #cardReflection / the shadow element / .rfskin clones,
+         and the visitor's own sprite subtree are excluded by name,
+         before any geometry is read. (index.html carries no
+         reflection rig today; the check stands so one can never be
+         swept in silently, and it already bites on #cardShadow,
+         which this very page creates inside the card.) */
+      if(elm.closest && elm.closest('#cardReflection, #cardShadow, .rfskin, #visitorFly')) continue;
+      if(elm.id==='cardShadow') continue;
+      var r=elm.getBoundingClientRect();
+      if(r.width<28||r.height<6) continue;
+      if(r.bottom<30||r.top>window.innerHeight-10||r.right<10||r.left>window.innerWidth-10) continue;
+      out.push({el:elm, desc:describeEl(elm)});
+    }
+    return out;
+  }
+  /* the registry: one entry per candidate, with a stable fraction and
+     anchor kind chosen once per registration. point() is live: rect
+     anchors read the element's current rect, card/photo anchors run
+     the marker projection, every frame. */
+  var perchEntries=[], entryByName={};
+  function makeEntry(id, desc, el, opts){
+    opts=opts||{};
+    var e={ id:id, desc:desc, el:el||null, frac:(opts.frac!=null?opts.frac:rand(.18,.82)),
+      cardAnchor:opts.cardAnchor||null, photoAnchor:opts.photoAnchor||null,
+      customPt:opts.customPt||null, dwell:opts.dwell||[6000,14000] };
+    e.name=desc;
+    e.point=function(){
+      if(e.photoAnchor){ var pp=projectPhoto(e.photoAnchor.u, e.photoAnchor.v); return pp?{x:pp.x, y:pp.y-2}:null; }
+      if(e.cardAnchor){ var pr=projectCard(e.cardAnchor.u, e.cardAnchor.v); return pr?{x:pr.x, y:pr.y-2}:null; }
+      if(e.customPt) return e.customPt();
+      if(!e.el) return null;
+      var r=e.el.getBoundingClientRect();
+      if(r.bottom<-10||r.top>window.innerHeight+10||r.right<-10||r.left>window.innerWidth+10) return null;
+      return { x:r.left+e.frac*r.width, y:r.top-2 };
+    };
+    return e;
+  }
+  function registerPerches(extra){
+    var cands=collectPerches(), used={}, list=[];
+    perchEntries=[]; entryByName={};
+    cands.forEach(function(c,i){
+      var photoA=null, cardA=null;
+      if(c.el.classList && c.el.classList.contains('bcPhoto')) photoA={u:0, v:0};
+      var e=makeEntry('p'+i, c.desc, c.el, {});
+      if(photoA){ e.photoAnchor={u:e.frac*c.el.offsetWidth, v:0}; }
+      else { e.cardAnchor=cardAnchorFor(c.el, e.frac); }
+      if(used[e.name]) e.name=e.name+' #'+(i+1);
+      used[e.name]=true;
+      perchEntries.push(e); entryByName[e.name]=e; list.push(e);
+    });
+    (extra||[]).forEach(function(e){
+      if(used[e.name]) e.name=e.name+' #g';
+      used[e.name]=true;
+      perchEntries.push(e); entryByName[e.name]=e; list.push(e);
+    });
+    sim.setHostPerches(list.map(function(e){ return { id:e.id, name:e.name, point:e.point, dwell:e.dwell, volition:true }; }));
+  }
+  /* the crossroads (a swing, from Greg's fascination notes): on the
+     cover, the fork itself is a perch — the fellow may sit between
+     the two doors, as if saying: here's a choice; which one today? */
+  function forkPoint(){
+    var b1 = document.querySelector('#cover .basicsBtn'), b2 = document.getElementById('fieldBtn');
+    if(!b1 || !b2) return null;
+    var r1 = b1.getBoundingClientRect(), r2 = b2.getBoundingClientRect();
+    if(!r1.width || !r2.width) return null;
+    return { x: (Math.min(r1.left, r2.left) + Math.max(r1.right, r2.right))/2, y: Math.min(r1.top, r2.top) - 2 };
+  }
+  function viewExtras(){
+    if(view !== 'cover') return [];
+    return [makeEntry('fork', 'between the two doors on the cover', null, { customPt: forkPoint, dwell: [7000, 13000] })];
+  }
+  function currentEntry(){
+    var rs=sim.renderState(), st=sim.state();
+    if(st.mode==='rest'&&rs.restName) return entryByName[rs.restName]||null;
+    if(st.mode==='fly'&&rs.flyDestName) return entryByName[rs.flyDestName]||null;
+    return null;
+  }
+  var lastRestEntry=null;
+
+  /* ---------------- glue errands over the sim's doors ---------------- */
+  function resumeVisiting(){
+    modeOverride=null;
+    /* his visiting life is the sim's own time: volition chooses
+       perches and notions from the registered host perches. Aging
+       the engagement clock lets engageTick open that life on the
+       next frame; it then runs until a summons (attendPoint, a
+       perchByName from the guide beat) settles it. */
+    sim.engageAge(10000000);
+  }
+  function doorEl(){ return document.getElementById('bcDoor'); }
+  function doorCentre(){ var d=doorEl(); if(!d) return null; var r=d.getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2, rect:r}; }
+  function besideCardAnchor(){
+    var d=doorEl(); if(!d||!cardEl) return null;
+    var oa=offsetWithinCard(d); if(!oa) return null;
+    var W=cardEl.offsetWidth, doorR=oa.x+d.offsetWidth;
+    var px=(W-doorR>95) ? doorR+38 : oa.x-38;
+    px=clamp(px, 16, W-16);
+    return {u:px, v:oa.y+d.offsetHeight/2, doorCxU:oa.x+d.offsetWidth/2};
+  }
+
+  /* ---------------- the guide beat, as glue choreography ----------------
+     Four acts over the doors, tracked page-side (cardStage):
+     1. perch on the card (dwell 4–7s, registered for this act);
+     2. attend the doorway centre (anchor re-read live, ack 2.6–3.9s);
+     3. a goal to the stage point 118px outboard of the beside-door
+        rest point, so the final approach travels toward the doorway;
+     4. perch beside the door (dwell 8–15s). mode reports 'guide'
+     throughout the beat's flights; pointer-attend and investigate
+     are suppressed while it runs, as before. */
+  var guideCardEntry=null, guideBesideEntry=null;
+  function startCardSequence(){
+    if(cardDone || cardStage) return;
+    var card=document.getElementById('bizCard'); if(!card) return;
+    var frac=rand(.3,.7);
+    guideCardEntry=makeEntry('guide-card','div#bizCard in #cardView',card,{ frac:frac, dwell:[4000,7000], cardAnchor:{u:frac*card.offsetWidth, v:0} });
+    var ba0=besideCardAnchor();
+    guideBesideEntry=ba0?makeEntry('guide-beside','beside the Step through doorway on the card',doorEl(),{ dwell:[8000,15000], cardAnchor:{u:ba0.u, v:ba0.v} }):null;
+    registerPerches([guideCardEntry].concat(guideBesideEntry?[guideBesideEntry]:[]));
+    cardStage='toCard'; guideRestSeen=false;
+    sim.perchByName(guideCardEntry.name);
+  }
+  function guideAct2(){
+    cardStage='guide';
+    var dc=doorCentre(); if(!dc){ cardStage=null; cardDone=true; resumeVisiting(); return; }
+    sim.attendPoint(dc.x, dc.y-6, 'the doorway', {
+      anchor:function(){ var c=doorCentre(); return c?{x:c.x, y:c.y-6}:null; },
+      ackMin:2600, ackMax:3900,
+      onAck:function(){ guideAct3(); }
+    });
+  }
+  function guideAct3(){
+    cardStage='toBeside';
+    var ba=besideCardAnchor();
+    var bp=ba?projectCard(ba.u, ba.v):null;
+    if(!ba||!bp||!guideBesideEntry){ cardStage=null; cardDone=true; resumeVisiting(); return; }
+    var sgn=ba.u>=ba.doorCxU?1:-1;
+    stagePt={x:bp.x+sgn*118, y:bp.y};
+    guideStageAt=performance.now();
+    goalTo(stagePt.x, stagePt.y, 'the doorway stage');
+  }
+  function guideAct4(){
+    stagePt=null;
+    if(!guideBesideEntry){ cardStage=null; cardDone=true; resumeVisiting(); return; }
+    sim.perchByName(guideBesideEntry.name);
+  }
+  function guideTick(){
+    if(!cardStage) return;
+    var st=sim.state(), rs=sim.renderState();
+    if(cardStage==='toCard'){
+      if(st.mode==='rest'&&rs.restName&&guideCardEntry&&rs.restName===guideCardEntry.name) guideRestSeen=true;
+      else if(guideRestSeen&&st.mode!=='rest'){ guideRestSeen=false; guideAct2(); }
+    } else if(cardStage==='toBeside'&&stagePt){
+      var d=Math.sqrt((rs.bx-stagePt.x)*(rs.bx-stagePt.x)+(rs.by-stagePt.y)*(rs.by-stagePt.y));
+      if(d<30||st.mode==='hold'||performance.now()-guideStageAt>6000) guideAct4();
+    } else if(cardStage==='toBeside'&&!stagePt){
+      if(st.mode==='rest') guideRestSeen=true;
+      else if(guideRestSeen&&st.mode!=='rest'){ guideRestSeen=false; cardStage=null; cardDone=true; resumeVisiting(); }
+    }
+  }
+
+  /* ---------------- spawning, departing, crossing ---------------- */
+  function spawn(){
+    if(present || view==='field' || dial==='Off') return;
+    present=true; perched0=false;
+    registerPerches(viewExtras());
+    var side=Math.floor(rand(0,3)); /* left, right, top */
+    var sx, sy;
+    if(side===0){ sx=14; sy=rand(90,window.innerHeight*.7); }
+    else if(side===1){ sx=window.innerWidth-14; sy=rand(90,window.innerHeight*.7); }
+    else { sx=rand(80,window.innerWidth-80); sy=20; }
+    sim.place(sx, sy, 0, 0, null);
+    box.classList.add('on');
+    nextInvestigate=performance.now()+rand(8000,13000);
+    if(view==='card'){ startCardSequence(); }
+    else {
+      modeOverride='arrive';
+      goalTo(rand(100,window.innerWidth-100), rand(110,window.innerHeight-110), 'arrival');
+    }
+    startLoop();
+  }
+  var perched0=false;
+  function scheduleSpawn(boost){
+    clearTimeout(spawnTimer);
+    if(present || dial==='Off' || view==='field') return;
+    var prob=1, delay;
+    if(view==='card'){
+      delay=rand(9600,10400);
+      if(dial==='Occasional') prob=.35; else if(dial==='Rare') prob=.12;
+    } else if(dial==='Generous'){ delay=boost?rand(1500,4000):rand(2000,6000); }
+    else if(dial==='Occasional'){
+      if(boost){ prob=1; delay=rand(1500,4000); } else { prob=.35; delay=rand(8000,20000); }
+    } else { /* Rare */
+      prob=.12; delay=boost?rand(1500,4000):rand(20000,45000);
+    }
+    if(Math.random()>prob) return;
+    spawnTimer=setTimeout(function(){ spawn(); }, delay);
+  }
+  function startDepart(upOnly){
+    if(!present) return;
+    clearTimeout(spawnTimer);
+    cardStage=null; stagePt=null;
+    modeOverride='depart';
+    sim.clearVolition();
+    var rs=sim.renderState();
+    if(upOnly){ departPt={x:rs.bx, y:-90}; }
+    else {
+      var dl=rs.bx, dr=window.innerWidth-rs.bx, dt2=rs.by, db=window.innerHeight-rs.by, m=Math.min(dl,dr,dt2,db);
+      if(m===dl) departPt={x:-90,y:rs.by}; else if(m===dr) departPt={x:window.innerWidth+90,y:rs.by};
+      else if(m===dt2) departPt={x:rs.bx,y:-90}; else departPt={x:rs.bx,y:window.innerHeight+90};
+    }
+    goalTo(departPt.x, departPt.y, 'away');
+    startLoop();
+  }
+  function despawn(){
+    present=false; modeOverride=null; cardStage=null; stagePt=null; departPt=null; lastRestEntry=null;
+    box.classList.remove('on');
+  }
+  /* removal in the same frame, with no fade: the field handoff */
+  function despawnSnap(){
+    clearTimeout(spawnTimer);
+    present=false; modeOverride=null; cardStage=null; stagePt=null; departPt=null; lastRestEntry=null;
+    box.style.transition='none';
+    box.classList.remove('on');
+    void box.offsetWidth;
+    box.style.transition='';
+  }
+  function onViewChange(nv, pv){
+    view=nv; prevView=pv;
+    clearTimeout(spawnTimer);
+    cardStage=null; stagePt=null; guideRestSeen=false;
+    if(nv!=='card') cardDone=false;
+    if(nv==='field'){
+      if(present){
+        var rs0=sim.renderState();
+        if(window.__field && window.__field.handoffIn) window.__field.handoffIn(rs0.bx, rs0.by, rs0.vx, rs0.vy, rs0.headSm);
+        despawnSnap();
+      }
+      return;
+    }
+    if(present){
+      /* the crossing: same screen position, velocity and heading.
+         A perched animal answers the vanished perch with the sim's
+         own leg-led push (leaving a rest is a push in the sim's law)
+         as the new room's errand is issued; a flying animal is
+         placed at his exact state and re-erranded. */
+      var rs=sim.renderState(), st=sim.state();
+      registerPerches(viewExtras());
+      if(st.mode==='rest'){
+        if(nv==='card') startCardSequence(); else resumeVisiting();
+      } else {
+        sim.place(rs.bx, rs.by, rs.vx, rs.vy, rs.headSm);
+        sim.clearVolition();
+        if(nv==='card') startCardSequence(); else resumeVisiting();
+      }
+      startLoop();
+    } else {
+      scheduleSpawn(pv==='field');
+    }
+  }
+
+  /* ---------------- pointer awareness ---------------- */
+  window.addEventListener('pointermove', function(e){
+    pointer.x=e.clientX; pointer.y=e.clientY; pointer.seen=true;
+  }, {passive:true});
+  window.addEventListener('pointerdown', function(e){
+    pointer.x=e.clientX; pointer.y=e.clientY; pointer.seen=true;
+    if(!present || document.hidden) return;
+    var rs=sim.renderState();
+    var d=Math.sqrt((e.clientX-rs.bx)*(e.clientX-rs.bx)+(e.clientY-rs.by)*(e.clientY-rs.by));
+    if(d>110) return;
+    if(cardStage==='guide' || cardStage==='toBeside') return; /* the guide beat is his errand */
+    modeOverride='attend';
+    sim.attendPoint(e.clientX, e.clientY, 'the visitor\u2019s attention', {
+      anchor:function(){ return { x:pointer.x, y:pointer.y }; },
+      ackMin:1900, ackMax:2300,
+      onAck:function(){ modeOverride=null; resumeVisiting(); }
+    });
+  }, {passive:true});
+  if(sel) sel.addEventListener('change', function(){
+    dial=sel.value;
+    try{ localStorage.setItem('visitorDial', dial); }catch(e){}
+    if(dial==='Off'){ clearTimeout(spawnTimer); if(present) startDepart(false); }
+    else if(!present && view!=='field'){
+      clearTimeout(spawnTimer);
+      var delay = view==='card' ? 3000 : rand(1500,4000);
+      spawnTimer=setTimeout(function(){ spawn(); }, delay);
+    }
+  });
+
+  /* ---------------- the perched lock ----------------
+     The sim's rest-ride re-reads a host perch's point() every frame;
+     on scroll the ride is stepped inside the scroll event itself, so
+     a composited scroll cannot outrun him (the old pinPerched,
+     carried onto the sim's frame). */
+  function renderFromSim(fr){
+    var rs=sim.renderState();
+    var ang=32.5+21.5*clamp(rs.wingPos,-1.15,1.15);
+    ang+=(86-ang)*rs.clapProf;
+    if(rs.foldAmt>0.01){ ang=ang*(1-rs.foldAmt)+80*rs.foldAmt; }
+    ang=clamp(ang,8,88);
+    wL.style.transform='perspective(95px) rotateY('+ang.toFixed(1)+'deg)';
+    wR.style.transform='perspective(95px) rotateY('+(-ang).toFixed(1)+'deg)';
+    /* at rest the bob is NOT rendered: the contact standard (the
+       drift battery's <1px ground truth) is that his rotation centre
+       sits exactly on the anchor's projection, and the old visitor
+       likewise rendered bob 0 while perched. The sim's rest bob is
+       a drawn-skin breathing convention; the photograph's contact
+       point does not breathe off its surface. */
+    var bobPx=(sim.state().mode==='rest')?0:(fr?fr.bob:0);
+    box.style.transform='translate('+rs.bx.toFixed(1)+'px,'+(rs.by+bobPx).toFixed(1)+'px) rotate('+(-rs.headSm*180/Math.PI+(fr?fr.bank:0)+(fr?fr.pitch:0)).toFixed(1)+'deg)';
+  }
+  function pinPerched(){
+    if(!present) return;
+    if(sim.state().mode!=='rest') return;
+    var fr=sim.frame(performance.now());
+    renderFromSim(fr);
+  }
+  window.addEventListener('scroll', pinPerched, {capture:true, passive:true});
+  window.addEventListener('resize', pinPerched);
+
+  /* ---------------- the card shadow (one system, fed from sim state) ----------------
+     Unchanged in geometry from the steer()-era system: a single
+     virtual light, CARD_LIGHT; an element INSIDE the card (or the
+     photo frame while he stands on it) so the card's own transform
+     keystones it; pseudo-altitude SHADOW_ALT bleeding to zero over
+     the final approach — the approach distance now read from the
+     sim's renderState (lastDist to his current destination, or the
+     distance to his perch entry's live point). */
+  var CARD_LIGHT={x:0.42, y:0.55, z:-0.72};
+  var SHADOW_ALT=36;
+  var shadowEl=null, shadowW=0, shadowH=0, shadowUV=null;
+  function makeShadow(){
+    if(shadowEl || !cardEl) return shadowEl;
+    shadowEl=document.createElement('div');
+    shadowEl.id='cardShadow'; shadowEl.setAttribute('aria-hidden','true');
+    cardEl.appendChild(shadowEl);
+    return shadowEl;
+  }
+  function cardTheta(){
+    var t=window.getComputedStyle(cardEl).transform;
+    if(!t || t==='none') return 0;
+    var n=t.match(/matrix3d\(([^)]+)\)/);
+    if(n){ var p=n[1].split(',').map(Number); return Math.atan2(p[8], p[0]); }
+    var m=t.match(/matrix\(([^)]+)\)/);
+    if(m){ var q=m[1].split(',').map(Number); return Math.atan2(q[1], q[0]); }
+    return 0;
+  }
+  function shadowOffset(h){
+    if(h<=0) return {du:0, dv:0};
+    var th=cardTheta(), s=Math.sin(th), c=Math.cos(th);
+    var L=CARD_LIGHT, ll=Math.sqrt(L.x*L.x+L.y*L.y+L.z*L.z)||1;
+    var dx=L.x/ll, dy=L.y/ll, dz=L.z/ll;
+    var dn=dx*s+dz*c;
+    if(dn>=-0.05) return {du:0, dv:0};
+    var tt=-h/dn;
+    var wx=h*s+tt*dx, wy=tt*dy, wz=h*c+tt*dz;
+    return { du:wx*c-wz*s, dv:wy };
+  }
+  function screenToCard(sx, sy){
+    var W=cardEl.offsetWidth, H=cardEl.offsetHeight;
+    var u=shadowUV?shadowUV.u:W/2, v=shadowUV?shadowUV.v:H/2;
+    for(var i=0;i<3;i++){
+      var pr=projectCard(u, v); if(!pr) return null;
+      var ex=sx-pr.x, ey=sy-pr.y, det=pr.a*pr.d-pr.b*pr.c;
+      if(Math.abs(det)<1e-6) break;
+      u+=(ex*pr.d-ey*pr.c)/det; v+=(pr.a*ey-pr.b*ex)/det;
+    }
+    return {u:u, v:v};
+  }
+  function updateCardShadow(now, dt){
+    var el=makeShadow(); if(!el) return;
+    var target=0, targetH=0, au=null, av=null, edge=1;
+    var host=cardEl;
+    var rs=sim.renderState(), st=sim.state();
+    var x=rs.bx, y=rs.by;
+    var entry=currentEntry();
+    var resting=(st.mode==='rest');
+    var pushing=(st.pushMs>0);
+    if(present && view==='card'){
+      var W=cardEl.offsetWidth, H=cardEl.offsetHeight;
+      if(resting && entry && entry.photoAnchor){
+        au=entry.photoAnchor.u; av=entry.photoAnchor.v; target=1; targetH=0; host=photoWrapEl;
+      } else if(resting && entry && entry.cardAnchor){
+        au=entry.cardAnchor.u; av=entry.cardAnchor.v; target=1; targetH=0;
+      } else if(pushing && lastRestEntry && (lastRestEntry.cardAnchor || lastRestEntry.photoAnchor)){
+        var ta=lastRestEntry.photoAnchor||lastRestEntry.cardAnchor;
+        au=ta.u; av=ta.v; target=1;
+        if(lastRestEntry.photoAnchor) host=photoWrapEl;
+        targetH=SHADOW_ALT*clamp(1-st.pushMs/300,0,1);
+      } else if(!resting){
+        var uv=screenToCard(x, y);
+        if(uv){
+          var ox=Math.max(0,-uv.u,uv.u-W), oy=Math.max(0,-uv.v,uv.v-H);
+          var od=Math.sqrt(ox*ox+oy*oy), m=44;
+          if(od<m){
+            au=uv.u; av=uv.v; edge=1-od/m; target=1; targetH=SHADOW_ALT;
+            if(st.mode==='fly' && entry){
+              var dest=entry.point();
+              if(dest){
+                var dd=Math.sqrt((dest.x-x)*(dest.x-x)+(dest.y-y)*(dest.y-y));
+                targetH=SHADOW_ALT*clamp(dd/110,0,1);
+              }
+            } else if(st.mode==='fly'){
+              targetH=SHADOW_ALT*clamp(rs.lastDist/110,0,1);
+            }
+          }
+        }
+      }
+    }
+    shadowW+=(target-shadowW)*Math.min(1,dt*7);
+    if(target===0 && shadowW<0.01) shadowW=0;
+    shadowH+=(targetH-shadowH)*Math.min(1,dt*6);
+    if(au===null && shadowUV && shadowW>0){ au=shadowUV.u; av=shadowUV.v; }
+    if(au===null || shadowW<=0){
+      el.style.opacity='0';
+      if(shadowW<=0){ box.style.filter=''; shadowUV=null; shadowH=0; }
+      return;
+    }
+    shadowUV={u:au, v:av};
+    if(host && el.parentNode!==host) host.appendChild(el);
+    var off=shadowOffset(shadowH), hf=SHADOW_ALT>0?shadowH/SHADOW_ALT:0;
+    el.style.left=(au+off.du).toFixed(1)+'px';
+    el.style.top=(av+off.dv).toFixed(1)+'px';
+    el.style.opacity=((0.52-0.20*hf)*shadowW*edge).toFixed(3);
+    el.style.filter='blur('+(1.5+4.5*hf).toFixed(1)+'px)';
+    el.style.transform='rotate('+(-rs.headSm*180/Math.PI).toFixed(1)+'deg) scale('+(1+0.45*hf).toFixed(3)+')';
+    box.style.filter='drop-shadow(0 2px 5px rgba(0,0,0,'+(0.35*(1-shadowW*edge)).toFixed(3)+'))';
+  }
+
+  /* ---------------- the frame ---------------- */
+  var lastFrameT=0;
+  function frame(now){
+    rafId=null;
+    if(!present) return;
+    rafId=requestAnimationFrame(frame);
+    var dt=Math.min(.5,(now-(lastFrameT||now))/1000); lastFrameT=now;
+    if(document.hidden) return;
+
+    /* cursor investigations: awareness is constant, response is his
+       choice (the old dice and timers, as glue over attendPoint) */
+    if(now>nextInvestigate){
+      nextInvestigate=now+rand(7000,16000);
+      var stI=sim.state();
+      if(pointer.seen && !cardStage && !modeOverride && (stI.mode==='follow'||stI.mode==='goal'||stI.mode==='hold'||stI.mode==='rest'||stI.mode==='fly') && Math.random()<.72){
+        var px=pointer.x, py=pointer.y;
+        modeOverride='investigate';
+        sim.attendPoint(px, py, 'a point of interest', {
+          anchor:function(){ return { x:pointer.x, y:pointer.y }; },
+          ackMin:3600, ackMax:5000,
+          onAck:function(){ modeOverride=null; resumeVisiting(); }
+        });
+      }
+    }
+
+    /* substepped across the real elapsed time, as in the field's
+       loop: the sim clamps dt to 33ms per frame() call, and this
+       page's frame rate can crawl on the card view's haze */
+    var vdt=Math.min(0.25,(now-(frame.lastF||now))/1000); frame.lastF=now;
+    var vsteps=Math.max(1,Math.min(8,Math.ceil(vdt/0.033))), fr=null;
+    for(var vi=0;vi<vsteps;vi++) fr=sim.frame(now-vdt*1000+(vi+1)*(vdt*1000/vsteps));
+    if(!present) return;
+    var st=sim.state(), rs=sim.renderState();
+
+    /* glue transitions */
+    if(modeOverride==='arrive'){
+      if(st.mode==='hold'||st.mode==='rest'||st.mode==='follow'&&rs.ownThing){ modeOverride=null; resumeVisiting(); }
+    }
+    if(modeOverride==='depart'&&departPt){
+      /* the sim clamps the animal to the stage (bx in [14, W-14],
+         by in [20, H-26]): he cannot actually cross 46px out, so
+         the departure completes when he reaches the boundary the
+         exit was aimed at — the old engine's 46px-out despawn,
+         translated to a stage the animal cannot leave */
+      var outX=(departPt.x<0&&rs.bx<=15)||(departPt.x>window.innerWidth&&rs.bx>=window.innerWidth-15);
+      var outY=(departPt.y<0&&rs.by<=21)||(departPt.y>window.innerHeight&&rs.by>=window.innerHeight-27);
+      if(outX||outY){ despawn(); return; }
+    }
+    if(st.mode==='rest'){ var ce=currentEntry(); if(ce) lastRestEntry=ce; }
+    guideTick();
+    renderFromSim(fr);
+    updateCardShadow(now, dt);
+  }
+  function startLoop(){ if(rafId===null && present){ lastFrameT=0; rafId=requestAnimationFrame(frame); } }
+
+  window.__visitor={ state:function(){
+    var st=sim.state(), rs=sim.renderState();
+    var entry=currentEntry();
+    var resting=(st.mode==='rest');
+    var mode;
+    if(!present) mode='absent';
+    else if(resting) mode='perch';
+    else if(cardStage==='guide'||cardStage==='toBeside') mode='guide';
+    else if(modeOverride) mode=modeOverride;
+    else if(cardStage==='toCard') mode='arrive';
+    else if(st.mode==='attend') mode='attend';
+    else mode='wander';
+    var intent;
+    if(!present) intent='idle';
+    else if(modeOverride==='depart') intent='depart';
+    else if(st.pushMs>0) intent='takeoff';
+    else if(st.mode==='attend') intent='orbit';
+    else if(resting) intent='idle';
+    else intent='fly';
+    var flyKind=null;
+    if(intent==='fly'){
+      if(st.mode==='fly'&&entry) flyKind='perch';
+      else if(modeOverride==='arrive'||cardStage==='toCard') flyKind='arrive';
+      else flyKind='wander';
+    }
+    return { present:present, mode:mode, x:+rs.bx.toFixed(1), y:+rs.by.toFixed(1), view:view, dial:dial,
+      perched:resting, headDeg:+(rs.headSm*180/Math.PI).toFixed(1), cardStage:cardStage,
+      intent:intent, flyKind:flyKind,
+      flyWp:(st.mode==='fly'&&st.flyWp)?{x:st.flyWp.x, y:st.flyWp.y}:null,
+      cardAnchor: entry&&entry.cardAnchor?{u:+entry.cardAnchor.u.toFixed(1), v:+entry.cardAnchor.v.toFixed(1)}:null,
+      photoAnchor: entry&&entry.photoAnchor?{u:+entry.photoAnchor.u.toFixed(1), v:+entry.photoAnchor.v.toFixed(1)}:null,
+      perchDesc: resting&&entry?entry.desc:null };
+  } };
+
+  window.addEventListener('hashchange', function(){
+    var nv=curView(); if(nv!==view) onViewChange(nv, view);
+  });
+  setInterval(function(){
+    var nv=curView(); if(nv!==view) onViewChange(nv, view);
+  }, 250);
+  if(view!=='field') scheduleSpawn(false);
+})();
+</script>
+</body>
+</html>
+</body>
+</html>
