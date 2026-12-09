@@ -645,8 +645,13 @@ function layout(){
      radius across (the quiet cap: R <= dist(anchor, quiet)/1.5,
      so the clear disc's radius is at least R/2). Solved by
      relaxation: start at the caps, shrink violated pairs
-     proportionally until every pairwise constraint holds. */
-  var CORRIDOR = (W < 640) ? 18 : 24;
+     proportionally until every pairwise constraint holds.
+     Dec 9, ~2:34pm: Greg extends the diameter of influence by a
+     very slight margin — the desktop corridor narrows 24 -> 16px
+     (still a clear non-reactive gap between every pair), the caps
+     and the quiet law untouched, so the growth lands only where
+     pairs were binding. */
+  var CORRIDOR = (W < 640) ? 18 : 16;
   var QPT = { x: W*0.5, y: H*0.88 };
   var PKEYS = ['study','ceremony','stage','create','listen','studio'];
   var PRAD = {};
@@ -1148,10 +1153,14 @@ var SWELL_R = 54, HALO_R = 150;
    #field, so the CSS tilt and the projected positions agree.
    The sphere's autonomous turn takes 89 seconds — a Fibonacci
    period: just fast enough for the eye to register rotation
-   while stillness holds. The bloom's radius chases the gate on
-   a 987ms lag (Fibonacci), so a sphere takes ≈2.618 seconds —
-   φ² — to swell from its pillar's heart to its finite size:
-   the supernova, at a breath's pace. */
+   while stillness holds. The bloom's radius chases the gate
+   (233ms) on a 377ms lag — Fibonacci taus, retuned Dec 9
+   ~2:34pm at Greg's ruling — so a sphere blossoms from its
+   pillar's heart to its finite size in about a second and a
+   half, and, per the same ruling, it TURNS as it blossoms:
+   a spin about the pillar's own axis whose angle is a fixed
+   share (π/3) of the bloom's own travel, so the opening itself
+   carries the rotation and the collapse unwinds it in mirror. */
 var FOCAL = 900;
 var MIST_O = 0.14, MIST_S = 0.42;
 var AUTO_W = 6.2832/89;
@@ -1317,17 +1326,20 @@ function frame(){
         }
       }
       PL.tgt = tgtG;
-      /* the gate breathes on Fibonacci taus (610ms in, 610ms
+      /* the gate breathes on Fibonacci taus (233ms in, 233ms
          out); the bloom state bl chases the gate on a longer
-         987ms lag, and it is bl — not the gate — that sizes the
+         377ms lag, and it is bl — not the gate — that sizes the
          sphere and carries the mist's opacity, so on entry the
          ball visibly swells out of the centre as the mist
          condenses, and on exit it reverse-collapses inward
-         while it fades (the supernova, run backwards) */
-      var tauG = 610;
+         while it fades (the supernova, run backwards). The two
+         taus were 610/987 (≈2.6s blossom) until Greg's Dec 9
+         ~2:34pm ruling: the whole blossoming, rotation
+         included, takes about a second and a half. */
+      var tauG = 233;
       PL.pg += (tgtG - PL.pg) * (1 - Math.exp(-dtG/tauG));
       if(PL.pg < 0.002 && tgtG === 0) PL.pg = 0;
-      PL.bl += (PL.pg - PL.bl) * (1 - Math.exp(-dtG/987));
+      PL.bl += (PL.pg - PL.bl) * (1 - Math.exp(-dtG/377));
       if(PL.pg === 0 && PL.bl < 0.004) PL.bl = 0;
     }
     /* then the spheres turn — Greg's axis ruling (Dec 9): no
@@ -1379,6 +1391,26 @@ function frame(){
         RP.q = qMul(qAxis(wvx, wvy, wvz, wm*dtG/1000), RP.q);
         var qn2 = Math.hypot(RP.q[0], RP.q[1], RP.q[2], RP.q[3]) || 1;
         RP.q = [RP.q[0]/qn2, RP.q[1]/qn2, RP.q[2]/qn2, RP.q[3]/qn2];
+      }
+      /* blossom into turning (Greg, Dec 9 ~2:34pm): bloom and
+         spin are one gesture. A spin about the pillar's own axis
+         rides the eased bloom factor's frame-to-frame travel —
+         π/3 of turn across the whole gesture — so the sphere is
+         already turning as the radius grows, fastest mid-blossom
+         where the bloom itself moves fastest, and the collapse
+         unwinds the same angle in mirror as it closes. Because
+         the spin is charged per unit of bloom travel rather than
+         per second, the total turn is the same at any frame
+         rate; once the sphere stands open the travel is zero
+         and the settled drift/trackball behaviour is untouched.
+         The stabilisation tempers it like every other turning,
+         so a word standing called is never spun away. */
+      var eB = RP.bl || 0; eB = eB*eB*(3 - 2*eB);
+      var dEb = eB - (RP._E != null ? RP._E : eB); RP._E = eB;
+      if(dEb && stab > 0.001){
+        RP.q = qMul(qAxis(RP.axis[0], RP.axis[1], RP.axis[2], 1.0472*dEb*stab), RP.q);
+        var qn4 = Math.hypot(RP.q[0], RP.q[1], RP.q[2], RP.q[3]) || 1;
+        RP.q = [RP.q[0]/qn4, RP.q[1]/qn4, RP.q[2]/qn4, RP.q[3]/qn4];
       }
     }
     /* then every word is projected onto its pillar's sphere:
