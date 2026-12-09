@@ -12,8 +12,9 @@
   /* ---------- the sky (the field's own, parameterised) ---------- */
   #stage{position:fixed;inset:0;overflow:hidden;
     background:linear-gradient(180deg,rgba(2,4,12,.62) 0%,rgba(2,4,12,0) 24%),linear-gradient(180deg,#0a1329 0%,#070e20 30%,#050a16 62%,#04060f 100%);}
-  #cvDeep,#cvNear{position:absolute;inset:0;width:100%;height:100%;}
+  #cvDeep,#cvNear,#cvSpeck{position:absolute;inset:0;width:100%;height:100%;}
   #cvDeep{z-index:0;}
+  #cvSpeck{z-index:1;}
   #cvNear{z-index:2;}
   #rimGlow{position:absolute;left:0;right:0;bottom:0;height:26vh;z-index:1;pointer-events:none;
     background:radial-gradient(120% 100% at 50% 100%,rgba(96,72,196,.20) 0%,rgba(64,44,150,.08) 45%,rgba(0,0,0,0) 72%);}
@@ -72,6 +73,7 @@
   <canvas id="cvDeep"></canvas>
   <div id="navBand" aria-hidden="true"></div>
   <div id="rimGlow"></div>
+  <canvas id="cvSpeck"></canvas>
   <canvas id="cvNear"></canvas>
   <div id="pillars"></div>
   <svg id="hillSvg" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
@@ -94,7 +96,8 @@
   <div class="group">
     <h2>Stars</h2>
     <div class="row"><label for="starDensity">Density</label><input type="range" id="starDensity" min="0" max="100" step="1"><span class="val" id="starDensity_v"></span></div>
-    <div class="row"><label for="dof">Depth of field (blur, deep layer)</label><input type="range" id="dof" min="0" max="3" step="0.1"><span class="val" id="dof_v"></span></div>
+    <div class="row"><label for="dof">Depth of field (blur, deep layer)</label><input type="range" id="dof" min="0" max="6" step="0.1"><span class="val" id="dof_v"></span></div>
+    <div class="row"><label for="speckle">Speckle (star-mist)</label><input type="range" id="speckle" min="0" max="100" step="1"><span class="val" id="speckle_v"></span></div>
   </div>
   <div class="group">
     <h2>Nebula</h2>
@@ -128,6 +131,11 @@
       <button type="button" class="preset" data-neb="C">Nebula C — cloud field</button>
     </div>
   </div>
+  <div class="bank">Bank three — the sky in time</div>
+  <div class="group">
+    <h2>Life</h2>
+    <div class="row"><label for="alive">Stillness ↔ alive</label><input type="range" id="alive" min="0" max="100" step="1"><span class="val" id="alive_v"></span></div>
+  </div>
   <div class="group">
     <h2>Presets</h2>
     <div class="presets">
@@ -154,33 +162,44 @@ function lerp(a,b,t){ return a + (b-a)*t; }
 function gauss(rnd){ return (rnd() + rnd() + rnd() - 1.5)/1.5; }   /* ~[-1,1], centre-weighted */
 
 /* ---------------- state ---------------- */
-var P = { hillHue:82, hillValue:56, starDensity:74, dof:1.1, nebGlow:100, nebSpread:70, pillarPresence:58,
-          starLayout:'field', layoutSeed:777, lightX:50, lightY:62, nebDesign:'A' };
+var P = { hillHue:82, hillValue:56, starDensity:74, dof:1.1, speckle:36, nebGlow:100, nebSpread:70, pillarPresence:58,
+          starLayout:'field', layoutSeed:777, lightX:50, lightY:62, nebDesign:'A', alive:50 };
 var lastPreset = 'magicalRealism';
 var PRESETS = {
-  trueNight:      { hillHue:8,  hillValue:46, starDensity:62, dof:0.6, nebGlow:55,  nebSpread:35, pillarPresence:42,
-                    starLayout:'field', layoutSeed:777, lightX:50, lightY:58, nebDesign:'A' },
-  magicalRealism: { hillHue:82, hillValue:56, starDensity:74, dof:1.1, nebGlow:100, nebSpread:70, pillarPresence:58,
-                    starLayout:'field', layoutSeed:777, lightX:50, lightY:62, nebDesign:'A' },
-  deepInk:        { hillHue:30, hillValue:26, starDensity:30, dof:1.8, nebGlow:30,  nebSpread:25, pillarPresence:24,
-                    starLayout:'field', layoutSeed:777, lightX:50, lightY:66, nebDesign:'A' }
+  trueNight:      { hillHue:8,  hillValue:46, starDensity:62, dof:0.6, speckle:20, nebGlow:55,  nebSpread:35, pillarPresence:42,
+                    starLayout:'field', layoutSeed:777, lightX:50, lightY:58, nebDesign:'A', alive:45 },
+  magicalRealism: { hillHue:82, hillValue:56, starDensity:74, dof:1.1, speckle:36, nebGlow:100, nebSpread:70, pillarPresence:58,
+                    starLayout:'field', layoutSeed:777, lightX:50, lightY:62, nebDesign:'A', alive:50 },
+  deepInk:        { hillHue:30, hillValue:26, starDensity:30, dof:1.8, speckle:8,  nebGlow:30,  nebSpread:25, pillarPresence:24,
+                    starLayout:'field', layoutSeed:777, lightX:50, lightY:66, nebDesign:'A', alive:30 }
 };
 
 /* ---------------- the hill colour ---------------- */
-/* stops along blue-black -> blue-blackish brown -> warm dark brown, near-black throughout */
-var HUE_STOPS = [ [0.00,4,6,12], [0.30,6,7,11], [0.52,9,8,8], [0.74,13,9,6], [1.00,18,12,7] ];
+/* stops along blue-black -> blue-blackish brown -> warm dark brown.
+   v3: real chroma at the dark end, so the hue travel is unmistakable at
+   matched darkness — blue-black reads blue, warm brown reads warm. */
+var HUE_STOPS = [ [0.00,8,14,34], [0.30,10,13,26], [0.52,16,13,16], [0.74,30,19,11], [1.00,44,28,14] ];
 function hillBaseRGB(){
   var t = P.hillHue/100, i = 0;
   while(i < HUE_STOPS.length-2 && t > HUE_STOPS[i+1][0]) i++;
   var a = HUE_STOPS[i], b = HUE_STOPS[i+1], f = clamp((t-a[0])/(b[0]-a[0]), 0, 1);
   return [ lerp(a[1],b[1],f), lerp(a[2],b[2],f), lerp(a[3],b[3],f) ];
 }
-function hillRGB(){
-  var m = 0.2 + Math.pow(P.hillValue/100, 1.3) * 2.3, base = hillBaseRGB();
+/* the settled colour — what the hex readout and the export report */
+function hillRGBRaw(){
+  var m = 0.15 + Math.pow(P.hillValue/100, 1.25) * 2.6, base = hillBaseRGB();
   return [ clamp(Math.round(base[0]*m),0,255), clamp(Math.round(base[1]*m),0,255), clamp(Math.round(base[2]*m),0,255) ];
 }
+/* while a hill slider is being dragged, the hill is temporarily lifted so its
+   colour can be judged mid-drag; on release it settles to the true value */
+var hillPreview = false;
+function hillRGB(){
+  var rgb = hillRGBRaw();
+  if(hillPreview) return rgb.map(function(v){ return clamp(Math.round(v*2.1 + 8), 0, 255); });
+  return rgb;
+}
 function hexOf(rgb){ return '#' + rgb.map(function(v){ return ('0'+v.toString(16)).slice(-2); }).join(''); }
-function hillHex(){ return hexOf(hillRGB()); }
+function hillHex(){ return hexOf(hillRGBRaw()); }
 
 /* ---------------- the hill silhouette ----------------
    Bowl rim: thickest at the left/right edges at 75% of the top border strip's
@@ -211,7 +230,7 @@ function hillPathD(scaleDepth, seed){
 function paintHill(){
   var rgb = hillRGB();
   $('hillPath').setAttribute('fill', hexOf(rgb));
-  var back = rgb.map(function(v){ return clamp(Math.round(v*1.9 + 4), 0, 255); });
+  var back = rgb.map(function(v){ return clamp(Math.round(v*1.6 + 3), 0, 255); });
   $('hillBack').setAttribute('fill', hexOf(back));
   $('hillPath').setAttribute('d', hillPathD(1.0, 1234));
   $('hillBack').setAttribute('d', hillPathD(0.55, 987));
@@ -219,9 +238,10 @@ function paintHill(){
 }
 
 /* ---------------- the sky canvases ---------------- */
-var stage = $('stage'), cvD = $('cvDeep'), cvN = $('cvNear');
-var dctx = cvD.getContext('2d'), nctx2 = cvN.getContext('2d');
+var stage = $('stage'), cvD = $('cvDeep'), cvN = $('cvNear'), cvS = $('cvSpeck');
+var dctx = cvD.getContext('2d'), nctx2 = cvN.getContext('2d'), sctx = cvS.getContext('2d');
 var W = 0, H = 0, starsDeep = [], starsNear = [], nebCanvas = null, glowSprite = null;
+var rimBaseOpacity = null, spk = { white:[], blue:[], warm:[] };
 
 function buildStars(){
   starsDeep = []; starsNear = [];
@@ -315,7 +335,8 @@ function paintNebula(){
   else if(P.nebDesign === 'C') paintNebClouds(nx, glow, spread, lx, ly);
   else paintNebField(nx, glow, spread, lx, ly);
   $('rimGlow').style.background = 'radial-gradient(120% 100% at ' + P.lightX + '% 100%,rgba(96,72,196,.20) 0%,rgba(64,44,150,.08) 45%,rgba(0,0,0,0) 72%)';
-  $('rimGlow').style.opacity = (0.25 + 0.75 * clamp(glow, 0, 1.4) / 1.4).toFixed(2);
+  rimBaseOpacity = 0.25 + 0.75 * clamp(glow, 0, 1.4) / 1.4;
+  $('rimGlow').style.opacity = rimBaseOpacity.toFixed(2);
 }
 /* Nebula A — the field's own: eight seeded blobs + milky-band glows,
    their strength weighted by nearness to the light centre */
@@ -399,15 +420,54 @@ function buildGlowSprite(){
   gg.addColorStop(0.6,'rgba(200,216,255,0.09)'); gg.addColorStop(1,'rgba(200,216,255,0)');
   g.fillStyle = gg; g.fillRect(0,0,64,64);
 }
-function drawStars(ctx, list, t, thresh, alphaScale){
+/* ---------------- the speckle: star-mist ----------------
+   Thousands of sub-pixel points at very low alpha on their own canvas, kept
+   OUT of the deep layer's blur so the grain stays sharp: mist or foam at full
+   view, distant stars up close. Fixed seed — the mist is its own layer,
+   independent of the star-layout seed. */
+function buildSpeckle(){
+  spk = { white:[], blue:[], warm:[] };
+  var rnd = mulberry32(90210);
+  for(var i=0;i<6000;i++){
+    var c = rnd() < 0.55 ? 'white' : (rnd() < 0.62 ? 'blue' : 'warm');
+    spk[c].push({ x:rnd(), y:rnd(), r:0.3 + rnd()*0.5, a:0.04 + rnd()*0.09,
+      ph:rnd()*6.28, sp:0.9 + rnd()*1.6, rk:rnd() });
+  }
+}
+function drawSpeckle(t, ampF){
+  sctx.clearRect(0,0,W,H);
+  if(P.speckle <= 0) return;
+  var thr = (P.speckle/100) * 1.15;
+  var aScale = 0.30 + 0.90 * (P.speckle/100);
+  var breath = 1 + 0.18 * ampF * Math.sin(t * (Math.PI*2/31000));   /* the mist breathes, 31 s */
+  var groups = [ ['#ffffff', spk.white], ['#cfe0ff', spk.blue], ['#ffe9c9', spk.warm] ];
+  for(var g=0; g<groups.length; g++){
+    sctx.fillStyle = groups[g][0];
+    var list = groups[g][1];
+    for(var i=0;i<list.length;i++){
+      var p = list[i];
+      if(p.rk > thr) continue;
+      var a = p.a * aScale * breath * (1 + Math.sin(t*0.001*p.sp + p.ph) * 0.35 * ampF);
+      if(a <= 0.004) continue;
+      sctx.globalAlpha = Math.min(0.5, a);
+      sctx.beginPath(); sctx.arc(p.x*W, p.y*H, p.r, 0, 7); sctx.fill();
+    }
+  }
+  sctx.globalAlpha = 1;
+}
+function drawStars(ctx, list, t, thresh, alphaScale, ampF){
   ctx.fillStyle = '#dfe6f4';
+  var wDrift = t * (Math.PI*2/23000);                                  /* positional breathing, 23 s */
+  var breathG = 1 + 0.03 * ampF * Math.sin(t * (Math.PI*2/7830));      /* brightness breath, 7.83 s — Schumann */
   for(var i=0;i<list.length;i++){
     var s = list[i];
     if(s.rk > thresh) continue;
-    var sa = Math.max(0.02, s.a + Math.sin(t*0.001*s.sp + s.ph)*s.amp) * alphaScale;
-    if(s.r > 0.9 && glowSprite){ var hs = s.r*7; ctx.globalAlpha = sa*0.55; ctx.drawImage(glowSprite, s.x*W - hs/2, s.y*H - hs/2, hs, hs); }
+    var sa = Math.max(0.02, s.a + Math.sin(t*0.001*s.sp + s.ph)*s.amp*ampF) * alphaScale * breathG;
+    var px = s.x*W + Math.sin(wDrift + s.ph) * 0.7 * ampF;
+    var py = s.y*H + Math.cos(wDrift*0.87 + s.ph*1.7) * 0.5 * ampF;
+    if(s.r > 0.9 && glowSprite){ var hs = s.r*7; ctx.globalAlpha = sa*0.55; ctx.drawImage(glowSprite, px - hs/2, py - hs/2, hs, hs); }
     ctx.globalAlpha = sa;
-    ctx.beginPath(); ctx.arc(s.x*W, s.y*H, s.r, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(px, py, s.r, 0, 7); ctx.fill();
   }
   ctx.globalAlpha = 1;
 }
@@ -419,11 +479,22 @@ function tick(t){
   if(frameN % 2) return;               /* the field ticks its dust every other frame; so does the lab */
   var thresh = (P.starDensity/100) * 1.15;
   var alphaScale = 0.35 + 0.85 * (P.starDensity/100);
+  /* the life dial: 0 = frozen, 50 = the breathing default (amplitudes as tuned),
+     100 = twice the motion. Every temporal term scales by ampF. */
+  var ampF = clamp(P.alive/50, 0, 2);
   dctx.clearRect(0,0,W,H);
-  if(nebCanvas) dctx.drawImage(nebCanvas, 0, 0);
-  drawStars(dctx, starsDeep, t, thresh, alphaScale);
+  if(nebCanvas){
+    dctx.globalAlpha = 0.94 + 0.06 * ampF * Math.sin(t * (Math.PI*2/47000));   /* the glow swell, 47 s */
+    dctx.drawImage(nebCanvas, 0, 0);
+    dctx.globalAlpha = 1;
+  }
+  drawStars(dctx, starsDeep, t, thresh, alphaScale, ampF);
+  drawSpeckle(t, ampF);
+  if(rimBaseOpacity !== null){
+    $('rimGlow').style.opacity = (rimBaseOpacity * (0.92 + 0.08 * ampF * Math.sin(t * (Math.PI*2/59000) + 1.3))).toFixed(3);   /* rim swell, 59 s */
+  }
   nctx2.clearRect(0,0,W,H);
-  drawStars(nctx2, starsNear, t, thresh, alphaScale);
+  drawStars(nctx2, starsNear, t, thresh, alphaScale, ampF);
 }
 
 /* ---------------- pillars (the field's anchors, verbatim) ---------------- */
@@ -472,10 +543,16 @@ function paintPillars(){
 }
 
 /* ---------------- layout ---------------- */
+/* depth of field: blur on the deep canvas, with a slight brightness falloff
+   as the blur grows, so the dial's travel reads at both ends */
+function applyDof(){
+  var b = 1 - 0.25 * (P.dof/6);
+  cvD.style.filter = 'blur(' + P.dof.toFixed(1) + 'px) brightness(' + b.toFixed(3) + ')';
+}
 function layout(){
   W = stage.clientWidth; H = stage.clientHeight;
-  [cvD, cvN].forEach(function(c){ c.width = W; c.height = H; });
-  cvD.style.filter = 'blur(' + P.dof.toFixed(1) + 'px)';
+  [cvD, cvN, cvS].forEach(function(c){ c.width = W; c.height = H; });
+  applyDof();
   paintNebula();
   paintPillars();
 }
@@ -495,7 +572,12 @@ var syncs = [
   bindRange('hillHue', function(){return P.hillHue;}, function(v){P.hillHue=v;}, fi, paintHill),
   bindRange('hillValue', function(){return P.hillValue;}, function(v){P.hillValue=v;}, fi, paintHill),
   bindRange('starDensity', function(){return P.starDensity;}, function(v){P.starDensity=v;}, fi),
-  bindRange('dof', function(){return P.dof;}, function(v){P.dof=v;}, fpx, function(){ cvD.style.filter = 'blur(' + P.dof.toFixed(1) + 'px)'; }),
+  bindRange('dof', function(){return P.dof;}, function(v){P.dof=v;}, fpx, applyDof),
+  bindRange('speckle', function(){return P.speckle;}, function(v){P.speckle=v;}, fi),
+  bindRange('alive', function(){return P.alive;}, function(v){P.alive=v;}, fi, function(){
+    var st = P.alive === 0 ? 'paused' : 'running';
+    document.querySelectorAll('.pillarStars i').forEach(function(el){ el.style.animationPlayState = st; });
+  }),
   bindRange('nebGlow', function(){return P.nebGlow;}, function(v){P.nebGlow=v;}, fp, paintNebula),
   bindRange('nebSpread', function(){return P.nebSpread;}, function(v){P.nebSpread=v;}, fi, paintNebula),
   bindRange('pillarPresence', function(){return P.pillarPresence;}, function(v){P.pillarPresence=v;}, fi, paintPillars),
@@ -518,6 +600,19 @@ $('reseedBtn').addEventListener('click', function(){
   P.layoutSeed = (P.layoutSeed * 7919 + 104729) % 90000 + 101;
   lastPreset = 'custom'; markPresets(); syncSeed(); buildStars(); refresh();
 });
+/* the hill preview boost: dragging either hill slider lifts the hill so the
+   colour can be judged; releasing settles it to the true value */
+['hillHue','hillValue'].forEach(function(id){
+  var el = $(id);
+  function lift(){ if(!hillPreview){ hillPreview = true; paintHill(); } }
+  function settle(){ if(hillPreview){ hillPreview = false; paintHill(); } }
+  el.addEventListener('pointerdown', lift);
+  el.addEventListener('keydown', lift);
+  el.addEventListener('keyup', settle);
+  el.addEventListener('change', settle);
+  el.addEventListener('blur', settle);
+  window.addEventListener('pointerup', settle);
+});
 function syncAll(){ syncs.forEach(function(s){ s(); }); }
 function markPresets(){
   document.querySelectorAll('[data-preset]').forEach(function(b){
@@ -531,7 +626,7 @@ document.querySelectorAll('[data-preset]').forEach(function(btn){
     lastPreset = name;
     buildStars();
     syncAll(); paintHill(); paintNebula(); paintPillars();
-    cvD.style.filter = 'blur(' + P.dof.toFixed(1) + 'px)';
+    applyDof();
     markPresets(); refresh();
   });
 });
@@ -539,11 +634,13 @@ document.querySelectorAll('[data-preset]').forEach(function(btn){
 /* ---------------- export ---------------- */
 function exportText(){
   var out = {
-    fieldSkyLabSettings: 2,
+    fieldSkyLabSettings: 3,
     hill: { hue: +(P.hillHue/100).toFixed(2), hueScale: "0 = blue-black (true night), 1 = warm dark brown (magical realism)",
             value: P.hillValue, hex: hillHex() },
-    stars: { density: P.starDensity, layout: P.starLayout, layoutSeed: P.layoutSeed },
+    stars: { density: P.starDensity, speckle: P.speckle, layout: P.starLayout, layoutSeed: P.layoutSeed },
     depthOfField: { deepLayerBlurPx: P.dof },
+    life: { alive: P.alive, aliveScale: "0 = frozen, 50 = the breathing default, 100 = twice the motion",
+            periodsSeconds: { nebulaSwell: 47, rimSwell: 59, starDrift: 23, starBreath: 7.83, speckleBreath: 31 } },
     illumination: { centreX: P.lightX, centreY: P.lightY, centreNote: "percent of width / height from top-left; where the sky is lightest" },
     nebula: { glow: +(P.nebGlow/100).toFixed(2), hueSpread: +(P.nebSpread/100).toFixed(2),
               design: P.nebDesign, designName: { A: "field's own", B: "filaments", C: "cloud field" }[P.nebDesign] },
@@ -579,14 +676,14 @@ $('panelToggle').addEventListener('click', function(){
 var qs = new URLSearchParams(location.search);
 if(qs.get('panel') === 'hide') hideAll();
 if(qs.get('preset') && PRESETS[qs.get('preset')]){ P = JSON.parse(JSON.stringify(PRESETS[qs.get('preset')])); lastPreset = qs.get('preset'); }
-['hillHue','hillValue','starDensity','dof','nebGlow','nebSpread','pillarPresence','lightX','lightY','layoutSeed'].forEach(function(k){
+['hillHue','hillValue','starDensity','dof','speckle','alive','nebGlow','nebSpread','pillarPresence','lightX','lightY','layoutSeed'].forEach(function(k){
   if(qs.get(k) !== null && !isNaN(parseFloat(qs.get(k)))){ P[k] = parseFloat(qs.get(k)); lastPreset = 'custom'; }
 });
 if(['field','banded','clustered'].indexOf(qs.get('starLayout')) >= 0){ P.starLayout = qs.get('starLayout'); lastPreset = 'custom'; }
 if(['A','B','C'].indexOf(qs.get('nebDesign')) >= 0){ P.nebDesign = qs.get('nebDesign'); lastPreset = 'custom'; }
 
 /* ---------------- go ---------------- */
-buildStars(); buildGlowSprite(); buildPillars();
+buildStars(); buildSpeckle(); buildGlowSprite(); buildPillars();
 layout(); paintHill(); syncAll(); markPresets(); refresh();
 requestAnimationFrame(tick);
 })();
