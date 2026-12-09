@@ -245,7 +245,17 @@
   .bcSpec{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(100deg,transparent 28%,rgba(255,246,220,.16) 50%,transparent 72%);background-size:230% 100%;mix-blend-mode:screen;animation:bcSpec 10.35s ease-in-out infinite;}
   @keyframes bcSpec{0%,50%,100%{opacity:.12;background-position:64% 0;}25%,75%{opacity:.85;background-position:36% 0;}}
   @media(max-width:560px){ .bizCard{flex-direction:column;} .bcPhotoWrap{width:100%;height:235px;min-height:0;} .bcBody{padding:24px 22px 22px;} .bcName{font-size:27px;} }
-  #bfly{position:fixed;left:0;top:0;width:62px;height:52px;margin:-23px 0 0 -31px;pointer-events:none;z-index:90;opacity:0;transition:opacity .45s ease;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35));will-change:transform;transform-origin:31px 26px;}
+  #bfly{position:fixed;left:0;top:0;width:62px;height:52px;margin:-23px 0 0 -31px;pointer-events:none;z-index:90;opacity:0;transition:opacity .45s ease;will-change:transform;transform-origin:31px 26px;}
+  /* the fellow's shade, pre-rendered (cost trim, Dec 9): a
+     radial-gradient element rendered once, travelling under him
+     in place of the old live drop-shadow filter — the filter
+     forced a re-raster of his whole element every frame his
+     wings moved. Only its OPACITY is ever written (by the card
+     shadow system, for the visitor), carrying the variation the
+     filter's alpha used to carry. */
+  .flyshade{position:absolute;left:50%;top:60%;width:76px;height:40px;margin:-20px 0 0 -38px;border-radius:50%;
+    background:radial-gradient(ellipse at center, rgba(0,0,0,.46) 0%, rgba(0,0,0,.28) 42%, rgba(0,0,0,.11) 64%, rgba(0,0,0,0) 80%);
+    pointer-events:none;}
   #bfly.on{opacity:.96;}
   /* the photographic skin: layered specimen photographs, seated so
      the frame's thorax anchor (50% 33.45%) lands on the body point,
@@ -388,7 +398,7 @@
 
 <!-- FIELD -->
 <section class="view" id="fieldView">
-<div id="bfly"><div class="skin pskin" data-skin="monarch-photo"><img class="wL" style="transform-origin:50% 33.45%" src="../assets/photo-monarch-l.png" alt=""><img class="wR" style="transform-origin:50% 33.45%" src="../assets/photo-monarch-r.png" alt=""><img src="../assets/photo-monarch-b.png" alt="Monarch butterfly specimen photograph"></div></div>
+<div id="bfly"><div class="flyshade" aria-hidden="true"></div><div class="skin pskin" data-skin="monarch-photo"><img class="wL" style="transform-origin:50% 33.45%" src="../assets/photo-monarch-l.png" alt=""><img class="wR" style="transform-origin:50% 33.45%" src="../assets/photo-monarch-r.png" alt=""><img src="../assets/photo-monarch-b.png" alt="Monarch butterfly specimen photograph"></div></div>
 <div id="auricBurst" aria-hidden="true"></div>
   <canvas id="dust"></canvas>
   <canvas id="mist"></canvas>
@@ -739,6 +749,10 @@ function layout(){
 }
 var dust = document.getElementById('dust'), dctx = dust.getContext('2d');
 var stars = [];
+/* Greg's depth of field for the deep sky layer — a live
+   parameter, applied ONCE when the nebula is baked (drawDust,
+   on layout/resize), never per frame (cost trim, Dec 9). */
+var NEB_BLUR = 1.2;
 function drawDust(){
   dust.width = W; dust.height = H;
   var neb = document.createElement('canvas'); neb.width = W; neb.height = H;
@@ -764,6 +778,18 @@ function drawDust(){
   hg.addColorStop(0, 'rgba(196,210,244,0.075)'); hg.addColorStop(1, 'rgba(196,210,244,0)');
   nctx.fillStyle = hg; nctx.fillRect(0, 0, W, H);
   window._neb = neb;
+  /* the baked nebula: the depth-of-field blur applied once,
+     here, so the per-frame draw in tickDust is a plain drawImage
+     — the old build re-blurred this full-screen layer through a
+     canvas filter every other frame, the field's largest
+     remaining per-frame cost. The bake regenerates whenever
+     drawDust runs (layout/resize), from the same live NEB_BLUR. */
+  var nebB = document.createElement('canvas'); nebB.width = W; nebB.height = H;
+  var nbctx = nebB.getContext('2d');
+  try{ nbctx.filter = 'blur(' + NEB_BLUR + 'px)'; }catch(e){}
+  nbctx.drawImage(neb, 0, 0);
+  try{ nbctx.filter = 'none'; }catch(e){}
+  window._nebBlur = nebB;
   var glowC = document.createElement('canvas'); glowC.width = glowC.height = 64;
   var gctx = glowC.getContext('2d');
   var gg = gctx.createRadialGradient(32,32,0,32,32,32);
@@ -797,14 +823,15 @@ function drawDust(){
 function tickDust(t){
   if(!stars.length) return;
   dctx.clearRect(0,0,W,H);
-  /* the deep layer, at Greg's depth of field (1.2px): the nebula
-     and the bright heart arrive slightly out of focus; the near
-     stars stay crisp. The glow swells on a slow 47s breath. */
-  if(window._neb){
-    try{ dctx.filter = 'blur(1.2px)'; }catch(e){}
+  /* the deep layer, at Greg's depth of field: the nebula and
+     the bright heart arrive slightly out of focus (the blur is
+     baked at drawDust time — see NEB_BLUR); the near stars stay
+     crisp. The glow swell survives the bake intact: it rides
+     this draw's opacity, a cheap property, on the same slow
+     47s breath as before. */
+  if(window._nebBlur || window._neb){
     dctx.globalAlpha = 0.94 + 0.06*Math.sin(t*6.2832/47000);
-    dctx.drawImage(window._neb, 0, 0);
-    try{ dctx.filter = 'none'; }catch(e){}
+    dctx.drawImage(window._nebBlur || window._neb, 0, 0);
     dctx.globalAlpha = 1;
   }
   var breath = 1 + 0.03*Math.sin(t*6.2832/7830);
@@ -1163,6 +1190,10 @@ var SWELL_R = 54, HALO_R = 150;
    carries the rotation and the collapse unwinds it in mirror. */
 var FOCAL = 900;
 var MIST_O = 0.14, MIST_S = 0.42;
+/* cost trim (Dec 9): how long the pointer must be quiet, with
+   nothing engaged, before the mist canvas may paint at half
+   rate — a live parameter, not a baked constant. */
+var MIST_IDLE_MS = 3000;
 var AUTO_W = 6.2832/89;
 function qMul(a, b){
   return [ a[3]*b[0] + a[0]*b[3] + a[1]*b[2] - a[2]*b[1],
@@ -1673,7 +1704,31 @@ function frame(){
     /* each sphere remembers how called its most-called word was,
        so next frame's turning can ease to rest around it */
     for(var mk in PILLAR){ PILLAR[mk].maxF = PILLAR[mk]._mf || 0; PILLAR[mk]._mf = 0; }
-    drawMist();
+    /* cost trim (Dec 9): while the field is truly idle the mist
+       canvas may paint at half rate — idle meaning: the box is
+       closed, the pointer has been quiet for MIST_IDLE_MS, and
+       every pillar is fully at rest (gate pg and bloom bl both
+       exactly 0, no word awake anywhere: maxF 0). The spheres'
+       autonomous turn is an 89s rotation, so between paints a
+       mote travels well under a pixel and the drift reads
+       unbroken; all the projection math above still runs every
+       frame, and full rate resumes the very frame any condition
+       clears. The fellow is never throttled — his loops are his
+       own. A canvas holding motes that must clear is never
+       skipped twice running, and the first paint always lands,
+       so window.__mist is always established. */
+    var mistIdle = !card.classList.contains('open') && (nowF - lastAct > MIST_IDLE_MS);
+    if(mistIdle){
+      for(var ik in PILLAR){ var IP = PILLAR[ik];
+        if(IP.pg > 0 || IP.bl > 0 || IP.maxF > 0){ mistIdle = false; break; } }
+    }
+    frame._md = (frame._md || 0) + 1;
+    var skipMist = false;
+    if(mistIdle && frame._mistN != null){
+      if(mistDraw.length === 0 && frame._mistN === 0) skipMist = true;
+      else if(frame._md % 2 === 0) skipMist = true;
+    }
+    if(!skipMist){ drawMist(); frame._mistN = mistDraw.length; }
   }
   requestAnimationFrame(frame);
 }
@@ -2198,7 +2253,7 @@ requestAnimationFrame(frame);
 
 <style>
   /* ---------- the visiting butterfly (Workstream 4) ---------- */
-  #visitorFly{position:fixed;left:0;top:0;width:58px;height:48px;margin:-22px 0 0 -29px;pointer-events:none;z-index:70;opacity:0;transition:opacity .45s ease;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35));will-change:transform;}
+  #visitorFly{position:fixed;left:0;top:0;width:58px;height:48px;margin:-22px 0 0 -29px;pointer-events:none;z-index:70;opacity:0;transition:opacity .45s ease;will-change:transform;}
   #visitorFly.on{opacity:.96;}
   #visitorFly .vpskin{position:absolute;left:0;top:10px;width:58px;height:41px;pointer-events:none;}
   #visitorFly .vpskin img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;}
@@ -2211,7 +2266,7 @@ requestAnimationFrame(frame);
   #visitorDialBox{position:fixed;left:16px;bottom:14px;z-index:85;display:flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.14em;color:#79839a;border:1px solid rgba(121,131,154,.4);border-radius:999px;padding:5px 8px 5px 12px;background:rgba(16,22,40,.7);}
   #visitorDialBox select{font:inherit;letter-spacing:.08em;color:#c8cfdd;background:rgba(10,14,26,.6);border:1px solid rgba(121,131,154,.35);border-radius:999px;padding:2px 6px;cursor:pointer;}
 </style>
-<div id="visitorFly" aria-hidden="true"><div class="vpskin"><img class="vwL" style="transform-origin:50% 33.45%" src="../assets/photo-monarch-l.png" alt=""><img class="vwR" style="transform-origin:50% 33.45%" src="../assets/photo-monarch-r.png" alt=""><img src="../assets/photo-monarch-b.png" alt=""></div></div>
+<div id="visitorFly" aria-hidden="true"><div class="flyshade" aria-hidden="true"></div><div class="vpskin"><img class="vwL" style="transform-origin:50% 33.45%" src="../assets/photo-monarch-l.png" alt=""><img class="vwR" style="transform-origin:50% 33.45%" src="../assets/photo-monarch-r.png" alt=""><img src="../assets/photo-monarch-b.png" alt=""></div></div>
 <div id="visitorDialBox"><label for="visitorDialSel">Butterfly visits:</label><select id="visitorDialSel"><option>Generous</option><option>Occasional</option><option>Rare</option><option>Off</option></select></div>
 <script>
 /* ============ THE VISITING BUTTERFLY — on the shared sim ============
@@ -2679,6 +2734,20 @@ requestAnimationFrame(frame);
   var CARD_LIGHT={x:0.42, y:0.55, z:-0.72};
   var SHADOW_ALT=36;
   var shadowEl=null, shadowW=0, shadowH=0, shadowUV=null;
+  /* the visitor's own shade (cost trim, Dec 9): the pre-rendered
+     .flyshade element inside his box. His old self-shadow was a
+     live drop-shadow filter rewritten every frame with a fading
+     alpha; the sprite's gradient bakes the strength once, and
+     only its opacity is written, carrying the same fade as the
+     projected card shadow strengthens. Cached so an unchanged
+     value is never re-written. */
+  var boxShade=box?box.querySelector('.flyshade'):null, boxShadeOp=null;
+  function setBoxShade(v){
+    if(!boxShade) return;
+    var s=(+v).toFixed(3);
+    if(s===boxShadeOp) return;
+    boxShadeOp=s; boxShade.style.opacity=s;
+  }
   function makeShadow(){
     if(shadowEl || !cardEl) return shadowEl;
     shadowEl=document.createElement('div');
@@ -2763,7 +2832,7 @@ requestAnimationFrame(frame);
     if(au===null && shadowUV && shadowW>0){ au=shadowUV.u; av=shadowUV.v; }
     if(au===null || shadowW<=0){
       el.style.opacity='0';
-      if(shadowW<=0){ box.style.filter=''; shadowUV=null; shadowH=0; }
+      if(shadowW<=0){ setBoxShade(1); shadowUV=null; shadowH=0; }
       return;
     }
     shadowUV={u:au, v:av};
@@ -2774,7 +2843,7 @@ requestAnimationFrame(frame);
     el.style.opacity=((0.52-0.20*hf)*shadowW*edge).toFixed(3);
     el.style.filter='blur('+(1.5+4.5*hf).toFixed(1)+'px)';
     el.style.transform='rotate('+(-rs.headSm*180/Math.PI).toFixed(1)+'deg) scale('+(1+0.45*hf).toFixed(3)+')';
-    box.style.filter='drop-shadow(0 2px 5px rgba(0,0,0,'+(0.35*(1-shadowW*edge)).toFixed(3)+'))';
+    setBoxShade(1-shadowW*edge);
   }
 
   /* ---------------- the frame ---------------- */
