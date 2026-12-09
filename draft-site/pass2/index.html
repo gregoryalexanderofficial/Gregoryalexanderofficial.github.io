@@ -64,7 +64,7 @@
   #fieldView{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(2,4,12,.62) 0%,rgba(2,4,12,0) 24%),linear-gradient(180deg,#0a1329 0%,#070e20 30%,#050a16 62%,#04060f 100%);}
   #dust{position:absolute;inset:0;z-index:0;}
   #field{position:absolute;inset:0;z-index:2;cursor:crosshair;perspective:900px;}
-  .phrase{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:#aab4c8;background:none;border:none;
+  .phrase{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:#97a1b6;background:none;border:none;
     font-family:inherit;cursor:pointer;padding:2px 4px;will-change:transform,opacity;user-select:none;-webkit-user-select:none;}
   .anchorWord{position:absolute;transform:translate(-50%,-50%);z-index:1;color:rgba(216,222,235,.32);letter-spacing:.3em;
     text-transform:uppercase;white-space:nowrap;pointer-events:none;user-select:none;}
@@ -597,13 +597,17 @@ studio:{ kick:'Studio work', title:'In the studio', sub:'session work: his playi
 var field = document.getElementById('field');
 var instances = [];
 P.forEach(function(p){
-  /* cloud thickness (second refinement, Dec 9): ONE instance per
-     phrase — 61 simultaneous instances against the previous pass's
-     128 (−52%). A full −60% would leave ~51 slots for 61 phrases,
-     so one-copy-per-phrase is the floor at which every phrase
-     still appears; featured phrases keep a whisper of prominence
-     through size, not through extra copies. */
-  var copies = 1;
+  /* cloud thickness (Greg's FIELD FEEDBACK ruling, Dec 9): the
+     one-copy sphere was too sparse to read as a shape, so the
+     density is restored to more than double — every phrase still
+     appears, and phrases repeat as extra motes of mist-texture
+     (at the mist stage they are not words, so repetition costs
+     nothing). Study, with 21 phrases of its own, takes 2 copies
+     (42 motes); the five 8-phrase pillars take 3 (24 each) so
+     their smaller spheres still fill a circle. 162 motes in all,
+     Study the most populous; featured phrases keep a whisper of
+     prominence through size. */
+  var copies = (p.c === 'study') ? 2 : 3;
   for(var i=0;i<copies;i++){
     var el = document.createElement('button');
     el.type = 'button'; el.className = 'phrase'; el.textContent = p.t;
@@ -671,7 +675,8 @@ function layout(){
     })();
     PILLAR[k3] = { x: a3.x, y: a3.y, R: PRAD[k3], pg: (o3 ? o3.pg : 0),
       q: (o3 && o3.q) ? o3.q : [0, 0, 0, 1], axis: axv,
-      mvx: (o3 ? o3.mvx : 0) || 0, mvy: (o3 ? o3.mvy : 0) || 0, maxF: 0, _mf: 0 };
+      wv: (o3 && o3.wv) ? o3.wv : [0, 0, 0],
+      bl: (o3 ? o3.bl : 0) || 0, tgt: 0, maxF: 0, _mf: 0 };
   });
   window.PILLAR = PILLAR;
   var homeOf = { study:'study', ceremony:'ceremony', stage:'stage', create:'create', listen:'listen', studio:'studio' };
@@ -699,9 +704,9 @@ function layout(){
      sphere and projects the seats every frame. hx/hy hold the
      pillar's centre: the element's transform is measured from
      there, and the sphere's bloom (0.8 × the influence radius,
-     gated by the pillar's pg) keeps every seat well clear of the
-     quiet point, whose protection now lives in the radii
-     themselves. */
+     eased by the pillar's lagged bloom state bl) keeps every seat
+     well clear of the quiet point, whose protection now lives in
+     the radii themselves. */
   var byPillar = {};
   instances.forEach(function(it){ (byPillar[it.p.c] = byPillar[it.p.c] || []).push(it); });
   Object.keys(byPillar).forEach(function(k4){
@@ -1131,17 +1136,21 @@ document.addEventListener('mouseleave', function(){ rOn = false; });
    own box — inside which presence is earned on a curve; HALO_R bounds
    the faint neighbour-shimmer zone beyond it. */
 var SWELL_R = 54, HALO_R = 150;
-/* the mist sphere's mathematics (Greg's mist-sphere amendment,
-   Dec 9): quaternions for the sphere's turning, and the projection
-   that seats each word on the surface — position by perspective,
-   scale/alpha/blur by depth, the word lying tangent to the surface
-   at its point (its normal rides on the instance for the render).
-   FOCAL matches the perspective on #field, so the CSS tilt and
-   the projected positions agree. The sphere's autonomous turn
-   takes 89 seconds — a Fibonacci period: just fast enough for
-   the eye to register rotation while stillness holds. */
+/* the mist sphere's mathematics (Greg's mist sphere + the true
+   sphere rebuild, Dec 9): true spherical coordinates turned by
+   quaternion, projected through a real perspective — position by
+   perspective, scale/alpha/blur by true depth, each word lying
+   on its exact surface tangent (the render solves the tilt from
+   the rotated normal itself). FOCAL matches the perspective on
+   #field, so the CSS tilt and the projected positions agree.
+   The sphere's autonomous turn takes 89 seconds — a Fibonacci
+   period: just fast enough for the eye to register rotation
+   while stillness holds. The bloom's radius chases the gate on
+   a 987ms lag (Fibonacci), so a sphere takes ≈2.618 seconds —
+   φ² — to swell from its pillar's heart to its finite size:
+   the supernova, at a breath's pace. */
 var FOCAL = 900;
-var MIST_O = 0.15, MIST_S = 0.42;
+var MIST_O = 0.14, MIST_S = 0.42;
 var AUTO_W = 6.2832/89;
 function qMul(a, b){
   return [ a[3]*b[0] + a[0]*b[3] + a[1]*b[2] - a[2]*b[1],
@@ -1160,15 +1169,23 @@ function qRot(q, v){
 }
 function projectWord(it, PL){
   var n = qRot(PL.q, it.u);
-  var bloom = PL.pg*PL.pg*(3 - 2*PL.pg);
+  /* the supernova bloom: the sphere's radius rides the lagged
+     bloom state, so the ball swells out of the pillar's centre
+     with its motes on its skin, and settles back the same way */
+  var bl = PL.bl || 0;
+  var bloom = bl*bl*(3 - 2*bl);
   var Rs = 0.8*PL.R*bloom;
   var pz = n[2]*Rs, persp = FOCAL/(FOCAL - pz);
   it.sx = PL.x + n[0]*Rs*persp;
   it.sy = PL.y + n[1]*Rs*persp;
   var dT = (n[2] + 1)/2;
-  it._ms = (0.26 + 0.16*dT)*persp;
+  /* a bit bigger, a bit mistier than the first sphere (Greg,
+     SPHERE MORE): the scale range rises, the blur range rises
+     with it, so the motes stay sub-word — hard to discern,
+     almost discernible, never reading as text */
+  it._ms = (0.34 + 0.20*dT)*persp;
   it._ma = MIST_O*(0.30 + 0.70*dT);
-  it._mb = blurMax*(1.5 - 0.9*dT);
+  it._mb = blurMax*(2.3 - 1.3*dT);
   it._nx = n[0]; it._ny = n[1]; it._nz = n[2];
 }
 function frame(){
@@ -1234,32 +1251,64 @@ function frame(){
           tgtG = tgtG*tgtG*(3 - 2*tgtG);
         }
       }
-      var tauG = tgtG > PL.pg ? 420 : 640;
+      PL.tgt = tgtG;
+      /* the gate breathes on Fibonacci taus (610ms in, 610ms
+         out); the bloom state bl chases the gate on a longer
+         987ms lag, and it is bl — not the gate — that sizes the
+         sphere and carries the mist's opacity, so on entry the
+         ball visibly swells out of the centre as the mist
+         condenses, and on exit it reverse-collapses inward
+         while it fades (the supernova, run backwards) */
+      var tauG = 610;
       PL.pg += (tgtG - PL.pg) * (1 - Math.exp(-dtG/tauG));
       if(PL.pg < 0.002 && tgtG === 0) PL.pg = 0;
+      PL.bl += (PL.pg - PL.bl) * (1 - Math.exp(-dtG/987));
+      if(PL.pg === 0 && PL.bl < 0.004) PL.bl = 0;
     }
-    /* then the spheres turn: the slow autonomous drift (89
-       seconds a turn), fed by the visitor's own mouse motion,
-       easing to rest while any of the pillar's words is called —
-       the sphere stabilises for the phrase it has brought
-       forward. */
+    /* then the spheres turn — Greg's axis ruling (Dec 9): no
+       fixed axis, no tumble. Each sphere is anchored at its
+       centre and turns in ANY direction around it, fully mapped
+       to the visitor's hand: while the cursor travels inside a
+       pillar's radius the sphere is a trackball gripped at its
+       front surface — move right and the front turns right,
+       move down and the front pitches down, diagonals combine —
+       at a rate set by the hand's speed over the sphere's own
+       current radius, eased on a 130ms blend so it never
+       twitches, capped at 1.9 rad/s so it never whips, and
+       carrying a touch of inertia (a 900ms coast) when the hand
+       lets go. When the hand rests, the turn settles back into
+       the slow autonomous drift (89 seconds a turn) about the
+       pillar's own axis, whatever the sphere's orientation.
+       While one of the pillar's words stands called — in focus
+       at full size — the turning eases to rest: the sphere
+       stabilises for the phrase it holds. The stabilisation
+       engages only near the full call (maxF above 0.72): a word
+       merely waking along a drag's path does not freeze the
+       ball, or the hand could never turn it. What is unfurlable
+       is whatever this turning brings to the front — the sphere
+       no longer turns itself toward words (the completion
+       assist below only finishes what the hand has nearly
+       done). */
     for(var rk2 in PILLAR){
       var RP = PILLAR[rk2];
-      if(RP.pg <= 0.003) continue;
-      var stab = 1 - Math.min(1, (RP.maxF || 0)*1.15);
-      if(pointerOn && RP.pg > 0.3 && dtG > 0){
-        var ivx = pdxF/dtG*1000, ivy = pdyF/dtG*1000;
-        var txv = Math.max(-0.6, Math.min(0.6, ivx*0.0009));
-        var tyv = Math.max(-0.6, Math.min(0.6, -ivy*0.0009));
-        var kf = 1 - Math.exp(-dtG/250);
-        RP.mvy += (txv - RP.mvy)*kf;
-        RP.mvx += (tyv - RP.mvx)*kf;
-      } else {
-        var kd = Math.exp(-dtG/2400); RP.mvx *= kd; RP.mvy *= kd;
+      if(RP.pg <= 0.003 && (RP.bl || 0) <= 0.004) continue;
+      var stab = 1 - Math.min(1, Math.max(0, ((RP.maxF || 0) - 0.72)/0.28));
+      var desX = RP.axis[0]*AUTO_W, desY = RP.axis[1]*AUTO_W, desZ = RP.axis[2]*AUTO_W, tauW = 900;
+      if(pointerOn && dtG > 0){
+        var dgc = Math.sqrt((px - RP.x)*(px - RP.x) + (py - RP.y)*(py - RP.y));
+        if(dgc < RP.R && (Math.abs(pdxF) > 0.01 || Math.abs(pdyF) > 0.01)){
+          var RsN = Math.max(30, 0.8*RP.R*Math.max(0.15, RP.bl || 0));
+          var wvx2 = (-pdyF/dtG*1000)/RsN, wvy2 = (pdxF/dtG*1000)/RsN;
+          var wmD = Math.sqrt(wvx2*wvx2 + wvy2*wvy2), wCap = 1.9;
+          if(wmD > wCap){ wvx2 *= wCap/wmD; wvy2 *= wCap/wmD; }
+          desX = wvx2; desY = wvy2; desZ = 0; tauW = 130;
+        }
       }
-      var wvx = (RP.axis[0]*AUTO_W + RP.mvx) * stab;
-      var wvy = (RP.axis[1]*AUTO_W + RP.mvy) * stab;
-      var wvz = (RP.axis[2]*AUTO_W) * stab;
+      var kW = 1 - Math.exp(-dtG/tauW);
+      RP.wv[0] += (desX - RP.wv[0])*kW;
+      RP.wv[1] += (desY - RP.wv[1])*kW;
+      RP.wv[2] += (desZ - RP.wv[2])*kW;
+      var wvx = RP.wv[0]*stab, wvy = RP.wv[1]*stab, wvz = RP.wv[2]*stab;
       var wm = Math.sqrt(wvx*wvx + wvy*wvy + wvz*wvz);
       if(wm > 1e-5){
         RP.q = qMul(qAxis(wvx, wvy, wvz, wm*dtG/1000), RP.q);
@@ -1298,10 +1347,28 @@ function frame(){
       for(var pi2 = 0; pi2 < instances.length; pi2++){
         var po = instances[pi2];
         if(po.hidden){ po._pr = 0; po._dd = 999; continue; }
-        var hwP = po.w ? po.w/2 : 30, hhP = baseFS*0.62;
-        var bxP = Math.max(Math.abs(po.x - px) - hwP, 0), byP = Math.max(Math.abs(po.y - py) - hhP, 0);
+        /* the microsphere is measured from the word's SEAT on
+           the sphere, against the word's own box at its current
+           — mist — size, with the gradient's reach scaled to
+           that size (the Q5/Q6 geometry, reconciled with the
+           sphere and its density). Three choices in that one
+           sentence, each load-bearing: from the seat, because a
+           called word floats at the cursor, and measuring from
+           the floating word makes nearness self-sustaining —
+           the first mote whose fringe a resting cursor entered
+           would chase it and stand called forever; at mist
+           size, because measured from the full-size box the
+           motes' boxes would tile the whole face of a sphere
+           this dense; and with no feedback from the swell
+           itself, so presence stays a pure function of where
+           the visitor stands against where the word lives —
+           a resting cursor wakes at most a lean, and a call
+           happens only by truly arriving at the word. */
+        var msP = (po._ms != null ? po._ms : MIST_S);
+        var hwP = po.w ? po.w*msP/2 : 30, hhP = baseFS*msP*0.62;
+        var bxP = Math.max(Math.abs(po.sx - px) - hwP, 0), byP = Math.max(Math.abs(po.sy - py) - hhP, 0);
         var ddP = Math.sqrt(bxP*bxP + byP*byP);
-        var prP = Math.max(0, 1 - ddP/SWELL_R);
+        var prP = Math.max(0, 1 - ddP/(SWELL_R*Math.max(0.35, msP)));
         prP = prP*prP*(3 - 2*prP);
         /* a word can only be called from inside its pillar's
            influence: the gate tempers the curve, so the
@@ -1313,29 +1380,31 @@ function frame(){
         if(po._pr > prMax){ prMax = po._pr; prWinner = po; }
       }
     }
-    /* the sphere turns toward the word being called (shortest
-       arc): a candidate in its microsphere ring draws its own
-       pillar's sphere around until it faces the front, and the
-       unwrap rides that turning. Once the word is nearly called
-       (f >= 0.85) the turning stops — the sphere rests with the
-       phrase forward. */
+    /* the completion assist (Greg's axis ruling): the sphere
+       does NOT turn itself toward a word — the visitor's hand
+       brings words around, and what is unfurlable is whatever
+       the turning has brought to the front. All that remains of
+       the old shortest-arc homing is a gentle completion: a word
+       the hand has already brought near the front (nz > 0.78,
+       within ~0.64 rad of facing) and already waking in its
+       microsphere is helped the last of the way around, at
+       under half the old homing strength, so the unfurl
+       finishes rather than dying at the threshold. While any
+       of the pillar's words stands called, no assist at all. */
     if(pointerOn){
       for(var hk in PILLAR){
         var HP = PILLAR[hk];
-        /* while any of the pillar's words stands called, the
-           sphere does not turn at all — no homing for the next
-           word until this one has been released */
         if(!HP || HP.pg <= 0.02 || (HP.maxF || 0) > 0.55) continue;
         var cand = null, candPr = 0.03;
         for(var hi2 = 0; hi2 < instances.length; hi2++){
           var ho = instances[hi2];
-          if(ho.p.c === hk && !ho.hidden && ho._pr > candPr && ho.f < 0.85){ cand = ho; candPr = ho._pr; }
+          if(ho.p.c === hk && !ho.hidden && ho._pr > candPr && ho.f < 0.85 && (ho._nz || 0) > 0.78){ cand = ho; candPr = ho._pr; }
         }
         if(cand){
           var cnz = Math.max(-1, Math.min(1, cand._nz || 0));
           var axl = Math.sqrt(cand._ny*cand._ny + cand._nx*cand._nx);
           if(axl > 0.05){
-            var hang = Math.acos(cnz) * Math.min(1, candPr*2.2) * (1 - Math.exp(-dtG/240));
+            var hang = Math.acos(cnz) * Math.min(1, candPr*1.5) * (1 - Math.exp(-dtG/300)) * 0.45;
             HP.q = qMul(qAxis(cand._ny, -cand._nx, 0, hang), HP.q);
             var qn3 = Math.hypot(HP.q[0], HP.q[1], HP.q[2], HP.q[3]) || 1;
             HP.q = [HP.q[0]/qn3, HP.q[1]/qn3, HP.q[2]/qn3, HP.q[3]/qn3];
@@ -1399,7 +1468,8 @@ function frame(){
       if(o.f < 0.004 && target === 0) o.f = 0;
       var f = o.f;
       if(PLk && f > PLk._mf) PLk._mf = f;
-      if(pgO <= 0.003 && f <= 0.004){
+      var blO = PLk ? (PLk.bl || 0) : 0;
+      if(blO <= 0.004 && pgO <= 0.003 && f <= 0.004){
         /* stage zero: outside the radius the word does not exist */
         if(o.lastOp !== '0.000'){ o.el.style.opacity = '0.000'; o.lastOp = '0.000'; }
         o.x = o.sx; o.y = o.sy;
@@ -1433,12 +1503,20 @@ function frame(){
       }
       var txF = (o.x - o.hx) + shX, tyF = (o.y - o.hy) + shY;
       /* tangent on the surface, flat off it: the word's tilt is
-         its sphere normal's tilt, unwrapped away as w rises */
-      var rotY = Math.asin(Math.max(-1, Math.min(1, o._nx || 0)))*57.2958*(1 - w);
+         its sphere normal's TRUE tangent — the exact solution
+         for the plane whose normal is the rotated seat vector
+         (rotY = atan2(nx, nz), rotX = −asin(ny) under the CSS
+         composition), unwrapped away as w rises. On the far
+         side the word faces away and reads mirrored through
+         the mist, as a word wrapped on a ball should. */
+      var rotY = Math.atan2(o._nx || 0, o._nz || 0)*57.2958*(1 - w);
       var rotX = -Math.asin(Math.max(-1, Math.min(1, o._ny || 0)))*57.2958*(1 - w);
       var trS = 'translate(-50%,-50%) translate(' + txF.toFixed(0) + 'px,' + tyF.toFixed(0) + 'px) scale(' + scF.toFixed(2) + ') rotateY(' + rotY.toFixed(1) + 'deg) rotateX(' + rotX.toFixed(1) + 'deg)';
       if(trS !== o.lastTr){ o.el.style.transform = trS; o.lastTr = trS; }
-      var opS = (pgO * Math.max((o._ma != null ? o._ma : 0), f)).toFixed(3);
+      /* opacity rides the bloom for the mist (so the collapse
+         stays visible on the way out) and the gate for a word
+         being called (so the call itself stays prompt) */
+      var opS = Math.max(blO * (o._ma != null ? o._ma : 0), f * pgO).toFixed(3);
       if(opS !== o.lastOp){ o.el.style.opacity = opS; o.lastOp = opS; }
       var ziS = 2 + Math.round(((o._nz != null ? o._nz + 1 : 1)/2)*8) + Math.round(f*40);
       if(ziS !== o.lastZi){ o.el.style.zIndex = String(ziS); o.lastZi = ziS; }
@@ -1448,7 +1526,7 @@ function frame(){
       var blurV = (o._mb != null ? o._mb : blurMax)*(1 - w) + blurMax*(1 - f)*w;
       var fsS = f > 0.97 ? 'none' : 'blur(' + blurV.toFixed(2) + 'px)';
       var lit = f > 0.55;
-      if(lit !== o.lit){ o.lit = lit; o.el.style.color = lit ? '#f2d68c' : '#aab4c8'; }
+      if(lit !== o.lit){ o.lit = lit; o.el.style.color = lit ? '#f2d68c' : '#97a1b6'; }
       if(o === winner && f > 0.9){
         var pu = 0.5 + 0.5*Math.sin(nowF*0.0026 + o.ph);
         o.el.style.filter = 'brightness(' + (1 + 0.14*pu).toFixed(3) + ')';
