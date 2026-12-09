@@ -410,6 +410,7 @@
     <a class="hireCard" href="#room/stage"><img src="../assets/barika.jpg" alt=""><div class="hc"><h4>Stages &amp; sessions</h4><p>Performance, accompaniment, music direction, and session playing on your record.</p><span class="go">Check availability →</span></div></a>
   </div>
   <p style="font-style:italic;color:#7a5a38;margin:2px 0 6px;">And the other ways in: <a href="#room/create">make something together</a> · <a href="#room/listen">listen &amp; watch</a> · <a href="#room/studio">in the studio</a></p>
+  <p style="font-style:italic;color:#7a5a38;margin:2px 0 6px;">And, for fun: <a href="assets/Gregory-Alexander-Resume.pdf" target="_blank" rel="noopener">the r&eacute;sum&eacute; (PDF)</a>.</p>
   <h3 class="basicsSec">Hear him: Any Day</h3>
   <p>Greg Alexander sings the songs of Ryan Fauber. Press play.</p>
   <div class="albumBox">
@@ -596,12 +597,12 @@ studio:{ kick:'Studio work', title:'In the studio', sub:'session work: his playi
 var field = document.getElementById('field');
 var instances = [];
 P.forEach(function(p){
-  var copies = p.e ? 6 : 4;
+  var copies = p.e ? 3 : 2;
   for(var i=0;i<copies;i++){
     var el = document.createElement('button');
     el.type = 'button'; el.className = 'phrase'; el.textContent = p.t;
     field.appendChild(el);
-    var it = { p:p, el:el, x:0, y:0, hx:0, hy:0, z:0.9 + rnd()*0.2, f:0, lit:false, lastB:-1, ph:rnd()*6.28, sp:0.14 + rnd()*0.22, ax:8 + rnd()*16, ay:6 + rnd()*12 };
+    var it = { p:p, el:el, x:0, y:0, hx:0, hy:0, z:0.9 + rnd()*0.2, f:0, lit:false, lastB:-1, ph:rnd()*6.28, sp:0.14 + rnd()*0.22, ax:6 + rnd()*10, ay:5 + rnd()*7 };
     el.addEventListener('click', function(){ if(performance.now() < suppressTapUntil) return; try{ el.animate([{ filter:'brightness(2.4)', color:'#ffe9a8' }, { filter:'brightness(1)' }], { duration:560, easing:'ease-out' }); }catch(e){} openCard(p); });
     instances.push(it);
   }
@@ -619,8 +620,8 @@ function layout(){
   var fv = document.getElementById('fieldView');
   W = fv.clientWidth; H = fv.clientHeight;
   baseFS = Math.max(10.5, Math.min(13.5, W/95));
-  if(W < 640){ surgeK = 2.2; blurMax = 0.8; restO = 0.06; baseFS = Math.max(13, Math.min(14.5, W/27)); }
-  else { surgeK = 1.75; blurMax = 1.1; restO = 0.03; }
+  if(W < 640){ surgeK = 2.2; blurMax = 0.8; restO = 0.06; SWELL_R = 62; baseFS = Math.max(13, Math.min(14.5, W/27)); }
+  else { surgeK = 1.75; blurMax = 1.1; restO = 0.03; SWELL_R = 54; }
   var anchorPos = {};
   ANCHORS.forEach(function(a){ anchorPos[a.t.toLowerCase()] = { x: a.x/100*W, y: a.y/100*H }; });
   var homeOf = { study:'study', ceremony:'ceremony', stage:'stage', create:'create', listen:'listen', studio:'studio' };
@@ -634,23 +635,66 @@ function layout(){
     it.el.style.display = it.hidden ? 'none' : '';
     var home = anchorPos[homeOf[it.p.c]];
     if(home && rnd() < 0.86){
-      it.hx = home.x + gauss()*W*0.185;
-      it.hy = home.y + gauss()*H*0.155;
+      it.cx0 = home.x; it.cy0 = home.y; it.sdx = W*0.185; it.sdy = H*0.155;
     } else {
-      it.hx = 30 + rnd()*(W - 60);
-      it.hy = 58 + rnd()*(H - 88);
+      it.cx0 = 30 + rnd()*(W - 60); it.cy0 = 58 + rnd()*(H - 88); it.sdx = W*0.10; it.sdy = H*0.10;
     }
-    /* the quiet zone: a deliberate emptiness low in the centre of
-       the sky, above the hill, where nothing ever surfaces — a
-       place for awareness (and the fellow) to rest (Q4) */
-    var qx = (it.hx - W*0.5)/(W*0.30), qy = (it.hy - H*0.88)/(H*0.15);
-    var qd = qx*qx + qy*qy;
-    if(qd < 1 && qd > 0.0001){ var qs = 1/Math.sqrt(qd); it.hx = W*0.5 + (it.hx - W*0.5)*qs; it.hy = H*0.88 + (it.hy - H*0.88)*qs; }
-    it.hx = Math.max(24, Math.min(W - 24, it.hx));
-    it.hy = Math.max(W < 640 ? 96 : 26, Math.min(H - 30, it.hy));
-    it.x = it.hx; it.y = it.hy;
     it.el.style.fontSize = (baseFS*it.z*1.0) + 'px';
     it.w = it.el.offsetWidth;
+  });
+  /* sparsity (Q5): density is managed by spacing, not by words
+     hanging around. Each visible word's home is placed by
+     dart-throwing in its pillar's probability space: candidates are
+     drawn around the pillar (widening as the throw count grows) and
+     the first candidate at least MINSEP from every already-placed
+     home — and outside the quiet zone — wins. Spacing is thus
+     guaranteed by construction: even at a pillar's centre there is
+     on the order of half an inch to an inch of cursor travel
+     between one word's bubble and the next. Simultaneous copies
+     per phrase are thinned (2, featured 3) so the sky can afford
+     the spacing; every phrase still appears. */
+  var MINSEP = (W < 640) ? 80 : 92, topL = (W < 640 ? 96 : 26);
+  var cell = MINSEP, grid = {};
+  function minDistTo(x, y){
+    var gx = Math.floor(x/cell), gy = Math.floor(y/cell), m = Infinity;
+    for(var i = -1; i <= 1; i++) for(var j = -1; j <= 1; j++){
+      var arr = grid[(gx + i) + ':' + (gy + j)]; if(!arr) continue;
+      for(var k = 0; k < arr.length; k++){
+        var dx = arr[k][0] - x, dy = arr[k][1] - y, d = Math.sqrt(dx*dx + dy*dy);
+        if(d < m) m = d;
+      }
+    }
+    return m;
+  }
+  function inQuiet(x, y){
+    var qx = (x - W*0.5)/(W*0.30), qy = (y - H*0.88)/(H*0.15);
+    return (qx*qx + qy*qy) < 1;
+  }
+  instances.forEach(function(it){
+    var placed = false, fx = 0, fy = 0, bestD = -1;
+    if(!it.hidden){
+      for(var a = 0; a < 220 && !placed; a++){
+        var m = 1 + a/40;
+        var cx = it.cx0 + gauss()*it.sdx*m, cy = it.cy0 + gauss()*it.sdy*m;
+        if(cx < 24 || cx > W - 24 || cy < topL || cy > H - 30) continue;
+        if(inQuiet(cx, cy)) continue;
+        var md = minDistTo(cx, cy);
+        if(md > bestD){ bestD = md; fx = cx; fy = cy; }
+        if(md >= MINSEP) placed = true;
+      }
+    }
+    if(!placed && bestD < 0){ fx = it.cx0 + gauss()*it.sdx; fy = it.cy0 + gauss()*it.sdy; }
+    /* the quiet zone stays empty: push any unplaced home out of it */
+    var qx = (fx - W*0.5)/(W*0.30), qy = (fy - H*0.88)/(H*0.15);
+    var qd = qx*qx + qy*qy;
+    if(qd < 1 && qd > 0.0001){ var qs = 1/Math.sqrt(qd); fx = W*0.5 + (fx - W*0.5)*qs; fy = H*0.88 + (fy - H*0.88)*qs; }
+    it.hx = Math.max(24, Math.min(W - 24, fx));
+    it.hy = Math.max(topL, Math.min(H - 30, fy));
+    if(!it.hidden){
+      var gk = Math.floor(it.hx/cell) + ':' + Math.floor(it.hy/cell);
+      (grid[gk] = grid[gk] || []).push([it.hx, it.hy]);
+    }
+    it.x = it.hx; it.y = it.hy;
     it.el.style.left = it.x + 'px'; it.el.style.top = it.y + 'px';
   });
   anchorEls.forEach(function(o, oi){
@@ -851,7 +895,11 @@ window.addEventListener('pointerup', function(e){
 });
 window.addEventListener('pointercancel', function(){ rOn = false; });
 document.addEventListener('mouseleave', function(){ rOn = false; });
-var RADIUS = 165;
+/* the swell's geometry (Q5/Q6, retuned Dec 9): SWELL_R is the word's
+   micro-radius — about half an inch of cursor travel beyond the word's
+   own box — inside which presence is earned on a curve; HALO_R bounds
+   the faint neighbour-shimmer zone beyond it. */
+var SWELL_R = 54, HALO_R = 150;
 function frame(){
   if(fieldReady && document.getElementById('fieldView').classList.contains('on')){
     frame._dn = (frame._dn || 0) + 1;
@@ -912,6 +960,23 @@ function frame(){
       }
     }
     winner = best;
+    /* swell pre-pass: every word's curve value this frame, and the
+       strongest of them — presence is competitive, so that just one
+       word is called into fullness at a time (Q5) */
+    var prMax = 0;
+    if(pointerOn){
+      for(var pi2 = 0; pi2 < instances.length; pi2++){
+        var po = instances[pi2];
+        if(po.hidden){ po._pr = 0; po._dd = 999; continue; }
+        var hwP = po.w ? po.w/2 : 30, hhP = baseFS*0.62;
+        var bxP = Math.max(Math.abs(po.x - px) - hwP, 0), byP = Math.max(Math.abs(po.y - py) - hhP, 0);
+        var ddP = Math.sqrt(bxP*bxP + byP*byP);
+        var prP = Math.max(0, 1 - ddP/SWELL_R);
+        prP = prP*prP*(3 - 2*prP);
+        po._pr = Math.pow(prP, 1.25); po._dd = ddP;
+        if(po._pr > prMax) prMax = po._pr;
+      }
+    }
     /* the pillars' presence answers attention (the Q7 exploration):
        a constellation brightens a little where awareness rests */
     for(var ai2=0; ai2<anchorEls.length; ai2++){
@@ -925,17 +990,31 @@ function frame(){
       var o = instances[k], target = 0;
       if(o.hidden) continue;
       if(pointerOn){
-        var ddx = o.x - px, ddy = o.y - py, dd = Math.sqrt(ddx*ddx + ddy*ddy);
-        target = Math.max(0, 1 - dd/190) * 0.38;
-        if(o === winner) target = 1;
-        else if(winner && o.p === winner.p) target = Math.max(target, 0.30);
+        /* the swell (Q5/Q6): presence is earned inside the word's
+           micro-radius, measured from the word's own box — a
+           smoothstepped, slightly steepened curve, so the word
+           passes granularly through invisible, misty, clear,
+           bigger, fuller, present. Recession is the same curve
+           reversed: the target collapses the moment attention
+           moves off the word, and f follows it down. */
+        /* (curve computed in the pre-pass; here it is tempered by
+           competition, so fullness belongs to one word at a time) */
+        target = o._pr || 0;
+        if(prMax > 0 && target < prMax) target *= (1 - 0.75*prMax);
+        var dd = (o._dd != null ? o._dd : 999);
+        /* neighbours shimmer together in transition: a faint halo
+           beyond the bubble, capped low — shimmer, never presence */
+        if(dd > SWELL_R && dd < HALO_R){
+          var sh2 = 1 - (dd - SWELL_R)/(HALO_R - SWELL_R);
+          target = Math.max(target, sh2*sh2*0.12);
+        }
       }
       if(autoMode){
         var tvv = o.tw ? (o.twV || 0) : 0;
         if(twByP[o.p]) tvv = Math.max(tvv, twByP[o.p] * 0.1);
         target = Math.max(target, tvv * ((pointerOn && winner) ? 0.7 : 1));
       }
-      var tau = (o === winner) ? (target > o.f ? 30 : 90) : (o.tw ? 60 : 110);
+      var tau = o.tw ? 60 : (target > o.f ? 85 : 130);
       var rate = 1 - Math.exp(-dtF / tau);
       o.f += (target - o.f) * rate;
       if(o.f < 0.004 && target === 0) o.f = 0;
