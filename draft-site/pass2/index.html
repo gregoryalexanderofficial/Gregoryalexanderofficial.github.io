@@ -63,6 +63,7 @@
   /* ---------- field ---------- */
   #fieldView{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(2,4,12,.62) 0%,rgba(2,4,12,0) 24%),linear-gradient(180deg,#0a1329 0%,#070e20 30%,#050a16 62%,#04060f 100%);}
   #dust{position:absolute;inset:0;z-index:0;}
+  #mist{position:absolute;inset:0;z-index:1;pointer-events:none;}
   #field{position:absolute;inset:0;z-index:2;cursor:crosshair;perspective:900px;}
   .phrase{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:#97a1b6;background:none;border:none;
     font-family:inherit;cursor:pointer;padding:2px 4px;will-change:transform,opacity;user-select:none;-webkit-user-select:none;}
@@ -390,6 +391,7 @@
 <div id="bfly"><div class="skin pskin" data-skin="monarch-photo"><img class="wL" style="transform-origin:50% 33.45%" src="../assets/photo-monarch-l.png" alt=""><img class="wR" style="transform-origin:50% 33.45%" src="../assets/photo-monarch-r.png" alt=""><img src="../assets/photo-monarch-b.png" alt="Monarch butterfly specimen photograph"></div></div>
 <div id="auricBurst" aria-hidden="true"></div>
   <canvas id="dust"></canvas>
+  <canvas id="mist"></canvas>
   <div id="field"></div>
   <svg id="hillSvg" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0,48.9 L36,50.3 L72,50.1 L108,51.8 L144,52.3 L180,53.8 L216,54.6 L252,55 L288,55.7 L324,55.8 L360,56.1 L396,56.5 L432,57.1 L468,56.8 L504,58.2 L540,57.7 L576,57.7 L612,58.9 L648,58.2 L684,59.1 L720,58.9 L756,58.6 L792,58.5 L828,58.1 L864,57.8 L900,57.3 L936,56.4 L972,55.9 L1008,55.1 L1044,54.7 L1080,53.3 L1116,53.7 L1152,53.5 L1188,51.5 L1224,52.1 L1260,50.4 L1296,49.6 L1332,49.5 L1368,47.7 L1404,48.4 L1440,45.8 L1440,64 L0,64 Z" fill="#2a1a0e" opacity="0.55"/><path d="M0,43.3 L24,43.4 L48,45.4 L72,46.1 L96,46.8 L120,47 L144,46.9 L168,48.8 L192,49.4 L216,51.1 L240,51.7 L264,51.3 L288,52.9 L312,52.6 L336,54.5 L360,53.5 L384,54 L408,55.2 L432,57.2 L456,57.1 L480,58.2 L504,58.3 L528,59.2 L552,58.9 L576,60 L600,60.6 L624,59.6 L648,61.4 L672,61.5 L696,61.5 L720,61.2 L744,61.5 L768,61.2 L792,61.2 L816,61.5 L840,60.8 L864,60.9 L888,59.8 L912,59.7 L936,58.9 L960,58.3 L984,57.6 L1008,57.3 L1032,57.7 L1056,55.9 L1080,57 L1104,54.7 L1128,55.6 L1152,54.7 L1176,53.7 L1200,53.6 L1224,52.9 L1248,50.4 L1272,50.6 L1296,50.3 L1320,48.7 L1344,48 L1368,47.7 L1392,45.5 L1416,45.1 L1440,43.8 L1440,64 L0,64 Z" fill="#170f09"/></svg>
 </section>
@@ -727,6 +729,7 @@ function layout(){
     o.el.style.animationDelay = (oi * -1.31) + 's';
   });
   drawDust();
+  bakeAllMist();
   fieldReady = true;
 }
 var dust = document.getElementById('dust'), dctx = dust.getContext('2d');
@@ -1188,6 +1191,68 @@ function projectWord(it, PL){
   it._mb = blurMax*(2.3 - 1.3*dT);
   it._nx = n[0]; it._ny = n[1]; it._nz = n[2];
 }
+/* ================= THE MIST, ON CANVAS (perf rebuild, Dec 9) ====
+   The DOM sphere build gave every one of the 162 motes its own
+   element whose CSS blur changed nearly every frame — a changing
+   filter forces a full re-raster of every mote every frame, and
+   the whole page (butterfly included) juddered. The mist now
+   lives on ONE canvas: each phrase's mist appearance is baked
+   ONCE into sprite canvases at five discrete depth-blur levels,
+   and a frame's work per mote is a single drawImage under an
+   affine transform built from the SAME tangent solution the DOM
+   build used — the projected basis vectors of the tangent plane
+   (baseline squashed by cos(rotY), which also mirrors the far
+   side for free; vertical axis tilted by sin(rotY)·sin(rotX)).
+   The affine form loses only the perspective non-linearity
+   across a word's own few dozen pixels. A word at or above the
+   unfurl threshold (f >= 0.5, hysteresis down to 0.42) stays a
+   DOM element exactly as before — sharp, steady, gold when lit —
+   so at most a couple of DOM words are ever live. All sphere
+   mathematics above this layer is untouched. */
+var mistCv = document.getElementById('mist'), mctx = mistCv.getContext('2d');
+var MIST_LEVELS = 5, BAKE_K = 2.4, mistDPR = 1;
+function mistBlurFor(dT){ return blurMax*(2.3 - 1.3*dT); }
+function bakeMistSprite(it){
+  var fullPx = baseFS*it.z;                    /* the DOM font size */
+  var spr = [], fam = "Georgia,'Times New Roman',serif", weight = '400';
+  if(it.el){ var cs = getComputedStyle(it.el); fam = cs.fontFamily || fam; weight = cs.fontWeight || weight; }
+  for(var L = 0; L < MIST_LEVELS; L++){
+    var dT = 1 - L/(MIST_LEVELS - 1);          /* L=0 front … L=4 back */
+    var blur = mistBlurFor(dT)*BAKE_K;
+    var cv = document.createElement('canvas'), cx = cv.getContext('2d');
+    cx.font = weight + ' ' + (fullPx*BAKE_K) + 'px ' + fam;
+    var tw = cx.measureText(it.p.t).width;
+    var pad = Math.ceil(blur*2.2) + 6;
+    cv.width = Math.ceil(tw + pad*2); cv.height = Math.ceil(fullPx*BAKE_K*1.6 + pad*2);
+    cx.font = weight + ' ' + (fullPx*BAKE_K) + 'px ' + fam;
+    cx.fillStyle = '#97a1b6'; cx.textBaseline = 'middle';
+    try{ cx.filter = 'blur(' + blur.toFixed(2) + 'px)'; }catch(e){}
+    cx.fillText(it.p.t, pad, cv.height/2);
+    spr.push({ c: cv, w: cv.width, h: cv.height });
+  }
+  it._spr = spr;
+}
+function bakeAllMist(){
+  mistDPR = Math.min(2, window.devicePixelRatio || 1);
+  if(W > 0){ mistCv.width = Math.round(W*mistDPR); mistCv.height = Math.round(H*mistDPR); }
+  for(var i = 0; i < instances.length; i++){ if(!instances[i].hidden) bakeMistSprite(instances[i]); }
+}
+var mistDraw = [];
+function drawMist(){
+  mctx.setTransform(1, 0, 0, 1, 0, 0);
+  mctx.clearRect(0, 0, mistCv.width, mistCv.height);
+  mctx.globalAlpha = 1;
+  if(!mistDraw.length){ window.__mist = { drawn: 0 }; return; }
+  mistDraw.sort(function(a, b){ return a.nz - b.nz; });   /* painter: far side first */
+  for(var i = 0; i < mistDraw.length; i++){
+    var d = mistDraw[i], spr = d.spr; if(!spr) continue;
+    mctx.setTransform(mistDPR*d.xx, mistDPR*d.xy, mistDPR*d.yx, mistDPR*d.yy, mistDPR*d.x, mistDPR*d.y);
+    mctx.globalAlpha = d.alpha;
+    mctx.drawImage(spr.c, -spr.w/2, -spr.h/2);
+  }
+  mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.globalAlpha = 1;
+  window.__mist = { drawn: mistDraw.length };
+}
 function frame(){
   if(fieldReady && document.getElementById('fieldView').classList.contains('on')){
     frame._dn = (frame._dn || 0) + 1;
@@ -1424,6 +1489,7 @@ function frame(){
       ao2.el.style.color = 'rgba(206,214,238,' + (0.13 + ap2*0.30).toFixed(3) + ')';
     }
     var dtF = Math.min(50, nowF - (frame._pt || (nowF - 16.7))); frame._pt = nowF;
+    mistDraw.length = 0;
     for(var k=0;k<instances.length;k++){
       var o = instances[k], target = 0;
       if(o.hidden) continue;
@@ -1471,6 +1537,7 @@ function frame(){
       var blO = PLk ? (PLk.bl || 0) : 0;
       if(blO <= 0.004 && pgO <= 0.003 && f <= 0.004){
         /* stage zero: outside the radius the word does not exist */
+        o._dom = false;
         if(o.lastOp !== '0.000'){ o.el.style.opacity = '0.000'; o.lastOp = '0.000'; }
         o.x = o.sx; o.y = o.sy;
         continue;
@@ -1511,12 +1578,46 @@ function frame(){
          the mist, as a word wrapped on a ball should. */
       var rotY = Math.atan2(o._nx || 0, o._nz || 0)*57.2958*(1 - w);
       var rotX = -Math.asin(Math.max(-1, Math.min(1, o._ny || 0)))*57.2958*(1 - w);
-      var trS = 'translate(-50%,-50%) translate(' + txF.toFixed(0) + 'px,' + tyF.toFixed(0) + 'px) scale(' + scF.toFixed(2) + ') rotateY(' + rotY.toFixed(1) + 'deg) rotateX(' + rotX.toFixed(1) + 'deg)';
-      if(trS !== o.lastTr){ o.el.style.transform = trS; o.lastTr = trS; }
       /* opacity rides the bloom for the mist (so the collapse
          stays visible on the way out) and the gate for a word
-         being called (so the call itself stays prompt) */
-      var opS = Math.max(blO * (o._ma != null ? o._ma : 0), f * pgO).toFixed(3);
+         being called (so the call itself stays prompt). The
+         bloom's alpha LEADS its radius (bl^0.55 against the
+         eased radius): motes become visible while they are
+         still near the pillar's heart, small and dense, and
+         travel outward along their rays as the ball expands —
+         the emanation read. At full bloom bl = 1 and both
+         curves agree, so the settled state is unchanged. */
+      var blA = Math.pow(blO, 0.55);
+      var opN = Math.max(blA * (o._ma != null ? o._ma : 0), f * pgO);
+      /* canvas or DOM? Below the unfurl threshold the mote is
+         mist: it goes on the canvas list and its element is
+         parked invisible (no per-frame style writes at all).
+         At or above it, the word is DOM, exactly as before. */
+      var wantDom = f >= 0.5 || (o._dom && f >= 0.42);
+      if(!wantDom){
+        if(o._dom || (o.lastOp != null && o.lastOp !== '0.000')){ o.el.style.opacity = '0.000'; o.lastOp = '0.000'; }
+        o._dom = false;
+        if(opN > 0.004 && o._spr){
+          /* emanation, second half: a mote's drawn size rides
+             the bloom's eased radius too, so the young ball is
+             a dense knot of small motes at the centre and each
+             mote grows as it travels out. Factor is 1 at full
+             bloom; the settled sphere is byte-for-byte the
+             ruled one. */
+          var bf = 0.45 + 0.55*(blO*blO*(3 - 2*blO));
+          var kk = (scF*bf)/BAKE_K;
+          var aR = rotY*0.0174533, bR = rotX*0.0174533;
+          var lvl = Math.max(0, Math.min(MIST_LEVELS - 1, Math.round((((o._mb != null ? o._mb : blurMax)/blurMax) - 1)/1.3*(MIST_LEVELS - 1))));
+          mistDraw.push({ x: o.x + shX, y: o.y + shY, nz: (o._nz != null ? o._nz : 0),
+            alpha: Math.min(1, opN), xx: Math.cos(aR)*kk, xy: 0,
+            yx: Math.sin(aR)*Math.sin(bR)*kk, yy: Math.cos(bR)*kk, spr: o._spr[lvl] });
+        }
+        continue;
+      }
+      o._dom = true;
+      var trS = 'translate(-50%,-50%) translate(' + txF.toFixed(0) + 'px,' + tyF.toFixed(0) + 'px) scale(' + scF.toFixed(2) + ') rotateY(' + rotY.toFixed(1) + 'deg) rotateX(' + rotX.toFixed(1) + 'deg)';
+      if(trS !== o.lastTr){ o.el.style.transform = trS; o.lastTr = trS; }
+      var opS = opN.toFixed(3);
       if(opS !== o.lastOp){ o.el.style.opacity = opS; o.lastOp = opS; }
       var ziS = 2 + Math.round(((o._nz != null ? o._nz + 1 : 1)/2)*8) + Math.round(f*40);
       if(ziS !== o.lastZi){ o.el.style.zIndex = String(ziS); o.lastZi = ziS; }
@@ -1540,6 +1641,7 @@ function frame(){
     /* each sphere remembers how called its most-called word was,
        so next frame's turning can ease to rest around it */
     for(var mk in PILLAR){ PILLAR[mk].maxF = PILLAR[mk]._mf || 0; PILLAR[mk]._mf = 0; }
+    drawMist();
   }
   requestAnimationFrame(frame);
 }
