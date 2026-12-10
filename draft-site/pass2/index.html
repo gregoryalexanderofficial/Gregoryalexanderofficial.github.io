@@ -322,10 +322,26 @@
     font-size:14.5px;letter-spacing:.24em;text-transform:lowercase;white-space:nowrap;padding-left:.24em;
     color:transparent;-webkit-background-clip:text;background-clip:text;
     background-image:linear-gradient(100deg,rgba(190,205,255,.30) 18%,rgba(220,232,255,.98) 42%,rgba(255,244,214,1) 50%,rgba(196,160,255,.95) 58%,rgba(190,205,255,.30) 82%);
-    background-size:280% 100%;background-position:calc(120% - var(--sweep,0)*140%) 0;
-    opacity:var(--wop,0);filter:drop-shadow(0 0 6px rgba(190,200,255,.0));}
+    background-size:280% 100%;background-position:calc(120% - var(--sweep,0)*140%) calc(50% + (.5 - var(--sweepy,.5))*36%);
+    opacity:var(--wop,0);filter:drop-shadow(0 0 6px rgba(190,200,255,.0));
+    transform:translate(calc(var(--px,0)*1.8px),calc(var(--py,0)*1.1px));}
+  /* the hologram deepens (buttons pass, Dec 9): the words float IN
+     the medium — two ghost copies ride behind them, rose and cyan,
+     separating as the view goes glancing (the fringe is a function
+     of the cursor's offset, written by the driver as --fr), and the
+     star layers separate by depth through background-position
+     parallax (--px/--py). All of it is opacity, transform and
+     background-position on small static layers: no filters. At
+     rest --wop is 0 and the ghosts vanish with the words. */
+  .fieldBtn .fbGhost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
+    font-size:14.5px;letter-spacing:.24em;text-transform:lowercase;white-space:nowrap;padding-left:.24em;mix-blend-mode:screen;opacity:0;}
+  .fieldBtn .gRose{color:rgba(255,120,190,.85);transform:translate(calc(var(--px,0)*-3.5px),calc(var(--py,0)*-2px));opacity:calc(var(--wop,0)*var(--fr,0)*.5);}
+  .fieldBtn .gCyan{color:rgba(110,220,255,.85);transform:translate(calc(var(--px,0)*3.5px),calc(var(--py,0)*2px));opacity:calc(var(--wop,0)*var(--fr,0)*.5);}
+  .fieldBtn .fbS1{background-position:calc(var(--px,0)*4px) calc(var(--py,0)*2.5px);}
+  .fieldBtn .fbS2{background-position:calc(var(--px,0)*2.4px) calc(var(--py,0)*1.5px);}
+  .fieldBtn .fbS3{background-position:calc(var(--px,0)*1.1px) calc(var(--py,0)*.7px);}
   .fieldBtn .fbHaze{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:var(--wop,0);
-    background:radial-gradient(60% 90% at calc(14% + var(--sweep,0)*72%) 50%,rgba(210,220,255,.5),transparent 70%);}
+    background:radial-gradient(60% 90% at calc(14% + var(--sweep,0)*72%) calc(26% + var(--sweepy,.5)*48%),rgba(210,220,255,.5),transparent 70%);}
   /* ---------- the field: pillars barely there, stardust at the edges ---------- */
   .anchorWord{color:rgba(206,214,238,.13);text-shadow:0 0 9px rgba(150,140,220,.20),0 0 2px rgba(220,226,255,.25);
     animation:anchorTw 7.83s ease-in-out infinite alternate;}
@@ -354,8 +370,61 @@
   #portalView .pEnter::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
     background:linear-gradient(112deg,transparent 30%,rgba(170,225,255,.4) 46%,rgba(255,190,230,.34) 56%,transparent 74%);
     background-size:250% 100%;animation:doorFoil 10.35s ease-in-out infinite;}
+  /* the portal's Enter learns the hologram grammar (buttons pass,
+     Dec 9): the same language as the field door, in the water
+     register — a specular band in the word itself answering the
+     cursor in two axes (--psweep/--psweepy), a haze behind it, an
+     inner frame receding against the parallax (--ppx/--ppy), and
+     rose/cyan ghosts that separate at glancing angles (--pfr).
+     The word never vanishes here — the portal has no other door —
+     so at rest it reads plain in its pulse and foil, and the depth
+     wakes only as the light approaches (--pop). Opacity, transform
+     and background-position only: no filters. */
+  #portalView .pEnter .pEWords{position:relative;display:inline-block;color:transparent;-webkit-background-clip:text;background-clip:text;
+    background-image:linear-gradient(100deg,rgba(253,254,254,.93) 26%,rgba(255,255,255,1) 42%,rgba(190,230,255,1) 50%,rgba(255,205,235,.98) 58%,rgba(253,254,254,.93) 76%);
+    background-size:280% 100%;background-position:calc(115% - var(--psweep,.5)*130%) calc(50% + (.5 - var(--psweepy,.5))*30%);
+    transform:translate(calc(var(--ppx,0)*1.6px),calc(var(--ppy,0)*1px));}
+  #portalView .pEnter .pEHaze{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+    opacity:calc(.16 + var(--pop,0)*.6);
+    background:radial-gradient(65% 120% at calc(16% + var(--psweep,.5)*68%) calc(24% + var(--psweepy,.5)*52%),rgba(200,228,255,.55),transparent 70%);}
+  #portalView .pEnter .pEDepth{position:absolute;inset:5px;border:1px solid rgba(235,245,255,.16);pointer-events:none;
+    opacity:calc(.35 + var(--pop,0)*.65);transform:translate(calc(var(--ppx,0)*-2.5px),calc(var(--ppy,0)*-1.5px));}
+  #portalView .pEnter .pEGhost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
+    text-transform:uppercase;mix-blend-mode:screen;opacity:0;}
+  #portalView .pEnter .gRose{color:rgba(255,130,200,.8);transform:translate(calc(var(--ppx,0)*-3px),calc(var(--ppy,0)*-1.6px));opacity:calc(var(--pop,0)*var(--pfr,0)*.45);}
+  #portalView .pEnter .gCyan{color:rgba(120,225,255,.8);transform:translate(calc(var(--ppx,0)*3px),calc(var(--ppy,0)*1.6px));opacity:calc(var(--pop,0)*var(--pfr,0)*.45);}
+  /* ---------- the basics room doors: a mild revolution (buttons
+     pass, Dec 9) ---------- the six doors to the pillar rooms were
+     plain non-events: three cards with no hover at all, and three
+     rooms demoted to a line of text links. Now each door carries a
+     scent of its room — the room's own sub, Greg's words as shipped
+     — and its presence answers attention the way the pillars' does:
+     a gentle swell inside a radius of influence, neighbours
+     catching a whisper of it by falloff, never a switch. --pres is
+     written per door by the driver in the script below (lerped, so
+     recession is the same curve reversed); hover/focus give the
+     same state to keyboard and touch. Nothing moves at rest. The
+     card itself — Dec 3 arrangement, photo, titles, email — is
+     untouched; this lives on the basics page's doors only. */
+  #basicsView .hireCard{--pres:0;transform:scale(calc(1 + var(--pres)*.018));
+    border-color:rgba(154,74,18,calc(.36 + var(--pres)*.36));
+    box-shadow:0 8px 26px rgba(150,84,18,.14),0 0 calc(var(--pres)*26px) rgba(255,170,80,calc(var(--pres)*.20));}
+  #basicsView .hireCard .scent{display:block;margin-top:7px;font-style:italic;font-size:13.5px;color:#a05a2c;
+    opacity:calc(.45 + var(--pres)*.55);}
+  #basicsView .hireCard .go{transition:transform .3s ease;transform:translateX(calc(var(--pres)*3px));}
+  .waysLead{font-style:italic;color:#7a5a38;margin:16px 0 4px;}
+  .roomDoors{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;margin:6px 0 8px;}
+  .roomDoor{--pres:0;display:block;background:rgba(255,252,244,.9);border:1px solid rgba(154,74,18,calc(.36 + var(--pres)*.36));
+    border-radius:12px;padding:13px 16px 15px;text-decoration:none;transform:scale(calc(1 + var(--pres)*.022));
+    box-shadow:0 6px 22px rgba(90,55,15,.10),0 0 calc(var(--pres)*22px) rgba(255,170,80,calc(var(--pres)*.18));}
+  .roomDoor .rdName{display:block;font-size:19px;color:#8a3c0c;}
+  .roomDoor .rdScent{display:block;margin-top:3px;font-style:italic;font-size:13.5px;color:#a05a2c;
+    opacity:calc(.45 + var(--pres)*.55);}
+  #basicsView .hireCard:hover,#basicsView .hireCard:focus-visible,
+  .roomDoor:hover,.roomDoor:focus-visible{--pres:1;}
   @media (prefers-reduced-motion: reduce){
     .roomWrap>*,.roomWrap img.hero,#portalView .pEnter,.basicsBtn .lampFoil,#card::before{animation:none !important;}
+    #basicsView .hireCard,.roomDoor{transform:none;}
   }
 </style>
 </head>
@@ -390,7 +459,7 @@
   <div class="pVid"><video autoplay muted loop playsinline preload="auto" poster="assets/portal-poster.jpg"><source src="assets/portal-segment.mp4" type="video/mp4"></video></div>
   <div class="pVeil"></div><div class="pFrame"></div>
   <div class="pInner">
-    <a class="pEnter" href="#cover">Enter</a>
+    <a class="pEnter" href="#cover"><span class="pEDepth" aria-hidden="true"></span><span class="pEHaze" aria-hidden="true"></span><span class="pEGhost gRose" aria-hidden="true">Enter</span><span class="pEGhost gCyan" aria-hidden="true">Enter</span><span class="pEWords">Enter</span></a>
   </div>
 </section>
 
@@ -403,7 +472,7 @@
     <p class="knownfor">Someone who sits with another person's creative process or creative identity, and helps make it more alive.</p>
     <div class="enter">
       <a class="btn basicsBtn" href="#basics"><span class="lampGlow"></span><span class="lampFoil"></span><span class="bt">The Basics</span></a>
-      <a class="fieldBtn" id="fieldBtn" href="#field" aria-label="Enter the field"><span class="fbStars fbS3"></span><span class="fbStars fbS1"></span><span class="fbStars fbS2"></span><span class="fbGlow"></span><span class="fbHaze"></span><span class="fbWords" aria-hidden="true">enter the field</span></a>
+      <a class="fieldBtn" id="fieldBtn" href="#field" aria-label="Enter the field"><span class="fbStars fbS3"></span><span class="fbStars fbS1"></span><span class="fbStars fbS2"></span><span class="fbGlow"></span><span class="fbHaze"></span><span class="fbGhost gRose" aria-hidden="true">enter the field</span><span class="fbGhost gCyan" aria-hidden="true">enter the field</span><span class="fbWords" aria-hidden="true">enter the field</span></a>
     </div>
     <div class="where">Austin, Texas</div>
   </div>
@@ -430,11 +499,16 @@
   <p>Gregory Alexander is a creative facilitator, interdisciplinary artist, and devotee of the improvised moment. A singer and multi-instrumentalist described as a &ldquo;deeply gifted vocalist&rdquo; and &ldquo;magician,&rdquo; he co-creates Austin&rsquo;s quarterly Community Singing Rituals, accompanies dancers and storytellers with live improvised music, and is currently music-directing Sarah Bentley&rsquo;s Impermanence album project. His play spans theater, dance, ceremony, and performance art, with an emphasis on helping people explore confidence, creativity, collaboration, and authentic expression.</p>
   <img class="hero" src="../assets/rockwood.jpg" alt="Gregory Alexander live at Rockwood Music Hall">
   <div class="hireCards">
-    <a class="hireCard" href="#room/study"><img src="../assets/piano.jpg" alt=""><div class="hc"><h4>Lessons &amp; coaching</h4><p>Piano, voice, guitar, songwriting. Starting at $60/hour, times arranged individually.</p><span class="go">Ask about lessons →</span></div></a>
-    <a class="hireCard" href="#room/ceremony"><img src="../assets/melodica.jpg" alt=""><div class="hc"><h4>Weddings &amp; ceremonies</h4><p>From improvising something beautiful while the bride walks down the aisle, to music-directing the whole day.</p><span class="go">Plan the music →</span></div></a>
-    <a class="hireCard" href="#room/stage"><img src="../assets/barika.jpg" alt=""><div class="hc"><h4>Stages &amp; sessions</h4><p>Performance, accompaniment, music direction, and session playing on your record.</p><span class="go">Check availability →</span></div></a>
+    <a class="hireCard" href="#room/study"><img src="../assets/piano.jpg" alt=""><div class="hc"><h4>Lessons &amp; coaching</h4><p>Piano, voice, guitar, songwriting. Starting at $60/hour, times arranged individually.</p><span class="scent">shaped around the music you actually want to make</span><span class="go">Ask about lessons →</span></div></a>
+    <a class="hireCard" href="#room/ceremony"><img src="../assets/melodica.jpg" alt=""><div class="hc"><h4>Weddings &amp; ceremonies</h4><p>From improvising something beautiful while the bride walks down the aisle, to music-directing the whole day.</p><span class="scent">music shaped to the day</span><span class="go">Plan the music →</span></div></a>
+    <a class="hireCard" href="#room/stage"><img src="../assets/barika.jpg" alt=""><div class="hc"><h4>Stages &amp; sessions</h4><p>Performance, accompaniment, music direction, and session playing on your record.</p><span class="scent">accompaniment, music direction, coaching</span><span class="go">Check availability →</span></div></a>
   </div>
-  <p style="font-style:italic;color:#7a5a38;margin:2px 0 6px;">And the other ways in: <a href="#room/create">make something together</a> · <a href="#room/listen">listen &amp; watch</a> · <a href="#room/studio">in the studio</a></p>
+  <p class="waysLead">And the other ways in:</p>
+  <div class="roomDoors">
+    <a class="roomDoor" href="#room/create"><span class="rdName">make something together</span><span class="rdScent">commissions, devising, collaboration</span></a>
+    <a class="roomDoor" href="#room/listen"><span class="rdName">listen &amp; watch</span><span class="rdScent">the work, as it exists so far</span></a>
+    <a class="roomDoor" href="#room/studio"><span class="rdName">in the studio</span><span class="rdScent">session work: his playing and singing, on your record</span></a>
+  </div>
   <p style="font-style:italic;color:#7a5a38;margin:2px 0 6px;">And, for fun: <a href="assets/Gregory-Alexander-Resume.pdf" target="_blank" rel="noopener">the r&eacute;sum&eacute; (PDF)</a>.</p>
   <h3 class="basicsSec">Hear him: Any Day</h3>
   <p>Greg Alexander sings the songs of Ryan Fauber. Press play.</p>
@@ -1887,6 +1961,7 @@ requestAnimationFrame(frame);
   var btn = document.getElementById('fieldBtn');
   if(btn){
     var prox = 0, pTarget = 0, sweep = 0.5, sTarget = 0.5;
+    var sweepy = 0.5, syTarget = 0.5, px = 0, py = 0, pxT = 0, pyT = 0;
     var autoStart = -1, nextAuto = performance.now() + 9000;
     window.addEventListener('pointermove', function(e){
       var r = btn.getBoundingClientRect();
@@ -1895,6 +1970,9 @@ requestAnimationFrame(frame);
       var d = Math.sqrt(Math.pow(e.clientX - cx, 2) + Math.pow(e.clientY - cy, 2));
       pTarget = Math.max(0, Math.min(1, 1 - d/360));
       sTarget = Math.max(-0.2, Math.min(1.2, (e.clientX - r.left)/r.width));
+      syTarget = Math.max(-0.2, Math.min(1.2, (e.clientY - r.top)/r.height));
+      pxT = Math.max(-1, Math.min(1, (e.clientX - cx)/170));
+      pyT = Math.max(-1, Math.min(1, (e.clientY - cy)/110));
     }, { passive:true });
     (function loop(now){
       requestAnimationFrame(loop);
@@ -1908,11 +1986,97 @@ requestAnimationFrame(frame);
       }
       var tgt = Math.max(pTarget, auto);
       prox += (tgt - prox)*0.08;
-      var sw = (autoStart >= 0 && pTarget < 0.05) ? aSweep : sTarget;
+      var dreaming = (autoStart >= 0 && pTarget < 0.05);
+      var sw = dreaming ? aSweep : sTarget;
       sweep += (sw - sweep)*0.1;
+      sweepy += ((dreaming ? 0.5 : syTarget) - sweepy)*0.1;
+      /* parallax and fringe: the layers separate by the cursor's
+         offset, scaled by presence so a distant cursor leaves the
+         button exactly at rest; the dream sweeps its own gentle
+         offset across, so the ghosts breathe once with the words */
+      var pxGoal = dreaming ? (aSweep - 0.5)*1.6 : pxT;
+      var pyGoal = dreaming ? 0 : pyT;
+      px += (pxGoal - px)*0.09;
+      py += (pyGoal - py)*0.09;
+      var pxE = px*(0.3 + 0.7*prox), pyE = py*(0.3 + 0.7*prox);
+      var fr = Math.min(1, Math.abs(pxE)*1.5 + Math.abs(pyE)*0.6);
       btn.style.setProperty('--wop', Math.pow(Math.max(0, prox), 1.4).toFixed(3));
       btn.style.setProperty('--sweep', sweep.toFixed(3));
+      btn.style.setProperty('--sweepy', sweepy.toFixed(3));
+      btn.style.setProperty('--px', pxE.toFixed(3));
+      btn.style.setProperty('--py', pyE.toFixed(3));
+      btn.style.setProperty('--fr', fr.toFixed(3));
     })(performance.now());
+  }
+  /* the portal's Enter: the same grammar, driven the same way —
+     proximity, a two-axis sweep, parallax and fringe — without the
+     dream: the portal's own pulse and foil already keep it company
+     at rest. */
+  var pEnter = document.querySelector('#portalView .pEnter');
+  if(pEnter){
+    var pPop = 0, pPopT = 0, pSw = 0.5, pSwT = 0.5, pSy = 0.5, pSyT = 0.5;
+    var pPx = 0, pPy = 0, pPxT = 0, pPyT = 0;
+    window.addEventListener('pointermove', function(e){
+      var r = pEnter.getBoundingClientRect();
+      if(!r.width) return;
+      var cx = r.left + r.width/2, cy = r.top + r.height/2;
+      var d = Math.sqrt(Math.pow(e.clientX - cx, 2) + Math.pow(e.clientY - cy, 2));
+      pPopT = Math.max(0, Math.min(1, 1 - d/380));
+      pSwT = Math.max(-0.2, Math.min(1.2, (e.clientX - r.left)/r.width));
+      pSyT = Math.max(-0.2, Math.min(1.2, (e.clientY - r.top)/r.height));
+      pPxT = Math.max(-1, Math.min(1, (e.clientX - cx)/180));
+      pPyT = Math.max(-1, Math.min(1, (e.clientY - cy)/120));
+    }, { passive:true });
+    (function pLoop(){
+      requestAnimationFrame(pLoop);
+      pPop += (pPopT - pPop)*0.08;
+      pSw += (pSwT - pSw)*0.1;
+      pSy += (pSyT - pSy)*0.1;
+      pPx += (pPxT - pPx)*0.09;
+      pPy += (pPyT - pPy)*0.09;
+      var pxE = pPx*(0.3 + 0.7*pPop), pyE = pPy*(0.3 + 0.7*pPop);
+      var fr = Math.min(1, Math.abs(pxE)*1.5 + Math.abs(pyE)*0.6);
+      pEnter.style.setProperty('--pop', pPop.toFixed(3));
+      pEnter.style.setProperty('--psweep', pSw.toFixed(3));
+      pEnter.style.setProperty('--psweepy', pSy.toFixed(3));
+      pEnter.style.setProperty('--ppx', pxE.toFixed(3));
+      pEnter.style.setProperty('--ppy', pyE.toFixed(3));
+      pEnter.style.setProperty('--pfr', fr.toFixed(3));
+    })();
+  }
+  /* the basics room doors: presence answering attention, per door.
+     Each door's target is a smoothstepped falloff from the cursor,
+     so the approached door swells fullest, its neighbours catch a
+     whisper, and recession is the same curve reversed — the Q5/Q6
+     swell family, in the lamplit register. A hovered or focused
+     door is read as fully approached. Nothing is written at rest,
+     and reduced motion keeps the doors plain. */
+  var roomDoors = Array.prototype.slice.call(document.querySelectorAll('#basicsView .hireCard, #basicsView .roomDoor'));
+  if(roomDoors.length && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
+    var dState = roomDoors.map(function(el){ return { el:el, cur:0, written:-1 }; });
+    var dMx = -9999, dMy = -9999, dHas = false;
+    window.addEventListener('pointermove', function(e){ dMx = e.clientX; dMy = e.clientY; dHas = true; }, { passive:true });
+    (function dLoop(){
+      requestAnimationFrame(dLoop);
+      var bv = document.getElementById('basicsView');
+      if(!bv || !bv.classList.contains('on') || !dHas) return;
+      for(var i=0;i<dState.length;i++){
+        var s = dState[i], r = s.el.getBoundingClientRect();
+        if(!r.width) continue;
+        var cx = r.left + r.width/2, cy = r.top + r.height/2;
+        var dx = dMx - cx, dy = dMy - cy;
+        var dist = Math.sqrt(dx*dx + dy*dy);
+        var rad = Math.max(r.width, r.height)*0.9 + 130;
+        var t = dist >= rad ? 0 : Math.pow(1 - dist/rad, 1.6);
+        if(s.el.matches(':hover') || document.activeElement === s.el) t = Math.max(t, 0.92);
+        s.cur += (t - s.cur)*0.12;
+        if(Math.abs(t - s.cur) < 0.002) s.cur = t;
+        if(Math.abs(s.cur - s.written) > 0.002){
+          s.el.style.setProperty('--pres', s.cur.toFixed(3));
+          s.written = s.cur;
+        }
+      }
+    })();
   }
   /* the wash: preload is free (one document, every view already
      home); the crossing is a pause, a swell of light at the point
