@@ -1474,6 +1474,34 @@ var FOCAL = 390;
    harness re-measure rides with the pass. */
 var SPHERE_R_CAP = 124;
 var MIST_O = 0.14, MIST_S = 0.42;
+/* the far side (Greg's direction, Dec 10, later the same
+   morning): what faces away never resolves — nobody reads the
+   back of the ball backwards. Two rulings ride together.
+   (1) RATE: a far-side glyph's transform is SAMPLED at
+   FAR_SAMPLE_MS (55ms, ~18Hz — a Fibonacci step under the
+   sphere's 89s turn) and interpolated between samples; the
+   surface travels well under a pixel per sample interval, so
+   the interpolation is the motion, unstepped. Near-side
+   glyphs keep the full rate, exactly as built.
+   (2) RESOLUTION: a glyph's letterform is weighted by a
+   smoothstep of its depth across the band nz in [RAMP_LO,
+   RAMP_HI] — pure mist analog below the band, pure letter
+   above it, a crossfade within. The mist analog is the
+   glyph's own ink baked past legibility (see bakeGlyphSet),
+   standing in the letter's place under the letter's own
+   Jacobian, and the two shares sum to the glyph's own alpha,
+   so the crossover trades sharpness, never brightness.
+   ?farside=letters keeps the lettered far side reachable
+   for Greg's A/B. */
+var FAR_SAMPLE_MS = 55;
+var RAMP_LO = -0.06, RAMP_HI = 0.42;
+var FAR_LETTERS = /[?&]farside=letters([&#]|$)/.test(location.search || '');
+function letterWeight(nz){
+  if(FAR_LETTERS) return 1;
+  var t = (nz - RAMP_LO)/(RAMP_HI - RAMP_LO);
+  t = t < 0 ? 0 : (t > 1 ? 1 : t);
+  return t*t*(3 - 2*t);
+}
 /* cost trim (Dec 9): how long the pointer must be quiet, with
    nothing engaged, before the mist canvas may paint at half
    rate — a live parameter, not a baked constant. */
@@ -1647,6 +1675,41 @@ function bakeGlyphSet(fam, weight){
       }catch(e){}
       levels.push({ c: cv, w: cv.width, h: cv.height, ink: ink });
     }
+    /* the mist analog (far-side pass, Dec 10): the same glyph
+       baked a second time, at half scale under a blur of over
+       half an em, until no letterform survives — only the
+       glyph's ink as a soft mote, wide where the letter was
+       wide, narrow where it was narrow. It is drawn back at
+       double scale (ds) under the letter's own transform, in
+       the letter's place. Ink is weighed the same way, so the
+       bloom-centre compensation counts a mote for the letter
+       it stands for. */
+    var MFB = GLYPH_FC*1.2, mBlur = MFB*0.5, mPad = Math.ceil(mBlur*1.35) + 3;
+    var mcv = document.createElement('canvas'), mcx = mcv.getContext('2d');
+    mcv.width = Math.ceil(advS*(MFB/FB) + mPad*2); mcv.height = Math.ceil(MFB*1.3 + mPad*2);
+    mcx.font = weight + ' ' + MFB + 'px ' + fam;
+    mcx.fillStyle = '#97a1b6'; mcx.textBaseline = 'middle';
+    if(filt){
+      try{ mcx.filter = 'blur(' + mBlur.toFixed(2) + 'px)'; }catch(e){}
+      mcx.fillText(ch, mPad, mcv.height/2);
+    } else {
+      mcx.globalAlpha = 1/9;
+      var mrr = mBlur*0.7;
+      mcx.fillText(ch, mPad, mcv.height/2);
+      for(var mt2 = 0; mt2 < 8; mt2++){ var ma2 = mt2/8*Math.PI*2; mcx.fillText(ch, mPad + Math.cos(ma2)*mrr, mcv.height/2 + Math.sin(ma2)*mrr); }
+      mcx.globalAlpha = 1;
+    }
+    var mink = { m: 0, x: 0, y: 0 };
+    try{
+      var mdd = mcx.getImageData(0, 0, mcv.width, mcv.height).data;
+      var msm = 0, msx = 0, msy = 0;
+      for(var mpy = 0; mpy < mcv.height; mpy += 2) for(var mpx = 0; mpx < mcv.width; mpx += 2){
+        var mal = mdd[(mpy*mcv.width + mpx)*4 + 3];
+        if(mal > 0){ msm += mal; msx += mal*mpx; msy += mal*mpy; }
+      }
+      if(msm > 0){ mink.m = msm; mink.x = msx/msm - mcv.width/2; mink.y = msy/msm - mcv.height/2; }
+    }catch(e){}
+    levels.mist = { c: mcv, w: mcv.width, h: mcv.height, ink: mink, ds: FB/MFB };
     set[ch] = levels;
   });
   glyphAtlases[key] = set;
@@ -1663,6 +1726,7 @@ function layoutLetters(it){
   if(it.el){ var cs = getComputedStyle(it.el); fam = cs.fontFamily || fam; weight = cs.fontWeight || weight; }
   it._fam = fam; it._fwt = weight; it._fullPx = fullPx;
   it._atlas = bakeGlyphSet(fam, weight);
+  it._fs = null;   /* far-side sample cache: rebuilt against the new layout */
   measCv.font = weight + ' ' + fullPx + 'px ' + fam;
   var total = measCv.measureText(it.p.t).width;
   var run = -total/2, arr = [];
@@ -1692,7 +1756,11 @@ function drawMist(){
     var spr = d.spr; if(!spr) continue;
     mctx.setTransform(mistDPR*d.xx, mistDPR*d.xy, mistDPR*d.yx, mistDPR*d.yy, mistDPR*d.x, mistDPR*d.y);
     mctx.globalAlpha = d.alpha;
-    mctx.drawImage(spr.c, -spr.w/2, -spr.h/2);
+    /* an entry may carry ds: a sprite baked at a fraction of
+       the atlas scale (the mist analog, baked at half) is
+       drawn back up by that factor, centred as ever */
+    var dsq = d.ds || 1, dwq = spr.w*dsq, dhq = spr.h*dsq;
+    mctx.drawImage(spr.c, -dwq/2, -dhq/2, dwq, dhq);
   }
   mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.globalAlpha = 1;
   window.__mist = { drawn: mistDraw.length, entries: mistDraw };
@@ -2123,31 +2191,75 @@ function frame(){
              carries bfF, so a young ball is a dense knot of
              small glyphs at the centre and each grows as it
              travels out; at full bloom the settled sphere is
-             the ruled one, now wrapped. */
+             the ruled one, now wrapped.
+             FAR-SIDE AMENDMENT (Dec 10, later): the wrap
+             stands on the near side; behind the centre plane
+             a glyph is sampled at a reduced rate and drawn
+             as its own mist analog, condensing into a letter
+             only as it rounds the limb (see the constants
+             note at FAR_SAMPLE_MS and the loop below). */
           var RsC = Math.max(1, PLk.Rs * (blO*blO*(3 - 2*blO)));
           var arcA = bfF * (scF/(o._per != null ? o._per : 1)) * (1 + 0.35*flB);
           var spK = arcA * (o._fullPx || baseFS) / (GLYPH_FC*GLYPH_BK);
           var frq = PLk.q, Uq = qRot(frq, o._fr.e2);
           var fdx = o.x - o.sx, fdy = o.y - o.sy;
+          if(!o._fs || o._fs.length !== o._lets.length) o._fs = new Array(o._lets.length);
           for(var gj = 0; gj < o._lets.length; gj++){
             var Lt = o._lets[gj];
             if(Lt.ch === ' ') continue;
-            var th = (Lt.c * arcA) / RsC;
-            var coT = Math.cos(th), siT = Math.sin(th);
-            var lu0 = coT*o.u[0] + siT*o._fr.e1[0], lu1 = coT*o.u[1] + siT*o._fr.e1[1], lu2 = coT*o.u[2] + siT*o._fr.e1[2];
-            var le0 = coT*o._fr.e1[0] - siT*o.u[0], le1 = coT*o._fr.e1[1] - siT*o.u[1], le2 = coT*o._fr.e1[2] - siT*o.u[2];
-            var gn = qRot(frq, [lu0, lu1, lu2]), gT = qRot(frq, [le0, le1, le2]);
-            var gpz = gn[2]*RsC, gper = FOCAL/(FOCAL - gpz), kk2 = RsC/(FOCAL - gpz);
-            var dTi = (gn[2] + 1)/2;
-            var opI = Math.max(blA * (MIST_O*(0.30 + 0.70*dTi)), f * pgO);
-            var alI = Math.min(1, opI + flB*0.5);
-            if(alI < 0.004) continue;
-            var mbI = mistBlurFor(dTi);
-            var lvlI = Math.max(0, Math.min(MIST_LEVELS - 1, Math.round(((mbI/blurMax) - 1)/1.3*(MIST_LEVELS - 1))));
-            var gset = o._atlas[Lt.ch]; if(!gset) continue;
-            var gspr = gset[lvlI]; if(!gspr) continue;
-            var jxx = gper*(gT[0] + gn[0]*kk2*gT[2])*spK, jxy = gper*(gT[1] + gn[1]*kk2*gT[2])*spK;
-            var jyx = gper*(Uq[0] + gn[0]*kk2*Uq[2])*spK, jyy = gper*(Uq[1] + gn[1]*kk2*Uq[2])*spK;
+            /* FAR SIDE (Dec 10, later): a glyph whose last
+               known depth is behind the centre plane is
+               SAMPLED, not solved — its transform is recomputed
+               at FAR_SAMPLE_MS and interpolated between the
+               last two samples, so its motion is the true
+               motion at one interval's lag, unstepped. A cache
+               older than 300ms (the word stood in the DOM, or
+               the pillar was shut) is snapped fresh, never
+               swept across the gap. The unwrap offset (fdx,
+               fdy) and the on-screen shift are added at draw
+               time from the live frame, so a far glyph still
+               answers the hand instantly; only its place on
+               the ball rides the slower clock. */
+            var st = o._fs[gj];
+            var wasFar = !!(st && st.p1 && st.nz < 0 && (nowF - st.lt) <= 300);
+            var S = null;
+            if(!wasFar || (nowF - st.lt) >= FAR_SAMPLE_MS){
+              var th = (Lt.c * arcA) / RsC;
+              var coT = Math.cos(th), siT = Math.sin(th);
+              var lu0 = coT*o.u[0] + siT*o._fr.e1[0], lu1 = coT*o.u[1] + siT*o._fr.e1[1], lu2 = coT*o.u[2] + siT*o._fr.e1[2];
+              var le0 = coT*o._fr.e1[0] - siT*o.u[0], le1 = coT*o._fr.e1[1] - siT*o.u[1], le2 = coT*o._fr.e1[2] - siT*o.u[2];
+              var gn = qRot(frq, [lu0, lu1, lu2]), gT = qRot(frq, [le0, le1, le2]);
+              var gpz = gn[2]*RsC, gper = FOCAL/(FOCAL - gpz), kk2 = RsC/(FOCAL - gpz);
+              var dTi = (gn[2] + 1)/2;
+              var opI = Math.max(blA * (MIST_O*(0.30 + 0.70*dTi)), f * pgO);
+              var alI = Math.min(1, opI + flB*0.5);
+              var mbI = mistBlurFor(dTi);
+              var lvlI = Math.max(0, Math.min(MIST_LEVELS - 1, Math.round(((mbI/blurMax) - 1)/1.3*(MIST_LEVELS - 1))));
+              var gset = o._atlas[Lt.ch];
+              var gspr = gset ? gset[lvlI] : null;
+              if(gspr){
+                S = { x: PLk.x + gn[0]*RsC*gper, y: PLk.y + gn[1]*RsC*gper, nz: gn[2], alpha: alI,
+                  xx: gper*(gT[0] + gn[0]*kk2*gT[2])*spK, xy: gper*(gT[1] + gn[1]*kk2*gT[2])*spK,
+                  yx: gper*(Uq[0] + gn[0]*kk2*Uq[2])*spK, yy: gper*(Uq[1] + gn[1]*kk2*Uq[2])*spK,
+                  spr: gspr };
+                if(!st) st = o._fs[gj] = { nz: 2, lt: 0, p0: null, p1: null };
+                var snapS = !st.p1 || (nowF - st.lt) > 300;
+                st.p0 = snapS ? S : st.p1; st.p1 = S; st.lt = nowF; st.nz = S.nz;
+              }
+            }
+            var gx, gy, jxx, jxy, jyx, jyy, alG, nzG, sprG;
+            if(st && st.p1 && st.nz < 0){
+              var phF = Math.min(1, Math.max(0, (nowF - st.lt)/FAR_SAMPLE_MS));
+              var sA = st.p0 || st.p1, sB = st.p1;
+              gx = sA.x + (sB.x - sA.x)*phF; gy = sA.y + (sB.y - sA.y)*phF;
+              jxx = sA.xx + (sB.xx - sA.xx)*phF; jxy = sA.xy + (sB.xy - sA.xy)*phF;
+              jyx = sA.yx + (sB.yx - sA.yx)*phF; jyy = sA.yy + (sB.yy - sA.yy)*phF;
+              alG = sA.alpha + (sB.alpha - sA.alpha)*phF; nzG = sA.nz + (sB.nz - sA.nz)*phF;
+              sprG = sB.spr;
+            } else if(S){
+              gx = S.x; gy = S.y; jxx = S.xx; jxy = S.xy; jyx = S.yx; jyy = S.yy;
+              alG = S.alpha; nzG = S.nz; sprG = S.spr;
+            } else continue;
             /* sub-pixel cull: a glyph whose projected cell is
                under half a pixel wide is a sliver at the extreme
                limb — its ink is a sub-pixel smudge, and skipping
@@ -2155,11 +2267,30 @@ function frame(){
                wrap takes, the frame-budget discipline otherwise
                standing (sprites pre-rendered, drawImage only). */
             if(Math.hypot(jxx, jxy) * Lt.advS < 0.5) continue;
-            mistDraw.push({ pl: o.p.c, wd: o, li: gj, ch: Lt.ch, advS: Lt.advS,
-              x: PLk.x + gn[0]*RsC*gper + fdx + shX, y: PLk.y + gn[1]*RsC*gper + fdy + shY,
-              nz: gn[2], alpha: alI,
-              xx: jxx, xy: jxy, yx: jyx, yy: jyy,
-              spr: gspr, inkX: gspr.ink.x, inkY: gspr.ink.y, inkM: gspr.ink.m });
+            if(alG < 0.004) continue;
+            /* the resolution ramp: the letter and its mist
+               analog share the glyph's alpha between them by
+               the depth weight, so as a glyph rounds the limb
+               it does not pop — it condenses out of the mist
+               it was, and going the other way it dissolves
+               back, long before the back of the ball. */
+            var lwG = letterWeight(nzG);
+            var pxG = gx + fdx + shX, pyG = gy + fdy + shY;
+            if(lwG > 0.003){
+              mistDraw.push({ pl: o.p.c, wd: o, li: gj, ch: Lt.ch, advS: Lt.advS,
+                x: pxG, y: pyG, nz: nzG, alpha: alG*lwG,
+                xx: jxx, xy: jxy, yx: jyx, yy: jyy,
+                spr: sprG, inkX: sprG.ink.x, inkY: sprG.ink.y, inkM: sprG.ink.m });
+            }
+            if(lwG < 0.997){
+              var gmset = o._atlas[Lt.ch], msp = gmset ? gmset.mist : null;
+              if(msp){
+                mistDraw.push({ pl: o.p.c, wd: o, li: gj, ch: Lt.ch, advS: Lt.advS, mist: true,
+                  x: pxG, y: pyG, nz: nzG - 0.002, alpha: alG*(1 - lwG),
+                  xx: jxx, xy: jxy, yx: jyx, yy: jyy, ds: msp.ds,
+                  spr: msp, inkX: msp.ink.x*msp.ds, inkY: msp.ink.y*msp.ds, inkM: msp.ink.m*msp.ds*msp.ds });
+              }
+            }
           }
         }
         continue;
