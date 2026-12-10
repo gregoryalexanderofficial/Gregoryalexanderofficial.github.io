@@ -64,7 +64,7 @@
   #fieldView{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(2,4,12,.62) 0%,rgba(2,4,12,0) 24%),linear-gradient(180deg,#0a1329 0%,#070e20 30%,#050a16 62%,#04060f 100%);}
   #dust{position:absolute;inset:0;z-index:0;}
   #mist{position:absolute;inset:0;z-index:1;pointer-events:none;}
-  #field{position:absolute;inset:0;z-index:2;cursor:crosshair;perspective:900px;}
+  #field{position:absolute;inset:0;z-index:2;cursor:crosshair;perspective:430px;}
   .phrase{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:#97a1b6;background:none;border:none;
     font-family:inherit;cursor:pointer;padding:2px 4px;will-change:transform,opacity;user-select:none;-webkit-user-select:none;}
   .anchorWord{position:absolute;transform:translate(-50%,-50%);z-index:1;color:rgba(216,222,235,.32);letter-spacing:.3em;
@@ -393,6 +393,61 @@
     text-transform:uppercase;mix-blend-mode:screen;opacity:0;}
   #portalView .pEnter .gRose{color:rgba(255,130,200,.8);transform:translate(calc(var(--ppx,0)*-3px),calc(var(--ppy,0)*-1.6px));opacity:calc(var(--pop,0)*var(--pfr,0)*.45);}
   #portalView .pEnter .gCyan{color:rgba(120,225,255,.8);transform:translate(calc(var(--ppx,0)*3px),calc(var(--ppy,0)*1.6px));opacity:calc(var(--pop,0)*var(--pfr,0)*.45);}
+  /* ================= FIELD REPAIR + DOORS PASS (Dec 10) =================
+     Greg's notes from the Kate/Ian viewing, applied to the macro
+     draft. Item numbers refer to the commission list. */
+  /* (7) the nav never offers the view you are standing in: the
+     current view's own item is simply not there. route() stamps
+     body[data-view] with the live view name. */
+  body[data-view="field"] #nav .links a[href="#field"],
+  body[data-view="basics"] #nav .links a[href="#basics"],
+  body[data-view="cover"] #nav .name{display:none;}
+  /* (5) the glowing light, restored from the laboratory's
+     two-realm cursor (butterfly-f-worlds.html, commit 1fbda66):
+     in the field the native cursor is hidden and the pointer is
+     present in-scene as the light. Over the field's working
+     surfaces — a phrase, the box, the nav — the ordinary cursor
+     returns to do the choosing and the light rides along quieted,
+     a companion rather than the working pointer (the lab's rule). */
+  body.fieldOn #field{cursor:none;}
+  #fieldLight{position:fixed;left:0;top:0;z-index:96;pointer-events:none;will-change:transform;opacity:0;transition:opacity .3s ease;}
+  #fieldLight.on{opacity:1;}
+  #fieldLight.on.quiet{opacity:.38;}
+  #fieldLight .f-light{transition:transform .25s ease,filter .25s ease;}
+  #fieldLight.quiet .f-light{transform:scale(.75);filter:saturate(.7) brightness(.92);}
+  .f-light{width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,248,220,1) 0,rgba(255,240,196,.85) 4px,rgba(255,236,180,.38) 11px,rgba(255,236,180,.10) 20px,rgba(255,236,180,0) 24px);}
+  /* (8) the box's door: the pillar's own word as a holographic
+     button — the pillar's font and capitals at roughly the pillar
+     word's size, in the cover/portal doors' grammar (specular
+     band answering in two axes, haze, rose/cyan ghosts at
+     glancing angles; --pop/--psweep/--psweepy/--ppx/--ppy/--pfr
+     written by the driver beside openCard). It replaces the
+     "Study — lessons, sessions & coaching →" line; the tidbit
+     above it is untouched. */
+  #card .more{display:block;position:relative;overflow:hidden;min-width:210px;margin:16px auto 4px;padding:13px 22px 15px;
+    background:rgba(12,16,30,.42);border:1px solid rgba(240,220,180,.45);border-radius:10px;font-style:normal;text-align:center;
+    box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 0 26px rgba(170,215,255,.20),0 0 60px rgba(140,110,255,.10);}
+  #card .more .cmWord{position:relative;display:inline-block;font-size:29px;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;
+    color:transparent;-webkit-background-clip:text;background-clip:text;
+    background-image:linear-gradient(100deg,rgba(240,246,255,.92) 26%,rgba(255,255,255,1) 42%,rgba(190,230,255,1) 50%,rgba(255,205,235,.98) 58%,rgba(240,246,255,.92) 76%);
+    background-size:280% 100%;background-position:calc(115% - var(--psweep,.5)*130%) calc(50% + (.5 - var(--psweepy,.5))*30%);
+    transform:translate(calc(var(--ppx,0)*1.6px),calc(var(--ppy,0)*1px));}
+  #card .more .cmHaze{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+    opacity:calc(.16 + var(--pop,0)*.6);
+    background:radial-gradient(65% 120% at calc(16% + var(--psweep,.5)*68%) calc(24% + var(--psweepy,.5)*52%),rgba(200,228,255,.5),transparent 70%);}
+  #card .more .cmGhost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
+    font-size:29px;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;mix-blend-mode:screen;opacity:0;}
+  #card .more .gRose{color:rgba(255,130,200,.8);transform:translate(calc(var(--ppx,0)*-3px),calc(var(--ppy,0)*-1.6px));opacity:calc(var(--pop,0)*var(--pfr,0)*.45);}
+  #card .more .gCyan{color:rgba(120,225,255,.8);transform:translate(calc(var(--ppx,0)*3px),calc(var(--ppy,0)*1.6px));opacity:calc(var(--pop,0)*var(--pfr,0)*.45);}
+  /* (9) the map at the top of Basics: the six pillar words in a
+     row, in the pillars' own font, gently glowing, warm and
+     STILL — the plain layer's register, no pulse, no shimmer.
+     Names only; the detailed doors live further down the page. */
+  .pillarRow{display:flex;flex-wrap:wrap;gap:8px 30px;margin:12px 0 20px;}
+  .pillarRow a{font-size:clamp(19px,2.6vw,25px);letter-spacing:.3em;text-transform:uppercase;color:#6b3d16;text-decoration:none;
+    text-shadow:0 0 15px rgba(255,176,84,.55),0 0 3px rgba(255,196,110,.75);}
+  .pillarRow a:hover{color:#8a4d12;text-shadow:0 0 19px rgba(255,176,84,.8),0 0 4px rgba(255,196,110,.95);}
   /* ---------- the basics room doors: a mild revolution (buttons
      pass, Dec 9) ---------- the six doors to the pillar rooms were
      plain non-events: three cards with no hover at all, and three
@@ -482,6 +537,7 @@
 <section class="view" id="fieldView">
 <div id="bfly"><div class="flyshade" aria-hidden="true"></div><div class="skin pskin" data-skin="monarch-photo"><img class="wL" style="transform-origin:50% 33.45%" src="../assets/photo-monarch-l.png" alt=""><img class="wR" style="transform-origin:50% 33.45%" src="../assets/photo-monarch-r.png" alt=""><img src="../assets/photo-monarch-b.png" alt="Monarch butterfly specimen photograph"></div></div>
 <div id="auricBurst" aria-hidden="true"></div>
+<div id="fieldLight" aria-hidden="true"><div class="f-light"></div></div>
   <canvas id="dust"></canvas>
   <canvas id="mist"></canvas>
   <div id="field"></div>
@@ -497,6 +553,10 @@
   <p class="lede">The straightforward page: what he does, what it sounds like, and how to hire him.</p>
   <h3 class="basicsSec">Here&rsquo;s me</h3>
   <p>Gregory Alexander is a creative facilitator, interdisciplinary artist, and devotee of the improvised moment. A singer and multi-instrumentalist described as a &ldquo;deeply gifted vocalist&rdquo; and &ldquo;magician,&rdquo; he co-creates Austin&rsquo;s quarterly Community Singing Rituals, accompanies dancers and storytellers with live improvised music, and is currently music-directing Sarah Bentley&rsquo;s Impermanence album project. His play spans theater, dance, ceremony, and performance art, with an emphasis on helping people explore confidence, creativity, collaboration, and authentic expression.</p>
+  <h3 class="basicsSec">What can we do</h3>
+  <div class="pillarRow">
+    <a href="#room/study">Study</a><a href="#room/ceremony">Ceremony</a><a href="#room/stage">Stage</a><a href="#room/create">Create</a><a href="#room/listen">Listen</a><a href="#room/studio">Studio</a>
+  </div>
   <img class="hero" src="../assets/rockwood.jpg" alt="Gregory Alexander live at Rockwood Music Hall">
   <div class="hireCards">
     <a class="hireCard" href="#room/study"><img src="../assets/piano.jpg" alt=""><div class="hc"><h4>Lessons &amp; coaching</h4><p>Piano, voice, guitar, songwriting. Starting at $60/hour, times arranged individually.</p><span class="scent">shaped around the music you actually want to make</span><span class="go">Ask about lessons →</span></div></a>
@@ -712,7 +772,7 @@ P.forEach(function(p){
     el.type = 'button'; el.className = 'phrase'; el.textContent = p.t;
     field.appendChild(el);
     var it = { p:p, el:el, x:0, y:0, hx:0, hy:0, z:p.e ? 1.06 + rnd()*0.08 : 0.9 + rnd()*0.18, f:0, lit:false, lastB:-1, ph:rnd()*6.28, sp:0.14 + rnd()*0.22, ax:6 + rnd()*10, ay:5 + rnd()*7 };
-    el.addEventListener('click', function(){ if(performance.now() < suppressTapUntil) return; try{ el.animate([{ filter:'brightness(2.4)', color:'#ffe9a8' }, { filter:'brightness(1)' }], { duration:560, easing:'ease-out' }); }catch(e){} openCard(p); });
+    el.addEventListener('click', function(){ if(performance.now() < suppressTapUntil) return; flareP = p; flareT0 = performance.now(); try{ el.animate([{ filter:'brightness(2.4)', color:'#ffe9a8' }, { filter:'brightness(1)' }], { duration:560, easing:'ease-out' }); }catch(e){} openCard(p); });
     instances.push(it);
   }
 });
@@ -777,7 +837,7 @@ function layout(){
       var vx = (rnd() - 0.5)*0.7, vy = 1, vz = (rnd() - 0.5)*0.45, vl = Math.hypot(vx, vy, vz);
       return [vx/vl, vy/vl, vz/vl];
     })();
-    PILLAR[k3] = { x: a3.x, y: a3.y, R: PRAD[k3], pg: (o3 ? o3.pg : 0),
+    PILLAR[k3] = { x: a3.x, y: a3.y, R: PRAD[k3], Rs: Math.min(0.8*PRAD[k3], SPHERE_R_CAP), pg: (o3 ? o3.pg : 0),
       q: (o3 && o3.q) ? o3.q : [0, 0, 0, 1], axis: axv,
       wv: (o3 && o3.wv) ? o3.wv : [0, 0, 0],
       bl: (o3 ? o3.bl : 0) || 0, tgt: 0, maxF: 0, _mf: 0 };
@@ -1231,6 +1291,33 @@ function tickDust(t){
 }
 var px = -9999, py = -9999, pointerOn = false, winner = null;
 var rx = -9999, ry = -9999, rOn = false, lastAct = performance.now();
+/* (10) the click flare, restored (Greg's ruling, Dec 10): a
+   phrase click makes EVERY instance of that phrase in the field
+   as it stands burst into light and colour — flare up fast,
+   flare out over ~1.5s — in the phrase's own register (the gold
+   of a lit word), alongside the box opening on the same click.
+   A flare, not a strobe: one smooth envelope, shared by the
+   phrase's DOM words and its mist motes alike. Sibling copies
+   are NOT restored by this pass — the flare applies to whatever
+   instances exist. */
+var flareP = null, flareT0 = 0;
+function flareEnv(now){
+  if(!flareP) return 0;
+  var u = (now - flareT0)/1500;
+  if(u < 0) return 0;
+  if(u >= 1){ flareP = null; return 0; }
+  return u < 0.12 ? u/0.12 : Math.exp(-(u - 0.12)*3.2);
+}
+var flareGlowCv = null;
+function flareGlowSprite(){
+  if(flareGlowCv) return flareGlowCv;
+  flareGlowCv = document.createElement('canvas'); flareGlowCv.width = flareGlowCv.height = 128;
+  var gx = flareGlowCv.getContext('2d');
+  var gr = gx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,233,168,0.85)'); gr.addColorStop(0.4, 'rgba(242,214,140,0.38)'); gr.addColorStop(1, 'rgba(242,214,140,0)');
+  gx.fillStyle = gr; gx.fillRect(0, 0, 128, 128);
+  return flareGlowCv;
+}
 var surgeK = 1.75, blurMax = 1.1, restO = 0.115;
 var autoMode = false, nextTw = 0, lastTw = null, twByP = {};
 var sticky = null, suppressTapUntil = 0;
@@ -1253,6 +1340,14 @@ window.addEventListener('pointerup', function(e){
 });
 window.addEventListener('pointercancel', function(){ rOn = false; });
 document.addEventListener('mouseleave', function(){ rOn = false; });
+/* (5) the light's quiet realm (the lab's two-realm rule): over a
+   phrase, the box, or the nav the ordinary cursor does the
+   choosing and the light quiets to a companion beside it. */
+document.addEventListener('pointerover', function(e){
+  var fl = document.getElementById('fieldLight'); if(!fl) return;
+  var t = e.target;
+  fl.classList.toggle('quiet', !!(t && t.closest && t.closest('.phrase, #card, #nav')));
+});
 /* the swell's geometry (Q5/Q6, retuned Dec 9): SWELL_R is the word's
    micro-radius — about half an inch of cursor travel beyond the word's
    own box — inside which presence is earned on a curve; HALO_R bounds
@@ -1275,7 +1370,26 @@ var SWELL_R = 54, HALO_R = 150;
    a spin about the pillar's own axis whose angle is a fixed
    share (π/3) of the bloom's own travel, so the opening itself
    carries the rotation and the collapse unwinds it in mirror. */
-var FOCAL = 900;
+/* (3) true-sphere mapping (field repair pass, Dec 10): at FOCAL
+   900 against balls of 140–330px the perspective was so weak the
+   balls read flat-fronted, the letters wrapping in a hard turn
+   at the limb — Greg's "more like a box." The camera now sits
+   about pi radii from the capped ball (SPHERE_R_CAP x pi ~ 430),
+   so foreshortening is continuous all the way around: the front
+   spreads, the limb compresses, depth cues ride the true
+   projected depth. #field's CSS perspective is 430px to match,
+   so a word crossing between mist and DOM keeps one geometry. */
+var FOCAL = 430;
+/* (2) the size cap (field repair pass, Dec 10): Greg's yardstick
+   is the off-duty burst — the rotating puffball may be at most
+   a little larger than that burst's fullest diameter. Measured
+   on this build (Dec 10, harness): the burst's painted diameter
+   is 179.7px at scale 1 and its fullest visible diameter during
+   the bloom (opacity >= 0.25) is 249px. Cap diameter = 249 x
+   1.10 ~ 274px, so the ball's radius never exceeds 137px. The
+   pillars' radii of influence (the gates) are NOT capped — only
+   the ball. */
+var SPHERE_R_CAP = 137;
 var MIST_O = 0.14, MIST_S = 0.42;
 /* cost trim (Dec 9): how long the pointer must be quiet, with
    nothing engaged, before the mist canvas may paint at half
@@ -1304,7 +1418,7 @@ function projectWord(it, PL){
      with its motes on its skin, and settles back the same way */
   var bl = PL.bl || 0;
   var bloom = bl*bl*(3 - 2*bl);
-  var Rs = 0.8*PL.R*bloom;
+  var Rs = (PL.Rs != null ? PL.Rs : 0.8*PL.R)*bloom;
   var pz = n[2]*Rs, persp = FOCAL/(FOCAL - pz);
   it.sx = PL.x + n[0]*Rs*persp;
   it.sy = PL.y + n[1]*Rs*persp;
@@ -1324,7 +1438,7 @@ function projectWord(it, PL){
    filter forces a full re-raster of every mote every frame, and
    the whole page (butterfly included) juddered. The mist now
    lives on ONE canvas: each phrase's mist appearance is baked
-   ONCE into sprite canvases at five discrete depth-blur levels,
+   ONCE into sprite canvases at nine discrete depth-blur levels,
    and a frame's work per mote is a single drawImage under an
    affine transform built from the SAME tangent solution the DOM
    build used — the projected basis vectors of the tangent plane
@@ -1337,14 +1451,14 @@ function projectWord(it, PL){
    so at most a couple of DOM words are ever live. All sphere
    mathematics above this layer is untouched. */
 var mistCv = document.getElementById('mist'), mctx = mistCv.getContext('2d');
-var MIST_LEVELS = 5, BAKE_K = 2.4, mistDPR = 1;
+var MIST_LEVELS = 9, BAKE_K = 2.4, mistDPR = 1;
 function mistBlurFor(dT){ return blurMax*(2.3 - 1.3*dT); }
 function bakeMistSprite(it){
   var fullPx = baseFS*it.z;                    /* the DOM font size */
   var spr = [], fam = "Georgia,'Times New Roman',serif", weight = '400';
   if(it.el){ var cs = getComputedStyle(it.el); fam = cs.fontFamily || fam; weight = cs.fontWeight || weight; }
   for(var L = 0; L < MIST_LEVELS; L++){
-    var dT = 1 - L/(MIST_LEVELS - 1);          /* L=0 front … L=4 back */
+    var dT = 1 - L/(MIST_LEVELS - 1);          /* L=0 front … L=last back */
     var blur = mistBlurFor(dT)*BAKE_K;
     var cv = document.createElement('canvas'), cx = cv.getContext('2d');
     cx.font = weight + ' ' + (fullPx*BAKE_K) + 'px ' + fam;
@@ -1372,7 +1486,9 @@ function drawMist(){
   if(!mistDraw.length){ window.__mist = { drawn: 0 }; return; }
   mistDraw.sort(function(a, b){ return a.nz - b.nz; });   /* painter: far side first */
   for(var i = 0; i < mistDraw.length; i++){
-    var d = mistDraw[i], spr = d.spr; if(!spr) continue;
+    var d = mistDraw[i];
+    if(d.glow){ mctx.setTransform(mistDPR, 0, 0, mistDPR, mistDPR*d.x, mistDPR*d.y); mctx.globalAlpha = d.alpha; mctx.drawImage(flareGlowSprite(), -d.r, -d.r, d.r*2, d.r*2); continue; }
+    var spr = d.spr; if(!spr) continue;
     mctx.setTransform(mistDPR*d.xx, mistDPR*d.xy, mistDPR*d.yx, mistDPR*d.yy, mistDPR*d.x, mistDPR*d.y);
     mctx.globalAlpha = d.alpha;
     mctx.drawImage(spr.c, -spr.w/2, -spr.h/2);
@@ -1381,10 +1497,34 @@ function drawMist(){
   window.__mist = { drawn: mistDraw.length };
 }
 function frame(){
+  var flEl = document.getElementById('fieldLight');
+  if(flEl && !document.getElementById('fieldView').classList.contains('on')) flEl.classList.remove('on');
   if(fieldReady && document.getElementById('fieldView').classList.contains('on')){
     frame._dn = (frame._dn || 0) + 1;
     if(frame._dn % 2 === 0) tickDust(performance.now());
     var nowF = performance.now();
+    /* (1) the centre guard (Dec 10): the mist bitmap and every
+       seat were laid out at layout()'s W/H; if the live box has
+       since diverged — display scaling, browser zoom, a DPR
+       change — the canvas stretches around its top-left origin
+       while the DOM words stay at layout px, and the bloom's
+       centre drifts off the pillar's anchor (Greg's photos).
+       A mismatch persisting past a quarter second re-lays out
+       (layout() rebakes the mist at the live size), so the
+       ball's axis stays on the pillar's own anchor. */
+    var dprNow = Math.min(2, window.devicePixelRatio || 1);
+    var fvSz = document.getElementById('fieldView');
+    if(fvSz.clientWidth !== W || fvSz.clientHeight !== H || mistCv.width !== Math.round(W*dprNow) || mistCv.height !== Math.round(H*dprNow)){
+      if(!frame._szT) frame._szT = nowF;
+      else if(nowF - frame._szT > 250){ frame._szT = 0; layout(); }
+    } else frame._szT = 0;
+    /* (5) the glowing light rides the raw pointer; .on while
+       the field is up and the pointer is live. */
+    if(flEl){
+      if(rOn){ flEl.classList.add('on'); flEl.style.transform = 'translate(' + rx + 'px,' + ry + 'px)'; }
+      else flEl.classList.remove('on');
+    }
+    var flE = flareEnv(nowF);
     /* (word positions no longer drift around flat homes: they are
        projected onto the mist spheres further down this frame.) */
     if(card.classList.contains('open')){
@@ -1492,7 +1632,7 @@ function frame(){
       if(pointerOn && dtG > 0){
         var dgc = Math.sqrt((px - RP.x)*(px - RP.x) + (py - RP.y)*(py - RP.y));
         if(dgc < RP.R && (Math.abs(pdxF) > 0.01 || Math.abs(pdyF) > 0.01)){
-          var RsN = Math.max(30, 0.8*RP.R*Math.max(0.15, RP.bl || 0));
+          var RsN = Math.max(30, (RP.Rs != null ? RP.Rs : 0.8*RP.R)*Math.max(0.15, RP.bl || 0));
           var wvx2 = (-pdyF/dtG*1000)/RsN, wvy2 = (pdxF/dtG*1000)/RsN;
           var wmD = Math.sqrt(wvx2*wvx2 + wvy2*wvy2), wCap = 1.9;
           if(wmD > wCap){ wvx2 *= wCap/wmD; wvy2 *= wCap/wmD; }
@@ -1755,11 +1895,16 @@ function frame(){
              bloom; the settled sphere is byte-for-byte the
              ruled one. */
           var bf = 0.45 + 0.55*(blO*blO*(3 - 2*blO));
-          var kk = (scF*bf)/BAKE_K;
+          /* (10) a flaring phrase's motes swell and brighten on
+             the same envelope as its DOM words, each wearing a
+             soft gold glow sprite just behind it */
+          var flB = (flE > 0.01 && o.p === flareP) ? flE : 0;
+          var kk = (scF*bf)/BAKE_K*(1 + 0.35*flB);
           var aR = rotY*0.0174533, bR = rotX*0.0174533;
           var lvl = Math.max(0, Math.min(MIST_LEVELS - 1, Math.round((((o._mb != null ? o._mb : blurMax)/blurMax) - 1)/1.3*(MIST_LEVELS - 1))));
+          if(flB > 0) mistDraw.push({ glow:true, x: o.x + shX, y: o.y + shY, nz: (o._nz != null ? o._nz : 0) - 0.01, r: 30 + 46*flB, alpha: 0.55*flB });
           mistDraw.push({ x: o.x + shX, y: o.y + shY, nz: (o._nz != null ? o._nz : 0),
-            alpha: Math.min(1, opN), xx: Math.cos(aR)*kk, xy: 0,
+            alpha: Math.min(1, opN + flB*0.5), xx: Math.cos(aR)*kk, xy: 0,
             yx: Math.sin(aR)*Math.sin(bR)*kk, yy: Math.cos(bR)*kk, spr: o._spr[lvl] });
         }
         continue;
@@ -1778,14 +1923,28 @@ function frame(){
       var fsS = f > 0.97 ? 'none' : 'blur(' + blurV.toFixed(2) + 'px)';
       var lit = f > 0.55;
       if(lit !== o.lit){ o.lit = lit; o.el.style.color = lit ? '#f2d68c' : '#97a1b6'; }
+      if(o._flC && !(flE > 0.01 && o.p === flareP)){ o.el.style.color = o.lit ? '#f2d68c' : '#97a1b6'; o._flC = false; }
       if(o === winner && f > 0.9){
-        var pu = 0.5 + 0.5*Math.sin(nowF*0.0026 + o.ph);
-        o.el.style.filter = 'brightness(' + (1 + 0.14*pu).toFixed(3) + ')';
-        o.el.style.textShadow = '0 0 ' + (12 + 18*pu).toFixed(1) + 'px rgba(242,214,140,.55)';
-        o.shOn = true; o.lastFilt = 'pulse';
+        /* (4) clean delivery (Dec 10): the called word arrives in
+           its own light only — a STEADY brightness and glow. The
+           old sine pulse on brightness and shadow is gone: it
+           read as a chromatic pulse around the emerging word,
+           which was never planned (Greg's note from the Kate/Ian
+           viewing). The mist at rest is untouched. */
+        if(o.lastFilt !== 'steady'){ o.el.style.filter = 'brightness(1.07)'; o.el.style.textShadow = '0 0 18px rgba(242,214,140,.5)'; o.lastFilt = 'steady'; }
+        o.shOn = true;
       } else {
         if(o.shOn){ o.el.style.textShadow = 'none'; o.shOn = false; }
         if(fsS !== o.lastFilt){ o.el.style.filter = fsS; o.lastFilt = fsS; }
+      }
+      /* (10) the flare on a DOM word: brightness and gold glow on
+         the shared envelope; the colour is restored by the
+         _flC check above once the envelope closes */
+      if(flE > 0.01 && o.p === flareP){
+        o.el.style.filter = 'brightness(' + (1 + 1.1*flE).toFixed(3) + ')';
+        o.el.style.textShadow = '0 0 ' + (10 + 22*flE).toFixed(1) + 'px rgba(242,214,140,' + (0.35 + 0.45*flE).toFixed(2) + ')';
+        o.el.style.color = '#ffe9a8'; o._flC = true;
+        o.shOn = true; o.lastFilt = 'flare';
       }
     }
     /* each sphere remembers how called its most-called word was,
@@ -1826,7 +1985,18 @@ function openCard(p){
   cardRoom = p.c;
   document.getElementById('cardTitle').textContent = p.t;
   document.getElementById('cardBody').textContent = BLURBS[p.t] || FALLBACK[p.c];
-  document.getElementById('cardMore').textContent = ROOMNAMES[p.c] + ' →';
+  /* (8) the box's door (Dec 10): the pillar's own word as a
+     holographic button — the pillar word itself, in the holo
+     grammar of the cover/portal doors (specular band, haze,
+     rose/cyan ghosts; the approach driver below writes the
+     --pop/--psweep/--psweepy/--ppx/--ppy/--pfr variables).
+     The pillar's name comes from ANCHORS — the same word the
+     field itself shows. The tidbit above is untouched. */
+  var aName = p.c;
+  ANCHORS.forEach(function(a){ if(a.t.toLowerCase() === p.c) aName = a.t; });
+  var cm = document.getElementById('cardMore');
+  cm.setAttribute('aria-label', 'Step into ' + aName);
+  cm.innerHTML = '<span class="cmHaze"></span><span class="cmGhost gRose" aria-hidden="true">' + aName + '</span><span class="cmGhost gCyan" aria-hidden="true">' + aName + '</span><span class="cmWord">' + aName + '</span>';
   card.classList.add('open'); card.setAttribute('aria-hidden','false');
 }
 function closeCard(){ card.classList.remove('open'); card.setAttribute('aria-hidden','true'); }
@@ -1839,6 +2009,38 @@ window.requestCardClose = function(after){ closeCard(); if(after) after(); };
 document.getElementById('cardClose').addEventListener('click', function(){ requestCardClose(); });
 card.addEventListener('click', function(e){ if(e.target.id === 'cardClose') return; requestCardClose(function(){ location.hash = '#room/' + cardRoom; }); });
 document.getElementById('cardMore').addEventListener('click', function(){ requestCardClose(function(){ location.hash = '#room/' + cardRoom; }); });
+/* (8) the box door's approach driver: the portal ENTER driver's
+   grammar in miniature — proximity (--pop) and the pointer's
+   place in the button (--psweep/--psweepy/--ppx/--ppy/--pfr),
+   lerped so the answer eases in and out the same way. */
+(function(){
+  var cmD = document.getElementById('cardMore'); if(!cmD) return;
+  var cPop=0,cPopT=0,cSw=.5,cSwT=.5,cSy=.5,cSyT=.5,cPx=0,cPxT=0,cPy=0,cPyT=0;
+  document.addEventListener('pointermove', function(e){
+    if(!card.classList.contains('open')){ cPopT = 0; return; }
+    var r = cmD.getBoundingClientRect(); if(!r.width) return;
+    var cx = r.left + r.width/2, cy = r.top + r.height/2;
+    var d = Math.sqrt(Math.pow(e.clientX-cx,2) + Math.pow(e.clientY-cy,2));
+    cPopT = Math.max(0, Math.min(1, 1 - d/380));
+    cSwT = Math.max(-0.2, Math.min(1.2, (e.clientX - r.left)/r.width));
+    cSyT = Math.max(-0.2, Math.min(1.2, (e.clientY - r.top)/r.height));
+    cPxT = Math.max(-1, Math.min(1, (e.clientX - cx)/180));
+    cPyT = Math.max(-1, Math.min(1, (e.clientY - cy)/120));
+  }, { passive:true });
+  (function cLoop(){
+    requestAnimationFrame(cLoop);
+    if(!card.classList.contains('open')) return;
+    cPop += (cPopT-cPop)*0.08; cSw += (cSwT-cSw)*0.1; cSy += (cSyT-cSy)*0.1; cPx += (cPxT-cPx)*0.09; cPy += (cPyT-cPy)*0.09;
+    var pxE = cPx*(0.3 + 0.7*cPop), pyE = cPy*(0.3 + 0.7*cPop);
+    var fr = Math.min(1, Math.abs(pxE)*1.5 + Math.abs(pyE)*0.6);
+    cmD.style.setProperty('--pop', cPop.toFixed(3));
+    cmD.style.setProperty('--psweep', cSw.toFixed(3));
+    cmD.style.setProperty('--psweepy', cSy.toFixed(3));
+    cmD.style.setProperty('--ppx', pxE.toFixed(3));
+    cmD.style.setProperty('--ppy', pyE.toFixed(3));
+    cmD.style.setProperty('--pfr', fr.toFixed(3));
+  })();
+})();
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') requestCardClose(); });
 
 /* ================= ROOMS ================= */
@@ -1872,6 +2074,7 @@ function route(){
      folded into the basics: old links land on the basics layer */
   if(name === 'everything' || name === 'about') name = 'basics';
   if(!VIEWS[name]) name = 'card';
+  document.body.setAttribute('data-view', name);
   Object.keys(VIEWS).forEach(function(k){ document.getElementById(VIEWS[k]).classList.toggle('on', k === name); });
   document.body.classList.toggle('lightnav', ['room','basics'].indexOf(name) >= 0);
   document.body.classList.toggle('fieldOn', name === 'field');
@@ -2253,7 +2456,7 @@ requestAnimationFrame(frame);
      sim in the loop; presses are declared here so the sim's deferred-
      press rule (a press during its own time waits for the click it
      becomes) runs exactly as in the laboratory */
-  window.addEventListener('pointerdown',function(e){ if(fieldOn) sim.pointer(e.clientX,e.clientY,true); },true);
+  window.addEventListener('pointerdown',function(e){ if(fieldOn){ var cpd=compPoint(performance.now(),e.clientX,e.clientY); sim.pointer(cpd.x,cpd.y,true); } },true);
 
   /* the card's edges: opening starts no flight by itself (the phrase
      click does), but a card that opens without a fresh summons (the
@@ -2333,6 +2536,22 @@ requestAnimationFrame(frame);
      applied directly if he arrives within the first moments while the
      animal is still simply following the light */
   var pendingHandoff=null, fedX=-9999, fedY=-9999;
+  /* (6) the companion station (Dec 10): the sim is never fed the
+     raw cursor point as its follow target again. He attends the
+     light from a companion station — a point circling the light
+     slowly (55px out, one unhurried circuit per 13s) — so he
+     hovers and orbits nearby with curiosity and, when the cursor
+     rests, holds his station near the light instead of settling
+     on its point (the measured fault: target = cursor
+     coordinates, settled ~13px on it). A host-side approximation
+     of the trained conduct; his own-time throttle, perching, box
+     attendance and off-duty life are untouched — silent aim
+     moves only the follow target, and only in follow mode. */
+  var COMP_R=55, COMP_MS=13000, compFedX=null, compFedY=null;
+  function compPoint(now, bx, by){
+    var a=((now % COMP_MS)/COMP_MS)*Math.PI*2;
+    return { x: bx + COMP_R*Math.cos(a), y: by + COMP_R*Math.sin(a) };
+  }
   function applyHandoff(h){
     var r=fieldRect();
     sim.place(clamp(h.x, r.left+16, Math.max(r.left+17, r.right-16)),
@@ -2349,7 +2568,7 @@ requestAnimationFrame(frame);
     sim.place(r.left+26, r.top+r.height*0.38, 120, 0, null);
     if(pendingHandoff && now-pendingHandoff.at<2500) applyHandoff(pendingHandoff);
     pendingHandoff=null;
-    if(typeof rx!=='undefined'&&rx>-9000&&(rx>0||ry>0)){ sim.pointer(rx,ry,false); fedX=rx; fedY=ry; }
+    if(typeof rx!=='undefined'&&rx>-9000&&(rx>0||ry>0)){ var cp0=compPoint(now,rx,ry); sim.pointer(cp0.x,cp0.y,false); fedX=rx; fedY=ry; compFedX=cp0.x; compFedY=cp0.y; }
     else { sim.pointer(r.left+r.width/2, r.top+r.height/2, false); fedX=-9999; fedY=-9999; }
     bf.classList.add('on');
   }
@@ -2369,7 +2588,14 @@ requestAnimationFrame(frame);
        stationary light every frame would hold his own time off
        forever — the field's original loop likewise only re-aimed
        on real pointer events, and read rx/ry silently otherwise */
-    if(typeof rx!=='undefined'&&rx>-9000&&(rx>0||ry>0)&&(rx!==fedX||ry!==fedY)){ fedX=rx; fedY=ry; sim.pointer(rx,ry,false); }
+    if(typeof rx!=='undefined'&&rx>-9000&&(rx>0||ry>0)&&(rx!==fedX||ry!==fedY)){ fedX=rx; fedY=ry; var cpM=compPoint(now,rx,ry); sim.pointer(cpM.x,cpM.y,false); compFedX=cpM.x; compFedY=cpM.y; }
+    /* the orbit's drift: as the companion point circles, the
+       follow target is re-aimed silently (no engagement), so a
+       resting cursor still finds him circling at his station */
+    else if(typeof rx!=='undefined'&&rx>-9000&&(rx>0||ry>0)&&sim.state().mode==='follow'){
+      var cpD=compPoint(now,rx,ry);
+      if(compFedX===null||Math.hypot(cpD.x-compFedX,cpD.y-compFedY)>=2){ sim.aimSilent(cpD.x,cpD.y); compFedX=cpD.x; compFedY=cpD.y; }
+    }
     cardTick(now);
     /* borderX stewardship: re-roll once at the start of a flight to
        the border; re-sync to his standing point after a walk */
