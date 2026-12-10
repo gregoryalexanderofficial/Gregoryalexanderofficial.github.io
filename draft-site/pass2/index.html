@@ -256,6 +256,17 @@
   .flyshade{position:absolute;left:50%;top:60%;width:76px;height:40px;margin:-20px 0 0 -38px;border-radius:50%;
     background:radial-gradient(ellipse at center, rgba(0,0,0,.46) 0%, rgba(0,0,0,.28) 42%, rgba(0,0,0,.11) 64%, rgba(0,0,0,0) 80%);
     pointer-events:none;}
+  /* Greg's ruling (Dec 9, ~6:06pm): in the field's night sky the
+     fellow has NO shadow and NO reflection beneath him — a shadow
+     needs a surface and the sky has none; he is outlined by the
+     darkness and light of the sky itself. The suppression rides
+     the router: route() sets body.fieldOn with the field view and
+     clears it on leaving, so the sprite is display:none before he
+     fades in on entry and the rule lifts when the field does.
+     Field-scoped only: the visitor never enters the field (his
+     script stands down on this view and hands off), and the card
+     shadow system and the cover's grounding shade are untouched. */
+  body.fieldOn #bfly .flyshade{display:none;}
   #bfly.on{opacity:.96;}
   /* the photographic skin: layered specimen photographs, seated so
      the frame's thorax anchor (50% 33.45%) lands on the body point,
