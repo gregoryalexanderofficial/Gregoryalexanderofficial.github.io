@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three ways a sphere answers a hand</title>
+<style>
+  html,body{margin:0;padding:0;background:#07070d;color:#e8e4d8;font-family:Georgia,'Times New Roman',serif;}
+  header{max-width:1060px;margin:0 auto;padding:28px 18px 4px;text-align:center;}
+  h1{font-size:22px;font-weight:normal;letter-spacing:.04em;margin:0 0 8px;}
+  header p{margin:0 auto;max-width:640px;font-size:14.5px;line-height:1.55;color:#b9b3a4;}
+  main{max-width:1060px;margin:0 auto;padding:18px 12px 40px;display:flex;flex-wrap:wrap;gap:18px;justify-content:center;}
+  section{width:330px;max-width:92vw;text-align:center;}
+  canvas{width:330px;max-width:92vw;height:330px;display:block;margin:0 auto;background:radial-gradient(circle at 50% 42%, #101020 0%, #07070d 70%);border-radius:50%;touch-action:none;cursor:grab;}
+  canvas:active{cursor:grabbing;}
+  h2{font-size:17px;font-weight:normal;letter-spacing:.06em;margin:12px 0 4px;color:#f3d98b;}
+  h2 span{color:#8f897a;font-size:12.5px;letter-spacing:.03em;}
+  section p{margin:0;font-size:13.5px;line-height:1.5;color:#b9b3a4;padding:0 8px;}
+  footer{max-width:640px;margin:0 auto;padding:0 18px 34px;text-align:center;font-size:13px;line-height:1.55;color:#8f897a;}
+  b{color:#e8e4d8;font-weight:normal;font-style:italic;}
+</style>
+</head>
+<body>
+<header>
+  <h1>Three ways a sphere answers a hand</h1>
+  <p>Drag on each sphere. Watch the gold marker, and watch the letters. Each sphere is the same sphere; only its relationship to your hand changes.</p>
+</header>
+<main>
+  <section>
+    <canvas id="cv-grab" width="660" height="660"></canvas>
+    <h2>The Grab <span>· arcball / virtual trackball</span></h2>
+    <p>The surface sticks to your hand. Drag up and the front face rises up and back, the point you touched follows your cursor. This is what the field runs now.</p>
+  </section>
+  <section>
+    <canvas id="cv-roll" width="660" height="660"></canvas>
+    <h2>The Roll <span>· rolling-ball / push</span></h2>
+    <p>Your hand rests on a real ball and pushes. Drag up and the top rolls away from you while the front face sinks down toward you. The ball yields instead of following.</p>
+  </section>
+  <section>
+    <canvas id="cv-orbit" width="660" height="660"></canvas>
+    <h2>The Orbit <span>· camera travel / tumble</span></h2>
+    <p>The sphere never turns at all. You travel around it. The stars shift behind it and the light rakes across a still surface, because the thing moving is you.</p>
+  </section>
+</main>
+<footer>
+  A way to feel the difference: in the Grab, the gold marker chases your hand. In the Roll, it flees the push. In the Orbit, the marker stays loyal to the sphere, and the world behind it is what gives way.
+</footer>
+<script>
+(function(){
+  "use strict";
+  // ---- sphere model: lat/long dots, letter anchors, markers (unit sphere) ----
+  function sph(latDeg, lonDeg){
+    var la = latDeg*Math.PI/180, lo = lonDeg*Math.PI/180;
+    return [Math.cos(la)*Math.sin(lo), Math.sin(la), Math.cos(la)*Math.cos(lo)];
+    // coords: x right, y up, z toward viewer (math space; screen flips y)
+  }
+  var dots = [];
+  for (var lat=-75; lat<=75; lat+=15)
+    for (var lon=0; lon<360; lon+=15)
+      dots.push(sph(lat, lon));
+  var letters = [];
+  var word = "STUDY·LISTEN·";
+  for (var i=0;i<word.length;i++)
+    letters.push({p: sph(0, i*(360/word.length)), ch: word[i]});
+  var gold = sph(18, 40);        // the marker to track
+  var north = sph(90, 0);
+  var stars = [];
+  for (var s=0;s<140;s++){
+    var u=Math.random()*2-1, th=Math.random()*Math.PI*2, r=Math.sqrt(1-u*u);
+    stars.push([r*Math.cos(th), u, r*Math.sin(th)]);
+  }
+  var LIGHT = norm([-0.45, 0.55, 0.7]); // fixed in the world, upper left, toward viewer
+
+  function norm(v){ var l=Math.hypot(v[0],v[1],v[2])||1; return [v[0]/l, v[1]/l, v[2]/l]; }
+  function rotX(v,a){ var c=Math.cos(a),s=Math.sin(a); return [v[0], v[1]*c-v[2]*s, v[1]*s+v[2]*c]; }
+  function rotY(v,a){ var c=Math.cos(a),s=Math.sin(a); return [v[0]*c+v[2]*s, v[1], -v[0]*s+v[2]*c]; }
+  // screen-space drag -> world rotation. Grab: surface follows the hand.
+  // dx>0 (drag right): front point moves right  -> rotY(+k dx) in math coords (y up).
+  // dy>0 (drag down, screen): hand moves down -> in math coords that is -y, front follows -> rotX(+k dyScreen→ use screen dy directly with rotX sign below)
+  function applyDrag(state, dx, dy, mode){
+    var k = 0.0055;
+    if (mode === "grab"){ state.ax += dx*k; state.ay += dy*k; }
+    if (mode === "roll"){ state.ax -= dx*k; state.ay -= dy*k; }
+    if (mode === "orbit"){ state.cx += dx*k; state.cy += dy*k; }
+  }
+  function orient(state, p, mode){
+    // returns {view:[x,y,z], world:[x,y,z]}
+    if (mode === "orbit"){
+      // sphere fixed in world; camera travels: view = inverse camera rotation
+      var v = rotX(rotY(p, -state.cx), -state.cy);
+      return {view: v, world: p};
+    }
+    var w = rotX(rotY(p, state.ax), state.ay);
+    return {view: w, world: w};
+  }
+  function orientStar(state, p, mode){
+    if (mode === "orbit") return rotX(rotY(p, -state.cx), -state.cy);
+    return p; // camera still: stars nailed to the screen
+  }
+
+  function makePanel(id, mode){
+    var cv = document.getElementById(id);
+    var ctx = cv.getContext("2d");
+    var W = cv.width, C = W/2, R = W*0.36;
+    var state = {ax: 0.6, ay: 0.35, cx: 0.6, cy: 0.35, vx:0, vy:0};
+    var dragging=false, lx=0, ly=0;
+
+    function draw(){
+      ctx.clearRect(0,0,W,W);
+      // stars
+      ctx.fillStyle = "rgba(220,220,240,0.55)";
+      for (var i=0;i<stars.length;i++){
+        var sp = orientStar(state, stars[i], mode);
+        if (sp[2] < -0.2) continue;
+        var sx = C + sp[0]*W*0.48, sy = C - sp[1]*W*0.48;
+        ctx.globalAlpha = 0.25 + 0.4*((sp[2]+1)/2);
+        ctx.fillRect(sx, sy, 2.2, 2.2);
+      }
+      ctx.globalAlpha = 1;
+      // limb
+      var g = ctx.createRadialGradient(C-R*0.3, C-R*0.35, R*0.1, C, C, R);
+      g.addColorStop(0, "rgba(88,80,140,0.30)");
+      g.addColorStop(0.75, "rgba(50,44,90,0.16)");
+      g.addColorStop(1, "rgba(30,26,60,0.05)");
+      ctx.beginPath(); ctx.arc(C, C, R, 0, Math.PI*2);
+      ctx.fillStyle = g; ctx.fill();
+      ctx.strokeStyle = "rgba(200,190,255,0.20)"; ctx.lineWidth = 1.5; ctx.stroke();
+
+      // dots, back to front
+      var items = [];
+      for (var d=0; d<dots.length; d++){
+        var o = orient(state, dots[d], mode);
+        items.push(o);
+      }
+      items.sort(function(a,b){ return a.view[2]-b.view[2]; });
+      for (var j=0;j<items.length;j++){
+        var v = items[j].view, w = items[j].world;
+        var shade = Math.max(0, w[0]*LIGHT[0] + w[1]*LIGHT[1] + w[2]*LIGHT[2]);
+        var front = (v[2]+1)/2;
+        var x = C + v[0]*R, y = C - v[1]*R;
+        var rad = 1.4 + 2.6*front;
+        var a = 0.10 + 0.75*front*(0.25+0.75*shade);
+        ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI*2);
+        ctx.fillStyle = "rgba(206,200,235," + a.toFixed(3) + ")";
+        ctx.fill();
+      }
+      // letters on the equator
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      for (var L=0; L<letters.length; L++){
+        var lo2 = orient(state, letters[L].p, mode);
+        var vv = lo2.view;
+        if (vv[2] < -0.05) continue;
+        var lx2 = C + vv[0]*R, ly2 = C - vv[1]*R;
+        var fs = (13 + 15*((vv[2]+1)/2)) * 2;
+        ctx.font = fs + "px Georgia, serif";
+        ctx.fillStyle = "rgba(243,217,139," + (0.15 + 0.85*Math.max(0,vv[2])).toFixed(3) + ")";
+        ctx.fillText(letters[L].ch, lx2, ly2);
+      }
+      // gold marker + north marker
+      function marker(p, color, rad0){
+        var o = orient(state, p, mode);
+        var v = o.view;
+        var x = C + v[0]*R, y = C - v[1]*R;
+        var a = v[2] < -0.15 ? 0.06 : 0.35 + 0.65*Math.max(0, v[2]);
+        ctx.beginPath(); ctx.arc(x, y, rad0*(0.7+0.5*Math.max(0,v[2])), 0, Math.PI*2);
+        ctx.fillStyle = color.replace("A", a.toFixed(3));
+        ctx.fill();
+      }
+      marker(north, "rgba(150,190,255,A)", 7);
+      marker(gold, "rgba(255,176,66,A)", 11);
+    }
+
+    function frame(){
+      if (!dragging && (Math.abs(state.vx) > 0.00004 || Math.abs(state.vy) > 0.00004)){
+        applyDrag(state, state.vx*16, state.vy*16, mode);
+        state.vx *= 0.94; state.vy *= 0.94;
+      }
+      draw();
+      requestAnimationFrame(frame);
+    }
+    function pos(e){
+      var r = cv.getBoundingClientRect();
+      var cx = (e.touches ? e.touches[0].clientX : e.clientX);
+      var cy = (e.touches ? e.touches[0].clientY : e.clientY);
+      return [ (cx - r.left) * (W / r.width), (cy - r.top) * (W / r.height) ];
+    }
+    function down(e){ dragging = true; var p = pos(e); lx = p[0]; ly = p[1]; state.vx = 0; state.vy = 0; e.preventDefault(); }
+    function move(e){
+      if (!dragging) return;
+      var p = pos(e);
+      var dx = p[0]-lx, dy = p[1]-ly;
+      lx = p[0]; ly = p[1];
+      applyDrag(state, dx, dy, mode);
+      state.vx = dx / W; state.vy = dy / W;
+      e.preventDefault();
+    }
+    function up(){ dragging = false; }
+    cv.addEventListener("mousedown", down);
+    window.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", up);
+    cv.addEventListener("touchstart", down, {passive:false});
+    cv.addEventListener("touchmove", move, {passive:false});
+    cv.addEventListener("touchend", up);
+    frame();
+  }
+
+  makePanel("cv-grab", "grab");
+  makePanel("cv-roll", "roll");
+  makePanel("cv-orbit", "orbit");
+})();
+</script>
+</body>
+</html>
