@@ -2754,10 +2754,13 @@ requestAnimationFrame(frame);
      thin slits of sky between pickets lower down are not masked:
      at 58px wide the shadow cannot resolve them, and a shadow
      point crossing one is over fence either side of it. Outside
-     the photo's rendered rect (the dark blurred surround) counts
-     as surface; a multiply shadow there is faint by the backdrop's
-     own darkness. The background geometry replicates the page's own
-     CSS for .bgMain (85% auto at >=700px viewport, cover below;
+     the photo's rendered rect, the dark blurred surround above and
+     below still counts as surface; the surround to the left and
+     right refuses the shadow like the sky does (Greg, Dec 9
+     ~7:21pm: mask the shadow on the left and right surround) —
+     see the edge fade in coverSkyness. The background geometry
+     replicates the page's own CSS for .bgMain (85% auto at
+     >=700px viewport, cover below;
      position 50% 8% in both). */
   var FENCE_TOP=[[0,.075],[.05,.075],[.10,.075],[.15,.055],[.20,.045],[.25,.05],[.30,.04],[.35,.045],[.40,.05],[.43,.012],[.50,.008],[.57,.012],[.60,.035],[.65,.04],[.70,.03],[.75,.035],[.80,.03],[.85,.035],[.90,.045],[.95,.05],[1,.055]];
   var coverBgEl=null;
@@ -2770,14 +2773,29 @@ requestAnimationFrame(frame);
     if(window.innerWidth>=700){ rw=0.85*r.width; rh=rw*NH/NW; }
     else { var sc=Math.max(r.width/NW, r.height/NH); rw=NW*sc; rh=NH*sc; }
     var u=(gx-r.left-(r.width-rw)/2)/rw, v=(gy-r.top-(r.height-rh)*0.08)/rh;
-    if(u<0||u>1||v<0||v>1) return 0;
+    /* the left and right surround refuse the shadow too (Greg,
+       Dec 9 ~7:21pm): beyond the photo's left/right edges, at any
+       height, is no-shadow territory like the sky band, reached
+       over the same soft fade — 0.018 of photo height, expressed
+       across the width as fadeU in u units, so the screen-width
+       of the fade matches the sky band's and the shadow dies at
+       the photo's edge instead of popping. sx is a pure function
+       of u: 1/2 at the edge itself, 1 a half-fade beyond it, 0 a
+       half-fade inside it. The surround above and below the photo
+       is unchanged by this: sx is 0 there across the photo's span
+       and only the edge strips blend, at any height, as ruled. */
+    var fadeU=0.018*NH/NW, sx;
+    if(u<0.5) sx=0.5-u/fadeU; else sx=0.5+(u-1)/fadeU;
+    sx=sx<0?0:(sx>1?1:sx);
+    if(u<0||u>1||v<0||v>1) return sx;
     var top=FENCE_TOP[FENCE_TOP.length-1][1];
     for(var i=1;i<FENCE_TOP.length;i++){
       if(u<=FENCE_TOP[i][0]){ var pa=FENCE_TOP[i-1], pb=FENCE_TOP[i];
         top=pa[1]+(pb[1]-pa[1])*(u-pa[0])/((pb[0]-pa[0])||1); break; }
     }
     var s=(top-v)/0.018+0.5;
-    return s<0?0:(s>1?1:s);
+    s=s<0?0:(s>1?1:s);
+    return s>sx?s:sx;
   }
   function updateCarriedShade(rs, st, ang){
     if(!shadeEl) return;
