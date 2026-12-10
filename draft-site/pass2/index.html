@@ -63,10 +63,26 @@
   /* ---------- field ---------- */
   #fieldView{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(2,4,12,.62) 0%,rgba(2,4,12,0) 24%),linear-gradient(180deg,#0a1329 0%,#070e20 30%,#050a16 62%,#04060f 100%);}
   #dust{position:absolute;inset:0;z-index:0;}
-  #mist{position:absolute;inset:0;z-index:1;pointer-events:none;}
-  #field{position:absolute;inset:0;z-index:2;cursor:crosshair;perspective:430px;}
+  /* width/height 100% on #mist is load-bearing, not tidiness
+     (Dec 10, true-wrap pass, Part 2): a canvas is a replaced
+     element, so inset:0 alone does NOT stretch it — with width
+     auto the box takes the bitmap's intrinsic size and the far
+     inset is dropped. The mist bitmap is sized W x DPR, so on a
+     retina display (DPR 2 — Greg's Mac) the layer rendered at
+     twice its intended size about the field's top-left corner:
+     every mote drawn at (x, y) appeared at (2x, 2y), and the
+     bloomed sphere showed centred near twice its anchor at
+     twice its diameter — the displaced, oversized cloud in
+     Greg's photographs, present since the sphere's first build
+     and invisible to every bitmap-side measurement, which read
+     the (always correct) bitmap rather than the display. The
+     dust canvas escaped only because its bitmap is DPR 1, so
+     its intrinsic size already equals the field's. */
+  #mist{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;}
+  #field{position:absolute;inset:0;z-index:2;cursor:crosshair;perspective:390px;}
   .phrase{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:#97a1b6;background:none;border:none;
     font-family:inherit;cursor:pointer;padding:2px 4px;will-change:transform,opacity;user-select:none;-webkit-user-select:none;}
+  .phrase .phL{display:inline-block;}
   .anchorWord{position:absolute;transform:translate(-50%,-50%);z-index:1;color:rgba(216,222,235,.32);letter-spacing:.3em;
     text-transform:uppercase;white-space:nowrap;pointer-events:none;user-select:none;}
   #fieldHead{position:absolute;top:78px;left:0;right:0;z-index:5;text-align:center;pointer-events:none;}
@@ -774,10 +790,23 @@ P.forEach(function(p){
   var copies = (p.c === 'study') ? 2 : 3;
   for(var i=0;i<copies;i++){
     var el = document.createElement('button');
-    el.type = 'button'; el.className = 'phrase'; el.textContent = p.t;
+    el.type = 'button'; el.className = 'phrase';
+    /* the word is built from per-letter spans from the start
+       (true-wrap pass, Dec 10): the delivered word unwraps
+       letter by letter off the sphere, so its letters must be
+       individually transformable; untransformed, the spans
+       typeset exactly as the plain text did. A space rides as
+       a no-break space so its span keeps the advance. */
+    for(var li0 = 0; li0 < p.t.length; li0++){
+      var lsp = document.createElement('span');
+      lsp.className = 'phL';
+      lsp.textContent = (p.t[li0] === ' ') ? '\u00A0' : p.t[li0];
+      el.appendChild(lsp);
+    }
     field.appendChild(el);
     var it = { p:p, el:el, x:0, y:0, hx:0, hy:0, z:p.e ? 1.06 + rnd()*0.08 : 0.9 + rnd()*0.18, f:0, lit:false, lastB:-1, ph:rnd()*6.28, sp:0.14 + rnd()*0.22, ax:6 + rnd()*10, ay:5 + rnd()*7 };
     el.addEventListener('click', function(){ if(performance.now() < suppressTapUntil) return; flareP = p; flareT0 = performance.now(); try{ el.animate([{ filter:'brightness(2.4)', color:'#ffe9a8' }, { filter:'brightness(1)' }], { duration:560, easing:'ease-out' }); }catch(e){} openCard(p); });
+    it._spans = el.children;
     instances.push(it);
   }
 });
@@ -884,6 +913,11 @@ function layout(){
       var y = N > 1 ? 1 - (j/(N - 1))*2 : 0;
       var rr = Math.sqrt(Math.max(0, 1 - y*y)), th = j*2.399963;
       it.u = [rr*Math.cos(th), y, rr*Math.sin(th)];
+      /* the seat's tangent frame (true-wrap pass): e1 along the
+         word's baseline, e2 its up, fixed in sphere space so the
+         word is carried rigidly as the ball turns — letters are
+         stepped along e1 by their own arc, below. */
+      it._fr = seatFrame(it.u);
       it.hx = homeA.x; it.hy = homeA.y;
       it.x = homeA.x; it.y = homeA.y; it.sx = homeA.x; it.sy = homeA.y;
       it._ax = null; it._ay = null;
@@ -938,9 +972,22 @@ function drawDust(){
      drawDust runs (layout/resize), from the same live NEB_BLUR. */
   var nebB = document.createElement('canvas'); nebB.width = W; nebB.height = H;
   var nbctx = nebB.getContext('2d');
-  try{ nbctx.filter = 'blur(' + NEB_BLUR + 'px)'; }catch(e){}
-  nbctx.drawImage(neb, 0, 0);
-  try{ nbctx.filter = 'none'; }catch(e){}
+  if(detectFilter()){
+    try{ nbctx.filter = 'blur(' + NEB_BLUR + 'px)'; }catch(e){}
+    nbctx.drawImage(neb, 0, 0);
+    try{ nbctx.filter = 'none'; }catch(e){}
+  } else {
+    /* fallback softening where canvas filters are gated
+       (Firefox): the same five-tap composite the glyph bakes
+       use — centre plus four diagonal offsets — whose sum
+       reads as the soft field the one filtered draw bakes. */
+    var nof = NEB_BLUR*0.55;
+    nbctx.globalAlpha = 0.36; nbctx.drawImage(neb, 0, 0);
+    nbctx.globalAlpha = 0.16;
+    nbctx.drawImage(neb, -nof, -nof); nbctx.drawImage(neb, nof, -nof);
+    nbctx.drawImage(neb, -nof, nof); nbctx.drawImage(neb, nof, nof);
+    nbctx.globalAlpha = 1;
+  }
   window._nebBlur = nebB;
   var glowC = document.createElement('canvas'); glowC.width = glowC.height = 64;
   var gctx = glowC.getContext('2d');
@@ -1403,9 +1450,12 @@ var SWELL_R = 54, HALO_R = 150;
    about pi radii from the capped ball (SPHERE_R_CAP x pi ~ 430),
    so foreshortening is continuous all the way around: the front
    spreads, the limb compresses, depth cues ride the true
-   projected depth. #field's CSS perspective is 430px to match,
-   so a word crossing between mist and DOM keeps one geometry. */
-var FOCAL = 430;
+   projected depth. #field's CSS perspective matches, so a word
+   crossing between mist and DOM keeps one geometry.
+   True-wrap pass (Dec 10, later): the cap fell to 124 (see the
+   cap note below), so the camera moved in with it — pi x 124
+   ~ 390 — and #field's perspective is 390px to match. */
+var FOCAL = 390;
 /* (2) the size cap (field repair pass, Dec 10): Greg's yardstick
    is the off-duty burst — the rotating puffball may be at most
    a little larger than that burst's fullest diameter. Measured
@@ -1414,8 +1464,15 @@ var FOCAL = 430;
    the bloom (opacity >= 0.25) is 249px. Cap diameter = 249 x
    1.10 ~ 274px, so the ball's radius never exceeds 137px. The
    pillars' radii of influence (the gates) are NOT capped — only
-   the ball. */
-var SPHERE_R_CAP = 137;
+   the ball.
+   True-wrap amendment (Dec 10, later): the 274 cap was set on
+   the ball's geometric radius, but the VISIBLE cloud — sprite
+   extent included — measured ~300px across at Greg's sizes
+   (1512x982 and 1440x900, alpha>2 bbox, harness), materially
+   past the yardstick he set. The cap is therefore lowered to
+   124 so the visible diameter itself sits inside 274; the
+   harness re-measure rides with the pass. */
+var SPHERE_R_CAP = 124;
 var MIST_O = 0.14, MIST_S = 0.42;
 /* cost trim (Dec 9): how long the pointer must be quiet, with
    nothing engaged, before the mist canvas may paint at half
@@ -1453,7 +1510,9 @@ function projectWord(it, PL){
      SPHERE MORE): the scale range rises, the blur range rises
      with it, so the motes stay sub-word — hard to discern,
      almost discernible, never reading as text */
-  it._ms = (0.34 + 0.20*dT)*persp;
+  it._msb = 0.34 + 0.20*dT;   /* the mist scale before perspective (the letters' arc is laid in true surface units; each letter's own projection supplies its own perspective) */
+  it._ms = it._msb*persp;
+  it._per = persp;
   it._ma = MIST_O*(0.30 + 0.70*dT);
   it._mb = blurMax*(2.3 - 1.3*dT);
   it._nx = n[0]; it._ny = n[1]; it._nz = n[2];
@@ -1475,34 +1534,150 @@ function projectWord(it, PL){
    unfurl threshold (f >= 0.5, hysteresis down to 0.42) stays a
    DOM element exactly as before — sharp, steady, gold when lit —
    so at most a couple of DOM words are ever live. All sphere
-   mathematics above this layer is untouched. */
+   mathematics above this layer is untouched.
+   TRUE-WRAP AMENDMENT (Dec 10, Greg's commission): the affine
+   whole-word sprite is retired. What the affine form actually
+   lost was not a few dozen pixels of non-linearity — it was the
+   wrap itself: every letter in a word scaled by one factor, so
+   no letter ever compressed more than its neighbour and the text
+   read as flat cards tilting on the surface (the live check
+   measured the per-letter differential at exactly 1.00). The
+   mist now draws PER GLYPH: each letter is stepped along its
+   word's baseline arc by its own spherical angle, projected by
+   its own perspective, and drawn with the local perspective
+   Jacobian of the surface at its own seat — so letters compress
+   progressively toward the limb and a word visibly curves
+   around the ball. Glyphs are baked once into a shared atlas
+   (per font, at a canonical size, at the same nine depth-blur
+   levels), so a frame's work per glyph is still a single
+   drawImage — no per-frame glyph rendering, no new full-canvas
+   passes. The DOM word unwraps per letter too (see the frame
+   loop), so the handover keeps one geometry. */
 var mistCv = document.getElementById('mist'), mctx = mistCv.getContext('2d');
 var MIST_LEVELS = 9, BAKE_K = 2.4, mistDPR = 1;
 function mistBlurFor(dT){ return blurMax*(2.3 - 1.3*dT); }
-function bakeMistSprite(it){
-  var fullPx = baseFS*it.z;                    /* the DOM font size */
-  var spr = [], fam = "Georgia,'Times New Roman',serif", weight = '400';
+/* canvas 2d filters, detected once, honestly: the bakes lean on
+   ctx.filter for their blur, and Firefox has historically gated
+   it — where the filter is a silent no-op the sprites would bake
+   HARD and the mist would read crisp and dense instead of soft
+   (Greg's browser is Firefox; the Chromium harness cannot see
+   this). The probe draws a blurred block and looks for the bleed
+   the blur must leave; where there is none, the bakes take the
+   fallback softening path instead. Runtime detection, on the
+   visitor's own machine — no user-agent guessing. */
+var mistFilterOK = null;
+function detectFilter(){
+  if(mistFilterOK !== null) return mistFilterOK;
+  mistFilterOK = false;
+  try{
+    var pc = document.createElement('canvas'); pc.width = 32; pc.height = 8;
+    var px = pc.getContext('2d');
+    px.filter = 'blur(4px)'; px.fillStyle = '#ffffff'; px.fillRect(0, 0, 14, 8);
+    var dd = px.getImageData(0, 0, 32, 8).data;
+    mistFilterOK = dd[(4*32 + 20)*4 + 3] > 8;   /* 6px past the block's edge: only a working blur bleeds there */
+  }catch(e){}
+  return mistFilterOK;
+}
+/* the seat's tangent frame in sphere space: e2 is the seat's
+   northward tangent (the sphere's own north, projected), e1 the
+   baseline direction e2 x u; the pair is fixed to the seat, so a
+   word painted on the ball is carried rigidly as the ball turns.
+   At the poles the north reference degenerates, so the frame
+   falls back to the sphere's east — a definite frame either way. */
+function seatFrame(u){
+  var ref = Math.abs(u[1]) > 0.999 ? [1, 0, 0] : [0, 1, 0];
+  var d = ref[0]*u[0] + ref[1]*u[1] + ref[2]*u[2];
+  var ex = ref[0] - d*u[0], ey = ref[1] - d*u[1], ez = ref[2] - d*u[2];
+  var el = Math.hypot(ex, ey, ez) || 1;
+  var e2 = [ex/el, ey/el, ez/el];
+  var e1 = [e2[1]*u[2] - e2[2]*u[1], e2[2]*u[0] - e2[0]*u[2], e2[0]*u[1] - e2[1]*u[0]];
+  return { e1: e1, e2: e2 };
+}
+/* the glyph atlas: every distinct character of every phrase,
+   baked once per (font, blur scale) at a canonical 20px em, at
+   the same nine depth-blur levels the whole-word sprites used.
+   Each sprite also records its ink — the alpha-weighted ink
+   centroid and mass — which the bloom-centre compensation in
+   the frame loop weighs the drawn cloud by. Where ctx.filter
+   is gated, the blur is baked as a nine-tap composite (centre +
+   a ring at 0.7 of the radius, a ninth of the alpha each): a
+   fair gaussian for radii this small. */
+var GLYPH_FC = 20, GLYPH_BK = BAKE_K;
+var glyphAtlases = {};
+function bakeGlyphSet(fam, weight){
+  var key = weight + '|' + fam + '|' + blurMax;
+  if(glyphAtlases[key]) return glyphAtlases[key];
+  var chars = {};
+  for(var i = 0; i < P.length; i++){ var t = P[i].t; for(var j = 0; j < t.length; j++){ if(t[j] !== ' ') chars[t[j]] = true; } }
+  var FB = GLYPH_FC*GLYPH_BK;
+  var meas = document.createElement('canvas').getContext('2d');
+  meas.font = weight + ' ' + FB + 'px ' + fam;
+  var filt = detectFilter();
+  var set = {};
+  Object.keys(chars).forEach(function(ch){
+    var advS = meas.measureText(ch).width;
+    var levels = [];
+    for(var L = 0; L < MIST_LEVELS; L++){
+      var dT = 1 - L/(MIST_LEVELS - 1);          /* L=0 front … L=last back */
+      var blur = mistBlurFor(dT)*GLYPH_BK*(GLYPH_FC/13);
+      var pad = Math.ceil(blur*2.2) + 6;
+      var cv = document.createElement('canvas'), cx = cv.getContext('2d');
+      cv.width = Math.ceil(advS + pad*2); cv.height = Math.ceil(FB*1.6 + pad*2);
+      cx.font = weight + ' ' + FB + 'px ' + fam;
+      cx.fillStyle = '#97a1b6'; cx.textBaseline = 'middle';
+      if(filt){
+        try{ cx.filter = 'blur(' + blur.toFixed(2) + 'px)'; }catch(e){}
+        cx.fillText(ch, pad, cv.height/2);
+      } else {
+        cx.globalAlpha = 1/9;
+        var rr = blur*0.7;
+        cx.fillText(ch, pad, cv.height/2);
+        for(var t2 = 0; t2 < 8; t2++){ var aa = t2/8*Math.PI*2; cx.fillText(ch, pad + Math.cos(aa)*rr, cv.height/2 + Math.sin(aa)*rr); }
+        cx.globalAlpha = 1;
+      }
+      var ink = { m: 0, x: 0, y: 0 };
+      try{
+        var idd = cx.getImageData(0, 0, cv.width, cv.height).data;
+        var sm = 0, sxm = 0, sym = 0;
+        for(var py2 = 0; py2 < cv.height; py2 += 2) for(var px2 = 0; px2 < cv.width; px2 += 2){
+          var al = idd[(py2*cv.width + px2)*4 + 3];
+          if(al > 0){ sm += al; sxm += al*px2; sym += al*py2; }
+        }
+        if(sm > 0){ ink.m = sm; ink.x = sxm/sm - cv.width/2; ink.y = sym/sm - cv.height/2; }
+      }catch(e){}
+      levels.push({ c: cv, w: cv.width, h: cv.height, ink: ink });
+    }
+    set[ch] = levels;
+  });
+  glyphAtlases[key] = set;
+  return set;
+}
+/* per-letter layout at the word's own full size: each glyph's
+   centre offset along the baseline (from the word's centre) and
+   its advance — measured once per layout, in the word's own
+   font, so canvas and DOM letters share one typesetting. */
+var measCv = document.createElement('canvas').getContext('2d');
+function layoutLetters(it){
+  var fullPx = baseFS*it.z;
+  var fam = "Georgia,'Times New Roman',serif", weight = '400';
   if(it.el){ var cs = getComputedStyle(it.el); fam = cs.fontFamily || fam; weight = cs.fontWeight || weight; }
-  for(var L = 0; L < MIST_LEVELS; L++){
-    var dT = 1 - L/(MIST_LEVELS - 1);          /* L=0 front … L=last back */
-    var blur = mistBlurFor(dT)*BAKE_K;
-    var cv = document.createElement('canvas'), cx = cv.getContext('2d');
-    cx.font = weight + ' ' + (fullPx*BAKE_K) + 'px ' + fam;
-    var tw = cx.measureText(it.p.t).width;
-    var pad = Math.ceil(blur*2.2) + 6;
-    cv.width = Math.ceil(tw + pad*2); cv.height = Math.ceil(fullPx*BAKE_K*1.6 + pad*2);
-    cx.font = weight + ' ' + (fullPx*BAKE_K) + 'px ' + fam;
-    cx.fillStyle = '#97a1b6'; cx.textBaseline = 'middle';
-    try{ cx.filter = 'blur(' + blur.toFixed(2) + 'px)'; }catch(e){}
-    cx.fillText(it.p.t, pad, cv.height/2);
-    spr.push({ c: cv, w: cv.width, h: cv.height });
+  it._fam = fam; it._fwt = weight; it._fullPx = fullPx;
+  it._atlas = bakeGlyphSet(fam, weight);
+  measCv.font = weight + ' ' + fullPx + 'px ' + fam;
+  var total = measCv.measureText(it.p.t).width;
+  var run = -total/2, arr = [];
+  for(var i = 0; i < it.p.t.length; i++){
+    var ch = it.p.t[i];
+    var adv = measCv.measureText(ch).width;
+    arr.push({ ch: ch, c: run + adv/2, adv: adv, advS: adv*(GLYPH_FC*GLYPH_BK)/fullPx });
+    run += adv;
   }
-  it._spr = spr;
+  it._lets = arr;
 }
 function bakeAllMist(){
   mistDPR = Math.min(2, window.devicePixelRatio || 1);
   if(W > 0){ mistCv.width = Math.round(W*mistDPR); mistCv.height = Math.round(H*mistDPR); }
-  for(var i = 0; i < instances.length; i++){ if(!instances[i].hidden) bakeMistSprite(instances[i]); }
+  for(var i = 0; i < instances.length; i++){ if(!instances[i].hidden) layoutLetters(instances[i]); }
 }
 var mistDraw = [];
 function drawMist(){
@@ -1520,7 +1695,7 @@ function drawMist(){
     mctx.drawImage(spr.c, -spr.w/2, -spr.h/2);
   }
   mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.globalAlpha = 1;
-  window.__mist = { drawn: mistDraw.length };
+  window.__mist = { drawn: mistDraw.length, entries: mistDraw };
 }
 function frame(){
   var flEl = document.getElementById('fieldLight');
@@ -1906,6 +2081,13 @@ function frame(){
          curves agree, so the settled state is unchanged. */
       var blA = Math.pow(blO, 0.55);
       var opN = Math.max(blA * (o._ma != null ? o._ma : 0), f * pgO);
+      /* the bloom's size factor (the emanation's second half):
+         a mote's drawn size rides the bloom's eased radius, so
+         the young ball is a dense knot of small motes at the
+         centre and each grows as it travels out; the factor is
+         1 at full bloom. Computed once here — the canvas
+         letters and the DOM unwrap share it, one geometry. */
+      var bfF = 0.45 + 0.55*(blO*blO*(3 - 2*blO));
       /* canvas or DOM? Below the unfurl threshold the mote is
          mist: it goes on the canvas list and its element is
          parked invisible (no per-frame style writes at all).
@@ -1914,31 +2096,119 @@ function frame(){
       if(!wantDom){
         if(o._dom || (o.lastOp != null && o.lastOp !== '0.000')){ o.el.style.opacity = '0.000'; o.lastOp = '0.000'; }
         o._dom = false;
-        if(opN > 0.004 && o._spr){
-          /* emanation, second half: a mote's drawn size rides
-             the bloom's eased radius too, so the young ball is
-             a dense knot of small motes at the centre and each
-             mote grows as it travels out. Factor is 1 at full
-             bloom; the settled sphere is byte-for-byte the
-             ruled one. */
-          var bf = 0.45 + 0.55*(blO*blO*(3 - 2*blO));
+        if(opN > 0.004 && o._lets && o._atlas && PLk && o._fr){
           /* (10) a flaring phrase's motes swell and brighten on
              the same envelope as its DOM words, each wearing a
              soft gold glow sprite just behind it */
           var flB = (flE > 0.01 && o.p === flareP) ? flE : 0;
-          var kk = (scF*bf)/BAKE_K*(1 + 0.35*flB);
-          var aR = rotY*0.0174533, bR = rotX*0.0174533;
-          var lvl = Math.max(0, Math.min(MIST_LEVELS - 1, Math.round((((o._mb != null ? o._mb : blurMax)/blurMax) - 1)/1.3*(MIST_LEVELS - 1))));
-          if(flB > 0) mistDraw.push({ glow:true, x: o.x + shX, y: o.y + shY, nz: (o._nz != null ? o._nz : 0) - 0.01, r: 30 + 46*flB, alpha: 0.55*flB });
-          mistDraw.push({ x: o.x + shX, y: o.y + shY, nz: (o._nz != null ? o._nz : 0),
-            alpha: Math.min(1, opN + flB*0.5), xx: Math.cos(aR)*kk, xy: 0,
-            yx: Math.sin(aR)*Math.sin(bR)*kk, yy: Math.cos(bR)*kk, spr: o._spr[lvl] });
+          if(flB > 0) mistDraw.push({ glow:true, pl: o.p.c, x: o.x + shX, y: o.y + shY, nz: (o._nz != null ? o._nz : 0) - 0.01, r: 30 + 46*flB, alpha: 0.55*flB });
+          /* TRUE WRAP: every glyph is placed by its own
+             spherical coordinates. The glyph's centre steps
+             from the word's seat along the seat's baseline
+             direction by the glyph's own arc angle (its
+             full-size centre offset, carried at the word's
+             current drawn scale with the seat's perspective
+             divided back out — the arc is a true surface
+             length), the stepped direction is rotated by the
+             pillar's quaternion and projected by its own
+             perspective, and the glyph's sprite is drawn under
+             the local perspective Jacobian of the surface
+             there, so its width, height and keystone are the
+             surface's own at that point. Letters therefore
+             compress progressively as they round the limb and
+             a word visibly curves around the ball — the wrap
+             the whole-word affine could not draw (its
+             per-letter differential measured exactly 1.00).
+             The emanation rides along unchanged: the arc scale
+             carries bfF, so a young ball is a dense knot of
+             small glyphs at the centre and each grows as it
+             travels out; at full bloom the settled sphere is
+             the ruled one, now wrapped. */
+          var RsC = Math.max(1, PLk.Rs * (blO*blO*(3 - 2*blO)));
+          var arcA = bfF * (scF/(o._per != null ? o._per : 1)) * (1 + 0.35*flB);
+          var spK = arcA * (o._fullPx || baseFS) / (GLYPH_FC*GLYPH_BK);
+          var frq = PLk.q, Uq = qRot(frq, o._fr.e2);
+          var fdx = o.x - o.sx, fdy = o.y - o.sy;
+          for(var gj = 0; gj < o._lets.length; gj++){
+            var Lt = o._lets[gj];
+            if(Lt.ch === ' ') continue;
+            var th = (Lt.c * arcA) / RsC;
+            var coT = Math.cos(th), siT = Math.sin(th);
+            var lu0 = coT*o.u[0] + siT*o._fr.e1[0], lu1 = coT*o.u[1] + siT*o._fr.e1[1], lu2 = coT*o.u[2] + siT*o._fr.e1[2];
+            var le0 = coT*o._fr.e1[0] - siT*o.u[0], le1 = coT*o._fr.e1[1] - siT*o.u[1], le2 = coT*o._fr.e1[2] - siT*o.u[2];
+            var gn = qRot(frq, [lu0, lu1, lu2]), gT = qRot(frq, [le0, le1, le2]);
+            var gpz = gn[2]*RsC, gper = FOCAL/(FOCAL - gpz), kk2 = RsC/(FOCAL - gpz);
+            var dTi = (gn[2] + 1)/2;
+            var opI = Math.max(blA * (MIST_O*(0.30 + 0.70*dTi)), f * pgO);
+            var alI = Math.min(1, opI + flB*0.5);
+            if(alI < 0.004) continue;
+            var mbI = mistBlurFor(dTi);
+            var lvlI = Math.max(0, Math.min(MIST_LEVELS - 1, Math.round(((mbI/blurMax) - 1)/1.3*(MIST_LEVELS - 1))));
+            var gset = o._atlas[Lt.ch]; if(!gset) continue;
+            var gspr = gset[lvlI]; if(!gspr) continue;
+            var jxx = gper*(gT[0] + gn[0]*kk2*gT[2])*spK, jxy = gper*(gT[1] + gn[1]*kk2*gT[2])*spK;
+            var jyx = gper*(Uq[0] + gn[0]*kk2*Uq[2])*spK, jyy = gper*(Uq[1] + gn[1]*kk2*Uq[2])*spK;
+            /* sub-pixel cull: a glyph whose projected cell is
+               under half a pixel wide is a sliver at the extreme
+               limb — its ink is a sub-pixel smudge, and skipping
+               it is invisible; it is the one per-frame saving the
+               wrap takes, the frame-budget discipline otherwise
+               standing (sprites pre-rendered, drawImage only). */
+            if(Math.hypot(jxx, jxy) * Lt.advS < 0.5) continue;
+            mistDraw.push({ pl: o.p.c, wd: o, li: gj, ch: Lt.ch, advS: Lt.advS,
+              x: PLk.x + gn[0]*RsC*gper + fdx + shX, y: PLk.y + gn[1]*RsC*gper + fdy + shY,
+              nz: gn[2], alpha: alI,
+              xx: jxx, xy: jxy, yx: jyx, yy: jyy,
+              spr: gspr, inkX: gspr.ink.x, inkY: gspr.ink.y, inkM: gspr.ink.m });
+          }
         }
         continue;
       }
       o._dom = true;
-      var trS = 'translate(-50%,-50%) translate(' + txF.toFixed(0) + 'px,' + tyF.toFixed(0) + 'px) scale(' + scF.toFixed(2) + ') rotateY(' + rotY.toFixed(1) + 'deg) rotateX(' + rotX.toFixed(1) + 'deg)';
+      /* the word's own tilt has left its transform (true-wrap
+         pass): the tilt lives in its letters now, each turned
+         by its own spherical normal — the element carries only
+         the travel (translate + scale), the letters carry the
+         wrap. */
+      var trS = 'translate(-50%,-50%) translate(' + txF.toFixed(0) + 'px,' + tyF.toFixed(0) + 'px) scale(' + scF.toFixed(2) + ')';
       if(trS !== o.lastTr){ o.el.style.transform = trS; o.lastTr = trS; }
+      /* the delivered word unwraps letter by letter: each span
+         takes its own letter's tilt (from its own stepped
+         normal, in the DOM build's own atan2/asin form) and
+         its own projected offset from the word's centre, both
+         unwrapped by the same (1 - w) that flattens the
+         word's travel — so the word arrives by travelling out
+         of its wrapped state rather than snapping flat, and
+         at w = 1 every span sits at its natural typeset place,
+         untilted: the readable arrival. The element carries
+         the perspective in word-local units (FOCAL over its
+         own scale), so the letters' tilts render in the
+         sphere's own geometry. One inherited step, named: the
+         canvas letters stand at full tilt, the DOM letters
+         begin at (1 - w) of theirs and unwind from there —
+         the handover the build has always had, now per letter
+         instead of per word. */
+      if(o._spans && o._lets && PLk && o._fr){
+        o.el.style.perspective = Math.max(60, Math.round(FOCAL/Math.max(0.2, scF))) + 'px';
+        var RsD = Math.max(1, PLk.Rs * (blO*blO*(3 - 2*blO)));
+        var arcD = bfF * (scF/(o._per != null ? o._per : 1));
+        var uwD = 1 - w;
+        for(var sj = 0; sj < o._lets.length; sj++){
+          var SL = o._lets[sj], sEl = o._spans[sj];
+          if(!sEl) continue;
+          if(SL.ch === ' '){ if(sEl._lt){ sEl.style.transform = ''; sEl._lt = ''; } continue; }
+          var thD = (SL.c * arcD) / RsD;
+          var coD = Math.cos(thD), siD = Math.sin(thD);
+          var gnD = qRot(PLk.q, [coD*o.u[0] + siD*o._fr.e1[0], coD*o.u[1] + siD*o._fr.e1[1], coD*o.u[2] + siD*o._fr.e1[2]]);
+          var gpzD = gnD[2]*RsD, gperD = FOCAL/(FOCAL - gpzD);
+          var gxp = PLk.x + gnD[0]*RsD*gperD, gyp = PLk.y + gnD[1]*RsD*gperD;
+          var ldx = uwD*((gxp + o.x - o.sx)/scF - SL.c), ldy = uwD*(gyp - o.sy)/scF;
+          var lrY = Math.atan2(gnD[0], gnD[2])*57.2958*uwD;
+          var lrX = -Math.asin(Math.max(-1, Math.min(1, gnD[1])))*57.2958*uwD;
+          var ltS = 'translate(' + ldx.toFixed(1) + 'px,' + ldy.toFixed(1) + 'px) rotateY(' + lrY.toFixed(1) + 'deg) rotateX(' + lrX.toFixed(1) + 'deg)';
+          if(ltS !== sEl._lt){ sEl.style.transform = ltS; sEl._lt = ltS; }
+        }
+      }
       var opS = opN.toFixed(3);
       if(opS !== o.lastOp){ o.el.style.opacity = opS; o.lastOp = opS; }
       var ziS = 2 + Math.round(((o._nz != null ? o._nz + 1 : 1)/2)*8) + Math.round(f*40);
@@ -1977,6 +2247,53 @@ function frame(){
     /* each sphere remembers how called its most-called word was,
        so next frame's turning can ease to rest around it */
     for(var mk in PILLAR){ PILLAR[mk].maxF = PILLAR[mk]._mf || 0; PILLAR[mk]._mf = 0; }
+    /* (Part 2a) the bloom's centre, held on the pillar: the
+       finite seat set is not ink-symmetric — 42 words of
+       different lengths and sizes on a Fibonacci lattice — so
+       the cloud's alpha-weighted ink centroid rides off the
+       anchor as the ball turns. Measured on the previous build
+       (harness, Greg's sizes): ~13px high at rest, wandering to
+       ~33px through a turn, and worst about the near-vertical
+       axes, whose turning never changes a mote's height and so
+       never averages the set's vertical accident away. The
+       correction is a recentring, not a controller: each frame
+       the drawn glyphs' ink centroid is weighed from their own
+       baked ink (mass x alpha x drawn area, about each sprite's
+       own ink centre), and the pillar's whole cloud is shifted
+       by the anchor's offset from it — clamped to 40px and
+       eased at 180ms, so the called word's departure from the
+       canvas (its ink leaves for the DOM) cannot step the
+       cloud. The seats, the swell and the hit geometry are
+       untouched; only what is drawn moves, and it moves onto
+       the pillar word, which is where the eye takes the centre
+       from. */
+    var compMap = {};
+    for(var ci2 = 0; ci2 < mistDraw.length; ci2++){
+      var ce = mistDraw[ci2];
+      if(ce.glow || !ce.pl || !ce.inkM) continue;
+      var cm = compMap[ce.pl] || (compMap[ce.pl] = { m: 0, x: 0, y: 0 });
+      var cw = ce.alpha * ce.inkM * Math.abs(ce.xx*ce.yy - ce.xy*ce.yx);
+      if(cw > 0){ cm.m += cw; cm.x += cw*(ce.x + ce.xx*ce.inkX + ce.yx*ce.inkY); cm.y += cw*(ce.y + ce.xy*ce.inkX + ce.yy*ce.inkY); }
+    }
+    var diagS = {};
+    for(var ck3 in PILLAR){
+      var CP = PILLAR[ck3];
+      var cmm = compMap[ck3], tox = 0, toy = 0;
+      if(cmm && cmm.m > 0){
+        tox = CP.x - cmm.x/cmm.m; toy = CP.y - cmm.y/cmm.m;
+        var tmg = Math.hypot(tox, toy);
+        if(tmg > 40){ tox *= 40/tmg; toy *= 40/tmg; }
+      }
+      var kC = 1 - Math.exp(-dtF/180);
+      CP._cox = (CP._cox || 0) + (tox - (CP._cox || 0))*kC;
+      CP._coy = (CP._coy || 0) + (toy - (CP._coy || 0))*kC;
+      if(cmm) diagS[ck3] = { applied: [+CP._cox.toFixed(1), +CP._coy.toFixed(1)], raw: [+tox.toFixed(1), +toy.toFixed(1)] };
+    }
+    for(var cj2 = 0; cj2 < mistDraw.length; cj2++){
+      var ce2 = mistDraw[cj2];
+      if(ce2.pl && PILLAR[ce2.pl]){ ce2.x += PILLAR[ce2.pl]._cox || 0; ce2.y += PILLAR[ce2.pl]._coy || 0; }
+    }
+    window.__sphereDiag = diagS;
     /* cost trim (Dec 9): while the field is truly idle the mist
        canvas may paint at half rate — idle meaning: the box is
        closed, the pointer has been quiet for MIST_IDLE_MS, and
