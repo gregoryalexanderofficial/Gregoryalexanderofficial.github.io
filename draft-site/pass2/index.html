@@ -1496,6 +1496,19 @@ var MIST_O = 0.14, MIST_S = 0.42;
 var FAR_SAMPLE_MS = 55;
 var RAMP_LO = -0.06, RAMP_HI = 0.42;
 var FAR_LETTERS = /[?&]farside=letters([&#]|$)/.test(location.search || '');
+/* the inverted-spin A/B (Greg, Dec 10 ~5:43am): ?spin=inverted
+   tries the counter-rotating mapping — a rolling-ball push
+   instead of the arcball grab. Only the hand-driven branch of
+   the turning changes: both angular-velocity components take
+   the opposite sign, at SPIN_INV_GAIN of the grab's gain, so a
+   half-inch push of the light shifts the ball gently (a 48px
+   drag turns it ~0.21 rad at Rs 124, against ~0.39 rad for the
+   grab) on the same 130ms ease and the same cap. The slow
+   autonomous drift (AUTO_W about each pillar's own axis) and
+   the bloom-charged blossom spin are NOT touched: they are not
+   the hand's mapping, and they run identically in both modes. */
+var SPIN_INV = /[?&]spin=inverted([&#]|$)/.test(location.search || '');
+var SPIN_INV_GAIN = 0.55;
 function letterWeight(nz){
   if(FAR_LETTERS) return 1;
   var t = (nz - RAMP_LO)/(RAMP_HI - RAMP_LO);
@@ -1906,6 +1919,7 @@ function frame(){
           var wvx2 = (-pdyF/dtG*1000)/RsN, wvy2 = (pdxF/dtG*1000)/RsN;
           var wmD = Math.sqrt(wvx2*wvx2 + wvy2*wvy2), wCap = 1.9;
           if(wmD > wCap){ wvx2 *= wCap/wmD; wvy2 *= wCap/wmD; }
+          if(SPIN_INV){ wvx2 = -wvx2*SPIN_INV_GAIN; wvy2 = -wvy2*SPIN_INV_GAIN; }
           desX = wvx2; desY = wvy2; desZ = 0; tauW = 130;
         }
       }
@@ -2111,6 +2125,18 @@ function frame(){
          microsphere contact) barely leans off the surface: w is
          capped and the mote stays a mote. */
       var w = (o._pr > 0.001 || f > 0.55) ? f : Math.min(f, 0.18);
+      /* the peel's own clock (Greg live-feedback pass, Dec 10):
+         the letters' unwrap state _uw eases toward w at 230ms
+         instead of snapping with f's 85ms rise, so the per-letter
+         peel-off takes a visible ~0.5-0.8s during and just after
+         the travel — the word's position and scale still answer
+         at f's pace, only the letters' unwinding is slowed.
+         Updated here, in both canvas and DOM phases, so the state
+         is already warm at the handover. */
+      if(o._uw == null) o._uw = w;
+      o._uw += (w - o._uw)*(1 - Math.exp(-dtF/230));
+      if(Math.abs(w - o._uw) < 0.002) o._uw = w;
+      var uwW = o._uw;
       if(f >= 0.9){ if(o._ax == null){ o._ax = px; o._ay = py; } }
       else if(f < 0.55){ o._ax = px; o._ay = py; }
       if(f <= 0.01) o._ax = null;
@@ -2323,7 +2349,7 @@ function frame(){
         o.el.style.perspective = Math.max(60, Math.round(FOCAL/Math.max(0.2, scF))) + 'px';
         var RsD = Math.max(1, PLk.Rs * (blO*blO*(3 - 2*blO)));
         var arcD = bfF * (scF/(o._per != null ? o._per : 1));
-        var uwD = 1 - w;
+        var uwD = 1 - uwW;
         for(var sj = 0; sj < o._lets.length; sj++){
           var SL = o._lets[sj], sEl = o._spans[sj];
           if(!sEl) continue;
@@ -2333,7 +2359,20 @@ function frame(){
           var gnD = qRot(PLk.q, [coD*o.u[0] + siD*o._fr.e1[0], coD*o.u[1] + siD*o._fr.e1[1], coD*o.u[2] + siD*o._fr.e1[2]]);
           var gpzD = gnD[2]*RsD, gperD = FOCAL/(FOCAL - gpzD);
           var gxp = PLk.x + gnD[0]*RsD*gperD, gyp = PLk.y + gnD[1]*RsD*gperD;
-          var ldx = uwD*((gxp + o.x - o.sx)/scF - SL.c), ldy = uwD*(gyp - o.sy)/scF;
+          /* the glyph's offset is measured from the word's own
+             seat (gxp - o.sx), exactly as ldy measures (gyp -
+             o.sy): the element's transform already carries o.x,
+             so the old (gxp + o.x - o.sx) counted the word's
+             screen position a second time and displaced every
+             delivered word rightward by (1 - w) * o.x — a fixed
+             screen-coordinate error, not pillar-relative (Greg's
+             two observations, Dec 10 ~5:40am; measured mid-
+             delivery at +111px on a Study call, +356px on a
+             decaying Listen word, against a predicted (1-w)*o.x
+             in both cases). With the seat-relative form the DOM
+             letters coincide with the canvas glyphs at handover
+             and peel from the sphere itself. */
+          var ldx = uwD*((gxp - o.sx)/scF - SL.c), ldy = uwD*(gyp - o.sy)/scF;
           var lrY = Math.atan2(gnD[0], gnD[2])*57.2958*uwD;
           var lrX = -Math.asin(Math.max(-1, Math.min(1, gnD[1])))*57.2958*uwD;
           var ltS = 'translate(' + ldx.toFixed(1) + 'px,' + ldy.toFixed(1) + 'px) rotateY(' + lrY.toFixed(1) + 'deg) rotateX(' + lrX.toFixed(1) + 'deg)';
@@ -2347,12 +2386,12 @@ function frame(){
       /* blur rides the unwrap: on the surface a word carries its
          depth blur (the back of the sphere more than the front);
          unwrapped, it sharpens along the swell curve to none */
-      var blurV = (o._mb != null ? o._mb : blurMax)*(1 - w) + blurMax*(1 - f)*w;
-      var fsS = f > 0.97 ? 'none' : 'blur(' + blurV.toFixed(2) + 'px)';
+      var blurV = (o._mb != null ? o._mb : blurMax)*(1 - uwW) + blurMax*(1 - f)*w;
+      var fsS = (f > 0.97 && uwW > 0.97) ? 'none' : 'blur(' + blurV.toFixed(2) + 'px)';
       var lit = f > 0.55;
       if(lit !== o.lit){ o.lit = lit; o.el.style.color = lit ? '#f2d68c' : '#97a1b6'; }
       if(o._flC && !(flE > 0.01 && o.p === flareP)){ o.el.style.color = o.lit ? '#f2d68c' : '#97a1b6'; o._flC = false; }
-      if(o === winner && f > 0.9){
+      if(o === winner && f > 0.9 && uwW > 0.9){
         /* (4) clean delivery (Dec 10): the called word arrives in
            its own light only — a STEADY brightness and glow. The
            old sine pulse on brightness and shadow is gone: it
@@ -3014,7 +3053,9 @@ requestAnimationFrame(frame);
   /* (6) the companion station (Dec 10): the sim is never fed the
      raw cursor point as its follow target again. He attends the
      light from a companion station — a point circling the light
-     slowly (55px out, one unhurried circuit per 13s) — so he
+     slowly (89px out, one unhurried circuit per 21s; widened
+     from 55px/13s in the Dec 10 live-feedback pass, which also
+     added the excursion layer below) — so he
      hovers and orbits nearby with curiosity and, when the cursor
      rests, holds his station near the light instead of settling
      on its point (the measured fault: target = cursor
@@ -3022,10 +3063,52 @@ requestAnimationFrame(frame);
      of the trained conduct; his own-time throttle, perching, box
      attendance and off-duty life are untouched — silent aim
      moves only the follow target, and only in follow mode. */
-  var COMP_R=55, COMP_MS=13000, compFedX=null, compFedY=null;
+  var COMP_R=89, COMP_MS=21000, compFedX=null, compFedY=null;
   function compPoint(now, bx, by){
     var a=((now % COMP_MS)/COMP_MS)*Math.PI*2;
     return { x: bx + COMP_R*Math.cos(a), y: by + COMP_R*Math.sin(a) };
+  }
+  /* the play layer (Greg live-feedback pass, Dec 10): the
+     companion station alone still read as a moth at a porch
+     light — orbiting at 55px he passed within ~23px of the
+     light at a parked cursor. Two changes, both host-side
+     steering only (his brain, his own-time life, perching and
+     box attendance are untouched): the station widens to 89px
+     on a slower 21s circuit (the same linear speed, ~27px/s,
+     at the friendlier radius), and on his own timing he now
+     EXCURSIONS: while the light rests (no real movement for
+     4s+) and he is in follow, every ~19-31s the fed point
+     departs to a loiter 210-300px away for ~8.5-10s (a slow
+     14px circle once he has had 3s to get there), then the
+     station resumes. The departure is fed by aimSilent, never
+     pointer(): it is not engagement, it is his own agenda —
+     and any real movement of the light cancels it at once and
+     returns him to the station. Friend of the light, not its
+     satellite. */
+  var EXC = { mode:'orbit', next:0, t0:0, until:0, x:0, y:0 };
+  var lastLightMoveAt = 0;
+  function excReset(now, delay){ EXC.mode='orbit'; EXC.next = now + delay; }
+  function excMaybeStart(now, bx, by){
+    if(EXC.mode !== 'orbit') return;
+    if(!EXC.next){ EXC.next = now + 12000 + Math.random()*8000; return; }
+    if(now < EXC.next || now - lastLightMoveAt < 4000) return;
+    var r = fieldRect();
+    var ang = Math.random()*Math.PI*2, dist = 210 + Math.random()*90;
+    var tx = Math.min(Math.max(bx + dist*Math.cos(ang), r.left + 70), Math.max(r.left + 71, r.right - 70));
+    var ty = Math.min(Math.max(by + dist*Math.sin(ang), r.top + 90), Math.max(r.top + 91, r.bottom - 60));
+    if(Math.hypot(tx - bx, ty - by) < 150) return;
+    EXC.mode = 'away'; EXC.x = tx; EXC.y = ty; EXC.t0 = now; EXC.until = now + 8500 + Math.random()*1500;
+  }
+  function feedPoint(now, bx, by){
+    if(EXC.mode === 'away'){
+      if(now >= EXC.until){ excReset(now, 19000 + Math.random()*12000); }
+      else {
+        var lx = EXC.x, ly = EXC.y;
+        if(now - EXC.t0 > 3000){ var la = ((now % 7000)/7000)*Math.PI*2; lx += 14*Math.cos(la); ly += 14*Math.sin(la); }
+        return { x: lx, y: ly };
+      }
+    }
+    return compPoint(now, bx, by);
   }
   function applyHandoff(h){
     var r=fieldRect();
@@ -3036,6 +3119,7 @@ requestAnimationFrame(frame);
   function enterField(now){
     var r=fieldRect();
     enteredAt=now;
+    excReset(now, 12000 + Math.random()*8000); lastLightMoveAt = now;
     sim.clearVolition(); sim.clearGoal();
     /* the spawn fix, kept: place() marks him seen on entry, so a
        no-input visitor's own time still arrives on the throttle's
@@ -3063,12 +3147,15 @@ requestAnimationFrame(frame);
        stationary light every frame would hold his own time off
        forever — the field's original loop likewise only re-aimed
        on real pointer events, and read rx/ry silently otherwise */
-    if(typeof rx!=='undefined'&&rx>-9000&&(rx>0||ry>0)&&(rx!==fedX||ry!==fedY)){ fedX=rx; fedY=ry; var cpM=compPoint(now,rx,ry); sim.pointer(cpM.x,cpM.y,false); compFedX=cpM.x; compFedY=cpM.y; }
+    if(EXC.mode==='away' && sim.state().mode!=='follow') excReset(now, 15000);
+    if(typeof rx!=='undefined'&&rx>-9000&&(rx>0||ry>0)&&(rx!==fedX||ry!==fedY)){ fedX=rx; fedY=ry; lastLightMoveAt=now; excReset(now, 19000 + Math.random()*12000); var cpM=compPoint(now,rx,ry); sim.pointer(cpM.x,cpM.y,false); compFedX=cpM.x; compFedY=cpM.y; }
     /* the orbit's drift: as the companion point circles, the
        follow target is re-aimed silently (no engagement), so a
-       resting cursor still finds him circling at his station */
+       resting cursor still finds him circling at his station —
+       or, on his own timing, away on an excursion (feedPoint) */
     else if(typeof rx!=='undefined'&&rx>-9000&&(rx>0||ry>0)&&sim.state().mode==='follow'){
-      var cpD=compPoint(now,rx,ry);
+      excMaybeStart(now,rx,ry);
+      var cpD=feedPoint(now,rx,ry);
       if(compFedX===null||Math.hypot(cpD.x-compFedX,cpD.y-compFedY)>=2){ sim.aimSilent(cpD.x,cpD.y); compFedX=cpD.x; compFedY=cpD.y; }
     }
     cardTick(now);
