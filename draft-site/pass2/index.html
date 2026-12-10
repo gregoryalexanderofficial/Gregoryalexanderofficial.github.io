@@ -250,9 +250,11 @@
      radial-gradient element rendered once, travelling under him
      in place of the old live drop-shadow filter — the filter
      forced a re-raster of his whole element every frame his
-     wings moved. Only its OPACITY is ever written (by the card
-     shadow system, for the visitor), carrying the variation the
-     filter's alpha used to carry. */
+     wings moved. This sprite now serves #bfly only (and his only
+     view is the field, where the ruling below suppresses it); the
+     visitor's carried shade is the silhouette #visitorShade layer
+     (surface-matching pass, Dec 9), and the card shadow system's
+     trade writes that layer's opacity instead. */
   .flyshade{position:absolute;left:50%;top:60%;width:76px;height:40px;margin:-20px 0 0 -38px;border-radius:50%;
     background:radial-gradient(ellipse at center, rgba(0,0,0,.46) 0%, rgba(0,0,0,.28) 42%, rgba(0,0,0,.11) 64%, rgba(0,0,0,0) 80%);
     pointer-events:none;}
@@ -2269,6 +2271,22 @@ requestAnimationFrame(frame);
   #visitorFly .vpskin{position:absolute;left:0;top:10px;width:58px;height:41px;pointer-events:none;}
   #visitorFly .vpskin img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;}
   #visitorFly .vpskin .vwL,#visitorFly .vpskin .vwR{transform-box:border-box;}
+  /* the visitor's carried shadow (surface-matching pass, Dec 9):
+     his own silhouette as a body-level layer UNDER him (z 69 < 70),
+     mix-blend-mode:multiply, so the shadow is the backdrop itself
+     darkened — it takes the colour and texture of whatever surface
+     is beneath and crosses hard edges in that surface truthfully,
+     where the old .flyshade was a fixed grey ellipse pasted on top
+     (Greg: "a little pig pen dust cloud"). The silhouette lives
+     OUTSIDE #visitorFly on purpose: the box is a stacking context
+     (transform + will-change), so a blend inside it could only ever
+     see the box's own contents, never the page beneath. Strength,
+     offset, blur and the cover's sky mask are driven per frame by
+     the visitor script (updateCarriedShade); cached writes only. */
+  #visitorShade{position:fixed;left:0;top:0;width:58px;height:48px;margin:-22px 0 0 -29px;pointer-events:none;z-index:69;opacity:0;mix-blend-mode:multiply;will-change:transform;}
+  #visitorShade .vshskin{position:absolute;left:0;top:10px;width:58px;height:41px;pointer-events:none;}
+  #visitorShade .vshskin img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;filter:brightness(0);}
+  #visitorShade .vshskin .swL,#visitorShade .vshskin .swR{transform-box:border-box;}
   /* his shadow on the business card: a soft ellipse living INSIDE the
      card, so the card's own 3D transform leans, scales and keystones
      it with his station exactly as it does him (see the card shadow
@@ -2277,7 +2295,8 @@ requestAnimationFrame(frame);
   #visitorDialBox{position:fixed;left:16px;bottom:14px;z-index:85;display:flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.14em;color:#79839a;border:1px solid rgba(121,131,154,.4);border-radius:999px;padding:5px 8px 5px 12px;background:rgba(16,22,40,.7);}
   #visitorDialBox select{font:inherit;letter-spacing:.08em;color:#c8cfdd;background:rgba(10,14,26,.6);border:1px solid rgba(121,131,154,.35);border-radius:999px;padding:2px 6px;cursor:pointer;}
 </style>
-<div id="visitorFly" aria-hidden="true"><div class="flyshade" aria-hidden="true"></div><div class="vpskin"><img class="vwL" style="transform-origin:50% 33.45%" src="../assets/photo-monarch-l.png" alt=""><img class="vwR" style="transform-origin:50% 33.45%" src="../assets/photo-monarch-r.png" alt=""><img src="../assets/photo-monarch-b.png" alt=""></div></div>
+<div id="visitorFly" aria-hidden="true"><div class="vpskin"><img class="vwL" style="transform-origin:50% 33.45%" src="../assets/photo-monarch-l.png" alt=""><img class="vwR" style="transform-origin:50% 33.45%" src="../assets/photo-monarch-r.png" alt=""><img src="../assets/photo-monarch-b.png" alt=""></div></div>
+<div id="visitorShade" aria-hidden="true"><div class="vshskin"><img class="swL" style="transform-origin:50% 33.45%" src="../assets/photo-monarch-l.png" alt=""><img class="swR" style="transform-origin:50% 33.45%" src="../assets/photo-monarch-r.png" alt=""><img src="../assets/photo-monarch-b.png" alt=""></div></div>
 <div id="visitorDialBox"><label for="visitorDialSel">Butterfly visits:</label><select id="visitorDialSel"><option>Generous</option><option>Occasional</option><option>Rare</option><option>Off</option></select></div>
 <script>
 /* ============ THE VISITING BUTTERFLY — on the shared sim ============
@@ -2305,6 +2324,9 @@ requestAnimationFrame(frame);
   var box=document.getElementById('visitorFly');
   var wL=box?box.querySelector('.vwL'):null, wR=box?box.querySelector('.vwR'):null;
   if(!box||!wL||!wR||typeof createButterflySim!=='function') return;
+  var shadeEl=document.getElementById('visitorShade');
+  var shadeSkin=shadeEl?shadeEl.querySelector('.vshskin'):null;
+  var swL=shadeEl?shadeEl.querySelector('.swL'):null, swR=shadeEl?shadeEl.querySelector('.swR'):null;
   var VIEWIDS={card:'cardView',portal:'portalView',cover:'cover',field:'fieldView',basics:'basicsView',room:'roomView'};
   function curView(){ var h=(location.hash||'#card').slice(1); var n=h.split('/')[0]||'card'; if(!VIEWIDS[n]) n='card'; return n; }
   function activeSection(){ return document.getElementById(VIEWIDS[view]); }
@@ -2630,11 +2652,13 @@ requestAnimationFrame(frame);
   function despawn(){
     present=false; modeOverride=null; cardStage=null; stagePt=null; departPt=null; lastRestEntry=null;
     box.classList.remove('on');
+    shadeBase=0; applyShadeOpacity();
   }
   /* removal in the same frame, with no fade: the field handoff */
   function despawnSnap(){
     clearTimeout(spawnTimer);
     present=false; modeOverride=null; cardStage=null; stagePt=null; departPt=null; lastRestEntry=null;
+    shadeBase=0; applyShadeOpacity();
     box.style.transition='none';
     box.classList.remove('on');
     void box.offsetWidth;
@@ -2703,6 +2727,92 @@ requestAnimationFrame(frame);
     }
   });
 
+  /* ---------------- the carried shadow (surface-matching, Dec 9) ----------------
+     His silhouette on a body-level multiply layer (#visitorShade):
+     the shadow is the page beneath him, darkened — never a grey
+     object pasted on. Composed of three factors, each written by
+     its own owner and multiplied in applyShadeOpacity():
+       base  — strength from pseudo-altitude (this section);
+       trade — the card system's hand: as the projected card
+               shadow strengthens, the carried shade fades by the
+               same weight (setBoxShade, in the card section);
+       sky   — on the cover, the photograph's sky refuses the
+               shadow (coverSkyness below). */
+  var shadeBase=0, shadeTrade=1, shadeOpCache=null, shadeTfCache=null, shadeBlurCache=null;
+  function applyShadeOpacity(){
+    if(!shadeEl) return;
+    var s=(shadeBase*shadeTrade).toFixed(3);
+    if(s===shadeOpCache) return;
+    shadeOpCache=s; shadeEl.style.opacity=s;
+  }
+  /* the cover photograph's sky, in fence.jpg coordinates (the file
+     is 1600x2134; the band measured off the photograph Dec 9): the
+     no-surface region above the fence's top edge — bright sky and
+     foliage glare behind the pickets — as (u, v where the surface
+     begins) pairs, interpolated between. Greg's head is a surface
+     and rises into the band (u .43-.57, surface from v ~.01). The
+     thin slits of sky between pickets lower down are not masked:
+     at 58px wide the shadow cannot resolve them, and a shadow
+     point crossing one is over fence either side of it. Outside
+     the photo's rendered rect (the dark blurred surround) counts
+     as surface; a multiply shadow there is faint by the backdrop's
+     own darkness. The background geometry replicates the page's own
+     CSS for .bgMain (85% auto at >=700px viewport, cover below;
+     position 50% 8% in both). */
+  var FENCE_TOP=[[0,.075],[.05,.075],[.10,.075],[.15,.055],[.20,.045],[.25,.05],[.30,.04],[.35,.045],[.40,.05],[.43,.012],[.50,.008],[.57,.012],[.60,.035],[.65,.04],[.70,.03],[.75,.035],[.80,.03],[.85,.035],[.90,.045],[.95,.05],[1,.055]];
+  var coverBgEl=null;
+  function coverSkyness(gx, gy){
+    if(!coverBgEl) coverBgEl=document.querySelector('#cover .bgMain');
+    if(!coverBgEl) return 0;
+    var r=coverBgEl.getBoundingClientRect();
+    if(r.width<10) return 0;
+    var NW=1600, NH=2134, rw, rh;
+    if(window.innerWidth>=700){ rw=0.85*r.width; rh=rw*NH/NW; }
+    else { var sc=Math.max(r.width/NW, r.height/NH); rw=NW*sc; rh=NH*sc; }
+    var u=(gx-r.left-(r.width-rw)/2)/rw, v=(gy-r.top-(r.height-rh)*0.08)/rh;
+    if(u<0||u>1||v<0||v>1) return 0;
+    var top=FENCE_TOP[FENCE_TOP.length-1][1];
+    for(var i=1;i<FENCE_TOP.length;i++){
+      if(u<=FENCE_TOP[i][0]){ var pa=FENCE_TOP[i-1], pb=FENCE_TOP[i];
+        top=pa[1]+(pb[1]-pa[1])*(u-pa[0])/((pb[0]-pa[0])||1); break; }
+    }
+    var s=(top-v)/0.018+0.5;
+    return s<0?0:(s>1?1:s);
+  }
+  function updateCarriedShade(rs, st, ang){
+    if(!shadeEl) return;
+    /* pseudo-altitude on the card system's own law: SHADOW_ALT at
+       full flight, bleeding to zero over the final 110px of an
+       approach, zero at rest, rising through a takeoff push */
+    var hf;
+    if(st.mode==='rest') hf=0;
+    else if(st.pushMs>0) hf=clamp(st.pushMs/300,0,1);
+    else if(st.mode==='fly'){
+      var dd=null;
+      if(st.flyWp) dd=Math.sqrt((st.flyWp.x-rs.bx)*(st.flyWp.x-rs.bx)+(st.flyWp.y-rs.by)*(st.flyWp.y-rs.by));
+      else if(typeof rs.lastDist==='number') dd=rs.lastDist;
+      hf=(dd===null)?1:clamp(dd/110,0,1);
+    } else hf=1;
+    var h=hf*SHADOW_ALT;
+    /* the house light in screen space: CARD_LIGHT projected onto an
+       unrotated card lands at (+0.58h, +0.76h); the carried shadow
+       keeps that direction so both shadows agree about the sun */
+    var gx=rs.bx+0.58*h, gy=rs.by+0.76*h;
+    var skyF=(view==='cover')?(1-coverSkyness(gx, gy)):1;
+    shadeBase=(0.52-0.20*hf)*skyF;
+    applyShadeOpacity();
+    if(swL&&swR){
+      swL.style.transform='perspective(95px) rotateY('+ang.toFixed(1)+'deg)';
+      swR.style.transform='perspective(95px) rotateY('+(-ang).toFixed(1)+'deg)';
+    }
+    var tf='translate('+gx.toFixed(1)+'px,'+gy.toFixed(1)+'px) rotate('+(-rs.headSm*180/Math.PI).toFixed(1)+'deg) scale('+(1+0.45*hf).toFixed(3)+')';
+    if(tf!==shadeTfCache){ shadeTfCache=tf; shadeEl.style.transform=tf; }
+    if(shadeSkin){
+      var bl='blur('+(1.5+4.5*hf).toFixed(1)+'px)';
+      if(bl!==shadeBlurCache){ shadeBlurCache=bl; shadeSkin.style.filter=bl; }
+    }
+  }
+
   /* ---------------- the perched lock ----------------
      The sim's rest-ride re-reads a host perch's point() every frame;
      on scroll the ride is stepped inside the scroll event itself, so
@@ -2724,6 +2834,10 @@ requestAnimationFrame(frame);
        point does not breathe off its surface. */
     var bobPx=(sim.state().mode==='rest')?0:(fr?fr.bob:0);
     box.style.transform='translate('+rs.bx.toFixed(1)+'px,'+(rs.by+bobPx).toFixed(1)+'px) rotate('+(-rs.headSm*180/Math.PI+(fr?fr.bank:0)+(fr?fr.pitch:0)).toFixed(1)+'deg)';
+    /* his shadow rides the same render: ground point from rs.by
+       (no bob — the ground does not bob), wings mirrored at the
+       same angle, heading-only rotation as the card shadow keeps */
+    updateCarriedShade(rs, sim.state(), ang);
   }
   function pinPerched(){
     if(!present) return;
@@ -2745,19 +2859,19 @@ requestAnimationFrame(frame);
   var CARD_LIGHT={x:0.42, y:0.55, z:-0.72};
   var SHADOW_ALT=36;
   var shadowEl=null, shadowW=0, shadowH=0, shadowUV=null;
-  /* the visitor's own shade (cost trim, Dec 9): the pre-rendered
-     .flyshade element inside his box. His old self-shadow was a
-     live drop-shadow filter rewritten every frame with a fading
-     alpha; the sprite's gradient bakes the strength once, and
-     only its opacity is written, carrying the same fade as the
-     projected card shadow strengthens. Cached so an unchanged
-     value is never re-written. */
-  var boxShade=box?box.querySelector('.flyshade'):null, boxShadeOp=null;
+  /* the trade against the visitor's carried shadow (surface-
+     matching, Dec 9): the cost trim's sprite trade, carried onto
+     the silhouette layer unchanged in law — as the projected card
+     shadow strengthens over the card, the carried shade fades by
+     the same weight, and returns as it lifts. setBoxShade is the
+     card system's only hand on the carried shadow; it writes the
+     trade factor, and applyShadeOpacity() composes the product.
+     Cached so an unchanged value is never re-written. */
+  var boxShadeOp=null;
   function setBoxShade(v){
-    if(!boxShade) return;
     var s=(+v).toFixed(3);
     if(s===boxShadeOp) return;
-    boxShadeOp=s; boxShade.style.opacity=s;
+    boxShadeOp=s; shadeTrade=clamp(+v,0,1); applyShadeOpacity();
   }
   function makeShadow(){
     if(shadowEl || !cardEl) return shadowEl;
@@ -2938,6 +3052,7 @@ requestAnimationFrame(frame);
       else flyKind='wander';
     }
     return { present:present, mode:mode, x:+rs.bx.toFixed(1), y:+rs.by.toFixed(1), view:view, dial:dial,
+      shade:{ op:shadeEl?parseFloat(shadeEl.style.opacity||'0'):0, base:+shadeBase.toFixed(3), trade:+shadeTrade.toFixed(3) },
       perched:resting, headDeg:+(rs.headSm*180/Math.PI).toFixed(1), cardStage:cardStage,
       intent:intent, flyKind:flyKind,
       flyWp:(st.mode==='fly'&&st.flyWp)?{x:st.flyWp.x, y:st.flyWp.y}:null,
