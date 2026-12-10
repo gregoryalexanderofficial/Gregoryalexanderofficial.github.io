@@ -402,15 +402,20 @@
   body[data-view="field"] #nav .links a[href="#field"],
   body[data-view="basics"] #nav .links a[href="#basics"],
   body[data-view="cover"] #nav .name{display:none;}
-  /* (5) the glowing light, restored from the laboratory's
-     two-realm cursor (butterfly-f-worlds.html, commit 1fbda66):
-     in the field the native cursor is hidden and the pointer is
-     present in-scene as the light. Over the field's working
-     surfaces — a phrase, the box, the nav — the ordinary cursor
-     returns to do the choosing and the light rides along quieted,
-     a companion rather than the working pointer (the lab's rule). */
+  /* (5) the glowing light, the laboratory's two-realm cursor
+     (butterfly-f-worlds.html, commit 1fbda66), restored to the
+     lab's own handover rules (Dec 10, Greg's ruling — the first
+     port had widened the quiet realm to phrases and the box):
+     in the field the native cursor is hidden EVERYWHERE, over
+     phrases and the box too, and the light stays full-strength
+     and does the choosing, exactly as the lab's light stayed
+     full-strength over its clickable sky. It quiets only over
+     the nav — the site's menu chrome, the lab's menu analogue —
+     where the ordinary cursor appears and chooses. */
   body.fieldOn #field{cursor:none;}
-  #fieldLight{position:fixed;left:0;top:0;z-index:96;pointer-events:none;will-change:transform;opacity:0;transition:opacity .3s ease;}
+  body.fieldOn #fieldView, body.fieldOn #fieldView *,
+  body.fieldOn #card, body.fieldOn #card *{cursor:none!important;}
+  #fieldLight{position:fixed;left:0;top:0;z-index:120;pointer-events:none;will-change:transform;opacity:0;transition:opacity .3s ease;}
   #fieldLight.on{opacity:1;}
   #fieldLight.on.quiet{opacity:.38;}
   #fieldLight .f-light{transition:transform .25s ease,filter .25s ease;}
@@ -1321,7 +1326,11 @@ function flareGlowSprite(){
 var surgeK = 1.75, blurMax = 1.1, restO = 0.115;
 var autoMode = false, nextTw = 0, lastTw = null, twByP = {};
 var sticky = null, suppressTapUntil = 0;
-window.addEventListener('pointermove', function(e){ rx = e.clientX; ry = e.clientY; rOn = true; lastAct = performance.now(); window._ptouch = (e.pointerType === 'touch'); });
+/* the pointer is tracked in the capture phase, on the way down,
+   as the lab tracked its light — so no element on the page can
+   swallow the event and freeze the light (the lab's drawer-era
+   bug, restored Dec 10). */
+window.addEventListener('pointermove', function(e){ rx = e.clientX; ry = e.clientY; rOn = true; lastAct = performance.now(); window._ptouch = (e.pointerType === 'touch'); }, true);
 window.addEventListener('pointerdown', function(e){
   if(e.pointerType !== 'mouse' && sticky && performance.now() < sticky.until){
     var sdx = e.clientX - sticky.it.x, sdy = e.clientY - sticky.it.y;
@@ -1331,7 +1340,7 @@ window.addEventListener('pointerdown', function(e){
     }
   }
   rx = e.clientX; ry = e.clientY; rOn = true; lastAct = performance.now();
-});
+}, true);
 window.addEventListener('pointerup', function(e){
   if(e.pointerType !== 'mouse'){
     rOn = false; lastAct = performance.now();
@@ -1340,14 +1349,31 @@ window.addEventListener('pointerup', function(e){
 });
 window.addEventListener('pointercancel', function(){ rOn = false; });
 document.addEventListener('mouseleave', function(){ rOn = false; });
-/* (5) the light's quiet realm (the lab's two-realm rule): over a
-   phrase, the box, or the nav the ordinary cursor does the
-   choosing and the light quiets to a companion beside it. */
-document.addEventListener('pointerover', function(e){
+/* (5) the two realms of the pointer (the lab's architecture,
+   restored Dec 10 to the lab's own handover): the light IS the
+   cursor everywhere in the field — over phrases and the box it
+   stays full-strength and does the choosing — and it hands over
+   only over the nav, the site's menu chrome, where it quiets to
+   a companion and the ordinary cursor chooses. The handover is
+   one state, set from pointer boundary events and reconciled a
+   few times a second against the element actually under the
+   light (the lab's realmTick), so a surface sliding under a
+   stationary pointer cannot leave the realms out of step. */
+var MENU_SEL = '#nav';
+var realmMenu = false;
+function setRealm(menu){
+  if(menu === realmMenu) return; realmMenu = menu;
   var fl = document.getElementById('fieldLight'); if(!fl) return;
-  var t = e.target;
-  fl.classList.toggle('quiet', !!(t && t.closest && t.closest('.phrase, #card, #nav')));
-});
+  fl.classList.toggle('quiet', menu);
+}
+function inMenu(node){ return !!(node && node.closest && node.closest(MENU_SEL)); }
+document.addEventListener('pointerover', function(e){ if(inMenu(e.target)) setRealm(true); });
+document.addEventListener('pointerout', function(e){ if(inMenu(e.target) && !inMenu(e.relatedTarget)) setRealm(false); });
+var realmCheckT = 0;
+function realmTick(now){
+  if(now - realmCheckT < 200 || !rOn) return; realmCheckT = now;
+  setRealm(inMenu(document.elementFromPoint(rx, ry)));
+}
 /* the swell's geometry (Q5/Q6, retuned Dec 9): SWELL_R is the word's
    micro-radius — about half an inch of cursor travel beyond the word's
    own box — inside which presence is earned on a curve; HALO_R bounds
@@ -1524,6 +1550,7 @@ function frame(){
       if(rOn){ flEl.classList.add('on'); flEl.style.transform = 'translate(' + rx + 'px,' + ry + 'px)'; }
       else flEl.classList.remove('on');
     }
+    realmTick(nowF);
     var flE = flareEnv(nowF);
     /* (word positions no longer drift around flat homes: they are
        projected onto the mist spheres further down this frame.) */
